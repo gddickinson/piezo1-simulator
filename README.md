@@ -781,13 +781,7 @@ None of it is committed to this repository.
 
 ## Licence and citation
 
-Research and educational use. **This is not a clinical tool and nothing in it
-is validated for diagnosis.**
-
-If you use this in published work, please cite the underlying structural and
-functional papers below rather than this software. They did the hard part.
-
----
+Released under the [MIT licence](LICENSE). For research and education: this is not a clinical tool and nothing in it is validated for diagnosis.
 
 ## References
 
