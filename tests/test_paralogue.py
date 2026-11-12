@@ -452,6 +452,7 @@ def test_the_piezo2_annotation_resources_are_committed_and_parallel():
 
 
 def test_compare_refuses_the_arguments_the_wrong_way_round():
+    _require("6KG7"), _require("7WLT")
     result = compare(piezo1_pdb="6KG7", piezo2_pdb="7WLT")
     assert "error" in result and "expected" in result["error"]
 

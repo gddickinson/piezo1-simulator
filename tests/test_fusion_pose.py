@@ -267,6 +267,8 @@ def test_the_two_models_agree_on_which_structures_admit_a_tag():
     sphere fits all admit at least one. Were this to fail, one of the two is
     wrong and the drawing would be the less trustworthy of them.
     """
+    if not (STRUCTURE_DIR / "6U32.cif").exists():
+        pytest.skip("6U32 not downloaded; run python -m piezo1.io.fetch")
     tag = load_halotag()
     verdicts = {}
     for pdb in ("7WLT", "8YFG", "8YEZ", "11ZC"):

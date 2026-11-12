@@ -184,6 +184,8 @@ def test_the_two_partitions_disagree_and_the_disputed_band_holds_disease():
     empty of disease."""
     result = both_partitions()
     ours, census = result["results"]["ours"], result["results"]["census"]
+    if census.odds_ratio is None or ours.odds_ratio is None:
+        pytest.skip("no cached gnomAD data")
     assert census.n_region > ours.n_region
     assert census.odds_ratio > ours.odds_ratio
     assert census.significant and not ours.significant

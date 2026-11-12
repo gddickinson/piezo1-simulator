@@ -26,6 +26,12 @@ from piezo1.analysis.liu2025_panels import (STATES, axis_length,
 from piezo1.config import STRUCTURE_DIR
 
 
+def _all_states():
+    for name in STATES:
+        if not (STRUCTURE_DIR / f"{STATES[name]}.cif").exists():
+            pytest.skip(f"{STATES[name]} not downloaded — run python -m piezo1.io.fetch")
+
+
 def _state(name: str):
     if not (STRUCTURE_DIR / f"{STATES[name]}.cif").exists():
         pytest.skip(f"{STATES[name]} not downloaded — run python -m piezo1.io.fetch")
@@ -59,6 +65,7 @@ def test_a_refusal_can_never_carry_a_callable():
 
 def test_an_analogue_can_never_read_as_a_replication():
     """The dangerous status. Every analogue must say what it is *not*."""
+    _all_states()
     for panel in PANELS:
         if panel.status != "analogue":
             continue
@@ -201,6 +208,7 @@ def test_the_replication_is_ordered_the_way_the_paper_is():
 
 
 def test_running_a_panel_stamps_the_paper_on_the_result():
+    _all_states()
     result = replicate("2b")
     assert result["paper"]["pmid"] == "39719701"
     assert set(result["result"]) == set(STATES)

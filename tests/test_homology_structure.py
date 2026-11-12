@@ -47,6 +47,8 @@ def test_index_pairing_is_refused_where_the_helix_counts_differ():
 def test_a_monomer_is_refused_with_the_reason():
     from piezo1.analysis.homology_structure import compare_structures
 
+    for pdb in ("7WLT", "AF-F4IN58-F1-MODEL_V6"):
+        _registry_path(pdb)
     result = compare_structures("7WLT", "AF-F4IN58-F1-MODEL_V6")
     assert not result.ok
     assert "protomer" in result.error and "monomer" in result.error.lower()
@@ -55,6 +57,8 @@ def test_a_monomer_is_refused_with_the_reason():
 def test_two_entries_of_the_same_protein_are_refused_as_a_state_comparison():
     from piezo1.analysis.homology_structure import compare_structures
 
+    for pdb in ("7WLT", "7WLU"):
+        _registry_path(pdb)
     result = compare_structures("7WLT", "7WLU")
     assert not result.ok and "same protein" in result.error
 
@@ -69,6 +73,8 @@ def test_a_single_entry_pair_is_not_a_measurement_of_the_two_proteins():
     """
     from piezo1.analysis.homology_structure import compare_structures
 
+    for pdb in ("7WLT", "8YEZ", "9W7X"):
+        _registry_path(pdb)
     high = compare_structures("7WLT", "9W7X", with_dome=False)
     low = compare_structures("8YEZ", "9W7X", with_dome=False)
     assert high.ok and low.ok
@@ -91,6 +97,8 @@ def test_the_spread_reports_instability_and_piezo2_is_the_positive_control():
     from piezo1.analysis.homology_structure import mode_overlap_spread
 
     piezo1 = ["7WLT", "8YEZ", "6B3R"]
+    for pdb in piezo1 + ["6KG7", "9VEE", "9UOY", "9ZIS"]:
+        _registry_path(pdb)
     paralogue = mode_overlap_spread(piezo1, ["6KG7", "9VEE"], "PIEZO2")
     assert paralogue.n_pairs == 6
     assert paralogue.n_beating_control == paralogue.n_pairs
@@ -110,6 +118,8 @@ def test_the_mode_summary_names_the_partner_it_actually_compared():
     """
     from piezo1.analysis.homology_structure import compare_structures
 
+    for pdb in ("7WLT", "9W7X"):
+        _registry_path(pdb)
     fly = compare_structures("7WLT", "9W7X", with_dome=False)
     assert "dPIEZO" in fly.modes.summary()
     assert "PIEZO2" not in fly.modes.summary()
