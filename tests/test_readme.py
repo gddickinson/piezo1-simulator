@@ -98,6 +98,12 @@ FIGURE_SOURCES = {
     "gating_morph_small": "make_animations.py --only readme",
     "app_modes": "screenshot_app.py --modes",
     "app_pore": "screenshot_app.py --analysis",
+    # The web interface's screenshots: screenshots.py names a PNG after its
+    # route, and they are committed renamed with a web_ prefix.
+    "web_structure": "screenshots.py --static --shots structure",
+    "web_dome": "screenshots.py --static --shots dome",
+    "web_modes": "screenshots.py --static --shots modes",
+    "web_variants": "screenshots.py --static --shots variants",
 }
 
 

@@ -7472,3 +7472,48 @@ module's own boundaries have moved on their side, which is the thing
 `docs/FAMILY.md` §3.2 reports a disagreement about, and their disease
 enrichment is now OR 2.31 at P = 0.061 where the imported copy says 3.92 at
 P = 0.00135. Re-run the import, re-read §3, and supersede rather than edit.
+
+---
+
+## Web interface (2026-11-12) — the structure, the dome, the modes and the variants in a browser
+
+Added `piezo1/web/` (FastAPI + plain ES modules), `run_web.py` (port 8116), a static GitHub Pages export
+(`scripts/build_static.py`, `.github/workflows/pages.yml`) and `tests/test_web.py`. Seven pages: home, structure,
+dome, modes, variants, record, about. A polished subset, not the application: pores, permeation, the tag, the
+family work and the paper registries stay desktop-only, and the About page says so.
+
+### Why coordinates are committed here when nothing downloaded is
+
+The static site cannot fetch from RCSB at view time without depending on it, and CI must not call external
+services. So `scripts/make_web_data.py` exports a *derived* product — C-alpha atoms only, of 8YEZ, 7WLT and 7WLU,
+in the canonical frame, rounded to 0.01 Å — into `piezo1/web/static/structures/` (~690 kB with the modes). wwPDB
+data is CC0 and every page names the entries. `ref/` and `data/` stay git-ignored; the raw mmCIF files are still
+never committed. **Needs George's decision** if this exception to "nothing downloaded is committed" is not wanted.
+
+The export **refuses to write** unless the shipped numbers still reproduce the records: 7WLT dome radius 9.725 nm
+(claim 9.72 ± 0.15) and best A-mode overlap 0.7044 (claim 0.705 ± 0.05; 0.7048 on the deposited frame, the
+difference is the 0.01 Å rounding). Curated-variant placement on 8YEZ agrees with every `modelled_in` entry, and
+every recorded `mouse_residue` agrees with `core.sequence.human_to_mouse`.
+
+### What runs in JavaScript, and how it is checked
+
+`dome_engine.js` ports `measure_dome` (sphere fit by QR least squares, the binned radial profile, areas),
+`dome_idealised` and the two-state model; `anm_engine.js` ports `physics.anm` for a **reduced** network (every
+k-th residue of each protomer, dense Hessian, Householder + QL eigensolve in a worker). Node tests compare both
+against Python on the shipped coordinates (`scripts/make_web_fixture.py`): 134 and 156 checks, dome numbers and
+eigenvalues to 10⁻⁶, identical A/E labels and A-mode overlaps. Within an E pair ARPACK's random start fixes the
+basis arbitrarily, so per-mode E overlaps are deliberately not compared — the fixture's `--check` uses only the
+basis-independent part.
+
+Measured on the way: a reduced network needs long springs. At stride 12 or 16 a cutoff below ~35 Å leaves
+zero-energy floppy modes (Python and JS agree on that too); at 40 Å stride 12 gives the full model's E E A
+pattern and a best A-mode overlap of 0.664 (full model 0.704). The page flags floppy modes rather than labelling them.
+
+### Fixes on the way (own commits)
+
+- Eleven tests failed rather than skipped on a fresh clone (missing 6U32, Liu 2025 states, 6KG7, any structure,
+  or the gnomAD cache). Each now asks for the data it uses; `pytest tests` on a clean clone is 0 failed.
+- The README and in-app help said the catalogue had twenty-one entries and INTERFACE.md said 34 with 6 AlphaFold;
+  `structures.json` holds 35 (28 deposited, 7 AlphaFold).
+- Noted, not changed: `physics.anm._gamma_inverse_square` has `d0=field(...)` as a plain function default, which
+  would raise if ever called without `d0`. Every caller passes it, so it is latent.

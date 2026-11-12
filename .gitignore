@@ -38,3 +38,6 @@ outputs/
 *.gif
 !docs/img/*.gif
 *.log
+
+# ---- Static web site (scripts/build_static.py) ----
+site/

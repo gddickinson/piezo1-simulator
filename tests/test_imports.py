@@ -29,6 +29,9 @@ import piezo1
 NEEDS_EXTRA = {
     "piezo1.ui": "PyQt6",
     "piezo1.render": "moderngl",
+    # The web interface's server; its dependencies are requirements-web.txt.
+    # piezo1.web.data needs nothing extra and is still imported here.
+    "piezo1.web.app": "fastapi",
 }
 
 

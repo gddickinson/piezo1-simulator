@@ -200,6 +200,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_validation_round36.py",
             "test_validation_round41.py",
             "test_validation_round48.py",
+            "test_web.py",
         ),
     ),
 }

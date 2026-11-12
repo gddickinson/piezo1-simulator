@@ -32,6 +32,8 @@ testable headlessly and lets the whole engine be driven from a notebook.
 | `tests/` | pytest suite |
 | `ref/` | Downloaded reference material — **git-ignored, regenerable** |
 | `data/` | Fetched and derived artefacts — **git-ignored, regenerable** |
+| `run_web.py`, `requirements-web.txt` | Start the web interface (127.0.0.1:8116); its pinned dependencies |
+| `.github/workflows/pages.yml` | Builds and publishes the static site on push to `main` |
 
 ---
 
@@ -283,6 +285,25 @@ geometry at a fraction of the triangle count.
 | `gl_widget.py` | `QOpenGLWidget` hosting the moderngl context; input, picking, animation ticks, and a transparent overlay child that draws world-anchored text labels. Left-click picks and left-drag rotates, told apart by distance from the **press** position — comparing against `_last_pos`, which every move event overwrites, made every rotation end in a pick. Right-click opens the context menu, right-drag zooms. Picking spans **every registered source**, not only the loaded structure: controllers that draw atoms (the HaloTag, extra structures, the full-length graft) register them, and `nearest_hit` — pure geometry, Qt-free, tested on rays whose answer is known by construction — decides what a click hit by the one honest rule: nearest **visible** wins, whatever drew it. The pick mask keeps picking in step with what is drawn (a hidden atom must not answer), and the right-click resolves across every source too, opening generic rather than naming the occluded residue behind a drawn feature. | `ViewportWidget`, `configure_surface_format()`, `atom_at()`, `hit_at()`, `nearest_hit()`, `set_pick_mask()`, `PRIMARY_SOURCE`, `CLICK_SLOP`, `PICK_RADIUS` | ✅ |
 | `panels/` | `structure_panel` (chooser + appearance including a **ligand style** combo — vdW spheres, balls or ball-and-stick for the resolved lipids, display only; `set_state` for session restore; a **Completeness** selector that decides whether prediction is spliced into the loaded model, so every analysis runs on it without knowing; **four filters** — protein, species, state, gating — whose options are read from the records rather than written down, with `select()` clearing a filter that would hide the entry it was asked for), `annotation_panel` (domains, sites, variants — **in the entry's own numbering**, reloaded on every load: it was pinned to human at construction, so on a mouse entry every range, site and variant a user could click was off by a non-constant offset reaching 26 residues, and a PIEZO2 entry was shown PIEZO1's annotation outright; a variant keeps `residue` as its identity and is marked at `position`, the number in this numbering), `physics_panel` (dome, modes, animation), `measure_panel` (click-to-measure with the arm state visible in the button, the hint and the table — a pick appears the moment it is made, not only when the measurement completes; CSV export), `analysis_panel` (pore + hydrophobicity, pockets, conservation and PRS colouring). | `StructurePanel`, `AnnotationPanel`, `PhysicsPanel`, `MeasurePanel`, `AnalysisPanel` | ✅ |
 
+### `piezo1/web/` — web interface and static site
+
+A read-only FastAPI app (`python run_web.py`, port 8116) and a plain ES-module front end (no build step, no CDN),
+exported as a static GitHub Pages site by `scripts/build_static.py`. Imports from `analysis`, `physics`,
+`structure` and `core`; nothing imports it back.
+
+| File | Purpose | Key names | Status |
+|---|---|---|---|
+| `app.py` | Routes under `/api`: `info`, `structures`, `variants`, `claims`, `parameters`, `engine_parameters`. `STATIC_ENDPOINTS` is what the static export writes. | `app`, `STATIC`, `STATIC_ENDPOINTS` | ✅ |
+| `data.py` | The payloads, read from `resources/` and the registries. Computes nothing structural; the `fast` claims are recomputed per request. | `info()`, `structures()`, `variants()`, `claims()`, `parameters()`, `engine_parameters()` | ✅ |
+| `static/structures/` | C-alpha traces of 8YEZ, 7WLT, 7WLU (canonical frame, 0.01 Å, domain per residue, TM surface points) and `7WLT_modes.json` (30 modes over the 7WLT residues shared with 7WLU, 16 vectors as int8). Written by `scripts/make_web_data.py`; derived from wwPDB entries (CC0). | | ✅ |
+| `static/linalg.js` | Dense symmetric eigensolver (Householder + QL), QR least squares, Kabsch by Horn quaternion, `detectC3Axis`, `quantile`. | `symEig()`, `lstsq()`, `kabsch()`, `detectC3Axis()` | ✅ |
+| `static/anm_engine.js` | Port of `physics.anm` for a reduced (subsampled) model: Hessian, modes, C3 labels, overlaps. Node-tested against Python (`anm_engine.test.mjs`). `anm_worker.js` runs it off the main thread. | `buildHessian()`, `calcModes()`, `labelSymmetry()`, `reducedAnalysis()` | ✅ |
+| `static/dome_engine.js` | Port of `geometry.measure_dome`, `dome_idealised` and the two-state model. Node-tested (`dome_engine.test.mjs`). | `measureDome()`, `fitSphere()`, `idealisedDome()`, `flatteningSeries()`, `openProbability()` | ✅ |
+| `static/gl_viewer.js` | Minimal WebGL viewer: sphere-impostor point sprites, bonds, orbit camera, picking. | `createViewer()`, `webglAvailable()` | ✅ |
+| `static/model.js`, `plot.js` | Structure loading and colouring; a small canvas plot. | `loadStructure()`, `colours()`, `onLeaveAll()`, `plot()` | ✅ |
+| `static/home.js`, `structure.js`, `dome.js` + `dome_physics.js`, `modes.js` + `modes_reduced.js`, `variants.js`, `record.js`, `about.js` | One module per page. | | ✅ |
+| `static/core.js`, `style.css` | The shared web-kit router and theme (unchanged copies); `style_app.css` holds this project's accents. | | ✅ |
+
 ### `piezo1/resources/` — curated data (committed)
 
 | File | Contents | Status |
@@ -315,6 +336,10 @@ geometry at a fraction of the triangle count.
 | File | Purpose | Status |
 |---|---|---|
 | `create_env.sh` | Creates the `piezo1` conda environment with the full stack. | ✅ |
+| `make_web_data.py` | Exports the web interface's C-alpha traces and 7WLT modes from downloaded entries, **refusing to write** unless the dome radius and gating overlap still reproduce their recorded claims. | ✅ |
+| `make_web_fixture.py` | Python reference values for the JS engines (`tests/fixtures/web_engine_fixture.json`); `--check` compares the basis-independent part. | ✅ |
+| `build_static.py` | Exports the static GitHub Pages site (`site/`): the front end plus every `STATIC_ENDPOINTS` response as JSON. | ✅ |
+| `screenshots.py` | Playwright smoke test of every web route (console errors, phone-width overflow) and the README's `web_*.png`. | ✅ |
 | `build_uniprot_annotations.py` | Distils UniProt JSON into committed resource files. | ✅ |
 | `build_domains.py` | Authors `domains.json`. | ✅ |
 | `build_functional_residues.py` | Authors `functional_residues.json`, verifying each residue against the sequence. | ✅ |
@@ -366,6 +391,7 @@ geometry at a fraction of the triangle count.
 | File | Covers | Status |
 |---|---|---|
 | `conftest.py` | Fixtures; skips rather than fails when data is not downloaded. Implements `--suite` (repeatable), which **deselects** everything outside the chosen tiers — deselect rather than skip, so a short run's real skips (missing data) stay visible. An unknown tier name is a usage error, not an empty green run. | ✅ |
+| `test_web.py` | The web interface: every endpoint, the static build, counts from the resources, variant placement against `modelled_in`, the shipped coordinates still reproducing the dome and overlap claims, the JS fixture current, and the node engine tests. Skips where `fastapi` is not installed. | ✅ |
 | `tiers.py` | **Which situation each test file belongs to**, so short runs are selections with nothing falling between them. Five tiers — `quick` (sanity, under a minute, no Qt/GL/heavy compute), `science` (computations on real coordinates), `ui` (offscreen Qt), `render` (real GL, judged in pixels), `records` (documentation and frozen-record guards) — as a **partition**: every file in exactly one, driven by the Makefile's `test-*` targets. | ✅ |
 | `calibration_register.py` | The register itself — `module.callable` → the test that drives it against a known answer — split from `test_calibration.py` at the 500-line limit along that file's own seam: the tests are the mechanism (every public callable in a checking module must appear here; every named test must exist) and this is the register, which is the part checked by eye. | ✅ |
 | `test_tiers.py` | The partition enforced: every `test_*.py` on disk in exactly one tier (a new test file fails the suite until it is assigned), no tier entry without a file, no Qt/GL suite misfiled into `quick`. The selector is calibrated **two-sided** — a science file must vanish from a quick collection *and* a quick file from a science one, or a hook that selects everything would pass — and an unknown tier name must be refused rather than reported as a green, empty run. | ✅ |

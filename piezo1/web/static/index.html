@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIEZO1 Simulator</title>
+<meta name="description" content="Interactive, physics-driven 3D simulator of the PIEZO1 mechanosensitive ion channel: elastic-network gating prediction, membrane-dome measurement, and provenance-tracked variant mapping">
+<link rel="icon" href="static/icon.svg">
+<link rel="stylesheet" href="static/style.css">
+<link rel="stylesheet" href="static/style_app.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header class="top">
+  <a class="brand" href="#/"><span class="mark"></span>PIEZO1 Simulator</a>
+  <nav class="groups">
+    <a href="#/structure" data-nav="structure">Structure</a>
+    <a href="#/dome" data-nav="dome">Dome</a>
+    <a href="#/modes" data-nav="modes">Modes</a>
+    <a href="#/variants" data-nav="variants">Variants</a>
+    <a href="#/record" data-nav="record">Record</a>
+    <a href="#/about" data-nav="about">About</a>
+  </nav>
+  <div class="right"><a class="small mute" href="https://github.com/gddickinson/piezo1-simulator" target="_blank" rel="noopener">GitHub</a></div>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="foot">PIEZO1 Simulator · <a href="https://github.com/gddickinson/piezo1-simulator">source on GitHub</a> · coordinates from wwPDB entries 8YEZ, 7WLT, 7WLU (CC0) · <span id="mode"></span></footer>
+<script type="module" src="static/main.js"></script>
+</body>
+</html>

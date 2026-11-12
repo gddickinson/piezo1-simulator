@@ -29,6 +29,7 @@ that carries blade motion to the gate.*
 - [What the software does](#what-the-software-does)
 - [The PIEZO family](#compare-piezo1-with-the-rest-of-its-family)
 - [Numbers it reproduces](#numbers-it-reproduces)
+- [Web interface](#web-interface)
 - [Installing](#installing)
 - [Running it](#running-it)
 - [Command line](#command-line)
@@ -427,6 +428,45 @@ overestimates the footprint energy by **3.65×** and the excess area by 3.48×.
 Feeding the corrected area change back into the gating energetics moves the
 predicted T₅₀ *toward* the measured value, though it does not close the gap
 between the structural and functional estimates.
+
+---
+
+## Web interface
+
+A read-only web version of part of the application: the trimer in 3-D, the
+dome measured from coordinates, the elastic-network modes and the variant map,
+with every number carrying its source. It runs locally, and the same pages are
+published as a static site on GitHub Pages
+(<https://gddickinson.github.io/piezo1-simulator/>).
+
+```bash
+pip install -r requirements-web.txt
+python run_web.py                      # http://127.0.0.1:8116
+python scripts/build_static.py         # the static site, into site/
+```
+
+| Page | Runs in the browser | Precomputed in Python |
+|---|---|---|
+| Structure | WebGL drawing (own minimal code, no library), picking, colouring by domain, protomer or sequence | C-alpha traces of 8YEZ, 7WLT and 7WLU in the canonical frame |
+| Dome | `measure_dome`, the idealised Figure 7 dome and the two-state gating curve, ported to JS | the transmembrane surface points |
+| Modes | a **reduced** elastic network (every k-th residue): Hessian, eigensolve, A/E labels, overlap with 7WLT → 7WLU | the full 3,822-site 7WLT modes and the 7WLU superposition |
+| Variants | filtering, and placing each variant on 8YEZ where it is resolved | the curated and ClinVar records as committed |
+| Record | tables | the claims registry, with the closed-form claims recomputed at build time |
+
+The JavaScript ports are checked against the Python on the shipped
+coordinates by node tests (`piezo1/web/static/*.test.mjs`, run by
+`tests/test_web.py`): dome radii, depths and areas to 10⁻⁶, reduced-network
+eigenvalues to 10⁻⁶ with identical symmetry labels and A-mode overlaps. The
+shipped coordinates are C-alpha atoms derived from the wwPDB entries (CC0)
+by `scripts/make_web_data.py`, which refuses to write unless the 7WLT dome
+radius and gating overlap still reproduce the recorded claims; the fixture is
+`scripts/make_web_fixture.py`. Everything else in this README needs the
+desktop application.
+
+![Web: structure](docs/img/web_structure.png)
+![Web: dome](docs/img/web_dome.png)
+![Web: modes](docs/img/web_modes.png)
+![Web: variants](docs/img/web_variants.png)
 
 ---
 
