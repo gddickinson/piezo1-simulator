@@ -2,9 +2,9 @@
 // Compared: eigenvalues, A/E labels, characters (to 0.02), A-mode overlaps and the total cumulative overlap. Per-mode
 // numbers inside a near-degenerate E pair depend on the solver's choice of basis, so they are not compared.
 import { reducedAnalysis } from './anm_engine.js';
-import { fixture, loadJSON, points, close, equal, done } from './test_util.mjs';
+import { fixture, structure, points, close, equal, done } from './test_util.mjs';
 
-const fx = fixture(), m = loadJSON('structures/7WLT_modes.json');
+const fx = fixture(), m = structure('7WLT_modes.json');
 const curved = points(m.curved_xyz), flat = points(m.flat_fitted_xyz);
 for (const c of fx.anm) {
   const tag = `stride ${c.stride} ${c.spring}`;

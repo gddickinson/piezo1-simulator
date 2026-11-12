@@ -1,6 +1,7 @@
 """Payloads for the web API, read from the committed resources and the project's own registries.
 
-Nothing here computes structure: coordinates and modes were exported once by scripts/make_web_data.py.
+Nothing here computes structure: coordinates and modes are exported (not committed) by ``piezo1.web.export`` into the
+cache ``piezo1.web.structure_cache`` manages; this module reads only that export's ``index.json``.
 What *is* computed at request time is cheap and comes from the project's own code: the ``fast`` claims of
 ``analysis.claims`` (closed-form physics, no downloads), recomputed and shown beside their recorded values.
 """
@@ -8,11 +9,9 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
-
 from ..config import RESOURCE_DIR
+from . import structure_cache
 
-STRUCT_DIR = Path(__file__).resolve().parent / "static" / "structures"
 SHIPPED = ("8YEZ", "7WLT", "7WLU")
 #: Parameters the browser engines read, so every number on those pages has its registry entry beside it.
 ENGINE_PARAMETERS = ("anm.cutoff", "anm.gamma", "anm.d0", "anm.symmetry_tolerance", "anm.n_modes",
@@ -57,27 +56,27 @@ def engine_parameters() -> dict:
             "figure7_reference": cite("guo2017")}
 
 
+def _export_index() -> dict:
+    path = structure_cache.export_dir() / "index.json"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} missing: the structure export has not been built "
+                                "(python -m piezo1.web.structure_cache, or python run_web.py)")
+    return json.loads(path.read_text())
+
+
 def structures() -> dict:
-    """Shipped entries (metadata only) and the full catalogue from structures.json."""
-    shipped = []
-    for pdb in SHIPPED:
-        d = json.loads((STRUCT_DIR / f"{pdb}.json").read_text())
-        meta = {k: v for k, v in d.items() if k not in ("xyz", "domain_index", "sequence", "tm_points", "residues")}
-        meta.update(n_residues=len(d["residues"]), first=min(d["residues"]), last=max(d["residues"]),
-                    n_tm_points=len(d["tm_points"]))
-        shipped.append(meta)
+    """Shipped entries (metadata only), the full catalogue from structures.json, and the 7WLT mode summary."""
+    index = _export_index()
     catalogue = [{k: e.get(k) for k in ("pdb", "file", "title", "protein", "numbering", "species", "state",
                                        "gating", "resolution", "year", "journal", "pmid", "doi", "note")}
                  for e in _resource("structures.json")["entries"]]
-    modes = json.loads((STRUCT_DIR / "7WLT_modes.json").read_text())
-    mode_summary = {k: v for k, v in modes.items() if k not in ("vectors", "curved_xyz", "flat_fitted_xyz", "residues")}
-    return {"shipped": shipped, "catalogue": catalogue, "modes": mode_summary}
+    return {"shipped": index["shipped"], "catalogue": catalogue, "modes": index["modes"]}
 
 
 def variants() -> dict:
     cur = _resource("variants.json")
     clin = _resource("variants_clinvar.json")
-    on_8yez = set(json.loads((STRUCT_DIR / "8YEZ.json").read_text())["residues"])
+    on_8yez = set(_export_index()["residues_8yez"])
     curated = [{**v, "reference": cite(_pmid_key(v.get("pmid"))), "on_8yez": "8YEZ" in v.get("modelled_in", [])}
                for v in cur["variants"]]
     clinvar = [{**v, "on_8yez": v["residue"] in on_8yez, "mechanism_reference": cite(v.get("mechanism_citation"))}

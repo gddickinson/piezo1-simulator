@@ -41,3 +41,6 @@ outputs/
 
 # ---- Static web site (scripts/build_static.py) ----
 site/
+
+# ---- Web structure export: downloaded from RCSB and derived at build time (piezo1.web.structure_cache) ----
+web_cache/

@@ -441,7 +441,7 @@ published as a static site on GitHub Pages
 
 ```bash
 pip install -r requirements-web.txt
-python run_web.py                      # http://127.0.0.1:8116
+python run_web.py                      # http://127.0.0.1:8116 (first run downloads 3 entries, ~11 MB)
 python scripts/build_static.py         # the static site, into site/
 ```
 
@@ -458,9 +458,16 @@ coordinates by node tests (`piezo1/web/static/*.test.mjs`, run by
 `tests/test_web.py`): dome radii, depths and areas to 10⁻⁶, reduced-network
 eigenvalues to 10⁻⁶ with identical symmetry labels and A-mode overlaps. The
 shipped coordinates are C-alpha atoms derived from the wwPDB entries (CC0)
-by `scripts/make_web_data.py`, which refuses to write unless the 7WLT dome
-radius and gating overlap still reproduce the recorded claims; the fixture is
-`scripts/make_web_fixture.py`. Everything else in this README needs the
+and are **not committed**: `piezo1.web.structure_cache` downloads 8YEZ, 7WLT
+and 7WLU from files.rcsb.org into the git-ignored `web_cache/` (at deploy, in
+`scripts/build_static.py`, and on the first `python run_web.py`) and exports
+them with `piezo1.web.export`. Every build re-checks the export — the 7WLT
+dome radius and the gating overlap against the recorded claims, and every
+curated variant's placement on 8YEZ — and stops on a mismatch or a failed
+download (`python -m piezo1.web.structure_cache --force` rebuilds it). The
+tests need no network: without the export they use the small committed
+`tests/fixtures/web_export_index.json` and skip the coordinate checks. The
+JS-vs-Python fixture is `scripts/make_web_fixture.py`. Everything else in this README needs the
 desktop application.
 
 ![Web: structure](docs/img/web_structure.png)

@@ -214,11 +214,12 @@ def _download(url: str, dest: Path, force: bool = False,
 # Individual fetchers
 # --------------------------------------------------------------------------
 
-def fetch_pdb(pdb_id: str, force: bool = False) -> FetchResult:
-    """Download an mmCIF coordinate file from the RCSB."""
+def fetch_pdb(pdb_id: str, force: bool = False,
+              dest_dir: Path | None = None) -> FetchResult:
+    """Download an mmCIF coordinate file from the RCSB (into ``dest_dir``, default STRUCTURE_DIR)."""
     pdb_id = pdb_id.upper()
     return _download(f"https://files.rcsb.org/download/{pdb_id}.cif",
-                     STRUCTURE_DIR / f"{pdb_id}.cif", force, kind="cif")
+                     Path(dest_dir or STRUCTURE_DIR) / f"{pdb_id}.cif", force, kind="cif")
 
 
 def fetch_alphafold(accession: str, force: bool = False,

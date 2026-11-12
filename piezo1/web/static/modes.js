@@ -39,7 +39,7 @@ route('modes', async () => {
     <td class="mono">${shipped.has(i) ? '▶ ' : ''}${i + 1}</td><td class="mono">${(e / m.eigenvalues[0]).toFixed(2)}</td>
     <td><span class="tag ${m.symmetry[i] === 'A' ? 'a' : ''}">${m.symmetry[i]}</span></td><td class="mono">${m.character[i].toFixed(3)}</td>
     <td class="mono">${m.overlap[i].toFixed(3)}</td><td class="mono">${m.cumulative_overlap[i].toFixed(3)}</td><td class="mono">${m.collectivity[i].toFixed(3)}</td></tr>`).join('')}</tbody></table></div>
-  <p class="small mute">Source: ${esc(m.source)}. Recomputed by <code>scripts/make_web_data.py</code> from the deposited coordinates,
+  <p class="small mute">Source: ${esc(m.source)}. Recomputed from the deposited coordinates each time the site is built (<code>piezo1.web.export</code>),
   which checks it against the project's recorded claim (0.705 ± 0.05) before writing; on the shipped coordinates (rounded to 0.01 Å,
   canonical frame) it comes out at ${m.best_A_overlap.toFixed(4)}.</p>
   <div id="reduced"></div>`;

@@ -12,7 +12,7 @@ route('about', async () => {
   read-only window onto part of it.</p>
   <h2>What runs where</h2>
   <div class="scroll"><table><thead><tr><th>Page</th><th>In your browser</th><th>Precomputed in Python</th></tr></thead><tbody>
-    <tr><td>Structure</td><td>WebGL drawing, picking, colouring</td><td>C-alpha traces in the canonical frame, domain per residue (make_web_data.py)</td></tr>
+    <tr><td>Structure</td><td>WebGL drawing, picking, colouring</td><td>C-alpha traces in the canonical frame, domain per residue (piezo1.web.export, built at deploy)</td></tr>
     <tr><td>Dome</td><td>Sphere fit, radial profile, dome areas; idealised dome; two-state gating (node-tested against the Python)</td><td>Transmembrane surface points</td></tr>
     <tr><td>Modes</td><td>Reduced elastic network: Hessian, eigensolve, A/E labels, overlaps (node-tested against physics.anm)</td><td>Full ${st.modes.n_sites}-site 7WLT modes and the 7WLU superposition</td></tr>
     <tr><td>Variants</td><td>Filtering and mapping onto 8YEZ</td><td>Curated and ClinVar records as committed in resources/</td></tr>
@@ -32,8 +32,9 @@ python -m piezo1                    # or: make gui</pre>
   <h3>This web interface, locally</h3>
 <pre>pip install -r requirements-web.txt
 python run_web.py                   # http://127.0.0.1:8116</pre>
-  <p class="small">To regenerate the shipped coordinates and modes after a download:
-  <code>python scripts/make_web_data.py</code>; the JS-vs-Python fixture: <code>python scripts/make_web_fixture.py</code>.</p>
+  <p class="small">The coordinates and modes are not stored in the repository: the first <code>python run_web.py</code> (and every
+  site build) downloads the three entries from the RCSB, exports them and checks them against the recorded claims. Rebuild with
+  <code>python -m piezo1.web.structure_cache --force</code>; the JS-vs-Python fixture: <code>python scripts/make_web_fixture.py</code>.</p>
   <h2>Structures and credits</h2>
   <p>Coordinates are derived from wwPDB entries, which are public domain (CC0). Only C-alpha atoms are shipped, in the project's
   canonical frame:</p><ul>${cite}</ul>

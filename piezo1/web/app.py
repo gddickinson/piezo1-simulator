@@ -2,7 +2,8 @@
 
 Run with `python run_web.py` (http://127.0.0.1:8116, local only). `scripts/build_static.py` exports every path in
 STATIC_ENDPOINTS to JSON for the GitHub Pages site, so keep that list in step with the GET routes below.
-The 3-D coordinates and the full-model normal modes are static files (static/structures/), not API calls.
+The 3-D coordinates and the full-model normal modes are static files served at static/structures/, not API calls;
+they come from the git-ignored structure export (piezo1.web.structure_cache), which run_web.py builds on first run.
 """
 from pathlib import Path
 
@@ -10,11 +11,14 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import data
+from . import data, structure_cache
 
 STATIC = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(title="PIEZO1 Simulator")
+# Mounted before /static so it wins; check_dir=False lets the app import before the export exists (tests, CI).
+app.mount("/static/structures", StaticFiles(directory=structure_cache.export_dir(), check_dir=False),
+          name="structures")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 

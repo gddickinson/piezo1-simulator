@@ -26,8 +26,13 @@ jobs:
         with:
           node-version: "22"
       - run: pip install -r requirements-web.txt
-      - run: python -m pytest -q tests/test_web.py
+      # Downloads 8YEZ, 7WLT and 7WLU from files.rcsb.org (retried), exports the C-alpha traces and modes, and
+      # fails the deploy unless they reproduce the recorded claims (7WLT dome radius, gating overlap, variant placement).
       - run: python scripts/build_static.py --out site
+      # After the build, so the tests that need the export (and the node engine tests) run on it too.
+      - run: python -m pytest -q tests/test_web.py
+        env:
+          CI: "1"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

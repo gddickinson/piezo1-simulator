@@ -1,10 +1,10 @@
 // node dome_engine.test.mjs: the JS dome geometry and gating against the Python (tests/fixtures/web_engine_fixture.json).
 import { measureDome, fitSphere, idealisedDome, flatteningSeries, openProbability, gatingEnergy, halfActivationMNm } from './dome_engine.js';
-import { fixture, loadJSON, points, close, equal, done } from './test_util.mjs';
+import { fixture, structure, points, close, equal, done } from './test_util.mjs';
 
 const fx = fixture(), P = fx.parameters;
 for (const c of fx.dome) {
-  const d = loadJSON(`structures/${c.pdb}.json`);
+  const d = structure(`${c.pdb}.json`);
   const blocks = d.xyz.map(points);
   const surf = d.tm_points.filter(t => !c.keep || c.keep.includes(t.helix)).map(t => t.xyz);
   const g = measureDome(blocks, surf, { nBins: P['geometry.radial_bins'], trim: P['geometry.sphere_trim'] });

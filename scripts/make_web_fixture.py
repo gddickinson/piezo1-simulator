@@ -5,7 +5,8 @@
 
 Every value is computed by the project's own code (``physics.anm``, ``structure.geometry``,
 ``physics.dome_idealised``, ``physics.dome``) on the coordinates the web interface ships in
-``piezo1/web/static/structures/``, so the node tests compare like with like. Needs no download.
+shipped by the web interface (the structure export in the git-ignored cache, built by
+``python -m piezo1.web.structure_cache``), so the node tests compare like with like.
 """
 from __future__ import annotations
 
@@ -25,8 +26,9 @@ from piezo1.physics.dome import DomeModel  # noqa: E402
 from piezo1.physics.dome_idealised import flattening_series, guo2017_dome  # noqa: E402
 from piezo1.structure.geometry import fit_sphere, measure_dome  # noqa: E402
 from piezo1.structure.superpose import kabsch  # noqa: E402
+from piezo1.web import structure_cache  # noqa: E402
 
-DATA = ROOT / "piezo1" / "web" / "static" / "structures"
+DATA = structure_cache.export_dir()
 FIXTURE = ROOT / "tests" / "fixtures" / "web_engine_fixture.json"
 #: Reduced elastic networks the node test re-solves: (stride, cutoff A, spring).
 ANM_CASES = [(12, 40.0, "inverse_square"), (16, 40.0, "inverse_square"), (16, 40.0, "uniform")]

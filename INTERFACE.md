@@ -32,6 +32,7 @@ testable headlessly and lets the whole engine be driven from a notebook.
 | `tests/` | pytest suite |
 | `ref/` | Downloaded reference material — **git-ignored, regenerable** |
 | `data/` | Fetched and derived artefacts — **git-ignored, regenerable** |
+| `web_cache/` | The web interface's RCSB downloads and structure export (`piezo1.web.structure_cache`) — **git-ignored, rebuilt at deploy** |
 | `run_web.py`, `requirements-web.txt` | Start the web interface (127.0.0.1:8116); its pinned dependencies |
 | `.github/workflows/pages.yml` | Builds and publishes the static site on push to `main` |
 
@@ -294,8 +295,9 @@ exported as a static GitHub Pages site by `scripts/build_static.py`. Imports fro
 | File | Purpose | Key names | Status |
 |---|---|---|---|
 | `app.py` | Routes under `/api`: `info`, `structures`, `variants`, `claims`, `parameters`, `engine_parameters`. `STATIC_ENDPOINTS` is what the static export writes. | `app`, `STATIC`, `STATIC_ENDPOINTS` | ✅ |
-| `data.py` | The payloads, read from `resources/` and the registries. Computes nothing structural; the `fast` claims are recomputed per request. | `info()`, `structures()`, `variants()`, `claims()`, `parameters()`, `engine_parameters()` | ✅ |
-| `static/structures/` | C-alpha traces of 8YEZ, 7WLT, 7WLU (canonical frame, 0.01 Å, domain per residue, TM surface points) and `7WLT_modes.json` (30 modes over the 7WLT residues shared with 7WLU, 16 vectors as int8). Written by `scripts/make_web_data.py`; derived from wwPDB entries (CC0). | | ✅ |
+| `data.py` | The payloads, read from `resources/` and the registries, and the structure export's `index.json` (no coordinates). Computes nothing structural; the `fast` claims are recomputed per request. | `info()`, `structures()`, `variants()`, `claims()`, `parameters()`, `engine_parameters()` | ✅ |
+| `export.py` | Derives what the web draws — C-alpha traces of 8YEZ, 7WLT, 7WLU (canonical frame, 0.01 Å, domain per residue, TM surface points), `7WLT_modes.json` (30 modes over the 7WLT residues shared with 7WLU, 16 vectors as int8) and `index.json` (metadata, 8YEZ residues, mode summary) — from the mmCIF files, **refusing to write** unless the dome radius and gating overlap reproduce their claims. Derived from wwPDB entries (CC0); **never committed**. | `export_all()`, `export_structure()`, `export_modes()`, `index_of()`, `ExportError`, `ENTRIES` | ✅ |
+| `structure_cache.py` | The git-ignored `web_cache/` (or `$PIEZO1_WEB_CACHE`): RCSB downloads with retries and a clear error, the export on demand, and `validate()` — the build-time gate (7WLT dome radius recomputed from the shipped coordinates, gating overlap, curated variant placement on 8YEZ). Used by `scripts/build_static.py` at deploy and by `run_web.py` on first run; served at `static/structures/`. `python -m piezo1.web.structure_cache [--force]`. | `ensure_export()`, `validate()`, `download()`, `is_complete()`, `export_dir()`, `cache_dir()` | ✅ |
 | `static/linalg.js` | Dense symmetric eigensolver (Householder + QL), QR least squares, Kabsch by Horn quaternion, `detectC3Axis`, `quantile`. | `symEig()`, `lstsq()`, `kabsch()`, `detectC3Axis()` | ✅ |
 | `static/anm_engine.js` | Port of `physics.anm` for a reduced (subsampled) model: Hessian, modes, C3 labels, overlaps. Node-tested against Python (`anm_engine.test.mjs`). `anm_worker.js` runs it off the main thread. | `buildHessian()`, `calcModes()`, `labelSymmetry()`, `reducedAnalysis()` | ✅ |
 | `static/dome_engine.js` | Port of `geometry.measure_dome`, `dome_idealised` and the two-state model. Node-tested (`dome_engine.test.mjs`). | `measureDome()`, `fitSphere()`, `idealisedDome()`, `flatteningSeries()`, `openProbability()` | ✅ |
@@ -336,9 +338,10 @@ exported as a static GitHub Pages site by `scripts/build_static.py`. Imports fro
 | File | Purpose | Status |
 |---|---|---|
 | `create_env.sh` | Creates the `piezo1` conda environment with the full stack. | ✅ |
-| `make_web_data.py` | Exports the web interface's C-alpha traces and 7WLT modes from downloaded entries, **refusing to write** unless the dome radius and gating overlap still reproduce their recorded claims. | ✅ |
+| `make_web_data.py` | Kept for the old command: same as `python -m piezo1.web.structure_cache` (download if missing, export, check). | ✅ |
+| `make_web_export_fixture.py` | Writes `tests/fixtures/web_export_index.json`, the committed copy of the export's `index.json` the web tests use when the export has not been built (they never touch the network). | ✅ |
 | `make_web_fixture.py` | Python reference values for the JS engines (`tests/fixtures/web_engine_fixture.json`); `--check` compares the basis-independent part. | ✅ |
-| `build_static.py` | Exports the static GitHub Pages site (`site/`): the front end plus every `STATIC_ENDPOINTS` response as JSON. | ✅ |
+| `build_static.py` | Exports the static GitHub Pages site (`site/`): the front end, the structure export (downloaded and checked first; `--refresh` forces it) and every `STATIC_ENDPOINTS` response as JSON. | ✅ |
 | `screenshots.py` | Playwright smoke test of every web route (console errors, phone-width overflow) and the README's `web_*.png`. | ✅ |
 | `build_uniprot_annotations.py` | Distils UniProt JSON into committed resource files. | ✅ |
 | `build_domains.py` | Authors `domains.json`. | ✅ |

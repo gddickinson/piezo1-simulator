@@ -7524,3 +7524,19 @@ pattern and a best A-mode overlap of 0.664 (full model 0.704). The page flags fl
   default. Outside a dataclass that is a `Field` object, so calling the inverse-square spring without `d0` raised
   `TypeError`. It now takes `d0=None` and resolves the registered `anm.d0` at call time (the convention in CLAUDE.md).
   No caller relied on the default, so no result changes. Regression test in `tests/test_anm.py`.
+- **Structure export generated at deploy, no longer committed** (George's decision on the open question above).
+  The ~680 kB C-alpha export under `piezo1/web/static/structures/` is removed from the tree. `piezo1.web.export`
+  (moved from `scripts/make_web_data.py`, which is now a thin wrapper) derives it; `piezo1.web.structure_cache`
+  downloads 8YEZ, 7WLT and 7WLU from files.rcsb.org into the git-ignored `web_cache/` (via `io.fetch.fetch_pdb`,
+  which gains a `dest_dir`; 4 attempts with back-off, then an error naming the URL and the reason), exports, and
+  `validate()`s on every build or server start: the 7WLT dome radius recomputed from the shipped coordinates
+  (9.725 nm vs 9.72 ± 0.15), the gating overlap (0.7044 vs 0.705 ± 0.05), and every curated variant's placement
+  on 8YEZ against `modelled_in` (68/68). `scripts/build_static.py` and `pages.yml` run it before the tests, so a
+  bad download fails the deploy. `run_web.py` builds the cache on first run and says so.
+  Regenerated export: the three entry files are byte-identical to the old committed ones; in `7WLT_modes.json`
+  six mode vectors differ only by sign/int8 rounding (cosine 1.000), and the best overlap by 4e-14.
+  The API now reads only the export's `index.json` (metadata, 8YEZ residues, mode summary). Tests never touch the
+  network: without an export they use the committed copy `tests/fixtures/web_export_index.json` (19 kB, no
+  coordinates; `scripts/make_web_export_fixture.py`) and skip the coordinate checks and node engine tests with a
+  reason. New tests: the build gate passes on the export and refuses a distorted one (calibration that can fail),
+  refuses an incomplete export, and a failed download is retried then reported (mocked, no network).
