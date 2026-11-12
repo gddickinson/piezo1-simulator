@@ -100,7 +100,7 @@ open-like structure in the set.</p>
 with <tt>--structure</tt>, restoring a session or starting a morph clears
 whatever filter was in the way rather than silently leaving the previous model
 on screen.</p>
-<p>Twenty-one curated PIEZO structures. Each entry states its <b>gating
+<p>Twenty-eight deposited PIEZO structures, plus seven AlphaFold models. Each entry states its <b>gating
 state</b>, resolution, the residue range actually resolved, its <b>numbering
 species</b>, bound ligands and the paper it came from. That matters more than it
 looks: most functional literature uses <i>mouse</i> numbering and most disease

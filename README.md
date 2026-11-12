@@ -73,7 +73,9 @@ picture. You have to watch it move — which is what this software is for.
 
 ### See the real structures
 
-Twenty-one curated PDB entries, each catalogued with its gating state,
+Twenty-eight deposited entries (twenty of them PIEZO1; the rest PIEZO2,
+*C. elegans* PEZO-1 and *Drosophila* PIEZO) plus seven AlphaFold models,
+each catalogued with its gating state,
 resolution, the residues actually resolved, its numbering species, bound
 ligands, and the paper it came from. These span the first Piezo1 cryo-EM
 structure (Ge et al. 2015; Saotome et al. 2018), curved and flattened states in
