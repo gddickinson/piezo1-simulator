@@ -44,13 +44,16 @@ def _gamma_uniform(dist: np.ndarray, gamma: float, **_: float) -> np.ndarray:
 
 
 def _gamma_inverse_square(dist: np.ndarray, gamma: float,
-                          d0: float = field(default_factory=lambda: _P.value("anm.d0")), **_: float) -> np.ndarray:
+                          d0: float | None = None, **_: float) -> np.ndarray:
     """Parameter-free ANM weighting, gamma * (d0/d)^2 (Yang et al. 2009).
 
     Distant contacts are softened, which suppresses the spurious stiffening
     that a hard cutoff produces at the edge of a large, hollow assembly like
-    the PIEZO1 blade.
+    the PIEZO1 blade. ``d0`` (A) defaults to the registered ``anm.d0``,
+    resolved at call time.
     """
+    if d0 is None:
+        d0 = _P.value("anm.d0")
     return gamma * (d0 / np.maximum(dist, 1e-6)) ** 2
 
 

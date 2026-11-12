@@ -128,3 +128,18 @@ def test_msf_and_collectivity_are_sane(curved_structure):
     for i in range(modes.n_modes):
         k = modes.collectivity(i)
         assert 0.0 < k <= 1.0
+
+
+def test_inverse_square_spring_default_d0_is_the_registered_value():
+    """Called without ``d0`` the inverse-square spring uses the registry's ``anm.d0``.
+
+    The default used to be ``dataclasses.field(...)``, which is only meaningful on a
+    dataclass field: as a plain function default it is a Field object, and the
+    arithmetic raised TypeError. Every caller passed ``d0``, so nothing noticed.
+    """
+    from piezo1.parameters import PARAMETERS
+    from piezo1.physics.anm import SPRING_MODELS
+    d0 = PARAMETERS.value("anm.d0")
+    dist = np.array([d0, 2 * d0])
+    np.testing.assert_allclose(SPRING_MODELS["inverse_square"](dist, 2.0), [2.0, 0.5])
+    np.testing.assert_allclose(SPRING_MODELS["inverse_square"](dist, 2.0, d0=2 * d0), [8.0, 2.0])

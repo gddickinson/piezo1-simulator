@@ -7517,3 +7517,10 @@ pattern and a best A-mode overlap of 0.664 (full model 0.704). The page flags fl
   `structures.json` holds 35 (28 deposited, 7 AlphaFold).
 - Noted, not changed: `physics.anm._gamma_inverse_square` has `d0=field(...)` as a plain function default, which
   would raise if ever called without `d0`. Every caller passes it, so it is latent.
+
+## 2026-11-12 — Web follow-up: structure export generated at deploy; ANM d0 default fixed
+
+- **Fix (own commit):** `physics.anm._gamma_inverse_square` had `d0=field(default_factory=...)` as a plain function
+  default. Outside a dataclass that is a `Field` object, so calling the inverse-square spring without `d0` raised
+  `TypeError`. It now takes `d0=None` and resolves the registered `anm.d0` at call time (the convention in CLAUDE.md).
+  No caller relied on the default, so no result changes. Regression test in `tests/test_anm.py`.
