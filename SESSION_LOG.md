@@ -7540,3 +7540,35 @@ pattern and a best A-mode overlap of 0.664 (full model 0.704). The page flags fl
   coordinates; `scripts/make_web_export_fixture.py`) and skip the coordinate checks and node engine tests with a
   reason. New tests: the build gate passes on the export and refuses a distorted one (calibration that can fail),
   refuses an incomplete export, and a failed download is retried then reported (mocked, no network).
+
+## 2026-11-12 — Census re-imported from piezo_genes b8a738d (committed files only)
+
+**Why.** `test_family_findings` read the sibling clone `../piezo_genes`, which had moved on from the imported
+commit bb3943c: its S25 correction put the anchor (human 2084-2173) and outer helix (2174-2197) where the three-fold
+axis puts them — the disagreement this project measured and exported (`export_census_check.py`). 14 checked numbers
+no longer verified. The census is the source of truth, so the import was redone rather than the test relaxed.
+
+**What changed in the import** (only cells and tables this project already imported; nothing from census prose):
+- Pore-module disease enrichment 14/43 vs 16/146, OR 3.92, P 0.00135 → 9/43 vs 15/146, OR 2.31, P 0.061.
+  `PORE_MODULE_PATHOGENIC` 14 → 9 positions (exactly the census's P/LP rows with in_pore_module at b8a738d;
+  K2070 and W2295 moved to the proximal blades, R2088/E2117/T2127 to the anchor). Equivalent pairs unchanged.
+- Pore-variant alignment 14 positions in 12 columns → 12 in 10 (now the anchor and pore module together).
+- PIEZO1 proximal-blade constraint 0.558 → 0.606 (piezo3 0.544 → 0.586; PIEZO2 0.633 → 0.661, now level with its
+  distal 0.660, so "distal beats proximal in every paralogue" became PIEZO1 and piezo3 only).
+- `pore_linker` is 7 residues now; the core-is-pore check reads the anchor (0.8305, the top domain in all three).
+- Paralogue identities: anchor 0.856/0.811, outer helix 0.75, CED 0.396/0.367/0.347; anchor FEL purifying 0.733.
+- Per-residue JSD tracks are numerically unchanged (only census domain labels changed).
+
+**Effect on this project's own analyses.** `blade_gradient` now reads the census band end and means from the imported
+tables instead of hard-coding them: bands reproduce (0.648/0.597 vs 0.656/0.606), linker 30%/66% (was 29%/77%),
+the unit ordering still reverses. `boundary_disagreement`: every element now within 12 residues (anchor was 141).
+`both_partitions` (recomputed with gnomAD r4 in a scratch cache; the old 3.63/P 0.0033 reproduces exactly from the
+same data): the census partition now gives OR 1.60, P 0.25, identical to ours; the disputed band is 3 residues with
+no pathogenic position. Two tests that encoded the old disagreement were rewritten to the new state, and prose in
+README, FAMILY.md, SCIENCE.md, INTERFACE.md, help/exhibit/hazard/menu text and two figures was updated.
+
+**The test no longer reads the sibling.** `build_family_findings.py` takes `--ref` (default `main`) and reads the
+census through `git archive` (never its working tree); every build writes `tests/fixtures/census_snapshot.json`
+(the checked cells and phrases plus the commit). The test verifies against that snapshot offline, a calibration
+shows a moved number is refused, and an optional test only warns when the census's committed main has moved on and
+no longer verifies.

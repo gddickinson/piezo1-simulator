@@ -59,12 +59,13 @@ IMPORTED: tuple[Exhibit, ...] = (
         figure="family_constraint_by_domain.png",
         rebuild="python scripts/make_family_figures.py",
         title="The same result as the census's own picture",
-        what="Constraint per domain on this project's boundaries, which sit "
-             "up to 141 residues from the census's own.",
+        what="Constraint per domain on this project's boundaries, which sat "
+             "up to 141 residues from the census's own until it corrected "
+             "its anchor (now within a dozen).",
         basis="imported",
         not_this="Agreement here is a replication of an ordering, not of a "
-                 "number: the two partitions disagree about which residues "
-                 "belong to which domain."),
+                 "number: the two partitions still differ by a few residues "
+                 "at most element ends."),
     Exhibit(
         analysis="constraint", kind="figure", figure="family_blade_gradient.png",
         rebuild="python scripts/make_family_figures.py",
@@ -90,12 +91,14 @@ IMPORTED: tuple[Exhibit, ...] = (
                  "benign labels there."),
     Exhibit(
         analysis="disease", kind="chart",
-        title="The 120 residues the two partitions disagree about",
+        title="Where the two partitions disagree, element by element",
         what="How far each element's boundaries move between the census's "
              "partition and ours, in residues.",
         basis="imported", plot="disease_boundaries",
-        not_this="Not a bookkeeping detail: the disputed band carries six "
-                 "pathogenic positions, which is what moves the odds ratio."),
+        not_this="Not a bookkeeping detail: until the census corrected its "
+                 "anchor the disputed band was 120 residues carrying six "
+                 "pathogenic positions, and it decided the odds ratio. It is "
+                 "now three residues with none."),
 
     # ------------------------------------------------- core and periphery --
     Exhibit(
@@ -131,7 +134,7 @@ IMPORTED: tuple[Exhibit, ...] = (
     # --------------------------------------------------------- piezo3 ------
     Exhibit(
         analysis="piezo3", kind="chart",
-        title="The fourteen pathogenic pore positions in piezo3",
+        title="The pathogenic pore-module positions in piezo3",
         what="How many of the positions human disease strikes in PIEZO1 and "
              "PIEZO2 carry the identical residue in the zebrafish paralogue.",
         basis="imported", plot="piezo3_positions",

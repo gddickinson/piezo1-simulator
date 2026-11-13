@@ -17,8 +17,9 @@ the join can go wrong quietly:
   refused rather than assumed human.
 - **Boundaries.** The census partitioned the protein its own way. Repeating its
   per-domain result on *our* ``domains.json`` is a test, not a restatement — the
-  two partitions disagree about where the blades stop and the anchor begins, so
-  a finding that survives both is a finding about the protein rather than about
+  two partitions disagreed about where the blades stop and the anchor begins
+  (by 141 residues, until the census corrected its anchor in b8a738d), so a
+  finding that survives both is a finding about the protein rather than about
   a boundary choice.
 - **Unscored residues.** A residue with no score is ``nan``, never zero. Painting
   the two the same colour would show "we did not measure this" as "nothing here
@@ -46,10 +47,13 @@ __all__ = ["DomainConstraint", "ConstraintOnStructure", "StructureRefusal",
 
 #: The census cut its two blade bands at mouse residue 1300, and ended the
 #: proximal band where the anchor begins. Both are needed to reproduce its
-#: numbers on our sequence, and neither is ours.
+#: numbers on our sequence, and neither is ours. The proximal end is read from
+#: the imported ``domain_map`` (it moved from human 1935 to 2083 when the census
+#: corrected its anchor in b8a738d); this value is only the fallback for a
+#: resource without that row.
 CENSUS_CUT_MOUSE = 1300
 CENSUS_CUT_HUMAN_FALLBACK = 1305
-CENSUS_PROXIMAL_END = 1935
+CENSUS_PROXIMAL_END = 2083
 
 #: The census's own ordering of its domains, pore-ward. Carried so the
 #: replication on our boundaries can be reported *against* an expectation
@@ -168,7 +172,7 @@ def blade_gradient(track: ConstraintTrack | None = None,
                    annotations: Annotations | None = None) -> dict:
     """Is the *distal* blade more constrained than the proximal one?
 
-    The census says yes in all three paralogues, and reports it as the opposite
+    The census says yes in PIEZO1 and piezo3 (PIEZO2 level), and reports it as the opposite
     of what "peripheral means dispensable" predicts. **It does not survive being
     asked of the blade units**, and the reason is composition rather than
     biology.
@@ -179,11 +183,11 @@ def blade_gradient(track: ConstraintTrack | None = None,
     between transmembrane units as well as the units themselves — and they
     contain very different *amounts* of it. Measured here on human PIEZO1:
 
-    * the census bands reproduce (0.649 and 0.558 against their 0.656 and
-      0.558), so the import and the numbering join are sound;
-    * inter-unit linker scores the same in both bands (0.517 and 0.515), so the
+    * the census bands reproduce (0.648 and 0.597 against their 0.656 and
+      0.606), so the import and the numbering join are sound;
+    * inter-unit linker scores the same in both bands (0.517 and 0.525), so the
       linker is not more conserved at one end than the other;
-    * the proximal band is 77% linker and the distal band 29%;
+    * the proximal band is 66% linker and the distal band 30%;
     * restricted to the THU units themselves the ordering **reverses** —
       THU1–6 at 0.698 against THU7–9 at 0.737.
 
@@ -216,7 +220,7 @@ def blade_gradient(track: ConstraintTrack | None = None,
     resi = np.arange(1, track.length + 1)
     cut = _census_cut(track)
     band_distal = resi <= cut
-    band_proximal = (resi > cut) & (resi <= CENSUS_PROXIMAL_END)
+    band_proximal = (resi > cut) & (resi <= _census_proximal_end(track))
 
     def summarise(mask):
         finite = _finite(track.values[mask])
@@ -251,11 +255,27 @@ def blade_gradient(track: ConstraintTrack | None = None,
         "linker_fraction_proximal": n_lp / n_bp if n_bp else None,
         "holds_on_census_bands": holds_on_bands,
         "holds_on_thu_units": holds_on_units,
-        "census_distal": 0.6561,
-        "census_proximal": 0.5583,
+        "census_distal": _census_band_mean(track.gene, "distal_blades"),
+        "census_proximal": _census_band_mean(track.gene, "proximal_blades"),
         "verdict": _blade_verdict(holds_on_bands, holds_on_units,
                                   link_d, link_p),
     }
+
+
+def _census_proximal_end(track: ConstraintTrack) -> int:
+    """Where the census's proximal band ends, in the track's own numbering (its imported domain_map)."""
+    for row in load_family_findings().table("domain_map"):
+        if row["paralog"] == track.gene and row["domain"] == "proximal_blades":
+            return int(row["ref_end"])
+    return CENSUS_PROXIMAL_END
+
+
+def _census_band_mean(gene: str, domain: str) -> float | None:
+    """The census's own mean constraint for one band, from the imported constraint_by_domain."""
+    for row in load_family_findings().table("constraint_by_domain"):
+        if row["paralog"] == gene and row["domain"] == domain:
+            return float(row["mean_jsd"])
+    return None
 
 
 def _census_cut(track: ConstraintTrack) -> int:

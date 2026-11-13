@@ -7,6 +7,14 @@ disagreements are about *their* data — so they are exported here as tables
 rather than left in this project's prose, where the people who could adjudicate
 them would never see the numbers.
 
+**Historical since census b8a738d.** The census acted on the first table: it
+moved its anchor and outer helix to where the three-fold axis puts them (its
+S25). The census-side constants below (``BANDS[*_census]`` and the quoted
+census values in the summary table) are those of census bb3943c, the version
+this check was written against; they are kept so the export still says what was
+disputed, and are not the census's current numbers (see
+``piezo1/resources/family_findings.json``).
+
 Every table is regenerated from the committed structures and resources; nothing
 is copied out of a document. Run::
 

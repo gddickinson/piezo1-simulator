@@ -43,8 +43,9 @@ census's — Jensen-Shannon divergence over 174 genome-backed PIEZO1 orthologues
 and the partition is ours. On our own domain boundaries the conserved core is
 still the pore machinery: anchor 0.83, CTD 0.81, inner helix 0.79, against
 THU1's 0.63. The two projects' partitions put the anchor <b>141 residues
-apart</b>, so that agreement is a property of the protein rather than of a
-boundary choice.</p>
+apart</b> until the census corrected its anchor (census b8a738d; they now agree
+to within a dozen), so that agreement was a property of the protein rather than
+of a boundary choice.</p>
 
 <p>Two things about the colouring. The scale is <b>fixed</b> at 0&ndash;1, so
 the same protein is not repainted depending on how much blade the entry
@@ -57,24 +58,29 @@ than coloured by whatever sits at those residue numbers in PIEZO1.</p>
 <p>One census finding does <b>not</b> survive here, and the window says so. Its
 result that the distal blade is more conserved than the proximal one holds on
 its own chain-cut bands and <b>reverses</b> on the transmembrane units: the
-bands are 29% and 77% inter-unit linker respectively, and linker scores the same
-either side (0.517 against 0.515). What is left after the composition is removed
+bands are 30% and 66% inter-unit linker respectively, and linker scores the same
+either side (0.517 against 0.525). What is left after the composition is removed
 is the opposite gradient.</p>
 
 <h3>Where human disease sits</h3>
 
 <p><b>Analysis &rarr; Where disease sits</b>. The census found pathogenic
-missense concentrating in the pore module (odds ratio 3.9, P = 0.0014). This
+missense leaning into the pore module: odds ratio 3.9, P = 0.0014 as first
+imported, and 2.3, P = 0.061 for the pore module alone since it corrected its
+anchor boundary (census b8a738d). This
 re-tests it on PIEZO1 alone against <b>gnomAD population missense</b> rather
 than ClinVar benign labels — variation that exists in people rather than
 variation somebody classified as harmless, which is a better control for the
 ascertainment problem the census names in its own caveat.</p>
 
 <p>The result is reported under <b>both</b> domain partitions because the answer
-follows: odds ratio 3.63 (P = 0.0033) on the census's boundaries and 1.60
-(P = 0.25) on ours. The two disagree about <b>120 residues, 2057&ndash;2176</b>,
-and those 120 carry six pathogenic positions including E2117 and T2127. Reading
-one row and not the other would be reporting a boundary choice as a finding.</p>
+can follow them. Before the census's correction it did: odds ratio 3.63
+(P = 0.0033) on the census's boundaries and 1.60 (P = 0.25) on ours, with the
+<b>120 residues, 2057&ndash;2176</b>, in dispute carrying six pathogenic
+positions including E2117 and T2127. On the corrected census boundaries the
+disputed band is three residues with no pathogenic position, and both rows read
+1.60 (P = 0.25): in PIEZO1 alone, against population variation, the enrichment
+does not reach significance on either partition.</p>
 
 <h3>Core and periphery</h3>
 
@@ -108,8 +114,9 @@ distinguishes a correspondence from an error one residue along.</p>
 <p><b>Analysis &rarr; piezo3</b>. Human piezo3 has been the pseudogene
 <code>PIEZO1P2</code> since before the primate radiation, so the only
 coordinates the paralogue has anywhere are one AlphaFold model of the zebrafish
-protein. It carries the identical human residue at all <b>fourteen</b>
-pathogenic pore-module positions, checked here against a different UniProt
+protein. It carries the identical human residue at all <b>nine</b>
+pathogenic pore-module positions (fourteen before the census corrected its
+anchor boundary), checked here against a different UniProt
 record of the same gene from the one the census scored.</p>
 
 <p>Run through the pipeline it gives a dome radius of 10.8&nbsp;nm against

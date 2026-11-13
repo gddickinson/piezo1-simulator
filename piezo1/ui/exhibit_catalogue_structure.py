@@ -249,8 +249,9 @@ STRUCTURAL: tuple[Exhibit, ...] = (
        "Show the most constrained domain",
        "The anchor, which comes out top of this project's own partition at "
        "0.83 against a whole-protein 0.65.", "curated",
-       "The ordering is the result; the boundary is ours and sits up to 141 "
-       "residues from the census's own."),
+       "The ordering is the result; the boundary is ours. It sat 141 residues "
+       "from the census's own until the census corrected its anchor, and is "
+       "now within a dozen."),
     _e("constraint", "component_blade",
        "Show the least constrained part",
        "THU1-THU9, the blades, where the census measures constraint lowest.",
@@ -264,12 +265,12 @@ STRUCTURAL: tuple[Exhibit, ...] = (
        "Show the region the enrichment is about",
        "The pore module on this project's boundaries — the region pathogenic "
        "missense is tested against.", "curated",
-       "On the census's boundaries the same region is 120 residues larger, "
-       "and those residues carry six pathogenic positions. Which boundary is "
-       "drawn decides the answer."),
+       "The census's boundaries now differ from these by three residues at "
+       "the outer-helix end. Before its anchor correction they were 120 "
+       "residues larger, with six pathogenic positions, and decided the answer."),
     _e("disease", "highlight_pathogenic",
        "Mark the pathogenic pore positions",
-       "The nine PIEZO1 positions of the census's fourteen — the other five "
+       "The five PIEZO1 positions of the census's nine — the other four "
        "are PIEZO2's and have no place on this structure — converted into "
        "this entry's numbering.", "imported",
        "Variants are found where people look. This is a map of reported "
@@ -450,9 +451,10 @@ STRUCTURAL: tuple[Exhibit, ...] = (
        "Colour by the partition itself",
        "This project's domain boundaries on the structure — the partition the "
        "enrichment is computed under.", "curated",
-       "The census's boundaries are not these. Where they disagree is 120 "
-       "residues carrying six pathogenic positions, which is what moves the "
-       "odds ratio."),
+       "The census's boundaries are not quite these: they differ by a few "
+       "residues per element. Before the census corrected its anchor they "
+       "differed by 120 residues carrying six pathogenic positions, which "
+       "moved the odds ratio."),
     _e("coreperiphery", "overlay_flat",
        "Superpose the same pair on everything shared",
        "7WLU fitted on all shared C-alphas rather than on the pore module — "

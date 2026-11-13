@@ -627,7 +627,9 @@ the scientific record.
 boundaries.** The census and this project partition PIEZO1 differently — the two
 put the anchor **141 residues apart** and the outer helix 120, while agreeing on
 the cap to within four, which is the signature of two ranges taken from
-different papers rather than of a numbering error. Measured on `domains.json`:
+different papers rather than of a numbering error. (The census corrected both
+at commit b8a738d, measured on the three-fold axis; the partitions now agree to
+within a dozen residues everywhere.) Measured on `domains.json`:
 
 | domain | mean constraint | vs whole protein |
 |---|---|---|
@@ -643,7 +645,7 @@ The same asymmetry appears in the pairwise identities between paralogues,
 recomputed here from this project's own global alignment: whole protein 0.495
 between PIEZO1 and PIEZO2, inner helix 0.905, CTD 0.899, anchor 0.870 — and the
 extracellular cap at **0.404**, the one part of the pore machinery *below* the
-whole-protein figure. The census reports 0.402 for the same quantity from
+whole-protein figure. The census reports 0.396 for the same quantity from
 entirely different machinery. The three paralogues share a pore and differ in
 its lid, which is where a functional difference between them is most likely to
 live.

@@ -97,9 +97,11 @@ HAZARDS: tuple = (
                  "constraint number, on one set of domain boundaries.",
         wrong="A boundary choice reported as a finding. This project and the "
               "census put the anchor 141 residues apart and the outer helix "
-              "120; the enrichment reaches odds ratio 3.63 at P = 0.0033 on "
-              "their boundaries and 1.60 at P = 0.25 on ours, and the 120 "
-              "residues in dispute carry six pathogenic positions themselves.",
+              "120 until census b8a738d; the enrichment then reached odds "
+              "ratio 3.63 at P = 0.0033 on their boundaries and 1.60 at "
+              "P = 0.25 on ours, and the 120 residues in dispute carried six "
+              "pathogenic positions. On the corrected census boundaries both "
+              "partitions give 1.60 at P = 0.25.",
         guard="disease_geography reports the test under BOTH partitions with "
               "the disagreement element by element and the disputed band's "
               "own pathogenic residues named, and its verdict says outright "

@@ -1,10 +1,11 @@
 """Where human disease sits on the channel, tested against this project's own data.
 
-The census's sharpest clinical result is that pathogenic missense variation
-piles into the pore module — 17–18% of the protein holding 33% of the pathogenic
-positions and 11% of the benign ones, odds ratio 3.9, one-sided Fisher
-P = 0.0014 — and that this is the same region half a billion years of evolution
-refused to change.
+The census's clinical result is that pathogenic missense variation leans into
+the pore module. As first imported (census bb3943c) it read 33% of pathogenic
+positions against 11% of benign, odds ratio 3.9, one-sided Fisher P = 0.0014;
+after the census corrected its anchor and outer-helix boundaries (b8a738d, the
+disagreement this module measured) the pore module alone holds 9 of 43
+pathogenic against 15 of 146 benign, odds ratio 2.3, P = 0.061.
 
 **This module re-runs it here, and the re-run is not a formality.** Three things
 differ, and each is a way the original could have been an artefact of its own
@@ -13,7 +14,8 @@ inputs:
 1. **The boundaries are ours.** The pore module is defined from ``domains.json``
    — outer helix, cap, inner helix, CTD — which is built from UniProt topology
    and Guo & MacKinnon's named elements, not from the census's mouse-literature
-   bands. The two disagree about where the anchor ends.
+   bands. They disagreed about where the anchor ends by 141 residues until the
+   census moved its anchor (b8a738d); they now agree to within a dozen.
 2. **The pathogenic set is ours.** 68 hand-curated variants plus 232 ClinVar
    pathogenic/likely-pathogenic entries, each already gated against Q92508.
 3. **The benign comparator is different in kind.** The census used ClinVar's
@@ -50,10 +52,11 @@ __all__ = ["Enrichment", "ClassifierResult", "PORE_MODULE_DOMAINS",
            "constraint_classifier", "census_comparison"]
 
 #: The two answers to "which residues are the pore module", and the reason both
-#: are offered. Measured on human PIEZO1, the two projects' boundaries agree to
+#: are offered. Measured on human PIEZO1, the two projects' boundaries agreed to
 #: within four residues on the cap and within twelve on the inner helix and CTD
-#: — and place the **anchor 141 residues apart and the outer helix 120 apart**.
-#: A test whose answer depends on that choice has to be run both ways, the way
+#: — and placed the **anchor 141 residues apart and the outer helix 120 apart**,
+#: until census b8a738d moved both; every element now agrees to within twelve.
+#: A test whose answer could depend on that choice is still run both ways, the way
 #: :mod:`piezo1.analysis.paralogue` reports its dome comparison naively and
 #: coverage-matched: the gap between the two answers is the result.
 PARTITIONS = ("ours", "census")
@@ -162,8 +165,9 @@ def pore_module_residues(annotations: Annotations | None = None,
 
     ``ours`` is ``domains.json`` — outer helix, cap, inner helix, CTD.
     ``census`` is the imported ``domain_map`` row the census computed its own
-    numbers on, which additionally sweeps in the 117 residues it calls
-    ``pore_linker`` and starts the module 120 residues earlier.
+    numbers on. Before census b8a738d it swept in 117 residues it called
+    ``pore_linker`` and started the module 120 residues earlier; it now starts
+    three residues earlier than ours.
     """
     if partition not in PARTITIONS:
         raise ValueError(f"partition must be one of {PARTITIONS}, not {partition!r}")
@@ -339,10 +343,11 @@ def both_partitions(offline: bool = True) -> dict:
         verdict = (f"the enrichment reaches significance only on the "
                    f"{', '.join(held)} boundaries, so what is being measured "
                    f"here is partly the boundary choice")
-    # Where the two partitions differ, and what is in the gap. The disputed
-    # band is not empty of disease — it is the reason the two answers differ —
-    # so naming its pathogenic residues turns "boundary-dependent" from an
-    # excuse into something a reader can check on the structure.
+    # Where the two partitions differ, and what is in the gap. Until census
+    # b8a738d the band was 120 residues holding six pathogenic positions and was
+    # the reason the two answers differed; after the census corrected its anchor
+    # it is three residues with none. Naming its pathogenic residues either way
+    # turns "boundary-dependent" from an excuse into something checkable.
     ours_set = pore_module_residues(partition="ours")
     census_set = pore_module_residues(partition="census")
     disputed = census_set - ours_set
@@ -354,8 +359,8 @@ def both_partitions(offline: bool = True) -> dict:
                 "span": (min(disputed), max(disputed)) if disputed else None,
                 "pathogenic": sorted(pathogenic & disputed),
                 "note": ("residues the census counts as pore module and this "
-                         "project does not; on our boundaries they are the "
-                         "anchor and the THU9 end of the blade"),
+                         "project does not; on our boundaries they fall "
+                         "outside the pore module (the anchor end)"),
             },
             "census": census_comparison()}
 

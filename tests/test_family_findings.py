@@ -145,32 +145,67 @@ def test_the_build_refuses_a_source_it_cannot_verify_against(tmp_path):
     assert (RESOURCE_DIR / "family_findings.json").read_bytes() == before
 
 
-def test_the_build_verifies_against_the_census_when_it_is_present():
-    """The positive half. Skips when the census project is not on disk."""
-    source = ROOT.parent / "piezo_genes"
-    if not (source / "results").is_dir():
-        pytest.skip("the piezo_genes census is not beside this project")
+def test_the_build_verifies_against_its_committed_snapshot():
+    """The positive half, offline: every checked number against the census cells snapshotted in this repo.
+
+    tests/fixtures/census_snapshot.json is written by the build from the census commit the resources were
+    imported from, so this cannot break when the sibling project moves; the check below says when it has.
+    """
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "build_family_findings.py"),
-         "--check", "--source", str(source)],
-        capture_output=True, text=True, timeout=600)
+         "--snapshot", str(ROOT / "tests" / "fixtures" / "census_snapshot.json")],
+        capture_output=True, text=True, timeout=300)
     assert result.returncode == 0, result.stderr
     assert "OK" in result.stdout
 
 
+def test_the_snapshot_can_fail(tmp_path):
+    """Calibration: a snapshot holding a moved number is refused."""
+    snap = json.loads((ROOT / "tests" / "fixtures" / "census_snapshot.json").read_text())
+    rows = snap["tables"]["alignments/structure_stats.tsv"]
+    next(r for r in rows if r["quantity"] == "pore_module_odds_ratio")["value"] = "3.922"
+    bad = tmp_path / "snapshot.json"
+    bad.write_text(json.dumps(snap))
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_family_findings.py"), "--snapshot", str(bad)],
+        capture_output=True, text=True, timeout=300)
+    assert result.returncode != 0 and "pore_module_odds_ratio" in result.stderr
+
+
+def test_warn_when_the_snapshot_is_behind_the_census():
+    """Optional: with the census beside this project, *warn* (never fail) if its committed main has moved
+    on from the snapshot and no longer verifies. Re-import with scripts/build_family_findings.py."""
+    source = ROOT.parent / "piezo_genes"
+    if not (source / ".git").exists():
+        pytest.skip("the piezo_genes census is not beside this project")
+    snap = json.loads((ROOT / "tests" / "fixtures" / "census_snapshot.json").read_text())
+    head = subprocess.run(["git", "-C", str(source), "rev-parse", "--short", "main"],
+                          capture_output=True, text=True, timeout=30).stdout.strip()
+    if not head or head == snap["source_commit"]:
+        return
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_family_findings.py"),
+         "--check", "--source", str(source), "--ref", head],
+        capture_output=True, text=True, timeout=600)
+    if result.returncode != 0:
+        import warnings
+        warnings.warn(f"census snapshot {snap['source_commit']} is behind piezo_genes main {head}, which no "
+                      f"longer verifies:\n{result.stderr}", UserWarning, stacklevel=1)
+
+
 # --------------------------------------------------------- the claimed content
 
-def test_the_fourteen_pathogenic_pore_positions_are_all_kept_by_piezo3(findings):
+def test_the_nine_pathogenic_pore_positions_are_all_kept_by_piezo3(findings):
     positions = findings.pathogenic_pore
-    assert len(positions) == 14
+    assert len(positions) == 9
     assert all(p.kept_by_piezo3 for p in positions)
     assert {p.gene for p in positions} == {"PIEZO1", "PIEZO2"}
 
 
 def test_exactly_two_alignment_columns_carry_both_disease_genes(findings):
-    """The census's twelve-columns-for-fourteen-positions result, as data."""
+    """Nine pore-module positions in seven columns: two columns carry both genes (as data)."""
     columns = {p.msa_col for p in findings.pathogenic_pore}
-    assert len(columns) == 12
+    assert len(columns) == 7
     shared = [c for c in columns
               if len({p.gene for p in findings.pathogenic_pore
                       if p.msa_col == c}) == 2]

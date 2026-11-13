@@ -2,10 +2,10 @@
  "provenance": {
   "source_project": "piezo_genes",
   "source_title": "PIEZO family gene census",
-  "source_commit": "bb3943c",
+  "source_commit": "b8a738d",
   "source_note": "A 194-genome, eukaryote-wide census of the PIEZO family: what the family's true range is, that vertebrates have a third paralogue (piezo3) the databases largely missed, and which parts of the protein half a billion years of evolution has refused to change.",
   "built_by": "scripts/build_family_findings.py",
-  "verified": "13 findings, 32 numbers re-read from the source on this build"
+  "verified": "13 findings, 34 numbers re-read from the source on this build"
  },
  "findings": [
   {
@@ -13,12 +13,12 @@
    "session": "S17",
    "kind": "sequence",
    "title": "The conserved core is the pore, in every paralogue independently",
-   "statement": "Compared against 121-192 orthologues of itself, each of the three vertebrate PIEZO genes is least constrained across the blades and most constrained across the pore machinery - the anchor, the two pore helices and the C-terminal domain. The ordering is the same computed separately in PIEZO1, PIEZO2 and piezo3.",
+   "statement": "Compared against 121-192 orthologues of itself, each of the three vertebrate PIEZO genes is least constrained across the blades and most constrained across the pore machinery - the anchor, the two pore helices and the C-terminal domain, with the anchor highest of all. The ordering is the same computed separately in PIEZO1, PIEZO2 and piezo3.",
    "numbers": {
     "piezo1_distal_blade_mean_jsd": 0.6561,
-    "piezo1_pore_linker_mean_jsd": 0.8219,
+    "piezo1_anchor_mean_jsd": 0.8305,
     "piezo1_inner_helix_mean_jsd": 0.8074,
-    "piezo1_pore_module_p": 8.13e-25
+    "piezo1_pore_module_p": 8.06e-11
    },
    "source": "constraint/constraint_by_domain.tsv",
    "here": "analysis.family_constraint.domain_constraint",
@@ -30,19 +30,20 @@
    "session": "S17",
    "kind": "sequence",
    "title": "Half a billion years rewrote the blades and left the pore",
-   "statement": "PIEZO1, PIEZO2 and piezo3 now agree at 45-48% of positions overall, but at 73-91% across the anchor, the pore helices, the pore linker and the CTD, and *below* the whole-protein figure across both blade regions - in all three pairwise comparisons.",
+   "statement": "PIEZO1, PIEZO2 and piezo3 now agree at 45-48% of positions overall, but at 71-91% across the anchor, the pore helices and the CTD (the anchor 81-88% in all three pairs), and *below* the whole-protein figure across the distal blades in all three pairwise comparisons. The proximal blades sit at about the whole-protein figure (45-49%).",
    "numbers": {
     "piezo1_piezo2_whole": 0.4743,
     "piezo1_piezo2_inner_helix": 0.8519,
     "piezo1_piezo2_ctd": 0.9123,
+    "piezo1_piezo2_anchor": 0.8556,
     "piezo1_piezo3_whole": 0.4529,
-    "piezo1_piezo3_outer_helix": 0.8519,
+    "piezo1_piezo3_outer_helix": 0.75,
     "piezo1_piezo2_distal_blades": 0.441
    },
    "source": "constraint/paralog_identity_by_domain.tsv",
    "here": "analysis.family_constraint.paralogue_asymmetry",
    "caveat": "An identity is a statement about sequence. Whether the two channels agree in *space* over the same region is a separate question, answered here by analysis.core_periphery.",
-   "n_checks": 4
+   "n_checks": 5
   },
   {
    "key": "ced_is_the_exception",
@@ -51,10 +52,10 @@
    "title": "The lid is the one piece of the pore the paralogues did not keep",
    "statement": "The CED - the extracellular cap over the pore - is the only part of the pore machinery that is *less* alike between paralogues than the protein as a whole (35-40%), and inside PIEZO2 it is less constrained than even the blades. The three genes share a pore and differ in its lid.",
    "numbers": {
-    "piezo1_piezo2_ced_identity": 0.4017,
-    "piezo1_piezo3_ced_identity": 0.3777,
-    "piezo2_piezo3_ced_identity": 0.3534,
-    "piezo2_ced_mean_jsd": 0.5685,
+    "piezo1_piezo2_ced_identity": 0.3956,
+    "piezo1_piezo3_ced_identity": 0.3668,
+    "piezo2_piezo3_ced_identity": 0.3465,
+    "piezo2_ced_mean_jsd": 0.5646,
     "piezo2_distal_blade_mean_jsd": 0.6601
    },
    "source": "constraint/paralog_identity_by_domain.tsv",
@@ -67,33 +68,33 @@
    "session": "review 2026-08-19",
    "kind": "sequence",
    "title": "The distal blade is more conserved than the proximal blade",
-   "statement": "Within every paralogue the *distal* blade - the part furthest from the pore - carries higher constraint than the proximal blade. That is the opposite of what 'peripheral means dispensable' predicts, and it sits directly against the 2026 nematode structures reporting the pore-distal blade dispensable for mechanoactivation.",
+   "statement": "In PIEZO1 and piezo3 the *distal* blade - the part furthest from the pore - carries higher constraint than the proximal blade; in PIEZO2 the two are level (0.660 against 0.661). Since the census moved its anchor boundary the gap is smaller than first reported (PIEZO1 0.656 against 0.606), but it still runs the opposite way to what 'peripheral means dispensable' predicts, and against the 2026 nematode structures reporting the pore-distal blade dispensable for mechanoactivation.",
    "numbers": {
     "piezo1_distal": 0.6561,
-    "piezo1_proximal": 0.5583,
+    "piezo1_proximal": 0.6058,
     "piezo2_distal": 0.6601,
-    "piezo2_proximal": 0.633,
+    "piezo2_proximal": 0.6613,
     "piezo3_distal": 0.6082,
-    "piezo3_proximal": 0.5443
+    "piezo3_proximal": 0.5861
    },
    "source": "constraint/constraint_by_domain.tsv",
    "here": "analysis.family_constraint.blade_gradient",
    "caveat": "The census project's proximal_blades band includes the beam, and its distal band is much the larger of the two. The comparison is repeated here on this project's own THU boundaries.",
-   "n_checks": 2
+   "n_checks": 3
   },
   {
    "key": "disease_in_the_pore_module",
    "session": "S24",
    "kind": "clinical",
-   "title": "Human disease concentrates in the part of the family that never changed",
-   "statement": "Of all labelled human missense positions in PIEZO1 and PIEZO2, the pore module - 17-18% of the protein - holds 14 of 43 pathogenic positions (33%) and 16 of 146 benign ones (11%): odds ratio 3.9, one-sided Fisher P = 0.0014. Pathogenic variation piles into the region the family conserved for half a billion years; benign variation, if anything, avoids it.",
+   "title": "Human disease leans towards the pore module, short of significance on corrected boundaries",
+   "statement": "Of all labelled human missense positions in PIEZO1 and PIEZO2, the pore module (outer helix, CED, inner helix and CTD) holds 9 of 43 pathogenic positions (21%) and 15 of 146 benign ones (10%): odds ratio 2.3, one-sided Fisher P = 0.061. Pathogenic variation leans towards the pore module but, on the census's corrected boundaries, not significantly at 0.05. As first imported (census bb3943c, before the anchor boundary was corrected) the same test read 14 of 43 against 16 of 146, odds ratio 3.9, P = 0.0014.",
    "numbers": {
-    "n_pathogenic_in_module": 14,
+    "n_pathogenic_in_module": 9,
     "n_pathogenic": 43,
-    "n_benign_in_module": 16,
+    "n_benign_in_module": 15,
     "n_benign": 146,
-    "odds_ratio": 3.922,
-    "p_fisher": 0.00135
+    "odds_ratio": 2.312,
+    "p_fisher": 0.06116
    },
    "source": "alignments/structure_stats.tsv",
    "here": "analysis.disease_geography.pore_module_enrichment",
@@ -105,10 +106,10 @@
    "session": "S24",
    "kind": "clinical",
    "title": "Two disease genes mutate the same residue",
-   "statement": "The fourteen pathogenic pore-module positions occupy only twelve alignment columns. PIEZO1 R2456, behind a human red-cell disorder, and PIEZO2 R2686, behind Gordon syndrome, are the same residue of the same machine in two different genes - as are PIEZO1 R2488 and PIEZO2 R2718. The paralogues have been separate for half a billion years and disease still finds the same place in both.",
+   "statement": "The census's pore-variant alignment (now the anchor and the pore module together) holds twelve pathogenic positions in only ten alignment columns. PIEZO1 R2456, behind a human red-cell disorder, and PIEZO2 R2686, behind Gordon syndrome, are the same residue of the same machine in two different genes - as are PIEZO1 R2488 and PIEZO2 R2718. The paralogues have been separate for half a billion years and disease still finds the same place in both.",
    "numbers": {
-    "n_positions": 14,
-    "n_columns": 12,
+    "n_positions": 12,
+    "n_columns": 10,
     "n_shared": 2
    },
    "source": "alignments/alignment_stats.tsv",
@@ -121,14 +122,14 @@
    "session": "S17",
    "kind": "clinical",
    "title": "The residues that make people ill are the residues piezo3 kept",
-   "statement": "Carrying labelled human positions across to piezo3: at positions where a human mutation causes disease piezo3 has the same amino acid 75% of the time (PIEZO1) and 70% (PIEZO2); at benign positions 31% and 26%; across aligned columns as a whole 45%. Disease positions sit above background, benign ones below, and positions of unknown significance land exactly on it. Of the 14 pathogenic positions inside the pore module, piezo3 has the identical residue at all 14.",
+   "statement": "Carrying labelled human positions across to piezo3: at positions where a human mutation causes disease piezo3 has the same amino acid 75% of the time (PIEZO1) and 70% (PIEZO2); at benign positions 31% and 26%; across aligned columns as a whole 45%. Disease positions sit above background, benign ones below, and positions of unknown significance land exactly on it. Of the 9 pathogenic positions inside the pore module, piezo3 has the identical residue at all 9.",
    "numbers": {
     "piezo1_pathogenic_frac": 0.75,
     "piezo1_benign_frac": 0.3068,
     "piezo1_background_frac": 0.4529,
     "piezo1_odds_ratio": 3.624,
     "piezo1_p_fisher": 0.00612,
-    "pore_module_identical": 14
+    "pore_module_identical": 9
    },
    "source": "constraint/piezo3_audit_summary.tsv",
    "here": "analysis.piezo3.kept_positions",
@@ -220,10 +221,10 @@
    "session": "S17",
    "kind": "sequence",
    "title": "Counting codons rather than amino acids gives the same answer",
-   "statement": "Site-wise dN/dS (FEL) over the trimmed codon alignment puts the pore region as the most protected part of the gene and the pore-lining helix as the most protected element in it - the same ordering the amino-acid comparison gives, from a statistic that shares nothing with it. Across all three genes there is exactly one site anywhere with a hint of positive selection, against more than three thousand under purifying selection.",
+   "statement": "Site-wise dN/dS (FEL) over the trimmed codon alignment puts the pore machinery as the most protected part of the gene and the anchor as the most protected element in it (73% of PIEZO1 anchor sites under purifying selection, against 50% across the protein) - the same ordering the amino-acid comparison gives, from a statistic that shares nothing with it. Across all three genes there is exactly one site anywhere with a hint of positive selection, against more than three thousand under purifying selection.",
    "numbers": {
-    "piezo1_anchor_frac_purifying": 0.6306,
-    "piezo1_whole_frac_purifying": 0.4949
+    "piezo1_anchor_frac_purifying": 0.7333,
+    "piezo1_whole_frac_purifying": 0.4957
    },
    "source": "constraint/selection_by_domain.tsv",
    "here": "analysis.family_constraint.selection_track",
@@ -251,11 +252,11 @@
      "paralog": "PIEZO1",
      "domain": "proximal_blades",
      "mouse_start": "1301",
-     "mouse_end": "1951",
+     "mouse_end": "2099",
      "ref_start": "1306",
-     "ref_end": "1935",
-     "n_residues": "630",
-     "aligned_frac": "0.959",
+     "ref_end": "2083",
+     "n_residues": "778",
+     "aligned_frac": "0.966",
      "note": "THU7-9, includes the beam"
     },
     {
@@ -272,34 +273,34 @@
     {
      "paralog": "PIEZO1",
      "domain": "anchor",
-     "mouse_start": "1952",
-     "mouse_end": "2063",
-     "ref_start": "1936",
-     "ref_end": "2047",
-     "n_residues": "112",
+     "mouse_start": "2100",
+     "mouse_end": "2189",
+     "ref_start": "2084",
+     "ref_end": "2173",
+     "n_residues": "90",
      "aligned_frac": "1.0",
      "note": "anchor domain"
     },
     {
      "paralog": "PIEZO1",
      "domain": "outer_helix",
-     "mouse_start": "2073",
-     "mouse_end": "2099",
-     "ref_start": "2057",
-     "ref_end": "2083",
-     "n_residues": "27",
+     "mouse_start": "2190",
+     "mouse_end": "2213",
+     "ref_start": "2174",
+     "ref_end": "2197",
+     "n_residues": "24",
      "aligned_frac": "1.0",
      "note": "OH, pore module"
     },
     {
      "paralog": "PIEZO1",
      "domain": "CED",
-     "mouse_start": "2210",
+     "mouse_start": "2214",
      "mouse_end": "2456",
-     "ref_start": "2194",
+     "ref_start": "2198",
      "ref_end": "2430",
-     "n_residues": "237",
-     "aligned_frac": "0.96",
+     "n_residues": "233",
+     "aligned_frac": "0.959",
      "note": "C-terminal extracellular domain, caps the pore"
     },
     {
@@ -327,12 +328,12 @@
     {
      "paralog": "PIEZO1",
      "domain": "pore_module",
-     "mouse_start": "2073",
+     "mouse_start": "2190",
      "mouse_end": "2547",
-     "ref_start": "2057",
+     "ref_start": "2174",
      "ref_end": "2521",
-     "n_residues": "465",
-     "aligned_frac": "0.979",
+     "n_residues": "348",
+     "aligned_frac": "0.972",
      "note": "OH + CED + IH + CTD together"
     },
     {
@@ -350,11 +351,11 @@
      "paralog": "PIEZO2",
      "domain": "proximal_blades",
      "mouse_start": "1301",
-     "mouse_end": "1951",
+     "mouse_end": "2099",
      "ref_start": "1433",
-     "ref_end": "2164",
-     "n_residues": "732",
-     "aligned_frac": "0.939",
+     "ref_end": "2312",
+     "n_residues": "880",
+     "aligned_frac": "0.95",
      "note": "THU7-9, includes the beam"
     },
     {
@@ -371,34 +372,34 @@
     {
      "paralog": "PIEZO2",
      "domain": "anchor",
-     "mouse_start": "1952",
-     "mouse_end": "2063",
-     "ref_start": "2165",
-     "ref_end": "2276",
-     "n_residues": "112",
+     "mouse_start": "2100",
+     "mouse_end": "2189",
+     "ref_start": "2313",
+     "ref_end": "2402",
+     "n_residues": "90",
      "aligned_frac": "1.0",
      "note": "anchor domain"
     },
     {
      "paralog": "PIEZO2",
      "domain": "outer_helix",
-     "mouse_start": "2073",
-     "mouse_end": "2099",
-     "ref_start": "2286",
-     "ref_end": "2312",
-     "n_residues": "27",
+     "mouse_start": "2190",
+     "mouse_end": "2213",
+     "ref_start": "2403",
+     "ref_end": "2426",
+     "n_residues": "24",
      "aligned_frac": "1.0",
      "note": "OH, pore module"
     },
     {
      "paralog": "PIEZO2",
      "domain": "CED",
-     "mouse_start": "2210",
+     "mouse_start": "2214",
      "mouse_end": "2456",
-     "ref_start": "2423",
+     "ref_start": "2427",
      "ref_end": "2660",
-     "n_residues": "238",
-     "aligned_frac": "0.935",
+     "n_residues": "234",
+     "aligned_frac": "0.934",
      "note": "C-terminal extracellular domain, caps the pore"
     },
     {
@@ -426,12 +427,12 @@
     {
      "paralog": "PIEZO2",
      "domain": "pore_module",
-     "mouse_start": "2073",
+     "mouse_start": "2190",
      "mouse_end": "2547",
-     "ref_start": "2286",
+     "ref_start": "2403",
      "ref_end": "2752",
-     "n_residues": "467",
-     "aligned_frac": "0.966",
+     "n_residues": "350",
+     "aligned_frac": "0.955",
      "note": "OH + CED + IH + CTD together"
     },
     {
@@ -449,11 +450,11 @@
      "paralog": "piezo3",
      "domain": "proximal_blades",
      "mouse_start": "1301",
-     "mouse_end": "1951",
+     "mouse_end": "2099",
      "ref_start": "1393",
-     "ref_end": "2057",
-     "n_residues": "665",
-     "aligned_frac": "0.88",
+     "ref_end": "2205",
+     "n_residues": "813",
+     "aligned_frac": "0.902",
      "note": "THU7-9, includes the beam"
     },
     {
@@ -470,34 +471,34 @@
     {
      "paralog": "piezo3",
      "domain": "anchor",
-     "mouse_start": "1952",
-     "mouse_end": "2063",
-     "ref_start": "2058",
-     "ref_end": "2169",
-     "n_residues": "112",
+     "mouse_start": "2100",
+     "mouse_end": "2189",
+     "ref_start": "2206",
+     "ref_end": "2295",
+     "n_residues": "90",
      "aligned_frac": "1.0",
      "note": "anchor domain"
     },
     {
      "paralog": "piezo3",
      "domain": "outer_helix",
-     "mouse_start": "2073",
-     "mouse_end": "2099",
-     "ref_start": "2179",
-     "ref_end": "2205",
-     "n_residues": "27",
+     "mouse_start": "2190",
+     "mouse_end": "2213",
+     "ref_start": "2296",
+     "ref_end": "2319",
+     "n_residues": "24",
      "aligned_frac": "1.0",
      "note": "OH, pore module"
     },
     {
      "paralog": "piezo3",
      "domain": "CED",
-     "mouse_start": "2210",
+     "mouse_start": "2214",
      "mouse_end": "2456",
-     "ref_start": "2316",
+     "ref_start": "2320",
      "ref_end": "2560",
-     "n_residues": "245",
-     "aligned_frac": "0.968",
+     "n_residues": "241",
+     "aligned_frac": "0.967",
      "note": "C-terminal extracellular domain, caps the pore"
     },
     {
@@ -525,12 +526,12 @@
     {
      "paralog": "piezo3",
      "domain": "pore_module",
-     "mouse_start": "2073",
+     "mouse_start": "2190",
      "mouse_end": "2547",
-     "ref_start": "2179",
+     "ref_start": "2296",
      "ref_end": "2651",
-     "n_residues": "473",
-     "aligned_frac": "0.983",
+     "n_residues": "356",
+     "aligned_frac": "0.978",
      "note": "OH + CED + IH + CTD together"
     }
    ]
@@ -551,10 +552,10 @@
     {
      "paralog": "PIEZO1",
      "domain": "proximal_blades",
-     "n_sites": "488",
-     "mean_jsd": "0.5583",
-     "median_jsd": "0.552",
-     "vs_whole_protein": "-0.1011",
+     "n_sites": "636",
+     "mean_jsd": "0.6058",
+     "median_jsd": "0.6383",
+     "vs_whole_protein": "-0.0535",
      "p_greater_than_distal_blades": "1"
     },
     {
@@ -569,29 +570,29 @@
     {
      "paralog": "PIEZO1",
      "domain": "anchor",
-     "n_sites": "112",
-     "mean_jsd": "0.7499",
-     "median_jsd": "0.7628",
-     "vs_whole_protein": "0.0906",
-     "p_greater_than_distal_blades": "2.13e-08"
+     "n_sites": "90",
+     "mean_jsd": "0.8305",
+     "median_jsd": "0.8388",
+     "vs_whole_protein": "0.1711",
+     "p_greater_than_distal_blades": "6.96e-24"
     },
     {
      "paralog": "PIEZO1",
      "domain": "outer_helix",
-     "n_sites": "27",
-     "mean_jsd": "0.8047",
-     "median_jsd": "0.8378",
-     "vs_whole_protein": "0.1453",
-     "p_greater_than_distal_blades": "1.25e-06"
+     "n_sites": "24",
+     "mean_jsd": "0.7935",
+     "median_jsd": "0.7914",
+     "vs_whole_protein": "0.1342",
+     "p_greater_than_distal_blades": "4.01e-05"
     },
     {
      "paralog": "PIEZO1",
      "domain": "CED",
-     "n_sites": "235",
-     "mean_jsd": "0.6854",
-     "median_jsd": "0.7273",
-     "vs_whole_protein": "0.0261",
-     "p_greater_than_distal_blades": "0.0185"
+     "n_sites": "231",
+     "mean_jsd": "0.6836",
+     "median_jsd": "0.722",
+     "vs_whole_protein": "0.0243",
+     "p_greater_than_distal_blades": "0.0278"
     },
     {
      "paralog": "PIEZO1",
@@ -614,20 +615,20 @@
     {
      "paralog": "PIEZO1",
      "domain": "pore_linker",
-     "n_sites": "117",
-     "mean_jsd": "0.8219",
-     "median_jsd": "0.828",
-     "vs_whole_protein": "0.1626",
-     "p_greater_than_distal_blades": "9.83e-27"
+     "n_sites": "7",
+     "mean_jsd": "0.7912",
+     "median_jsd": "0.8057",
+     "vs_whole_protein": "0.1318",
+     "p_greater_than_distal_blades": "0.0158"
     },
     {
      "paralog": "PIEZO1",
      "domain": "pore_module",
-     "n_sites": "463",
-     "mean_jsd": "0.7488",
-     "median_jsd": "0.7958",
-     "vs_whole_protein": "0.0894",
-     "p_greater_than_distal_blades": "8.13e-25"
+     "n_sites": "346",
+     "mean_jsd": "0.7232",
+     "median_jsd": "0.76",
+     "vs_whole_protein": "0.0638",
+     "p_greater_than_distal_blades": "8.06e-11"
     },
     {
      "paralog": "PIEZO2",
@@ -641,11 +642,11 @@
     {
      "paralog": "PIEZO2",
      "domain": "proximal_blades",
-     "n_sites": "642",
-     "mean_jsd": "0.633",
-     "median_jsd": "0.6591",
-     "vs_whole_protein": "-0.0326",
-     "p_greater_than_distal_blades": "1"
+     "n_sites": "790",
+     "mean_jsd": "0.6613",
+     "median_jsd": "0.6965",
+     "vs_whole_protein": "-0.0043",
+     "p_greater_than_distal_blades": "0.337"
     },
     {
      "paralog": "PIEZO2",
@@ -659,28 +660,28 @@
     {
      "paralog": "PIEZO2",
      "domain": "anchor",
-     "n_sites": "112",
-     "mean_jsd": "0.7841",
-     "median_jsd": "0.7984",
-     "vs_whole_protein": "0.1185",
-     "p_greater_than_distal_blades": "1.29e-17"
+     "n_sites": "90",
+     "mean_jsd": "0.8173",
+     "median_jsd": "0.8378",
+     "vs_whole_protein": "0.1517",
+     "p_greater_than_distal_blades": "4.74e-23"
     },
     {
      "paralog": "PIEZO2",
      "domain": "outer_helix",
-     "n_sites": "27",
-     "mean_jsd": "0.7979",
-     "median_jsd": "0.8232",
-     "vs_whole_protein": "0.1323",
-     "p_greater_than_distal_blades": "1.37e-06"
+     "n_sites": "24",
+     "mean_jsd": "0.7902",
+     "median_jsd": "0.8039",
+     "vs_whole_protein": "0.1246",
+     "p_greater_than_distal_blades": "1.41e-05"
     },
     {
      "paralog": "PIEZO2",
      "domain": "CED",
-     "n_sites": "233",
-     "mean_jsd": "0.5685",
-     "median_jsd": "0.596",
-     "vs_whole_protein": "-0.0972",
+     "n_sites": "229",
+     "mean_jsd": "0.5646",
+     "median_jsd": "0.5892",
+     "vs_whole_protein": "-0.1011",
      "p_greater_than_distal_blades": "1"
     },
     {
@@ -704,20 +705,20 @@
     {
      "paralog": "PIEZO2",
      "domain": "pore_linker",
-     "n_sites": "117",
-     "mean_jsd": "0.8115",
-     "median_jsd": "0.8175",
-     "vs_whole_protein": "0.1459",
-     "p_greater_than_distal_blades": "6.69e-27"
+     "n_sites": "7",
+     "mean_jsd": "0.7988",
+     "median_jsd": "0.8057",
+     "vs_whole_protein": "0.1332",
+     "p_greater_than_distal_blades": "0.00523"
     },
     {
      "paralog": "PIEZO2",
      "domain": "pore_module",
-     "n_sites": "462",
-     "mean_jsd": "0.6875",
-     "median_jsd": "0.76",
-     "vs_whole_protein": "0.0219",
-     "p_greater_than_distal_blades": "1.37e-07"
+     "n_sites": "345",
+     "mean_jsd": "0.645",
+     "median_jsd": "0.7026",
+     "vs_whole_protein": "-0.0206",
+     "p_greater_than_distal_blades": "0.37"
     },
     {
      "paralog": "piezo3",
@@ -731,11 +732,11 @@
     {
      "paralog": "piezo3",
      "domain": "proximal_blades",
-     "n_sites": "574",
-     "mean_jsd": "0.5443",
-     "median_jsd": "0.5383",
-     "vs_whole_protein": "-0.0709",
-     "p_greater_than_distal_blades": "1"
+     "n_sites": "722",
+     "mean_jsd": "0.5861",
+     "median_jsd": "0.5852",
+     "vs_whole_protein": "-0.0291",
+     "p_greater_than_distal_blades": "0.991"
     },
     {
      "paralog": "piezo3",
@@ -749,29 +750,29 @@
     {
      "paralog": "piezo3",
      "domain": "anchor",
-     "n_sites": "112",
-     "mean_jsd": "0.7388",
-     "median_jsd": "0.7529",
-     "vs_whole_protein": "0.1236",
-     "p_greater_than_distal_blades": "4.83e-15"
+     "n_sites": "90",
+     "mean_jsd": "0.7677",
+     "median_jsd": "0.7843",
+     "vs_whole_protein": "0.1525",
+     "p_greater_than_distal_blades": "1.12e-17"
     },
     {
      "paralog": "piezo3",
      "domain": "outer_helix",
-     "n_sites": "27",
-     "mean_jsd": "0.7817",
-     "median_jsd": "0.8175",
-     "vs_whole_protein": "0.1665",
-     "p_greater_than_distal_blades": "2.15e-07"
+     "n_sites": "24",
+     "mean_jsd": "0.702",
+     "median_jsd": "0.7185",
+     "vs_whole_protein": "0.0868",
+     "p_greater_than_distal_blades": "0.00465"
     },
     {
      "paralog": "piezo3",
      "domain": "CED",
-     "n_sites": "245",
-     "mean_jsd": "0.6157",
-     "median_jsd": "0.6334",
-     "vs_whole_protein": "0.0005",
-     "p_greater_than_distal_blades": "0.279"
+     "n_sites": "241",
+     "mean_jsd": "0.6133",
+     "median_jsd": "0.6326",
+     "vs_whole_protein": "-0.0019",
+     "p_greater_than_distal_blades": "0.353"
     },
     {
      "paralog": "piezo3",
@@ -794,20 +795,20 @@
     {
      "paralog": "piezo3",
      "domain": "pore_linker",
-     "n_sites": "117",
-     "mean_jsd": "0.7531",
-     "median_jsd": "0.7609",
-     "vs_whole_protein": "0.1379",
-     "p_greater_than_distal_blades": "1.74e-18"
+     "n_sites": "7",
+     "mean_jsd": "0.7453",
+     "median_jsd": "0.7266",
+     "vs_whole_protein": "0.1302",
+     "p_greater_than_distal_blades": "0.0152"
     },
     {
      "paralog": "piezo3",
      "domain": "pore_module",
-     "n_sites": "473",
-     "mean_jsd": "0.6849",
-     "median_jsd": "0.7097",
-     "vs_whole_protein": "0.0697",
-     "p_greater_than_distal_blades": "8.12e-17"
+     "n_sites": "356",
+     "mean_jsd": "0.6566",
+     "median_jsd": "0.6816",
+     "vs_whole_protein": "0.0414",
+     "p_greater_than_distal_blades": "1.43e-06"
     }
    ]
   },
@@ -819,10 +820,10 @@
      "pair": "PIEZO1_vs_PIEZO2",
      "frame": "PIEZO1",
      "domain": "CED",
-     "n_columns": "229",
-     "identity": "0.4017",
+     "n_columns": "225",
+     "identity": "0.3956",
      "whole_protein_identity": "0.4743",
-     "delta_vs_whole": "-0.0725"
+     "delta_vs_whole": "-0.0787"
     },
     {
      "pair": "PIEZO1_vs_PIEZO2",
@@ -837,10 +838,10 @@
      "pair": "PIEZO1_vs_PIEZO2",
      "frame": "PIEZO1",
      "domain": "anchor",
-     "n_columns": "112",
-     "identity": "0.7321",
+     "n_columns": "90",
+     "identity": "0.8556",
      "whole_protein_identity": "0.4743",
-     "delta_vs_whole": "0.2579"
+     "delta_vs_whole": "0.3813"
     },
     {
      "pair": "PIEZO1_vs_PIEZO2",
@@ -873,46 +874,37 @@
      "pair": "PIEZO1_vs_PIEZO2",
      "frame": "PIEZO1",
      "domain": "outer_helix",
-     "n_columns": "27",
-     "identity": "0.8519",
+     "n_columns": "24",
+     "identity": "0.75",
      "whole_protein_identity": "0.4743",
-     "delta_vs_whole": "0.3776"
-    },
-    {
-     "pair": "PIEZO1_vs_PIEZO2",
-     "frame": "PIEZO1",
-     "domain": "pore_linker",
-     "n_columns": "117",
-     "identity": "0.8462",
-     "whole_protein_identity": "0.4743",
-     "delta_vs_whole": "0.3719"
+     "delta_vs_whole": "0.2757"
     },
     {
      "pair": "PIEZO1_vs_PIEZO2",
      "frame": "PIEZO1",
      "domain": "pore_module",
-     "n_columns": "457",
-     "identity": "0.6324",
+     "n_columns": "340",
+     "identity": "0.5559",
      "whole_protein_identity": "0.4743",
-     "delta_vs_whole": "0.1581"
+     "delta_vs_whole": "0.0816"
     },
     {
      "pair": "PIEZO1_vs_PIEZO2",
      "frame": "PIEZO1",
      "domain": "proximal_blades",
-     "n_columns": "522",
-     "identity": "0.3582",
+     "n_columns": "670",
+     "identity": "0.4463",
      "whole_protein_identity": "0.4743",
-     "delta_vs_whole": "-0.116"
+     "delta_vs_whole": "-0.028"
     },
     {
      "pair": "PIEZO1_vs_piezo3",
      "frame": "PIEZO1",
      "domain": "CED",
-     "n_columns": "233",
-     "identity": "0.3777",
+     "n_columns": "229",
+     "identity": "0.3668",
      "whole_protein_identity": "0.4529",
-     "delta_vs_whole": "-0.0752"
+     "delta_vs_whole": "-0.0861"
     },
     {
      "pair": "PIEZO1_vs_piezo3",
@@ -927,10 +919,10 @@
      "pair": "PIEZO1_vs_piezo3",
      "frame": "PIEZO1",
      "domain": "anchor",
-     "n_columns": "112",
-     "identity": "0.75",
+     "n_columns": "90",
+     "identity": "0.8111",
      "whole_protein_identity": "0.4529",
-     "delta_vs_whole": "0.2971"
+     "delta_vs_whole": "0.3582"
     },
     {
      "pair": "PIEZO1_vs_piezo3",
@@ -963,46 +955,37 @@
      "pair": "PIEZO1_vs_piezo3",
      "frame": "PIEZO1",
      "domain": "outer_helix",
-     "n_columns": "27",
-     "identity": "0.8519",
+     "n_columns": "24",
+     "identity": "0.75",
      "whole_protein_identity": "0.4529",
-     "delta_vs_whole": "0.3989"
-    },
-    {
-     "pair": "PIEZO1_vs_piezo3",
-     "frame": "PIEZO1",
-     "domain": "pore_linker",
-     "n_columns": "117",
-     "identity": "0.7949",
-     "whole_protein_identity": "0.4529",
-     "delta_vs_whole": "0.3419"
+     "delta_vs_whole": "0.2971"
     },
     {
      "pair": "PIEZO1_vs_piezo3",
      "frame": "PIEZO1",
      "domain": "pore_module",
-     "n_columns": "461",
-     "identity": "0.5748",
+     "n_columns": "344",
+     "identity": "0.4913",
      "whole_protein_identity": "0.4529",
-     "delta_vs_whole": "0.1219"
+     "delta_vs_whole": "0.0384"
     },
     {
      "pair": "PIEZO1_vs_piezo3",
      "frame": "PIEZO1",
      "domain": "proximal_blades",
-     "n_columns": "465",
-     "identity": "0.3484",
+     "n_columns": "613",
+     "identity": "0.4502",
      "whole_protein_identity": "0.4529",
-     "delta_vs_whole": "-0.1045"
+     "delta_vs_whole": "-0.0027"
     },
     {
      "pair": "PIEZO2_vs_piezo3",
      "frame": "PIEZO2",
      "domain": "CED",
-     "n_columns": "232",
-     "identity": "0.3534",
+     "n_columns": "228",
+     "identity": "0.3465",
      "whole_protein_identity": "0.4767",
-     "delta_vs_whole": "-0.1233"
+     "delta_vs_whole": "-0.1302"
     },
     {
      "pair": "PIEZO2_vs_piezo3",
@@ -1017,10 +1000,10 @@
      "pair": "PIEZO2_vs_piezo3",
      "frame": "PIEZO2",
      "domain": "anchor",
-     "n_columns": "112",
-     "identity": "0.7946",
+     "n_columns": "90",
+     "identity": "0.8778",
      "whole_protein_identity": "0.4767",
-     "delta_vs_whole": "0.3179"
+     "delta_vs_whole": "0.401"
     },
     {
      "pair": "PIEZO2_vs_piezo3",
@@ -1053,37 +1036,28 @@
      "pair": "PIEZO2_vs_piezo3",
      "frame": "PIEZO2",
      "domain": "outer_helix",
-     "n_columns": "27",
-     "identity": "0.8148",
+     "n_columns": "24",
+     "identity": "0.7917",
      "whole_protein_identity": "0.4767",
-     "delta_vs_whole": "0.3381"
-    },
-    {
-     "pair": "PIEZO2_vs_piezo3",
-     "frame": "PIEZO2",
-     "domain": "pore_linker",
-     "n_columns": "117",
-     "identity": "0.8632",
-     "whole_protein_identity": "0.4767",
-     "delta_vs_whole": "0.3865"
+     "delta_vs_whole": "0.3149"
     },
     {
      "pair": "PIEZO2_vs_piezo3",
      "frame": "PIEZO2",
      "domain": "pore_module",
-     "n_columns": "461",
-     "identity": "0.5835",
+     "n_columns": "344",
+     "identity": "0.4884",
      "whole_protein_identity": "0.4767",
-     "delta_vs_whole": "0.1068"
+     "delta_vs_whole": "0.0116"
     },
     {
      "pair": "PIEZO2_vs_piezo3",
      "frame": "PIEZO2",
      "domain": "proximal_blades",
-     "n_columns": "503",
-     "identity": "0.3956",
+     "n_columns": "651",
+     "identity": "0.4885",
      "whole_protein_identity": "0.4767",
-     "delta_vs_whole": "-0.0811"
+     "delta_vs_whole": "0.0117"
     }
    ]
   },
@@ -1334,10 +1308,10 @@
     {
      "paralog": "PIEZO1",
      "domain": "CED",
-     "n_sites": "178",
-     "median_beta": "0.0466",
-     "mean_beta": "0.1264",
-     "frac_purifying_q05": "0.5281",
+     "n_sites": "174",
+     "median_beta": "0.0467",
+     "mean_beta": "0.1286",
+     "frac_purifying_q05": "0.5345",
      "median_omega_usable": "0.0218"
     },
     {
@@ -1352,19 +1326,19 @@
     {
      "paralog": "PIEZO1",
      "domain": "WHOLE_PROTEIN",
-     "n_sites": "1865",
-     "median_beta": "0.0531",
-     "mean_beta": "0.2957",
-     "frac_purifying_q05": "0.4949",
-     "median_omega_usable": "0.0489"
+     "n_sites": "1874",
+     "median_beta": "0.0527",
+     "mean_beta": "0.2943",
+     "frac_purifying_q05": "0.4957",
+     "median_omega_usable": "0.0484"
     },
     {
      "paralog": "PIEZO1",
      "domain": "anchor",
-     "n_sites": "111",
+     "n_sites": "90",
      "median_beta": "0.0",
-     "mean_beta": "0.0771",
-     "frac_purifying_q05": "0.6306",
+     "mean_beta": "0.0062",
+     "frac_purifying_q05": "0.7333",
      "median_omega_usable": "0.0"
     },
     {
@@ -1397,47 +1371,47 @@
     {
      "paralog": "PIEZO1",
      "domain": "outer_helix",
-     "n_sites": "27",
+     "n_sites": "24",
      "median_beta": "0.0",
-     "mean_beta": "0.0326",
-     "frac_purifying_q05": "0.6296",
+     "mean_beta": "0.036",
+     "frac_purifying_q05": "0.4583",
      "median_omega_usable": "0.0"
     },
     {
      "paralog": "PIEZO1",
      "domain": "pore_linker",
-     "n_sites": "117",
+     "n_sites": "7",
      "median_beta": "0.0",
-     "mean_beta": "0.0117",
-     "frac_purifying_q05": "0.6923",
+     "mean_beta": "0.0092",
+     "frac_purifying_q05": "0.7143",
      "median_omega_usable": "0.0"
     },
     {
      "paralog": "PIEZO1",
      "domain": "pore_module",
-     "n_sites": "405",
+     "n_sites": "288",
      "median_beta": "0.0",
-     "mean_beta": "0.0656",
-     "frac_purifying_q05": "0.5852",
-     "median_omega_usable": "0.0"
+     "mean_beta": "0.0872",
+     "frac_purifying_q05": "0.5347",
+     "median_omega_usable": "0.0001"
     },
     {
      "paralog": "PIEZO1",
      "domain": "proximal_blades",
-     "n_sites": "319",
-     "median_beta": "0.1346",
-     "mean_beta": "1.1108",
-     "frac_purifying_q05": "0.3699",
-     "median_omega_usable": "0.1321"
+     "n_sites": "466",
+     "median_beta": "0.0634",
+     "mean_beta": "0.781",
+     "frac_purifying_q05": "0.4528",
+     "median_omega_usable": "0.07"
     },
     {
      "paralog": "PIEZO2",
      "domain": "CED",
-     "n_sites": "180",
-     "median_beta": "0.1065",
-     "mean_beta": "0.2813",
-     "frac_purifying_q05": "0.5222",
-     "median_omega_usable": "0.0886"
+     "n_sites": "176",
+     "median_beta": "0.1075",
+     "mean_beta": "0.2865",
+     "frac_purifying_q05": "0.5284",
+     "median_omega_usable": "0.0885"
     },
     {
      "paralog": "PIEZO2",
@@ -1451,19 +1425,19 @@
     {
      "paralog": "PIEZO2",
      "domain": "WHOLE_PROTEIN",
-     "n_sites": "1933",
+     "n_sites": "1942",
      "median_beta": "0.0",
-     "mean_beta": "0.1013",
+     "mean_beta": "0.101",
      "frac_purifying_q05": "0.6658",
      "median_omega_usable": "0.0005"
     },
     {
      "paralog": "PIEZO2",
      "domain": "anchor",
-     "n_sites": "111",
+     "n_sites": "90",
      "median_beta": "0.0",
-     "mean_beta": "0.029",
-     "frac_purifying_q05": "0.8198",
+     "mean_beta": "0.0146",
+     "frac_purifying_q05": "0.7889",
      "median_omega_usable": "0.0"
     },
     {
@@ -1496,47 +1470,47 @@
     {
      "paralog": "PIEZO2",
      "domain": "outer_helix",
-     "n_sites": "27",
+     "n_sites": "24",
      "median_beta": "0.0",
-     "mean_beta": "0.0273",
-     "frac_purifying_q05": "0.7407",
+     "mean_beta": "0.0252",
+     "frac_purifying_q05": "0.625",
      "median_omega_usable": "0.0"
     },
     {
      "paralog": "PIEZO2",
      "domain": "pore_linker",
-     "n_sites": "117",
+     "n_sites": "7",
      "median_beta": "0.0",
-     "mean_beta": "0.0146",
-     "frac_purifying_q05": "0.7863",
+     "mean_beta": "0.0",
+     "frac_purifying_q05": "1.0",
      "median_omega_usable": "0.0"
     },
     {
      "paralog": "PIEZO2",
      "domain": "pore_module",
-     "n_sites": "407",
+     "n_sites": "290",
      "median_beta": "0.0",
-     "mean_beta": "0.132",
-     "frac_purifying_q05": "0.6732",
-     "median_omega_usable": "0.0"
+     "mean_beta": "0.1782",
+     "frac_purifying_q05": "0.631",
+     "median_omega_usable": "0.0001"
     },
     {
      "paralog": "PIEZO2",
      "domain": "proximal_blades",
-     "n_sites": "350",
-     "median_beta": "0.0001",
-     "mean_beta": "0.0886",
-     "frac_purifying_q05": "0.6886",
-     "median_omega_usable": "0.019"
+     "n_sites": "497",
+     "median_beta": "0.0",
+     "mean_beta": "0.0711",
+     "frac_purifying_q05": "0.7203",
+     "median_omega_usable": "0.0"
     },
     {
      "paralog": "piezo3",
      "domain": "CED",
-     "n_sites": "187",
-     "median_beta": "0.1854",
-     "mean_beta": "0.2247",
-     "frac_purifying_q05": "0.5829",
-     "median_omega_usable": "0.1921"
+     "n_sites": "183",
+     "median_beta": "0.187",
+     "mean_beta": "0.226",
+     "frac_purifying_q05": "0.5792",
+     "median_omega_usable": "0.1931"
     },
     {
      "paralog": "piezo3",
@@ -1550,20 +1524,20 @@
     {
      "paralog": "piezo3",
      "domain": "WHOLE_PROTEIN",
-     "n_sites": "1907",
-     "median_beta": "0.1844",
-     "mean_beta": "0.244",
-     "frac_purifying_q05": "0.5732",
-     "median_omega_usable": "0.1745"
+     "n_sites": "1916",
+     "median_beta": "0.1841",
+     "mean_beta": "0.2435",
+     "frac_purifying_q05": "0.5752",
+     "median_omega_usable": "0.1736"
     },
     {
      "paralog": "piezo3",
      "domain": "anchor",
-     "n_sites": "111",
-     "median_beta": "0.169",
-     "mean_beta": "0.1945",
-     "frac_purifying_q05": "0.6577",
-     "median_omega_usable": "0.1315"
+     "n_sites": "90",
+     "median_beta": "0.1069",
+     "mean_beta": "0.1459",
+     "frac_purifying_q05": "0.6444",
+     "median_omega_usable": "0.1093"
     },
     {
      "paralog": "piezo3",
@@ -1595,79 +1569,43 @@
     {
      "paralog": "piezo3",
      "domain": "outer_helix",
-     "n_sites": "27",
-     "median_beta": "0.0887",
-     "mean_beta": "0.1297",
-     "frac_purifying_q05": "0.5926",
-     "median_omega_usable": "0.0952"
+     "n_sites": "24",
+     "median_beta": "0.1595",
+     "mean_beta": "0.1765",
+     "frac_purifying_q05": "0.6667",
+     "median_omega_usable": "0.1797"
     },
     {
      "paralog": "piezo3",
      "domain": "pore_linker",
-     "n_sites": "117",
-     "median_beta": "0.1169",
-     "mean_beta": "0.1497",
-     "frac_purifying_q05": "0.6496",
-     "median_omega_usable": "0.1154"
+     "n_sites": "7",
+     "median_beta": "0.1427",
+     "mean_beta": "0.1164",
+     "frac_purifying_q05": "0.7143",
+     "median_omega_usable": "0.0752"
     },
     {
      "paralog": "piezo3",
      "domain": "pore_module",
-     "n_sites": "414",
-     "median_beta": "0.141",
-     "mean_beta": "0.1763",
-     "frac_purifying_q05": "0.6208",
-     "median_omega_usable": "0.1283"
+     "n_sites": "297",
+     "median_beta": "0.1541",
+     "mean_beta": "0.1898",
+     "frac_purifying_q05": "0.6162",
+     "median_omega_usable": "0.138"
     },
     {
      "paralog": "piezo3",
      "domain": "proximal_blades",
-     "n_sites": "352",
-     "median_beta": "0.2656",
-     "mean_beta": "0.3335",
-     "frac_purifying_q05": "0.4915",
-     "median_omega_usable": "0.2221"
+     "n_sites": "499",
+     "median_beta": "0.2185",
+     "mean_beta": "0.2879",
+     "frac_purifying_q05": "0.5431",
+     "median_omega_usable": "0.1877"
     }
    ]
   }
  },
  "pore_module_pathogenic": [
-  {
-   "gene": "PIEZO1",
-   "resi": 2070,
-   "aa": "K",
-   "element": "outer_helix",
-   "msa_col": 8802,
-   "piezo3_resi": 2192,
-   "piezo3_aa": "K"
-  },
-  {
-   "gene": "PIEZO1",
-   "resi": 2088,
-   "aa": "R",
-   "element": "pore_linker",
-   "msa_col": 8827,
-   "piezo3_resi": 2210,
-   "piezo3_aa": "R"
-  },
-  {
-   "gene": "PIEZO1",
-   "resi": 2117,
-   "aa": "E",
-   "element": "pore_linker",
-   "msa_col": 8881,
-   "piezo3_resi": 2239,
-   "piezo3_aa": "E"
-  },
-  {
-   "gene": "PIEZO1",
-   "resi": 2127,
-   "aa": "T",
-   "element": "pore_linker",
-   "msa_col": 8891,
-   "piezo3_resi": 2249,
-   "piezo3_aa": "T"
-  },
   {
    "gene": "PIEZO1",
    "resi": 2225,
@@ -1715,18 +1653,9 @@
   },
   {
    "gene": "PIEZO2",
-   "resi": 2295,
-   "aa": "W",
-   "element": "outer_helix",
-   "msa_col": 8798,
-   "piezo3_resi": 2188,
-   "piezo3_aa": "W"
-  },
-  {
-   "gene": "PIEZO2",
    "resi": 2406,
    "aa": "G",
-   "element": "pore_linker",
+   "element": "outer_helix",
    "msa_col": 9122,
    "piezo3_resi": 2299,
    "piezo3_aa": "G"

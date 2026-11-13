@@ -160,21 +160,22 @@ SEQUENCE_FINDINGS = (
             "Compared against 121-192 orthologues of itself, each of the three "
             "vertebrate PIEZO genes is least constrained across the blades and "
             "most constrained across the pore machinery - the anchor, the two "
-            "pore helices and the C-terminal domain. The ordering is the same "
-            "computed separately in PIEZO1, PIEZO2 and piezo3."
+            "pore helices and the C-terminal domain, with the anchor highest of "
+            "all. The ordering is the same computed separately in PIEZO1, "
+            "PIEZO2 and piezo3."
         ),
         "numbers": {
             "piezo1_distal_blade_mean_jsd": 0.6561,
-            "piezo1_pore_linker_mean_jsd": 0.8219,
+            "piezo1_anchor_mean_jsd": 0.8305,
             "piezo1_inner_helix_mean_jsd": 0.8074,
-            "piezo1_pore_module_p": 8.13e-25,
+            "piezo1_pore_module_p": 8.06e-11,
         },
         "source": "constraint/constraint_by_domain.tsv",
         "check": [
             ("table", _row(paralog="PIEZO1", domain="distal_blades"),
              "mean_jsd", 0.6561),
-            ("table", _row(paralog="PIEZO1", domain="pore_linker"),
-             "mean_jsd", 0.8219),
+            ("table", _row(paralog="PIEZO1", domain="anchor"),
+             "mean_jsd", 0.8305),
             ("table", _row(paralog="PIEZO1", domain="inner_helix"),
              "mean_jsd", 0.8074),
         ],
@@ -193,16 +194,19 @@ SEQUENCE_FINDINGS = (
         "title": "Half a billion years rewrote the blades and left the pore",
         "statement": (
             "PIEZO1, PIEZO2 and piezo3 now agree at 45-48% of positions overall, "
-            "but at 73-91% across the anchor, the pore helices, the pore linker "
-            "and the CTD, and *below* the whole-protein figure across both blade "
-            "regions - in all three pairwise comparisons."
+            "but at 71-91% across the anchor, the pore helices and the CTD "
+            "(the anchor 81-88% in all three pairs), and *below* the "
+            "whole-protein figure across the distal blades in all three "
+            "pairwise comparisons. The proximal blades sit at about the "
+            "whole-protein figure (45-49%)."
         ),
         "numbers": {
             "piezo1_piezo2_whole": 0.4743,
             "piezo1_piezo2_inner_helix": 0.8519,
             "piezo1_piezo2_ctd": 0.9123,
+            "piezo1_piezo2_anchor": 0.8556,
             "piezo1_piezo3_whole": 0.4529,
-            "piezo1_piezo3_outer_helix": 0.8519,
+            "piezo1_piezo3_outer_helix": 0.75,
             "piezo1_piezo2_distal_blades": 0.4410,
         },
         "source": "constraint/paralog_identity_by_domain.tsv",
@@ -212,7 +216,9 @@ SEQUENCE_FINDINGS = (
             ("table", _row(pair="PIEZO1_vs_PIEZO2", domain="CTD"),
              "identity", 0.9123),
             ("table", _row(pair="PIEZO1_vs_piezo3", domain="outer_helix"),
-             "identity", 0.8519),
+             "identity", 0.75),
+            ("table", _row(pair="PIEZO1_vs_PIEZO2", domain="anchor"),
+             "identity", 0.8556),
             ("table", _row(pair="PIEZO1_vs_PIEZO2", domain="distal_blades"),
              "identity", 0.4410),
         ],
@@ -236,18 +242,18 @@ SEQUENCE_FINDINGS = (
             "differ in its lid."
         ),
         "numbers": {
-            "piezo1_piezo2_ced_identity": 0.4017,
-            "piezo1_piezo3_ced_identity": 0.3777,
-            "piezo2_piezo3_ced_identity": 0.3534,
-            "piezo2_ced_mean_jsd": 0.5685,
+            "piezo1_piezo2_ced_identity": 0.3956,
+            "piezo1_piezo3_ced_identity": 0.3668,
+            "piezo2_piezo3_ced_identity": 0.3465,
+            "piezo2_ced_mean_jsd": 0.5646,
             "piezo2_distal_blade_mean_jsd": 0.6601,
         },
         "source": "constraint/paralog_identity_by_domain.tsv",
         "check": [
             ("table", _row(pair="PIEZO1_vs_PIEZO2", domain="CED"),
-             "identity", 0.4017),
+             "identity", 0.3956),
             ("table", _row(pair="PIEZO2_vs_piezo3", domain="CED"),
-             "identity", 0.3534),
+             "identity", 0.3465),
         ],
         "here": "analysis.family_constraint.paralogue_asymmetry",
         "caveat": (
@@ -263,26 +269,31 @@ SEQUENCE_FINDINGS = (
         "kind": "sequence",
         "title": "The distal blade is more conserved than the proximal blade",
         "statement": (
-            "Within every paralogue the *distal* blade - the part furthest from "
-            "the pore - carries higher constraint than the proximal blade. That "
-            "is the opposite of what 'peripheral means dispensable' predicts, "
-            "and it sits directly against the 2026 nematode structures reporting "
-            "the pore-distal blade dispensable for mechanoactivation."
+            "In PIEZO1 and piezo3 the *distal* blade - the part furthest from "
+            "the pore - carries higher constraint than the proximal blade; in "
+            "PIEZO2 the two are level (0.660 against 0.661). Since the census "
+            "moved its anchor boundary the gap is smaller than first reported "
+            "(PIEZO1 0.656 against 0.606), but it still runs the opposite way "
+            "to what 'peripheral means dispensable' predicts, and against the "
+            "2026 nematode structures reporting the pore-distal blade "
+            "dispensable for mechanoactivation."
         ),
         "numbers": {
             "piezo1_distal": 0.6561,
-            "piezo1_proximal": 0.5583,
+            "piezo1_proximal": 0.6058,
             "piezo2_distal": 0.6601,
-            "piezo2_proximal": 0.6330,
+            "piezo2_proximal": 0.6613,
             "piezo3_distal": 0.6082,
-            "piezo3_proximal": 0.5443,
+            "piezo3_proximal": 0.5861,
         },
         "source": "constraint/constraint_by_domain.tsv",
         "check": [
             ("table", _row(paralog="PIEZO1", domain="proximal_blades"),
-             "mean_jsd", 0.5583),
+             "mean_jsd", 0.6058),
             ("table", _row(paralog="piezo3", domain="proximal_blades"),
-             "mean_jsd", 0.5443),
+             "mean_jsd", 0.5861),
+            ("table", _row(paralog="PIEZO2", domain="proximal_blades"),
+             "mean_jsd", 0.6613),
         ],
         "here": "analysis.family_constraint.blade_gradient",
         "caveat": (

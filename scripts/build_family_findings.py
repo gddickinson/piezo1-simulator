@@ -26,8 +26,10 @@ number in the table declares how to re-read it, and the build:
 3. refuses to write at all if the source project is not on disk — a rebuild
    with no source would otherwise re-stamp the existing resource with a fresh
    date and no verification behind it;
-4. records the source project's git commit in both resources, so a reader can
-   tell which version of the census this is a copy of;
+4. reads **committed files only**: when the source is a git checkout, the
+   files are taken from ``--ref`` (default ``main``) with ``git archive``, never
+   from its working tree, and that commit is recorded in both resources so a
+   reader can tell which version of the census this is a copy of;
 5. checks the per-residue tracks against the sequence this project already
    holds — every residue's amino acid must match ``uniprot_human.json``, or the
    track is in a numbering we do not think it is in.
@@ -37,10 +39,19 @@ in three numbering systems and this project works in two others. A track joined
 by residue number to the wrong sequence would produce a per-residue colouring
 that looks entirely plausible and is off by an indel.
 
+Every successful build also writes ``tests/fixtures/census_snapshot.json``:
+only the cells and phrases the checks read (all of them numbers this project
+already quotes), with the source commit. ``--snapshot`` verifies the table
+against that file instead of the census, which is what the test suite does, so
+it cannot break when the sibling project moves; ``tests/test_family_findings.py``
+separately *warns* when the snapshot is behind the census's committed main.
+
 Usage::
 
-    python scripts/build_family_findings.py
-    python scripts/build_family_findings.py --check          # verify, write nothing
+    python scripts/build_family_findings.py                   # from ../piezo_genes @ main
+    python scripts/build_family_findings.py --ref b8a738d     # a given commit
+    python scripts/build_family_findings.py --check           # verify, write nothing
+    python scripts/build_family_findings.py --check --snapshot tests/fixtures/census_snapshot.json
     python scripts/build_family_findings.py --source ../piezo_genes
 """
 
@@ -48,9 +59,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -96,10 +110,16 @@ def _match(rows: list[dict], selector: dict) -> dict | None:
     return None
 
 
-def verify(results: Path, document: str) -> list[str]:
-    """Re-read every declared number. Returns a list of failures, empty if none."""
+SNAPSHOT = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "census_snapshot.json"
+
+
+def verify(results: Path | None, document: str, tables: dict | None = None) -> list[str]:
+    """Re-read every declared number. Returns a list of failures, empty if none.
+
+    ``tables`` (source path -> rows) replaces reading ``results`` — the snapshot route.
+    """
     failures: list[str] = []
-    cache: dict[str, list[dict]] = {}
+    cache: dict[str, list[dict]] = dict(tables or {})
     for finding in FINDINGS:
         key = finding["key"]
         for check in finding["check"]:
@@ -111,11 +131,13 @@ def verify(results: Path, document: str) -> list[str]:
                 continue
             _, selector, column, expected = check
             src = finding["source"]
-            path = results / src
-            if not path.exists():
-                failures.append(f"{key}: source {src} missing")
-                continue
-            rows = cache.setdefault(src, read_tsv(path))
+            if src not in cache:
+                path = results / src if results is not None else None
+                if path is None or not path.exists():
+                    failures.append(f"{key}: source {src} missing")
+                    continue
+                cache[src] = read_tsv(path)
+            rows = cache[src]
             row = _match(rows, selector)
             if row is None:
                 failures.append(f"{key}: no row in {src} matching {selector}")
@@ -132,13 +154,53 @@ def verify(results: Path, document: str) -> list[str]:
     return failures
 
 
-def _source_commit(source: Path) -> str:
-    try:
-        out = subprocess.run(["git", "-C", str(source), "rev-parse", "--short", "HEAD"],
-                             capture_output=True, text=True, timeout=15)
-        return out.stdout.strip() or "unknown"
-    except Exception:
-        return "unknown"
+def _is_git(source: Path) -> bool:
+    return (source / ".git").exists()
+
+
+def _resolve(source: Path, ref: str) -> str:
+    out = subprocess.run(["git", "-C", str(source), "rev-parse", "--short", f"{ref}^{{commit}}"],
+                         capture_output=True, text=True, timeout=15)
+    if out.returncode != 0:
+        raise SystemExit(f"REFUSED: {ref!r} is not a commit of {source}: {out.stderr.strip()}")
+    return out.stdout.strip()
+
+
+def committed_tree(source: Path, ref: str, dest: Path) -> str:
+    """Extract ``results/`` and ``FINDINGS.md`` as committed at ``ref`` (never the working tree)."""
+    commit = _resolve(source, ref)
+    data = subprocess.run(["git", "-C", str(source), "archive", "--format=tar", commit,
+                           SOURCE_PROJECT["results_subdir"], "FINDINGS.md"],
+                          capture_output=True, timeout=300, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+        tar.extractall(dest, filter="data")
+    return commit
+
+
+def snapshot(results: Path, document: str, commit: str) -> dict:
+    """Only the cells and phrases ``verify`` reads, so the test suite can re-verify offline."""
+    tables: dict[str, list[dict]] = {}
+    phrases: list[str] = []
+    for finding in FINDINGS:
+        for check in finding["check"]:
+            if check[0] == "document":
+                if check[1] in document:
+                    phrases.append(check[1])
+                continue
+            _, selector, column, _expected = check
+            row = _match(read_tsv(results / finding["source"]), selector) or {}
+            kept = tables.setdefault(finding["source"], [])
+            cell = {**selector, column: row.get(column)}
+            match = next((r for r in kept if all(r.get(k) == v for k, v in selector.items())), None)
+            if match is None:
+                kept.append(cell)
+            else:
+                match.update(cell)
+    return {"source_project": SOURCE_PROJECT["name"], "source_commit": commit,
+            "about": ("The census cells and FINDINGS.md phrases scripts/build_family_findings.py "
+                      "checks, copied at the source commit; all are numbers this project already "
+                      "quotes. Written by the build; read by tests/test_family_findings.py."),
+            "tables": tables, "document_phrases": sorted(set(phrases))}
 
 
 def _human_sequence() -> str:
@@ -214,12 +276,37 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", default=None,
                         help="path to the piezo_genes project")
+    parser.add_argument("--ref", default="main",
+                        help="commit of the census to read (committed files only; default main)")
     parser.add_argument("--check", action="store_true",
                         help="verify against the source and write nothing")
+    parser.add_argument("--snapshot", default=None,
+                        help="verify against a committed snapshot instead of the census (implies --check)")
     args = parser.parse_args()
+
+    if args.snapshot:
+        snap = json.loads(Path(args.snapshot).read_text())
+        failures = verify(None, "\n".join(snap["document_phrases"]), snap["tables"])
+        recorded = json.loads((RESOURCE_DIR / "family_findings.json").read_text())["provenance"]
+        if recorded["source_commit"] != snap["source_commit"]:
+            failures.append(f"family_findings.json is from {recorded['source_commit']}, "
+                            f"the snapshot from {snap['source_commit']}")
+        if failures:
+            print("REFUSED — the import does not verify against its snapshot:", file=sys.stderr)
+            for f in failures:
+                print(f"  - {f}", file=sys.stderr)
+            return 1
+        print(f"OK — {len(FINDINGS)} findings verify against the snapshot of "
+              f"{snap['source_commit']}; nothing written.")
+        return 0
 
     default = Path(__file__).resolve().parent.parent / SOURCE_PROJECT["default_path"]
     source = (Path(args.source).expanduser() if args.source else default).resolve()
+    origin, commit = source, "unknown (not a git checkout)"
+    if _is_git(source):
+        tmp = tempfile.TemporaryDirectory()
+        commit = committed_tree(source, args.ref, Path(tmp.name))
+        source = Path(tmp.name)
     results = source / SOURCE_PROJECT["results_subdir"]
 
     if not results.is_dir():
@@ -243,7 +330,6 @@ def main() -> int:
             print(f"  - {f}", file=sys.stderr)
         return 1
 
-    commit = _source_commit(source)
     provenance = {
         "source_project": SOURCE_PROJECT["name"],
         "source_title": SOURCE_PROJECT["title"],
@@ -277,7 +363,7 @@ def main() -> int:
                       "genes": constraint["genes"]}
 
     if args.check:
-        print(f"OK — {len(FINDINGS)} findings verify against {source} "
+        print(f"OK — {len(FINDINGS)} findings verify against {origin} "
               f"({commit}); nothing written.")
         return 0
 
@@ -285,9 +371,10 @@ def main() -> int:
         json.dumps(findings_doc, indent=1) + "\n")
     (RESOURCE_DIR / "family_constraint.json").write_text(
         json.dumps(constraint_doc) + "\n")
+    SNAPSHOT.write_text(json.dumps(snapshot(results, document, commit), indent=1) + "\n")
     print(f"wrote family_findings.json ({len(FINDINGS)} findings, "
           f"{len(tables)} tables) and family_constraint.json "
-          f"({len(constraint['genes'])} genes) from {source} ({commit})")
+          f"({len(constraint['genes'])} genes) from {origin} ({commit})")
     return 0
 
 

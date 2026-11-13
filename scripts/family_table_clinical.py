@@ -19,28 +19,31 @@ def _row(**kw) -> dict:
     return kw
 
 
-#: The fourteen pathogenic positions inside the pore module, in the numbering of
+#: The nine pathogenic positions inside the pore module, in the numbering of
 #: the gene each belongs to, with the zebrafish piezo3 residue aligned to each.
 #: Every one is identical in piezo3 — which is the finding, and also the reason
 #: the list is carried rather than a count: a count cannot be drawn on a
 #: structure, and these can.
+#:
+#: Fourteen until census commit b8a738d. Its S25 correction moved the anchor to
+#: human PIEZO1 2084-2173 and the outer helix to 2174-2197 (domain_map.tsv), so
+#: PIEZO1 K2070 and PIEZO2 W2295 now sit in the proximal blades and PIEZO1
+#: R2088, E2117 and T2127 in the anchor; none of the five is in the pore module.
+#: The nine are exactly the census's P/LP rows with in_pore_module = True in
+#: constraint/variants.tsv at that commit. Each element label is the census's
+#: current one (G2406 is now outer helix, not linker).
 #:
 #: ``msa_col`` is the column of the census project's 117-sequence family
 #: alignment. Two columns carry a position from *both* disease genes; those are
 #: the equivalent pairs below.
 PORE_MODULE_PATHOGENIC = (
     # gene,    resi, aa, element,      msa_col, piezo3_resi, piezo3_aa
-    ("PIEZO1", 2070, "K", "outer_helix", 8802, 2192, "K"),
-    ("PIEZO1", 2088, "R", "pore_linker", 8827, 2210, "R"),
-    ("PIEZO1", 2117, "E", "pore_linker", 8881, 2239, "E"),
-    ("PIEZO1", 2127, "T", "pore_linker", 8891, 2249, "T"),
     ("PIEZO1", 2225, "M", "CED", 9214, 2347, "M"),
     ("PIEZO1", 2430, "P", "CED", 9808, 2560, "P"),
     ("PIEZO1", 2456, "R", "inner_helix", 9902, 2586, "R"),
     ("PIEZO1", 2488, "R", "CTD", 9935, 2618, "R"),
     ("PIEZO1", 2496, "E", "CTD", 10001, 2626, "E"),
-    ("PIEZO2", 2295, "W", "outer_helix", 8798, 2188, "W"),
-    ("PIEZO2", 2406, "G", "pore_linker", 9122, 2299, "G"),
+    ("PIEZO2", 2406, "G", "outer_helix", 9122, 2299, "G"),
     ("PIEZO2", 2686, "R", "inner_helix", 9902, 2586, "R"),
     ("PIEZO2", 2718, "R", "CTD", 9935, 2618, "R"),
     ("PIEZO2", 2739, "S", "CTD", 10063, 2639, "S"),
@@ -105,26 +108,28 @@ CLINICAL_FINDINGS = (
         "key": "disease_in_the_pore_module",
         "session": "S24",
         "kind": "clinical",
-        "title": "Human disease concentrates in the part of the family that never changed",
+        "title": "Human disease leans towards the pore module, short of significance on corrected boundaries",
         "statement": (
             "Of all labelled human missense positions in PIEZO1 and PIEZO2, the "
-            "pore module - 17-18% of the protein - holds 14 of 43 pathogenic "
-            "positions (33%) and 16 of 146 benign ones (11%): odds ratio 3.9, "
-            "one-sided Fisher P = 0.0014. Pathogenic variation piles into the "
-            "region the family conserved for half a billion years; benign "
-            "variation, if anything, avoids it."
+            "pore module (outer helix, CED, inner helix and CTD) holds 9 of 43 "
+            "pathogenic positions (21%) and 15 of 146 benign ones (10%): odds "
+            "ratio 2.3, one-sided Fisher P = 0.061. Pathogenic variation leans "
+            "towards the pore module but, on the census's corrected boundaries, "
+            "not significantly at 0.05. As first imported (census bb3943c, "
+            "before the anchor boundary was corrected) the same test read 14 "
+            "of 43 against 16 of 146, odds ratio 3.9, P = 0.0014."
         ),
         "numbers": {
-            "n_pathogenic_in_module": 14, "n_pathogenic": 43,
-            "n_benign_in_module": 16, "n_benign": 146,
-            "odds_ratio": 3.922, "p_fisher": 0.00135,
+            "n_pathogenic_in_module": 9, "n_pathogenic": 43,
+            "n_benign_in_module": 15, "n_benign": 146,
+            "odds_ratio": 2.312, "p_fisher": 0.06116,
         },
         "source": "alignments/structure_stats.tsv",
         "check": [
-            ("table", _row(quantity="pore_module_pathogenic"), "value", 14),
-            ("table", _row(quantity="pore_module_benign"), "value", 16),
-            ("table", _row(quantity="pore_module_odds_ratio"), "value", 3.922),
-            ("table", _row(quantity="pore_module_p_fisher"), "value", 0.00135),
+            ("table", _row(quantity="pore_module_pathogenic"), "value", 9),
+            ("table", _row(quantity="pore_module_benign"), "value", 15),
+            ("table", _row(quantity="pore_module_odds_ratio"), "value", 2.312),
+            ("table", _row(quantity="pore_module_p_fisher"), "value", 0.06116),
         ],
         "here": "analysis.disease_geography.pore_module_enrichment",
         "caveat": (
@@ -141,20 +146,21 @@ CLINICAL_FINDINGS = (
         "kind": "clinical",
         "title": "Two disease genes mutate the same residue",
         "statement": (
-            "The fourteen pathogenic pore-module positions occupy only twelve "
+            "The census's pore-variant alignment (now the anchor and the pore "
+            "module together) holds twelve pathogenic positions in only ten "
             "alignment columns. PIEZO1 R2456, behind a human red-cell disorder, "
             "and PIEZO2 R2686, behind Gordon syndrome, are the same residue of "
             "the same machine in two different genes - as are PIEZO1 R2488 and "
             "PIEZO2 R2718. The paralogues have been separate for half a billion "
             "years and disease still finds the same place in both."
         ),
-        "numbers": {"n_positions": 14, "n_columns": 12, "n_shared": 2},
+        "numbers": {"n_positions": 12, "n_columns": 10, "n_shared": 2},
         "source": "alignments/alignment_stats.tsv",
         "check": [
             ("table", _row(alignment="pore_variants", scope="pathogenic_positions"),
-             "n_sequences", 14),
+             "n_sequences", 12),
             ("table", _row(alignment="pore_variants", scope="pathogenic_positions"),
-             "n_columns", 12),
+             "n_columns", 10),
         ],
         "here": "analysis.equivalent_positions.locate",
         "caveat": (
@@ -175,14 +181,14 @@ CLINICAL_FINDINGS = (
             "acid 75% of the time (PIEZO1) and 70% (PIEZO2); at benign "
             "positions 31% and 26%; across aligned columns as a whole 45%. "
             "Disease positions sit above background, benign ones below, and "
-            "positions of unknown significance land exactly on it. Of the 14 "
+            "positions of unknown significance land exactly on it. Of the 9 "
             "pathogenic positions inside the pore module, piezo3 has the "
-            "identical residue at all 14."
+            "identical residue at all 9."
         ),
         "numbers": {
             "piezo1_pathogenic_frac": 0.75, "piezo1_benign_frac": 0.3068,
             "piezo1_background_frac": 0.4529, "piezo1_odds_ratio": 3.624,
-            "piezo1_p_fisher": 0.00612, "pore_module_identical": 14,
+            "piezo1_p_fisher": 0.00612, "pore_module_identical": 9,
         },
         "source": "constraint/piezo3_audit_summary.tsv",
         "check": [
@@ -334,21 +340,22 @@ CLINICAL_FINDINGS = (
         "title": "Counting codons rather than amino acids gives the same answer",
         "statement": (
             "Site-wise dN/dS (FEL) over the trimmed codon alignment puts the "
-            "pore region as the most protected part of the gene and the "
-            "pore-lining helix as the most protected element in it - the same "
-            "ordering the amino-acid comparison gives, from a statistic that "
-            "shares nothing with it. Across all three genes there is exactly "
+            "pore machinery as the most protected part of the gene and the "
+            "anchor as the most protected element in it (73% of PIEZO1 anchor "
+            "sites under purifying selection, against 50% across the protein) "
+            "- the same ordering the amino-acid comparison gives, from a "
+            "statistic that shares nothing with it. Across all three genes there is exactly "
             "one site anywhere with a hint of positive selection, against more "
             "than three thousand under purifying selection."
         ),
-        "numbers": {"piezo1_anchor_frac_purifying": 0.6306,
-                    "piezo1_whole_frac_purifying": 0.4949},
+        "numbers": {"piezo1_anchor_frac_purifying": 0.7333,
+                    "piezo1_whole_frac_purifying": 0.4957},
         "source": "constraint/selection_by_domain.tsv",
         "check": [
             ("table", _row(paralog="PIEZO1", domain="anchor"),
-             "frac_purifying_q05", 0.6306),
+             "frac_purifying_q05", 0.7333),
             ("table", _row(paralog="PIEZO1", domain="WHOLE_PROTEIN"),
-             "frac_purifying_q05", 0.4949),
+             "frac_purifying_q05", 0.4957),
         ],
         "here": "analysis.family_constraint.selection_track",
         "caveat": (

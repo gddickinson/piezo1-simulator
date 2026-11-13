@@ -2,7 +2,8 @@
 
 An account of what was brought in from the [`piezo_genes`](../../piezo_genes)
 census, what this project could test about it, and the four places the answer
-came out differently.
+came out differently. Imported from census commit **b8a738d** (committed files
+only); section 3.2 records what changed when the census corrected its anchor.
 
 The census is a 194-genome, eukaryote-wide sweep of the PIEZO family: what its
 true range is, that vertebrates have a **third** PIEZO gene the databases
@@ -50,7 +51,8 @@ The import is gated three ways, and the third is the one that matters:
 ### The conserved core is the pore machinery
 
 Measured on `domains.json` rather than on the census's bands — the two put the
-anchor **141 residues apart**, so agreement is a property of the protein:
+anchor **141 residues apart** until census b8a738d (now within a dozen), so
+agreement is a property of the protein:
 
 | domain | mean constraint | vs whole protein |
 |---|---|---|
@@ -75,13 +77,15 @@ Whole protein 0.495 (PIEZO1 vs PIEZO2) and 0.474 (PIEZO1 vs piezo3):
 |---|---|---|---|
 | inner helix | 0.905 | 0.810 | 0.852 / 0.741 |
 | CTD | 0.899 | 0.710 | 0.912 / 0.719 |
-| anchor | 0.870 | 0.810 | 0.732 / 0.750 |
-| **cap (CED)** | **0.404** | **0.430** | **0.402 / 0.378** |
+| anchor | 0.870 | 0.810 | 0.856 / 0.811 |
+| **cap (CED)** | **0.404** | **0.430** | **0.396 / 0.367** |
 | THU1 | 0.406 | 0.386 | — |
 
 The cap is the exception the census says it is — the one piece of pore
 machinery *below* the whole-protein figure — and it lands within a percentage
-point of the census's own value from entirely different machinery.
+point of the census's own value from entirely different machinery. (Census
+values from b8a738d; its anchor rose from 0.732 / 0.750 to 0.856 / 0.811 when it
+moved the anchor to where this project already had it.)
 
 ### The two disease genes really do mutate the same residue
 
@@ -101,12 +105,14 @@ pair gives. What distinguishes a correct correspondence from a register error is
 which residue is nearest, and one residue is also the resolution a 3.5 Å
 cross-paralogue fit can honestly claim.
 
-### piezo3 kept all fourteen
+### piezo3 kept all nine
 
 Checked against a **different UniProt record** of the same zebrafish gene from
 the one the census scored — the two differ by an inserted residue at ~2014, so
-they are mapped by alignment and not by arithmetic. All fourteen pathogenic
-pore-module positions carry the identical residue.
+they are mapped by alignment and not by arithmetic. All nine pathogenic
+pore-module positions carry the identical residue (fourteen before the census
+corrected its anchor; the five that left the pore module are now in its anchor
+or proximal blades).
 
 ### The quoted family motif is not one
 
@@ -131,16 +137,16 @@ a headline; two sharpen one, and two say what a finding is really about.
 ### 3.1 The distal-versus-proximal blade gradient is composition, not biology
 
 The census reports that the *distal* blade is more conserved than the proximal
-one, against what "peripheral means dispensable" predicts. Its bands reproduce
-here exactly (0.649 and 0.558 against their 0.656 and 0.558), so the import is
-sound. But the bands are a single chain cut, and they contain very different
+one, against what "peripheral means dispensable" predicts (in PIEZO1 and
+piezo3; PIEZO2 is level since b8a738d). Its bands reproduce here (0.648 and
+0.597 against their 0.656 and 0.606), so the import is sound. But the bands are a single chain cut, and they contain very different
 amounts of the unstructured stretches between transmembrane units:
 
 | | distal band | proximal band |
 |---|---|---|
-| constraint | 0.649 | 0.558 |
-| fraction that is inter-unit linker | **29%** | **77%** |
-| linker constraint within the band | 0.517 | 0.515 |
+| constraint | 0.648 | 0.597 |
+| fraction that is inter-unit linker | **30%** | **66%** |
+| linker constraint within the band | 0.517 | 0.525 |
 | **THU units only** | **0.698** | **0.737** |
 
 Linker scores the same either side, so it is not more conserved at one end. The
@@ -150,23 +156,31 @@ composition is the opposite gradient.
 
 ![The blade gradient is band composition](img/family_blade_gradient.png)
 
-### 3.2 The disease enrichment is real, and it depends on where the pore module starts
+### 3.2 The disease enrichment depended on where the pore module starts — and the census moved it
 
-The census finds pathogenic missense concentrating in the pore module: odds
-ratio 3.9, one-sided Fisher P = 0.0014, pooling PIEZO1 and PIEZO2 against
-ClinVar benign labels. Re-tested here on PIEZO1 alone, against **gnomAD
+As first imported (census bb3943c) the census found pathogenic missense
+concentrating in the pore module: odds ratio 3.9, one-sided Fisher P = 0.0014,
+pooling PIEZO1 and PIEZO2 against ClinVar benign labels. At b8a738d, after it
+moved its anchor and outer helix to where the three-fold axis puts them, its
+pore module alone holds 9 of 43 pathogenic against 15 of 146 benign: odds
+ratio 2.3, P = 0.061. Re-tested here on PIEZO1 alone, against **gnomAD
 population missense** — variation that exists in people rather than variation
 somebody classified as harmless:
 
 | boundaries | module size | pathogenic in | odds ratio | P |
 |---|---|---|---|---|
-| census | 18% | 12 / 29 | 3.63 | **0.0033** |
+| census, before b8a738d | 18% | 12 / 29 | 3.63 | **0.0033** |
+| census, b8a738d | 14% | 6 / 29 | 1.60 | 0.25 |
 | ours | 14% | 6 / 29 | 1.60 | 0.25 |
 
-On the census's boundaries the result replicates strongly with a completely
-different comparator. On ours it does not reach significance. The two partitions
-disagree about **120 residues** (2057–2176) — and those 120 residues carry six
-pathogenic positions, including E2117 and T2127. That band is the result.
+On the census's old boundaries the result replicated with a completely
+different comparator; on ours it did not reach significance. The two partitions
+disagreed about **120 residues** (2057–2176), and those carried six pathogenic
+positions, including E2117 and T2127 — that band was the result. The census
+has since corrected the boundary (the disputed band is now three residues with
+no pathogenic position), and on PIEZO1 alone against population variation the
+enrichment does not reach significance on either partition. (Recomputed with
+gnomAD r4; the old rows reproduce exactly from the same data.)
 
 Separately, the census's constraint score still separates pathogenic from
 population variation here at **AUC 0.82** against its own 0.91, with a negative

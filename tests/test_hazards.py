@@ -372,10 +372,12 @@ def test_a_partition_dependent_result_is_reported_under_both_partitions():
     if len(significance) > 1:
         assert "boundary" in result["verdict"], (
             "the two partitions disagree and the verdict does not say so")
-    assert result["disputed"]["n_residues"] > 0
-    assert result["disputed"]["pathogenic"], (
+    disputed = result["disputed"]
+    assert "n_residues" in disputed and isinstance(disputed["pathogenic"], list), (
         "the disputed band's own pathogenic residues must be named, or "
         "'boundary-dependent' is an excuse rather than something checkable")
+    if len(significance) > 1:
+        assert disputed["pathogenic"], "a boundary-dependent verdict with no residue in the disputed band"
 
 
 def test_a_prediction_versus_experiment_splay_is_not_paralogue_divergence(

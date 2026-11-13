@@ -139,10 +139,11 @@ CAVEATS = {
     "disease": (
         "AN INDEPENDENT RE-TEST, not a reproduction, and it does not settle. "
         "PIEZO1 only where the census pooled two genes, and against gnomAD "
-        "population missense rather than ClinVar benign labels. The enrichment "
-        "reaches significance on the census's pore-module boundaries and not "
-        "on ours, and the 120 residues the two disagree about (2057-2176) "
-        "themselves carry six pathogenic positions. Read both rows."),
+        "population missense rather than ClinVar benign labels. Until the "
+        "census corrected its anchor (b8a738d) the enrichment reached "
+        "significance on its boundaries and not on ours, the 120 residues in "
+        "dispute (2057-2176) carrying six pathogenic positions; on the "
+        "corrected boundaries the two partitions agree. Read both rows."),
     "coreperiphery": (
         "A CORE-ONLY FIT IS DIRECTIONAL and can fail. It asks where the blades "
         "land given that the pore modules are superposed. The control that "

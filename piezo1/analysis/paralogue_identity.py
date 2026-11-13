@@ -8,11 +8,11 @@ mode: the within-paralogue comparison is always in one numbering, and this one
 never is.
 
 The census's headline is that PIEZO1, PIEZO2 and piezo3 agree at 45-48% of
-positions overall and at 73-91% across the anchor, the pore helices and the CTD
+positions overall and at 71-91% across the anchor, the pore helices and the CTD
 — with the **CED**, the lid over the pore, the one part of the pore machinery
 *below* the whole-protein figure. Recomputed here from this project's own global
 alignment over its own domain boundaries, the cap lands at 0.404 between PIEZO1
-and PIEZO2 against the census's 0.402.
+and PIEZO2 against the census's 0.396 (census b8a738d; 0.402 before).
 
 **Only PIEZO1-framed pairs are answered**, and that refusal is the reason this
 module is worth reading. The boundaries are ``domains.json``'s, which are human
@@ -57,7 +57,7 @@ def paralogue_asymmetry(pair: str = "PIEZO1_vs_PIEZO2",
     """What two paralogues kept of each other, domain by domain, recomputed here.
 
     The census's headline is that PIEZO1, PIEZO2 and piezo3 agree at 45-48% of
-    positions overall and at 73-91% across the anchor, the pore helices and the
+    positions overall and at 71-91% across the anchor, the pore helices and the
     CTD — with the CED, the lid over the pore, the one part of the pore
     machinery *below* the whole-protein figure.
 
@@ -65,8 +65,9 @@ def paralogue_asymmetry(pair: str = "PIEZO1_vs_PIEZO2",
     is taken over **our** domain boundaries from **our** global alignment
     (:func:`piezo1.core.sequence.align_global`, BLOSUM62 with the registered
     gap costs), not over the census's bands from its 117-sequence family
-    alignment. The two partitions put the anchor 141 residues apart, so
-    agreement here is a property of the proteins and not of a boundary choice.
+    alignment. The two partitions put the anchor 141 residues apart until
+    census b8a738d (now within a dozen), so agreement here was a property of the
+    proteins and not of a boundary choice.
 
     Identity is counted over **mutually aligned columns only** — a position
     where one sequence has a gap is not a mismatch, it is a position where the

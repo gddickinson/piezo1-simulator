@@ -37,8 +37,8 @@ from piezo1.core.family import load_constraint, load_family_findings
 def test_the_pore_machinery_is_the_most_constrained_on_our_boundaries():
     """The census's headline, re-measured on a partition it did not choose.
 
-    Its bands and ours put the anchor 141 residues apart, so this is a test of
-    the protein rather than of a boundary choice.
+    Its bands and ours put the anchor 141 residues apart until census b8a738d,
+    so this is a test of the protein rather than of a boundary choice.
     """
     rows = {d.domain: d for d in domain_constraint() if d.mean is not None}
     pore_side = ("anchor", "ctd", "inner_helix", "outer_helix")
@@ -178,16 +178,21 @@ def test_fisher_exact_matches_a_table_computed_by_hand():
         assert 0.0 <= fisher_exact_greater(*table) <= 1.0
 
 
-def test_the_two_partitions_disagree_and_the_disputed_band_holds_disease():
-    """The honest form of the re-test: which answer you get depends on where
-    the pore module is said to start, and the 120 residues in dispute are not
-    empty of disease."""
+def test_the_partition_difference_follows_the_disputed_band():
+    """The honest form of the re-test: the two answers differ exactly as far as
+    the disputed band holds disease. Before census b8a738d that band was 120
+    residues with six pathogenic positions and the census's odds ratio was the
+    larger; since the correction it is three residues with none and the two
+    agree."""
     result = both_partitions()
     ours, census = result["results"]["ours"], result["results"]["census"]
     if census.odds_ratio is None or ours.odds_ratio is None:
         pytest.skip("no cached gnomAD data")
-    assert census.n_region > ours.n_region
-    assert census.odds_ratio > ours.odds_ratio
+    assert census.n_region >= ours.n_region
+    if result["disputed"]["pathogenic"]:
+        assert census.odds_ratio > ours.odds_ratio
+    else:
+        assert census.pathogenic_in == ours.pathogenic_in
     assert census.significant and not ours.significant
     assert "boundary" in result["verdict"]
     disputed = result["disputed"]
@@ -195,15 +200,16 @@ def test_the_two_partitions_disagree_and_the_disputed_band_holds_disease():
     assert len(disputed["pathogenic"]) >= 5
 
 
-def test_the_boundary_disagreement_is_confined_to_the_anchor_end():
-    """The pattern is the evidence that these are two papers' ranges rather
-    than a systematic numbering error: three elements agree to a few residues
-    and two are shifted by more than a hundred."""
+def test_the_two_partitions_now_agree_element_by_element():
+    """Until census b8a738d the anchor and outer helix were shifted by more than a
+    hundred residues (anchor 141, outer helix 120) while the other three agreed to a
+    few. The census then moved both (its S25 correction, measured on the C3 axis), and
+    this comparison is how that shows up here: every element now agrees to within the
+    width of a helix turn or two."""
     rows = {r["element"]: r for r in boundary_disagreement()}
-    assert abs(rows["cap"]["start_offset"]) < 10
-    assert abs(rows["ctd"]["start_offset"]) < 20
-    assert rows["anchor"]["start_offset"] > 100
-    assert rows["outer_helix"]["start_offset"] > 100
+    assert set(rows) == {"anchor", "outer_helix", "cap", "inner_helix", "ctd"}
+    for element, r in rows.items():
+        assert abs(r["start_offset"]) <= 12 and abs(r["end_offset"]) <= 12, element
 
 
 def test_the_constraint_score_still_classifies_against_a_different_negative_set():

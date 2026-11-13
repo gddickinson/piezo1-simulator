@@ -331,7 +331,8 @@ def _analysis_menu(win, bar) -> None:
             "Does pathogenic missense concentrate in the pore module?\n"
             "Re-tested on our own variants against gnomAD population\n"
             "variation. Reported under BOTH domain partitions, because the\n"
-            "two disagree by 120 residues and the answer follows.")
+            "answer can follow the boundaries (it did, until the census\n"
+            "corrected its anchor).")
     _action(menu, "Core and peri&phery…", win.show_core_periphery, "",
             "Superpose a partner on this entry by the pore module alone,\n"
             "then measure where the blades land. Experimental cross-paralogue\n"
@@ -340,7 +341,7 @@ def _analysis_menu(win, bar) -> None:
     _action(menu, "piezo&3 - the third PIEZO…", win.show_piezo3, "",
             "The paralogue vertebrates have and humans lost: transcribed,\n"
             "spliced and under selection at its pore, with the identical\n"
-            "residue at all 14 pathogenic pore positions. Assembled into a\n"
+            "residue at all 9 pathogenic pore positions. Assembled into a\n"
             "trimer on a deposited template and run through the pipeline -\n"
             "with 96% of the resulting shape borrowed from that template.")
     menu.addSeparator()

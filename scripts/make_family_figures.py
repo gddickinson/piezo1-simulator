@@ -77,7 +77,7 @@ def constraint_by_domain() -> None:
     ax.legend(loc="lower right", fontsize=8)
     ax.text(0.01, -0.16,
             "Values are the piezo_genes census's; the partition is ours. The two put the "
-            "anchor 141 residues apart.",
+            "anchor 141 residues apart until census b8a738d; now within a dozen.",
             transform=ax.transAxes, fontsize=7, color=GREY)
     _save(fig, "family_constraint_by_domain.png")
 
@@ -113,7 +113,8 @@ def blade_gradient() -> None:
     fig.suptitle("The distal-versus-proximal blade gradient is band composition",
                  fontsize=11)
     fig.text(0.5, -0.03,
-             "Linker scores 0.517 and 0.515 either side, so it is not more conserved at one end; "
+             f"Linker scores {g['linker_distal']:.3f} and {g['linker_proximal']:.3f} either side, "
+             "so it is not more conserved at one end; "
              "the band with more of it scores lower.",
              ha="center", fontsize=7, color=GREY)
     _save(fig, "family_blade_gradient.png")

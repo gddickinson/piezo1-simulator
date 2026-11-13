@@ -313,17 +313,20 @@ the join; `docs/FAMILY.md` is the full account.
 
 Thirteen imported statements sit in a committed resource, each with the numbers
 it rests on and what it does *not* establish. The importer re-reads all
-thirty-two of those numbers from the census's own files on every build, and
-refuses to write at all if the census is not on disk — an imported finding whose
+thirty-two of those numbers from the census's own *committed* files (currently
+commit b8a738d) on every build, and refuses to write at all if the census is
+not on disk — an imported finding whose
 source has moved is a confident quotation of a superseded value, and nothing
 else would notice.
 
 **What replicated, on boundaries the census did not choose.** The two projects'
-domain partitions put the anchor **141 residues apart**. On ours the conserved
+domain partitions put the anchor **141 residues apart** (until the census
+corrected its anchor at commit b8a738d, measured on the channel's three-fold
+axis; they now agree to within a dozen). On ours the conserved
 core is still the pore machinery — anchor 0.832, CTD 0.810, inner helix 0.789
 against THU1's 0.630 — and the one exception the census reports, the
 extracellular cap, lands at **0.404 identity between PIEZO1 and PIEZO2 against
-their 0.402**, from a different alignment. PIEZO1 R2456 (hereditary xerocytosis)
+their 0.396**, from a different alignment. PIEZO1 R2456 (hereditary xerocytosis)
 and PIEZO2 R2686 (Gordon syndrome) really are the same residue of the same
 machine: this project's own alignment pairs them independently, and after
 superposing the two channels by the pore module alone each is the **nearest
@@ -332,11 +335,14 @@ residue of the other paralogue to within one** — which is also the resolution 
 
 **And three places the answer came out differently.** The census's
 distal-versus-proximal blade gradient turns out to be band composition: its two
-bands are 29% and **77%** inter-unit linker, linker scores the same either side,
+bands are 30% and **66%** inter-unit linker, linker scores the same either side,
 and restricted to the four-TM units the ordering reverses. Its disease
-enrichment replicates strongly against a *population* comparator on its own
-boundaries (odds ratio 3.63, P = 0.0033) and not on ours — the 120 residues the
-two disagree about carry six pathogenic positions, which is the result. And the
+enrichment replicated against a *population* comparator on its own boundaries
+(odds ratio 3.63, P = 0.0033) and not on ours, because the 120 residues the two
+disagreed about carried six pathogenic positions. The census has since moved
+its anchor and outer helix to where the structure puts them (b8a738d): its own
+pore-module enrichment is now odds ratio 2.3, P = 0.061, and here both
+partitions give 1.60, P = 0.25. And the
 blades "splaying" in its structural figure is not paralogue divergence: an
 AlphaFold monomer splays **7.2–9.1× from an experimental structure of the protein
 it models**, while three experimental cross-paralogue pairs splay 0.8–2.5×.

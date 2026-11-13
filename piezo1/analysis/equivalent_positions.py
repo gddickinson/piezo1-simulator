@@ -1,7 +1,8 @@
 """Are PIEZO1 R2456 and PIEZO2 R2686 the same place, or only the same column?
 
-The census found that the fourteen pathogenic positions inside the pore module
-occupy only twelve alignment columns: PIEZO1 R2456 (hereditary xerocytosis) and
+The census found that its pathogenic pore positions occupy fewer alignment
+columns than there are positions (twelve in ten across the anchor and pore
+module at census b8a738d; fourteen in twelve before): PIEZO1 R2456 (hereditary xerocytosis) and
 PIEZO2 R2686 (Gordon syndrome) fall in one, PIEZO1 R2488 and PIEZO2 R2718 in
 another. Half a billion years apart, and disease finds the same place in both.
 

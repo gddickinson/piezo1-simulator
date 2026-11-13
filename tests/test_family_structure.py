@@ -299,14 +299,14 @@ def test_the_two_piezo3_records_are_mapped_by_alignment_not_by_an_offset(piezo3_
     assert model_to_census(census_to_model(2100)) == 2100
 
 
-def test_piezo3_keeps_the_human_residue_at_all_fourteen_pore_positions(piezo3_model):
+def test_piezo3_keeps_the_human_residue_at_all_nine_pore_positions(piezo3_model):
     """The census's claim, checked against a *different UniProt record* of the
     same gene from the one it scored — which is what makes it a check rather
     than a restatement."""
     from piezo1.analysis.piezo3 import kept_positions
 
     kept = kept_positions(piezo3_model)
-    assert len(kept) == 14
+    assert len(kept) == 9
     assert all(k.kept for k in kept), [k.label for k in kept if not k.kept]
     assert all(k.agrees_with_census for k in kept)
 

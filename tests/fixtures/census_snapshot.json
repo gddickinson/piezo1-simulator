@@ -1,0 +1,152 @@
+{
+ "source_project": "piezo_genes",
+ "source_commit": "b8a738d",
+ "about": "The census cells and FINDINGS.md phrases scripts/build_family_findings.py checks, copied at the source commit; all are numbers this project already quotes. Written by the build; read by tests/test_family_findings.py.",
+ "tables": {
+  "constraint/constraint_by_domain.tsv": [
+   {
+    "paralog": "PIEZO1",
+    "domain": "distal_blades",
+    "mean_jsd": "0.6561"
+   },
+   {
+    "paralog": "PIEZO1",
+    "domain": "anchor",
+    "mean_jsd": "0.8305"
+   },
+   {
+    "paralog": "PIEZO1",
+    "domain": "inner_helix",
+    "mean_jsd": "0.8074"
+   },
+   {
+    "paralog": "PIEZO1",
+    "domain": "proximal_blades",
+    "mean_jsd": "0.6058"
+   },
+   {
+    "paralog": "piezo3",
+    "domain": "proximal_blades",
+    "mean_jsd": "0.5861"
+   },
+   {
+    "paralog": "PIEZO2",
+    "domain": "proximal_blades",
+    "mean_jsd": "0.6613"
+   }
+  ],
+  "constraint/paralog_identity_by_domain.tsv": [
+   {
+    "pair": "PIEZO1_vs_PIEZO2",
+    "domain": "inner_helix",
+    "identity": "0.8519"
+   },
+   {
+    "pair": "PIEZO1_vs_PIEZO2",
+    "domain": "CTD",
+    "identity": "0.9123"
+   },
+   {
+    "pair": "PIEZO1_vs_piezo3",
+    "domain": "outer_helix",
+    "identity": "0.75"
+   },
+   {
+    "pair": "PIEZO1_vs_PIEZO2",
+    "domain": "anchor",
+    "identity": "0.8556"
+   },
+   {
+    "pair": "PIEZO1_vs_PIEZO2",
+    "domain": "distal_blades",
+    "identity": "0.441"
+   },
+   {
+    "pair": "PIEZO1_vs_PIEZO2",
+    "domain": "CED",
+    "identity": "0.3956"
+   },
+   {
+    "pair": "PIEZO2_vs_piezo3",
+    "domain": "CED",
+    "identity": "0.3465"
+   }
+  ],
+  "alignments/structure_stats.tsv": [
+   {
+    "quantity": "pore_module_pathogenic",
+    "value": "9"
+   },
+   {
+    "quantity": "pore_module_benign",
+    "value": "15"
+   },
+   {
+    "quantity": "pore_module_odds_ratio",
+    "value": "2.312"
+   },
+   {
+    "quantity": "pore_module_p_fisher",
+    "value": "0.06116"
+   },
+   {
+    "quantity": "piezo3_vs_6B3R_pore_rmsd",
+    "value": "3.86",
+    "total": "448"
+   }
+  ],
+  "alignments/alignment_stats.tsv": [
+   {
+    "alignment": "pore_variants",
+    "scope": "pathogenic_positions",
+    "n_sequences": "12",
+    "n_columns": "10"
+   }
+  ],
+  "constraint/piezo3_audit_summary.tsv": [
+   {
+    "gene": "PIEZO1",
+    "class_bucket": "P/LP",
+    "frac_identical": "0.75"
+   },
+   {
+    "gene": "PIEZO1",
+    "class_bucket": "B/LB",
+    "frac_identical": "0.3068"
+   },
+   {
+    "gene": "PIEZO1",
+    "class_bucket": "VUS",
+    "frac_identical": "0.4356"
+   }
+  ],
+  "constraint/variant_constraint_test.tsv": [
+   {
+    "gene": "PIEZO1",
+    "layer": "deep",
+    "auc": "0.9143",
+    "n_pathogenic": "21"
+   }
+  ],
+  "constraint/selection_by_domain.tsv": [
+   {
+    "paralog": "PIEZO1",
+    "domain": "anchor",
+    "frac_purifying_q05": "0.7333"
+   },
+   {
+    "paralog": "PIEZO1",
+    "domain": "WHOLE_PROTEIN",
+    "frac_purifying_q05": "0.4957"
+   }
+  ]
+ },
+ "document_phrases": [
+  "1,501",
+  "628",
+  "8,329",
+  "88 and 74 million",
+  "PFEW",
+  "PIEZO1P2"
+ ]
+}

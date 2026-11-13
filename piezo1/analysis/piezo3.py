@@ -165,10 +165,10 @@ def model_to_census(residue: int) -> int | None:
 
 
 def kept_positions(structure: Structure | None = None) -> list[KeptPosition]:
-    """The fourteen pathogenic pore positions, located on the piezo3 model.
+    """The pathogenic pore-module positions, located on the piezo3 model.
 
-    The census's finding is that piezo3 carries the identical residue at all
-    fourteen. This checks that against the *model's own* sequence — a different
+    The census's finding is that piezo3 carries the identical residue at every
+    one (nine at census b8a738d, fourteen before its anchor correction). This checks that against the *model's own* sequence — a different
     UniProt record for the same gene — and, where the model resolves the
     position, reports how far it sits from the protein's own long axis, so a
     reader can see that the kept residues are in the pore rather than scattered.
@@ -209,7 +209,7 @@ def _axis_distances(structure: Structure) -> dict[int, float]:
     from anything: measured on this model they span 17–63 A with no clustering.
 
     Reported anyway, and labelled, because the alternative is worse. The obvious
-    thing to do with fourteen conserved pore residues is to show them sitting
+    thing to do with nine conserved pore residues is to show them sitting
     together near an axis, and on a *monomer* that picture cannot be made
     honestly — a protomer's own long axis runs blade-tip to pore and is not the
     conduction axis. A number that visibly fails to separate them is a clearer

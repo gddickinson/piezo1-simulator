@@ -74,17 +74,17 @@ CALIBRATED = {
     "disease_geography.fisher_exact_greater":
         "test_family_constraint.py::test_fisher_exact_matches_a_table_computed_by_hand",
     "disease_geography.pore_module_enrichment":
-        "test_family_constraint.py::test_the_two_partitions_disagree_and_the_disputed_band_holds_disease",
+        "test_family_constraint.py::test_the_partition_difference_follows_the_disputed_band",
     "disease_geography.both_partitions":
-        "test_family_constraint.py::test_the_two_partitions_disagree_and_the_disputed_band_holds_disease",
+        "test_family_constraint.py::test_the_partition_difference_follows_the_disputed_band",
     "disease_geography.boundary_disagreement":
-        "test_family_constraint.py::test_the_boundary_disagreement_is_confined_to_the_anchor_end",
+        "test_family_constraint.py::test_the_two_partitions_now_agree_element_by_element",
     "disease_geography.constraint_classifier":
         "test_family_constraint.py::test_the_constraint_score_still_classifies_against_a_different_negative_set",
     "disease_geography.pathogenic_positions":
         "test_family_constraint.py::test_pathogenic_positions_exclude_truncating_variants",
     "disease_geography.pore_module_residues":
-        "test_family_constraint.py::test_the_two_partitions_disagree_and_the_disputed_band_holds_disease",
+        "test_family_constraint.py::test_the_partition_difference_follows_the_disputed_band",
     "disease_geography.population_positions": "test_family_constraint.py",
     "disease_geography.census_comparison": "test_family_findings.py",
 
@@ -102,7 +102,7 @@ CALIBRATED = {
     "piezo3.model_to_census":
         "test_family_structure.py::test_the_two_piezo3_records_are_mapped_by_alignment_not_by_an_offset",
     "piezo3.kept_positions":
-        "test_family_structure.py::test_piezo3_keeps_the_human_residue_at_all_fourteen_pore_positions",
+        "test_family_structure.py::test_piezo3_keeps_the_human_residue_at_all_nine_pore_positions",
     "piezo3.fold_comparison":
         "test_family_structure.py::test_the_piezo3_fold_agrees_with_piezo1_at_the_core_and_not_the_blades",
     "piezo3.template_survey":
