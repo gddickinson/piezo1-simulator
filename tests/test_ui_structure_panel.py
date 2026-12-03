@@ -82,9 +82,9 @@ def test_the_protein_filter_separates_piezo2_from_piezo1(panel):
 
 def test_the_filters_combine(panel):
     panel.filter_combos["protein"].setCurrentText("PIEZO1")
-    panel.filter_combos["gating"].setCurrentText("open-like")
+    panel.filter_combos["gating"].setCurrentText("possibly open")
     assert [r.pdb for r in panel._records] == ["11ZC"], (
-        "11ZC is the only open-like entry in the catalogue")
+        "11ZC is the only possibly-open entry in the catalogue")
 
 
 def test_the_count_says_how_much_is_hidden(panel):

@@ -161,7 +161,7 @@ def analysis_permeation(st: Structure, species: str, step: float | None = None,
         out["fixed_charge"] = _charged_pore(st, profile, axis, species, wetting)
     out["note"] = ("continuum model of an atomic-scale pore; the in-pore "
                    "diffusivity and ion radius are unmeasured and the result "
-                   "spans 16-94 pS across their plausible ranges")
+                   "spans 16-92 pS across their plausible ranges")
     return out
 
 
@@ -263,7 +263,7 @@ def analysis_nanodomain(st: Structure, species: str, step: float | None = None,
     if current == 0.0:
         # Every deposited human structure is closed (Round 34), so a nanodomain
         # for the loaded entry would be exactly zero and uninformative. Borrow
-        # the current from the one open-like entry and label it.
+        # the current from the one possibly-open entry and label it.
         from ..io.registry import load_registry
         record = load_registry().get("11ZC")
         if record is None or not record.available:
@@ -277,7 +277,7 @@ def analysis_nanodomain(st: Structure, species: str, step: float | None = None,
         open_wetting = (predict_wetting(open_framed, open_profile, grid)
                         if grid.available else None)
         current = abs(solve_pnp(open_profile, open_wetting).current)
-        source = "11ZC (open-like)"
+        source = "11ZC (flat, possibly open)"
 
     try:
         model = build_fusion(framed, load_halotag())

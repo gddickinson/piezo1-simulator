@@ -125,7 +125,7 @@ print(f"mechanisms   : {blocking_mechanisms(wet, prof.radius, default_species())
 40.7 pS against a published 25–30 pS. This project does **not** tune it into
 agreement, because two of the inputs have never been measured for PIEZO1: the
 in-pore diffusivity and the effective ion radius. Across the plausible ranges
-of **both**, the answer spans 16–94 pS, which contains the published value
+of **both**, the answer spans 16–92 pS, which contains the published value
 comfortably. The cell below varies only the first of the two, so it shows a
 narrower spread than that.
 

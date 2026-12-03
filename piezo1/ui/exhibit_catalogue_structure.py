@@ -63,7 +63,7 @@ STRUCTURAL: tuple[Exhibit, ...] = (
        "Coste et al. concluded about E2117 from function alone."),
     _e("permeation", "load_open_like",
        "Load the one entry that conducts (11ZC)",
-       "The open-like structure: on the axial route it is the only entry in "
+       "The flat, possibly-open structure: on the axial route it is the only entry in "
        "the catalogue the model passes current through.", "measured",
        "Deposited without side chains, so anything needing them falls back to "
        "C-alpha — the pore charge map says so where it does."),

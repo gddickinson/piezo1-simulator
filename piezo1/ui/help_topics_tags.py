@@ -82,8 +82,10 @@ divergence would mean the import is wrong rather than that anything was
 discovered.</p>
 <p>Because all three sites must bind for a channel to be fully labelled, a
 per-site shortfall is <b>cubed</b>: p = 0.9 leaves only 0.73 of channels fully
-labelled. At the standard protocol (200 nM, 30 min) labelling is complete in
-<b>54 s</b>, giving a 100% three-dye population — so at any realistic
+labelled. At the simulator's default (200 nM, 30 min) labelling is complete in
+<b>54 s</b>; the published PIEZO1-HaloTag protocol (500 pM JF646 overnight,
+Bertaccini et al. 2025) is predicted to reach 99% of sites in about 1.2 h. Both give a 100%
+three-dye population — so at any realistic
 concentration there is <i>no</i> kinetic dye mixture. A mixture at a saturating
 protocol argues instead for <b>chemically unreactive tags</b>, whose ceiling is
 the reactive fraction cubed and which no incubation removes.</p>
@@ -99,7 +101,7 @@ hydrophobic gate, while <b>7WLU</b> is shut only sterically.</p>
 <p>For the open <b>11ZC</b> the model gives <b>41 pS</b> against a published
 <b>25–30 pS</b>. Two things temper that. The in-pore diffusivity and the ion
 radius are <b>unmeasured</b>, and across their plausible ranges the answer spans
-<b>16–94 pS</b> — so the model can be made to agree, but that would be tuning.
+<b>16–92 pS</b> — so the model can be made to agree, but that would be tuning.
 And the Debye length in 150 mM (5.7–8.1 Å) <i>exceeds</i> the open pore radius
 (3.3 Å), so the double layers overlap and a continuum treatment of this pore is
 at the edge of its validity. The potential is therefore solved in the

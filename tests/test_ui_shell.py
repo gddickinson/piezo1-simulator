@@ -314,5 +314,5 @@ def test_the_guide_covers_what_the_recent_rounds_added(qapp):
         assert phrase in text, f"the guide never mentions {phrase!r}"
 
     # And it must keep saying what the model cannot do.
-    assert "16-94 ps" in text.replace("\u2013", "-")
+    assert "16-92 ps" in text.replace("\u2013", "-")
     assert "no deposited loss-of-function structure" in text

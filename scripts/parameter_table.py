@@ -58,8 +58,11 @@ P = [
          description="In-plane area change on opening."),
     dict(key="dome.published_radius_closed", name="Published closed dome radius",
          value=10.2, unit="nm", minimum=5.0, maximum=20.0, kind="empirical",
-         category="Dome energetics", citation="haselwandter2018",
-         source_note="the regression target for our geometry pipeline",
+         category="Dome energetics", citation="guo2017",
+         source_note="measured by Guo & MacKinnon 2017 (Fig 7a: the mid-plane "
+                     "semi-sphere idealised from the curved micelle density has "
+                     "radius 10.2 nm); Haselwandter & MacKinnon 2018 reuse it. "
+                     "The regression target for our geometry pipeline",
          description="Radius of curvature of the closed-state dome."),
 
     # ---------------------------------------------------------- kinetics ---
@@ -102,14 +105,21 @@ P = [
          description="Single-channel conductance."),
     dict(key="kinetics.wt_tau_ms", name="Wild-type inactivation tau", value=8.6,
          unit="ms", minimum=0.1, maximum=500.0, kind="empirical",
-         category="Gating kinetics", citation="bae2013",
-         source_note="whole-cell; mutants are calibrated by FOLD CHANGE against "
-                     "this, never by absolute tau across preparations",
+         category="Gating kinetics", citation="albuisson2013",
+         source_note="8.6 +- 0.4 ms (n = 9), human PIEZO1 in HEK293T, whole-cell "
+                     "at -80 mV, glass-probe indentation (Albuisson et al. 2013, "
+                     "Table 3). Attributed to Bae et al. 2013 until the 2026-12 "
+                     "citation audit; Bae gives no number. Mutants are "
+                     "calibrated by FOLD CHANGE against this, never by absolute "
+                     "tau across preparations",
          description="Reference inactivation time constant."),
     dict(key="kinetics.t50_measured", name="Measured half-activation tension",
          value=2.7, unit="mN/m", minimum=0.1, maximum=20.0, kind="empirical",
          category="Gating kinetics", citation="lewis2015",
-         source_note="2.7 +- 0.1 mN/m cell-attached",
+         source_note="2.7 +- 0.1 mN/m cell-attached (mouse Piezo1, HEK293t, "
+                     "-80 mV). The same paper gives 4.7 +- 0.3 inside-out and, "
+                     "in its abstract, 1.4 +- 0.1 after a +5 mmHg prepulse "
+                     "removes resting tension",
          description="Validation target for the emergent T50."),
 
     # ------------------------------------------------------ elastic network --

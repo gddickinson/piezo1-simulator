@@ -388,12 +388,12 @@ the published values. If one drifts, the suite fails.
 
 | Quantity | This software | Published | Source |
 |---|---|---|---|
-| Dome radius of curvature (7WLT, curved) | **9.7 nm** | 10.2 nm | Haselwandter & MacKinnon 2018 |
+| Dome radius of curvature (7WLT, curved) | **9.7 nm** | 10.2 nm | Guo & MacKinnon 2017 |
 | Half-activation tension T₅₀ | **2.71 mN/m** | 2.7 ± 0.1 mN/m | Lewis & Grandl 2015 |
 | Footprint decay length (round trip) | **14.00 nm** | 14 nm | Haselwandter & MacKinnon 2018 |
 | Pore bottleneck, closed (8YEZ) | **0.95 Å** | closed | Rao et al. 2019 criterion |
-| Pore bottleneck, open-like (11ZC) | **3.3 Å** | conducting | Vaisey & MacKinnon 2026 |
-| Single-channel conductance | 41 pS | 25–30 pS | Coste et al. 2010; Shi et al. 2020 |
+| Pore bottleneck, flat and possibly open (11ZC) | **3.3 Å** | conducting in the model | Vaisey & MacKinnon 2026 |
+| Single-channel conductance | 41 pS | 25–30 pS | Coste et al. 2012; Shi et al. 2020 |
 | Idealised dome mid-plane area | **397 nm²** | 400 nm² | Guo & MacKinnon 2017, Fig 7—S1 |
 | Idealised dome projected area | **277 nm²** | 280 nm² | Guo & MacKinnon 2017, Fig 7—S1 |
 | Area released on complete flattening | **121 nm²** | 120 nm² | Guo & MacKinnon 2017 |
@@ -403,7 +403,7 @@ the published values. If one drifts, the suite fails.
 The conductance is the one that does **not** agree, and it is reported that way
 rather than tuned. Two of its inputs — the in-pore diffusivity and the
 effective ion radius — have never been measured, and across their plausible
-ranges the answer spans 16–94 pS. Agreement would have been fitting, not
+ranges the answer spans 16–92 pS. Agreement would have been fitting, not
 prediction.
 
 ### The gating motion

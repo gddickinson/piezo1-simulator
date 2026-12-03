@@ -18,7 +18,7 @@ from piezo1.physics.nanodomain import (Nanodomain, calcium_at,
                                        screening_length, sweep)
 from piezo1.physics.permeation import F_FARADAY
 
-#: The unitary current Round 33 measured on the one open-like structure.
+#: The unitary current Round 33 measured on the one possibly-open structure (11ZC).
 CURRENT_A = 2.46e-12
 
 
@@ -124,8 +124,8 @@ def test_it_stays_saturated_across_the_whole_accessible_envelope():
 
 
 def test_it_survives_the_conductance_being_uncertain():
-    """Round 33's conductance spans 16-94 pS across unmeasured parameters."""
-    for scale in (16 / 41.0, 1.0, 94 / 41.0):
+    """Round 33's conductance spans 16-92 pS across unmeasured parameters."""
+    for scale in (16 / 41.0, 1.0, 92 / 41.0):
         nano = Nanodomain(current_A=CURRENT_A * scale, calcium_fraction=0.05,
                           distance_m=3.95e-9)
         assert nano.saturated, f"not saturated at {scale * 41:.0f} pS"

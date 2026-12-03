@@ -85,7 +85,7 @@ MODEL_ACTIONS: dict[str, ModelActionSpec] = {
                                       kind="load", target="6B3R"),
     "load_variant": ModelActionSpec("Load the variant entry (8YFG)",
                                     kind="load", target="8YFG"),
-    "load_open_like": ModelActionSpec("Load the open-like entry (11ZC)",
+    "load_open_like": ModelActionSpec("Load the possibly-open entry (11ZC)",
                                       kind="load", target="11ZC"),
     "load_piezo2": ModelActionSpec("Load PIEZO2 (6KG7)",
                                    kind="load", target="6KG7"),

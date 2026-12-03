@@ -251,7 +251,7 @@ class NanodomainController:
         return ("calcium nanodomain: this structure carries no current, so the "
                 "nanodomain is exactly zero and nothing is drawn — that is "
                 "Round 34's result, not a failure: no deposited human PIEZO1 "
-                "entry conducts. Load 11ZC, the one open-like entry, to see "
+                "entry conducts. Load 11ZC, the one possibly-open entry, to see "
                 "one. A current is deliberately NOT borrowed here, as the "
                 "report does: a cloud drawn around a shut channel reads as "
                 "that channel's whatever the caption says.")

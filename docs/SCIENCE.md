@@ -126,7 +126,7 @@ protein alone.
 
 | Quantity | Value | Source |
 |---|---|---|
-| Radius of curvature, closed | 10.2 nm | Haselwandter & MacKinnon 2018, *eLife* |
+| Radius of curvature, closed | 10.2 nm | Guo & MacKinnon 2017, *eLife* (reused by Haselwandter & MacKinnon 2018) |
 | Radius of curvature, outside-in | ~11.8 nm | Vaisey & MacKinnon 2026, *Sci Adv* |
 | Mid-bilayer dome area | ≈390 nm² | Haselwandter & MacKinnon 2018 |
 | Dome is protein/lipid | ~20% / ~80% | " |
@@ -710,7 +710,9 @@ Measured on the closed human structure 8YEZ:
 | CTD constriction 2 | −55.2 | **0.76** | 2509, 2514 |
 
 The global bottleneck is 0.76 Å, so the structure is not conductive — correct
-for a closed channel. The flat, open-like 11ZC gives 3.25 Å and is conductive.
+for a closed channel. The flat 11ZC gives 3.25 Å and conducts in the model. Its
+authors (Vaisey & MacKinnon 2026) suggest its pore may be opening but, at 6 Å and
+backbone-only, do not call it open; nor should we.
 
 These constrictions were found from coordinates alone. That they coincide with
 the residues independently curated from the literature as the hydrophobic gate
@@ -1289,7 +1291,8 @@ The kinetics here are **imported**, not derived: they come from the companion
 | Ligand partition, live cell | 1.0 | JF dyes are cell-permeable (Grimm 2015) |
 | Membrane access rate k_perm | 1/120 s⁻¹ | **UNVERIFIED** — a model estimate |
 | Reactive fraction a | 1.0 | **UNVERIFIED** — assumed, and it caps everything |
-| Standard protocol | 200 nM, 30 min | Bertaccini 2025 |
+| Default protocol | 200 nM, 30 min | a generic live-cell condition, not a paper's |
+| Published PIEZO1-HaloTag protocol | 500 pM JF646, overnight | Bertaccini 2025, Supp. Table 2 |
 
 **Every site must bind, so a per-site shortfall is cubed.** p = 0.9 leaves only
 0.729 of channels fully labelled; the rest appear as one- and two-dye puncta.
@@ -1320,7 +1323,7 @@ limitation is quantified below rather than asserted.
 | Published unitary conductance | 25–30 pS | Coste 2010; Shi 2020 |
 | Model, open structure (11ZC) | **41.0 pS** | this project |
 | Independent closed-form check | 40.4 pS | series resistance, no solver |
-| Range over unmeasured confinement parameters | **16–94 pS** | this project |
+| Range over unmeasured confinement parameters | **16–92 pS** | this project |
 | Calcium share of current at 2 mM | < 5% | this project |
 | Debye length, 150 mM | 5.7–8.1 Å | standard |
 | Open bottleneck radius | 3.3 Å | measured on 11ZC |
@@ -1494,7 +1497,7 @@ twos cancel.
 
 | Quantity | Value | Basis |
 |---|---|---|
-| Unitary current | 2.46 pA | Round 33, open-like 11ZC |
+| Unitary current | 2.46 pA | Round 33, possibly-open 11ZC |
 | Calcium share of that current | 5% | **UNVERIFIED** — swept |
 | Tag distance | 3.95 nm (envelope 1.74–7.89) | Round 31, modelled |
 | Screening length λ | 148 nm | from D and buffering |
@@ -1521,7 +1524,7 @@ would need the tag at 373 nm (~100× further), or calcium carrying 4.4×10⁻⁵
 the current (~1000× less), or 0.14 M free buffer (~1400× physiological).
 
 **Caveat.** Every deposited human structure is closed (§8g), so the current is
-taken from the one open-like entry and the tag distance is modelled rather than
+taken from the one possibly-open entry (11ZC) and the tag distance is modelled rather than
 measured. The linearised buffer also errs *low* near the source, which for a
 saturation argument is the safe direction.
 
@@ -1564,7 +1567,7 @@ the numbers the model was built from.
 | Quantity | Model | Measured | Source | Result |
 |---|---|---|---|---|
 | Half-activation tension T₅₀ | **2.711 mN/m** | 2.7 ± 0.1 | Lewis 2015 | **agrees, 0.4%** |
-| Inactivation τ at 5 mN/m | **73.3 ms** | 8.6 ± 0.4 | Bae 2013 | **disagrees, 8.5×** |
+| Inactivation τ at 5 mN/m | **73.3 ms** | 8.6 ± 0.4 | Albuisson 2013 | **disagrees, 8.5×** |
 
 The agreement on T₅₀ is the strong result: three independent things — Young's
 rates, this solver, a third group's measurement — land within 0.4%.

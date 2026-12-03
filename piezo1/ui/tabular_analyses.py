@@ -29,7 +29,7 @@ CAVEATS = {
     "permeation": (
         "Continuum model of an atomic-scale pore. The in-pore diffusivity and "
         "the ion radius are UNMEASURED, and the computed conductance spans "
-        "16-94 pS across their plausible ranges, so agreement with the "
+        "16-92 pS across their plausible ranges, so agreement with the "
         "published 25-30 pS would be tuning rather than prediction. The "
         "SELECTIVITY block reports two routes to the pore's fixed charge that "
         "bracket the measured P_Cl/P_Na tenfold apart rather than reproducing "
@@ -74,7 +74,7 @@ CAVEATS = {
     "nanodomain": (
         "The tag distance is MODELLED, not measured, and the calcium share of "
         "the current is unverified. Every deposited human structure is closed, "
-        "so the current is borrowed from the open-like 11ZC and labelled as "
+        "so the current is borrowed from the possibly-open 11ZC and labelled as "
         "such."),
     "prediction_record": (
         "This is the project's central claim and it has FAILED three "

@@ -47,7 +47,7 @@ MEASURED: tuple[Exhibit, ...] = (
         basis="measured", plot="permeation_conductance",
         not_this="Landing in the published band would be tuning rather than "
                  "prediction: the in-pore diffusivity and the ion radius are "
-                 "unmeasured and span 16-94 pS between them."),
+                 "unmeasured and span 16-92 pS between them."),
 
     # ------------------------------------------- fluctuation vs B-factors --
     Exhibit(

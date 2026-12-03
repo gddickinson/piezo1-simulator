@@ -10,7 +10,10 @@ The implementation is **Model C of Young, Sindoni, Lewis, Zauscher & Grandl
 membrane tension rather than pipette pressure. It was chosen over the four
 other published PIEZO1 models because it is the only one whose rates *and*
 their tension dependence are all given numerically; the others have rate
-constants that exist only inside figure panels.
+constants that exist only inside figure panels. The scheme and its rates come
+from **Lewis, Cui, McDonald & Grandl 2017 (Cell Rep)**, fitted to mouse Piezo1 in
+cell-attached patches as functions of pipette pressure; Young et al. re-expressed
+the pressure-dependent steps in membrane tension.
 
 Topology and rates (σ in mN/m, all rates s⁻¹)::
 
@@ -412,15 +415,15 @@ class GatingModel:
 #:
 #: None of these is a structural prediction — each is a rate tuned to match an
 #: observation, and every display of them says so.
-WT_TAU_MS = _P.value("kinetics.wt_tau_ms")          # Bae et al. PNAS 2013, whole cell at -80 mV
+WT_TAU_MS = _P.value("kinetics.wt_tau_ms")          # Albuisson et al. Nat Commun 2013, Table 3, whole cell at -80 mV
 MUTANT_PRESETS = {
     "R2456H": {
         "tau_ratio": 22.2 / 8.6, "classification": "GoF",
         "note": "DHS1 gain of function. Inactivation tau 22.2 +/- 2.1 ms vs "
                 "8.6 +/- 0.4 ms wild type (2.6x slower).",
-        "source": "Bae et al. PNAS 2013 (PMID 23487776); "
+        "source": "Albuisson et al. Nat Commun 2013, Table 3 (PMID 23695678); "
                   "Zarychanski et al. Blood 2012 (PMID 22529292)",
-        "citation_key": "bae2013",
+        "citation_key": "albuisson2013",
     },
     "M2225R": {
         "tau_ratio": 2.2, "classification": "GoF",

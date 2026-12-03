@@ -161,7 +161,7 @@ CURATION = {
     "11YE": dict(species="mouse", state="curved", gating="closed",
                  note="Curved mPiezo1 in native plasma-membrane vesicles.",
                  recommended_for=["morph_start", "dome_reference"]),
-    "11ZC": dict(species="mouse", state="flat", gating="open-like",
+    "11ZC": dict(species="mouse", state="flat", gating="possibly open",
                  note="Flat mPiezo1 in native plasma-membrane vesicles. The "
                       "only flat endpoint with pore changes consistent with "
                       "conduction. 6.0 A and largely backbone-only.",

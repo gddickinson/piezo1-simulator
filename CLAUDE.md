@@ -69,7 +69,7 @@ Key anchors, each traceable to a citation:
 
 | Quantity | Value | Source |
 |---|---|---|
-| Dome radius of curvature (closed) | 10.2 nm | Haselwandter & MacKinnon 2018, eLife |
+| Dome radius of curvature (closed) | 10.2 nm | Guo & MacKinnon 2017, eLife (reused by Haselwandter & MacKinnon 2018) |
 | Membrane bending modulus | 20–25 k_BT | Haselwandter 2018; Dixit 2025 |
 | Footprint decay length | 14 nm | Haselwandter & MacKinnon 2018 |
 | Half-activation tension | 2.7–4.7 mN/m | see `docs/SCIENCE.md` |

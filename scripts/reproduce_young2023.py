@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 """Reproduce the Young et al. 2023 four-state tension response end to end.
 
-Round 40's integration test. The rate constants are Young's, taken from the
-registry; the solver, the tension protocol and the time-constant extraction are
+Round 40's integration test. The rate constants are Young's (Lewis et al. 2017's
+fitted rates, re-expressed in membrane tension), taken from the registry; the solver, the tension protocol and the time-constant extraction are
 this project's. The output is checked against **two other papers'** measurements,
 which is what makes it a test rather than a restatement:
 
 * half-activation tension against Lewis et al. 2015 (2.7 +/- 0.1 mN/m)
-* inactivation time constant against Bae et al. 2013 (8.6 +/- 0.4 ms)
+* inactivation time constant against Albuisson et al. 2013 (8.6 +/- 0.4 ms, Table 3)
 
 Agreement on one and disagreement on the other is the result, and both are
 reported. Writes ``docs/img/young2023_response.png``.
@@ -72,7 +72,7 @@ def main() -> int:
     print()
     print(f"  T50 (peak)      {t50:6.3f} mN/m   vs Lewis 2015 "
           f"{measured_t50} +/- 0.1     -> {abs(t50 - measured_t50) / measured_t50:.1%}")
-    print(f"  tau_inact @5    {tau:6.2f} ms     vs Bae 2013   "
+    print(f"  tau_inact @5    {tau:6.2f} ms     vs Albuisson 2013 "
           f"{measured_tau} +/- 0.4     -> {tau / measured_tau:.1f}x")
     scale = model.calibrate_k2_for_tau(measured_tau / 1000.0, hi=40.0)
     print(f"  k2 scale needed to reach {measured_tau} ms: {scale:.2f}x "
@@ -113,7 +113,7 @@ def main() -> int:
     taus = [responses[t].inactivation_tau() * 1e3 for t in STEPS]
     ax.plot(STEPS, taus, "o-", color="#c26a4a", lw=2, label="model")
     ax.axhspan(measured_tau - 0.4, measured_tau + 0.4, color="#4a9e78",
-               alpha=0.4, label=f"Bae 2013 {measured_tau}±0.4 ms")
+               alpha=0.4, label=f"Albuisson 2013 {measured_tau}±0.4 ms")
     ax.set_yscale("log")
     ax.set_xlabel("membrane tension (mN/m)")
     ax.set_ylabel("inactivation $\\tau$ (ms)")

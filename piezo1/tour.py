@@ -298,7 +298,8 @@ for water at all, and wide enough but chemically unwelcoming.</p>"""),
         structure="11ZC", run="pore", measure=_pore, style="cartoon",
         color_by="domain",
         body="""
-<p>This is a flattened, open-like structure. Compare the number below with the
+<p>This is a flattened structure whose pore its authors suggest may be
+opening; at 6 Å they do not call it open. Compare the number below with the
 closed state two steps ago.</p>
 <p>The instructive part is not that the pore is wider. It is that residues in the
 <i>closed</i> structure sit at essentially the same radius as this one's

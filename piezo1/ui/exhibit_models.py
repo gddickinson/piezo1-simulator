@@ -168,7 +168,7 @@ def _conductance_curve(values: dict, ctx: Context) -> ChartData:
              "channel: the profile is the measured one with a floor applied. "
              "Two of the three controls — the in-pore diffusivity and the ion "
              "radius — are the inputs nothing has measured, and are the ones "
-             "the window's own caveat says span 16-94 pS between them. The "
+             "the window's own caveat says span 16-92 pS between them. The "
              "bath is a condition you would choose in a recording.")
 
 
@@ -391,7 +391,7 @@ SIMULATIONS: dict[str, Simulation] = {
         what="The buffered-diffusion Green's function, and the sensor "
              "occupancy it implies.",
         caveat="A point source in free solution, carrying a current borrowed "
-               "from the one open-like entry in the catalogue.",
+               "from the one possibly-open entry in the catalogue (11ZC).",
         controls=(
             Control("current_pA", "Unitary current", 0.2, 10.0, default=2.4,
                     unit="pA"),

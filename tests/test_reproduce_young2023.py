@@ -54,11 +54,11 @@ def test_half_activation_matches_lewis_2015(model):
 
 # ---------------------------------------------------- what does not
 
-def test_inactivation_is_eight_times_slower_than_bae_2013(model):
+def test_inactivation_is_eight_times_slower_than_albuisson_2013(model):
     """The finding, pinned so it cannot drift into or out of agreement.
 
-    Young's published rates give tau ~73 ms at 5 mN/m; Bae measured 8.6 +/- 0.4
-    ms. The two papers used different preparations, and k2 -- the O->I1 rate --
+    Young's published rates give tau ~73 ms at 5 mN/m; Albuisson et al. 2013
+    measured 8.6 +/- 0.4 ms (whole-cell, Table 3). The two papers used different preparations, and k2 -- the O->I1 rate --
     is what carries the timescale: at 8/s it sets ~125 ms before the rest of the
     system pulls it to 73.
 
