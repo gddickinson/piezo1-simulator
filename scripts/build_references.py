@@ -208,6 +208,7 @@ SECTION_OF = {
     "lewis2017": "Electrophysiology and kinetics",
     "young2023": "Electrophysiology and kinetics",
     "lewis2021": "Electrophysiology and kinetics",
+    "lewis2017": "Electrophysiology and kinetics", "coste2012": "Electrophysiology and kinetics",
     "borbiro2015": "Lipids and pharmacology", "ridone2020": "Lipids and pharmacology",
     "shi2020": "Lipids and pharmacology", "romero2019": "Lipids and pharmacology",
     "romero2020": "Lipids and pharmacology", "buyan2020": "Lipids and pharmacology",

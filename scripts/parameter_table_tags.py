@@ -104,13 +104,20 @@ TAG_PARAMETERS = [
          description="Fraction of tags chemically able to react."),
     dict(key="labelling.concentration", name="Bath ligand concentration",
          value=2e-7, unit="M", minimum=1e-12, maximum=1e-3, kind="convention",
-         category="HaloTag labelling", citation="bertaccini2025piezo1",
-         source_note="200 nM, the standard live-cell JF646 labelling condition",
+         category="HaloTag labelling", citation="convention",
+         source_note="200 nM, a generic live-cell HaloTag labelling condition "
+                     "and this simulator's default. It is NOT the published "
+                     "PIEZO1-HaloTag protocol: Bertaccini et al. 2025 labelled "
+                     "with 500 pM JF646 overnight (Supplementary Table 2), which "
+                     "the model also predicts is complete (99% of sites in "
+                     "about 1.2 h)",
          description="Applied ligand concentration in the bath."),
     dict(key="labelling.incubation_time", name="Incubation time", value=1800.0,
          unit="s", minimum=0.0, maximum=86400.0, kind="convention",
-         category="HaloTag labelling", citation="bertaccini2025piezo1",
-         source_note="30 min, the standard live-cell labelling protocol",
+         category="HaloTag labelling", citation="convention",
+         source_note="30 min, a generic live-cell incubation and this "
+                     "simulator's default; Bertaccini et al. 2025 incubated "
+                     "overnight at 500 pM",
          description="Ligand incubation time before wash."),
     dict(key="labelling.brightness_noise_cv", name="Per-dye brightness CV",
          value=0.15, unit="fraction", minimum=0.0, maximum=2.0, kind="method",
@@ -227,9 +234,15 @@ TAG_PARAMETERS = [
          description="Measured chloride-over-sodium permeability ratio."),
     dict(key="permeation.published_conductance", name="Published unitary conductance",
          value=27.5, unit="pS", minimum=1.0, maximum=200.0, kind="empirical",
-         category="Permeation", citation="coste2010piezo",
-         source_note="25-30 pS for PIEZO1 with monovalent cations; the "
-                     "midpoint is the comparison target for the PNP model",
+         category="Permeation", citation="coste2012",
+         source_note="25-30 pS: 29.9 +- 1.9 pS for mouse Piezo1, cell-attached "
+                     "with divalent cations in the pipette (Coste et al. 2012); "
+                     "22.9 pS for endogenous N2A channels (Coste et al. 2010); "
+                     "~25 pS endogenous endothelial (Shi et al. 2020). The "
+                     "midpoint is the comparison target for the PNP model. "
+                     "Caveat: with divalents excluded Coste 2012 measured "
+                     "58.0 +- 1.5 pS, and the PNP model runs in monovalent salt "
+                     "only, so the target is not like-for-like",
          description="Measured single-channel conductance."),
 
     # --------------------------------------------------- pore fixed charge ----

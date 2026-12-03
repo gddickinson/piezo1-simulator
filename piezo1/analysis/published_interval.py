@@ -127,7 +127,7 @@ class PublishedInterval:
 HEADLINE: tuple = (
     PublishedInterval(
         quantity="Dome radius of curvature (7WLT)", estimate=9.72, unit="nm",
-        published_value="10.2 nm (Haselwandter & MacKinnon 2018)",
+        published_value="10.2 nm (Guo & MacKinnon 2017)",
         terms=[
             Term("bootstrap", 8.80, 10.30,
                  "resampling the 66 transmembrane surface points"),

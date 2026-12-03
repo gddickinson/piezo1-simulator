@@ -95,7 +95,7 @@ entries, so before this it was reachable only by knowing which one it was. It
 is identified by measurement — each file's own residue names scored against
 every reference sequence — not by a curated label. <b>Gating</b> is the other
 useful one: every deposited human entry is closed, and 11ZC is the only
-open-like structure in the set.</p>
+possibly-open structure in the set.</p>
 <p>Filters never hide a structure something else asked for by name: opening one
 with <tt>--structure</tt>, restoring a session or starting a morph clears
 whatever filter was in the way rather than silently leaving the previous model
@@ -305,7 +305,7 @@ _GETTING_STARTED = """
 <h2>Getting started</h2>
 <ol>
 <li>Pick a structure in the <b>Model</b> panel. <b>8YEZ</b> is the closed human
-channel; <b>11ZC</b> is flattened and open-like.</li>
+channel; <b>11ZC</b> is flattened and possibly open.</li>
 <li>Drag to rotate. Press <b>R</b> to reframe, <b>space</b> to spin.</li>
 <li>Click any atom to identify it.</li>
 <li>In <b>Physics</b>, press <i>Measure dome</i> — you should get about 9.7 nm

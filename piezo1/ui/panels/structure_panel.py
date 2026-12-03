@@ -30,7 +30,7 @@ FILTERS = (
     ("state", "State", "Curved, flattened, intermediate — or a fragment of\n"
                        "the molecule rather than the whole trimer."),
     ("gating", "Gating", "What the pore is doing. Every deposited human entry\n"
-                         "is closed; 11ZC is the only open-like one."),
+                         "is closed; 11ZC is the only possibly-open one."),
 )
 
 STYLE_LABELS = [

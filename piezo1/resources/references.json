@@ -1,6 +1,6 @@
 {
  "note": "Bibliography for the PIEZO1 simulator. Metadata resolved from Europe PMC, not hand-typed. Regenerate with scripts/build_references.py.",
- "n_references": 83,
+ "n_references": 85,
  "unresolved": [],
  "references": [
   {
@@ -325,6 +325,23 @@
    "has_pdf": false,
    "url": "https://doi.org/10.1126/science.1193270",
    "section": "Other"
+  },
+  {
+   "key": "coste2012",
+   "topic": "Piezo1 unitary conductance: 29.9 pS cell-attached with divalents in the pipette, 58.0 pS without - the measured target for the PNP model",
+   "title": "Piezo proteins are pore-forming subunits of mechanically activated channels",
+   "authors": "Coste B, Xiao B, Santos JS, Syeda R, Grandl J, Spencer KS, Kim SE, Schmidt M, Mathur J, Dubin AE, Montal M, Patapoutian A.",
+   "journal": "Nature",
+   "year": "2012",
+   "volume": "483",
+   "pages": "176-181",
+   "pmid": "22343900",
+   "pmcid": "PMC3297710",
+   "doi": "10.1038/nature10812",
+   "is_open_access": true,
+   "has_pdf": false,
+   "url": "https://doi.org/10.1038/nature10812",
+   "section": "Electrophysiology and kinetics"
   },
   {
    "key": "coste2015",
@@ -801,6 +818,23 @@
    "is_open_access": true,
    "has_pdf": false,
    "url": "https://doi.org/10.7554/elife.12088",
+   "section": "Electrophysiology and kinetics"
+  },
+  {
+   "key": "lewis2017",
+   "topic": "Origin of the four-state Piezo1 scheme and its fitted rates, which Young et al. 2023 re-expressed in membrane tension",
+   "title": "Transduction of Repetitive Mechanical Stimuli by Piezo1 and Piezo2 Ion Channels",
+   "authors": "Lewis AH, Cui AF, McDonald MF, Grandl J.",
+   "journal": "Cell reports",
+   "year": "2017",
+   "volume": "19",
+   "pages": "2572-2585",
+   "pmid": "28636944",
+   "pmcid": "PMC5646378",
+   "doi": "10.1016/j.celrep.2017.05.079",
+   "is_open_access": false,
+   "has_pdf": false,
+   "url": "https://doi.org/10.1016/j.celrep.2017.05.079",
    "section": "Electrophysiology and kinetics"
   },
   {

@@ -1,7 +1,7 @@
 """Pore-radius profiling.
 
 The scientific checks here are that a closed structure comes out occluded, an
-open-like structure comes out conductive, and the constrictions the profiler
+possibly-open structure (11ZC) comes out conductive, and the constrictions the profiler
 finds coincide with the residues independently curated as the gate and the
 cytoplasmic constrictions.
 """

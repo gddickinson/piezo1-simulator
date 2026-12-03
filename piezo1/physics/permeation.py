@@ -62,10 +62,10 @@ rather than the first, because 8YEZ is shut both sterically and by dewetting
 while 7WLU is shut only sterically, and collapsing that would hide the
 comparison this round exists to make.
 
-**What it gives, against what was measured.** 41.0 pS for the open 11ZC against
+**What it gives, against what was measured.** 41.0 pS for the possibly-open 11ZC against
 a published 25-30 pS — high by about half. Sweeping the two *unmeasured*
 confinement parameters over plausible ranges (in-pore diffusivity 0.25-1.0 of
-bulk, ion radius 1.0-2.0 A) moves it across **16-94 pS**, which straddles the
+bulk, ion radius 1.0-2.0 A) moves it across **16-92 pS**, which straddles the
 measurement. The model can therefore be made to agree, but only by choosing
 values for two things nobody has measured, so agreement would be tuning rather
 than prediction. All-atom MD remains a non-goal.

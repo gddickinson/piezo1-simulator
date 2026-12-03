@@ -311,7 +311,7 @@ from piezo1.physics.permeation import (solve_pnp, default_species,
                                        blocking_mechanisms)
 
 res = solve_pnp(prof, default_species())
-res.current * 1e12       # 2.44 pA for open-like 11ZC at the default voltage
+res.current * 1e12       # 2.44 pA for the possibly-open 11ZC at the default voltage
 res.conductance * 1e12   # 40.7 pS
 res.blocked_by           # None here; a string naming the mechanism if shut
 res.converged            # the Gummel loop diverges if you push it; check this
@@ -321,7 +321,7 @@ blocking_mechanisms(pred, prof.radius, default_species())   # ALL of them, not t
 
 **The answer is dominated by two unmeasured inputs.** The in-pore diffusivity
 and the effective ion radius have never been measured for PIEZO1; across their
-plausible ranges the conductance spans 16–94 pS against a published 25–30 pS.
+plausible ranges the conductance spans 16–92 pS against a published 25–30 pS.
 The 40.7 pS above is an overestimate and is reported as one. `series_conductance`
 is the independent closed-form check on the solver.
 
@@ -448,7 +448,7 @@ the saturation conclusion survives both.
 | Units | Coordinates Å, dome geometry nm, energies k_BT, tension mN/m. |
 | Footprint | The linear solver is not quantitative at PIEZO1's 63° contact slope — 3.6× too large. Use `physics.elastica`. |
 | Wetting | `predict_wetting` finds *hydrophobic* gates, not steric occlusion. Check both flags. |
-| Permeation | Two inputs are unmeasured; the answer spans 16-94 pS across their ranges. Never quote it as a prediction. |
+| Permeation | Two inputs are unmeasured; the answer spans 16-92 pS across their ranges. Never quote it as a prediction. |
 | Hybrid model | Use `experimental_only`. A 2.4 A seam fit hides a 75 A global disagreement. |
 | Tag orientation | Undetermined. The drawn spin is a display convention, and contact counts must exclude the anchor residue. |
 | pLDDT colours | Were applied in the wrong order until Round 76, painting every atom "very low". Use `plddt_band_colors`. |

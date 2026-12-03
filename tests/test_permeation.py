@@ -254,6 +254,12 @@ def test_the_answer_is_dominated_by_two_unmeasured_parameters(open_profile):
     assert min(values) < 30.0 < max(values), (
         "the published range should sit inside the span, which is what makes "
         "agreement tuning rather than prediction")
+    # The documents quote this span as 16-92 pS (README, SCIENCE.md, the UI).
+    # They said 16-94 until the 2026-12 citation audit recomputed it; pin the
+    # quoted numbers so the prose cannot drift from the solver again.
+    assert round(min(values)) == 16 and round(max(values)) == 92, (
+        f"the sweep now spans {min(values):.1f}-{max(values):.1f} pS; update "
+        "every document that quotes 16-92 pS")
 
 
 def test_calcium_permeates_but_carries_little_of_the_current(open_profile):
@@ -285,4 +291,4 @@ def test_parameters_are_registered_and_the_unmeasured_ones_say_so():
 
     for key in ("permeation.diffusion_scale", "permeation.permittivity_pore"):
         assert PARAMETERS.get(key).citation == "unverified", key
-    assert PARAMETERS.get("permeation.published_conductance").citation == "coste2010piezo"
+    assert PARAMETERS.get("permeation.published_conductance").citation == "coste2012"

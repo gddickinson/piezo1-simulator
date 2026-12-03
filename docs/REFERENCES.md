@@ -9,7 +9,7 @@ Open-access full texts are downloaded to `ref/papers/` with
 git-ignored: the papers are other people's copyright, and the
 bibliography here is enough to retrieve them.
 
-**83 references.** 39 are open access.
+**85 references.** 40 are open access.
 
 ## Structure
 
@@ -55,6 +55,8 @@ bibliography here is enough to retrieve them.
 
 ## Electrophysiology and kinetics
 
+- **`coste2012`** — Coste B, Xiao B, Santos JS, Syeda R, Grandl J, Spencer KS, Kim SE, Schmidt M, Mathur J, Dubin AE, Montal M, Patapoutian A. *Piezo proteins are pore-forming subunits of mechanically activated channels.* Nature 2012;483:176-181. [PMID 22343900](https://pubmed.ncbi.nlm.nih.gov/22343900/) · [doi:10.1038/nature10812](https://doi.org/10.1038/nature10812) · **OA**  
+  <sub>Used for: Piezo1 unitary conductance: 29.9 pS cell-attached with divalents in the pipette, 58.0 pS without - the measured target for the PNP model</sub>
 - **`bae2013`** — Bae C, Gnanasambandam R, Nicolai C, Sachs F, Gottlieb PA. *Xerocytosis is caused by mutations that alter the kinetics of the mechanosensitive channel PIEZO1.* Proceedings of the National Academy of Sciences of the United States of America 2013;110:E1162-8. [PMID 23487776](https://pubmed.ncbi.nlm.nih.gov/23487776/) · [doi:10.1073/pnas.1219777110](https://doi.org/10.1073/pnas.1219777110)  
   <sub>Used for: Xerocytosis mutations slow inactivation</sub>
 - **`coste2015`** — Coste B, Murthy SE, Mathur J, Schmidt M, Mechioukhi Y, Delmas P, Patapoutian A. *Piezo1 ion channel pore properties are dictated by C-terminal region.* Nature communications 2015;6:7223. [PMID 26008989](https://pubmed.ncbi.nlm.nih.gov/26008989/) · [doi:10.1038/ncomms8223](https://doi.org/10.1038/ncomms8223) · **OA**  
@@ -63,6 +65,8 @@ bibliography here is enough to retrieve them.
   <sub>Used for: Tension sensitivity; T50 2.7 and 4.7 mN/m</sub>
 - **`cox2016`** — Cox CD, Bae C, Ziegler L, Hartley S, Nikolova-Krstevski V, Rohde PR, Ng CA, Sachs F, Gottlieb PA, Martinac B. *Removal of the mechanoprotective influence of the cytoskeleton reveals PIEZO1 is gated by bilayer tension.* Nature communications 2016;7:10366. [PMID 26785635](https://pubmed.ncbi.nlm.nih.gov/26785635/) · [doi:10.1038/ncomms10366](https://doi.org/10.1038/ncomms10366) · **OA**  
   <sub>Used for: Bilayer tension gating; dG0 9.7 kT, dA 8 nm2</sub>
+- **`lewis2017`** — Lewis AH, Cui AF, McDonald MF, Grandl J. *Transduction of Repetitive Mechanical Stimuli by Piezo1 and Piezo2 Ion Channels.* Cell reports 2017;19:2572-2585. [PMID 28636944](https://pubmed.ncbi.nlm.nih.gov/28636944/) · [doi:10.1016/j.celrep.2017.05.079](https://doi.org/10.1016/j.celrep.2017.05.079)  
+  <sub>Used for: Origin of the four-state Piezo1 scheme and its fitted rates, which Young et al. 2023 re-expressed in membrane tension</sub>
 - **`lewis2021`** — Lewis AH, Grandl J. *Piezo1 ion channels inherently function as independent mechanotransducers.* eLife 2021;10:e70988. [PMID 34711306](https://pubmed.ncbi.nlm.nih.gov/34711306/) · [doi:10.7554/elife.70988](https://doi.org/10.7554/elife.70988) · **OA**  
   <sub>Used for: Clustering does not alter gating</sub>
 - **`young2023`** — Young MN, Sindoni MJ, Lewis AH, Zauscher S, Grandl J. *The energetics of rapid cellular mechanotransduction.* Proceedings of the National Academy of Sciences of the United States of America 2023;120:e2215747120. [PMID 36795747](https://pubmed.ncbi.nlm.nih.gov/36795747/) · [doi:10.1073/pnas.2215747120](https://doi.org/10.1073/pnas.2215747120) · **OA**  

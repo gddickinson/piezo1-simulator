@@ -164,8 +164,18 @@ def test_brightness_keeps_the_dye_levels_separable():
 
 # ---------------------------------------------------------- what it predicts
 
+def test_the_published_protocol_also_saturates():
+    """Bertaccini et al. 2025 labelled endogenous PIEZO1-HaloTag with 500 pM
+    JF646 overnight (Supplementary Table 2), not the 200 nM default. The model
+    must say that protocol is complete too, or the default misrepresents it."""
+    published = LabellingConditions(concentration=500e-12)
+    t99 = time_to_fraction(0.99, published)
+    assert 0.5 * 3600 < t99 < 3 * 3600, f"99% of sites at {t99 / 3600:.2f} h"
+    assert float(site_labelled_fraction(12 * 3600.0, published)) > 0.999
+
+
 def test_the_standard_protocol_saturates_long_before_it_ends():
-    """Measured result: 200 nM for 30 min is complete in about a minute.
+    """Measured result: the default 200 nM for 30 min is complete in about a minute.
 
     Which matters for what the model can be used to claim — see the mixture
     test below.

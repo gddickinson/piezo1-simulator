@@ -7572,3 +7572,38 @@ census through `git archive` (never its working tree); every build writes `tests
 (the checked cells and phrases plus the commit). The test verifies against that snapshot offline, a calibration
 shows a moved number is refused, and an optional test only warns when the census's committed main has moved on and
 no longer verifies.
+
+## 2026-12-03 — Citation audit: four values were quoted from the wrong paper or out of context
+
+Found while writing the Summer 2026 EOQ report, which quotes this project's comparisons. Every
+paper was read in full text (PMC) and every reference checked against Crossref. What was wrong, and
+what changed:
+
+- **WT inactivation τ 8.6 ± 0.4 ms is Albuisson et al. 2013 (Table 3), not Bae et al. 2013.** Bae
+  gives no number (its WT bar reads ~12–13 ms). `kinetics.wt_tau_ms` and the R2456H preset
+  (22.2 ± 2.1 ms, same table) now cite `albuisson2013`; figures, docs and the test name follow.
+  `variants.json` already credited Albuisson correctly.
+- **10.2 nm dome radius is measured in Guo & MacKinnon 2017 (Fig 7a);** Haselwandter & MacKinnon 2018
+  reuse it. `dome.published_radius_closed` cites `guo2017`.
+- **The four-state rates are Lewis et al. 2017's,** fitted against pipette pressure; Young et al.
+  2023 re-expressed them in tension. Credited in `kinetics.py` (`lewis2017` added).
+- **25–30 pS:** `coste2010piezo` reports 22.9 pS for endogenous N2A channels, not "PIEZO1 with
+  monovalent cations". Now cites `coste2012` (29.9 pS cell-attached, divalents present; added).
+  Recorded caveat, not acted on: without divalents Coste 2012 measured 58.0 pS, and the PNP model
+  runs in monovalent salt, so 27.5 pS is not a like-for-like target.
+- **T₅₀ 2.7 mN/m** is the cell-attached value; the note now gives the inside-out 4.7 and the
+  abstract's prepulse 1.4.
+- **200 nM / 30 min is not Bertaccini et al. 2025's protocol** (500 pM JF646 overnight, Supp.
+  Table 2). Both labelling defaults now carry the `convention` sentinel with that stated; a new test
+  shows the published protocol also saturates (99% of sites in ~1.2 h).
+- **11ZC is not "open-like":** Vaisey & MacKinnon 2026 call it flat and only suggest the pore may be
+  opening (6 Å, Cα-only). Gating category renamed "possibly open" in the registry, UI and docs;
+  internal identifiers (`load_open_like`) unchanged.
+- **The conductance sweep spans 16–92 pS, not 16–94** (corners 16.2 and 91.7 with today's solver).
+  Every document corrected, and `test_the_answer_is_dominated_by_two_unmeasured_parameters` now
+  pins the quoted integers so prose and solver cannot drift apart again.
+
+Not changed, flagged: the M2225R preset uses τ ratio 2.2 with a note that the published τ is
+"figure-embedded", but Albuisson Table 3 gives 13.6 ± 1.1 ms (1.6×, as `variants.json` says).
+`test_provenance_chain::test_the_incomplete_chains_are_incomplete_for_benign_reasons` fails on `main`
+with data present, before and after this change.

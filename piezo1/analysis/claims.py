@@ -197,7 +197,7 @@ CLAIMS: list[Claim] = [
           _feasibility_ceiling, "slow"),
     Claim("dome.radius_7wlt", "Dome radius of curvature, 7WLT",
           9.72, 0.15, "nm", "docs/SCIENCE.md", _dome_radius, "medium",
-          published="10.2 nm (Haselwandter & MacKinnon 2018)"),
+          published="10.2 nm (Guo & MacKinnon 2017)"),
     Claim("anm.gating_overlap", "Lowest A-mode overlap with the transition",
           0.705, 0.05, "", "docs/SCIENCE.md", _gating_overlap, "slow"),
     Claim("kinetics.t50", "Emergent half-activation tension",

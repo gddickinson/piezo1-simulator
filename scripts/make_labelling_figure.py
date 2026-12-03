@@ -70,7 +70,7 @@ def main() -> int:
                 color="#c26a4a", fontsize=8)
     ax.set_xlabel("time (min)")
     ax.set_ylabel("labelled fraction")
-    ax.set_title("a  200 nM JF646, live cell", loc="left", fontsize=10)
+    ax.set_title("a  200 nM JF646 (default), live cell", loc="left", fontsize=10)
     ax.set_ylim(0, 1.04)
     ax.legend(frameon=False, fontsize=8, labelcolor=INK, loc="lower right")
 

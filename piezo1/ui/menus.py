@@ -298,7 +298,7 @@ def _analysis_menu(win, bar) -> None:
             "1-D drift-diffusion through the measured pore, gated by the\n"
             "wetting verdict. Gives the unitary conductance and, when the pore\n"
             "is shut, EVERY mechanism shutting it. The in-pore diffusivity and\n"
-            "ion radius are unmeasured, so the answer spans 16-94 pS across\n"
+            "ion radius are unmeasured, so the answer spans 16-92 pS across\n"
             "their plausible ranges against a published 25-30 pS.")
     _action(menu, "&Fluctuation vs B-factor…", win.show_fluctuations, "",
             "The standard validation of an elastic network: does the predicted\n"

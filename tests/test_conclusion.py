@@ -54,7 +54,7 @@ ALLOWED = {
     64: "a roadmap round number (the recorded decision not to test)",
     0.2: "the Round 26 pre-registered within-position criterion",
     0.55: "Rao 2019 wetting cutoff, a published threshold",
-    10.2: "published dome radius (Haselwandter & MacKinnon 2018)",
+    10.2: "published dome radius (Guo & MacKinnon 2017)",
     2.7: "published T50 (Lewis & Grandl 2015)",
     0.1: "the uncertainty on the published T50",
     14.0: "the decay length imposed on the solver by construction",
@@ -62,11 +62,11 @@ ALLOWED = {
     463: "the linear route's footprint area, recorded in SCIENCE.md",
     63: "the dome contact slope in degrees, recorded in SCIENCE.md",
     99.8: "Round 7's between-position variance share, in VALIDATION.md",
-    25: "published conductance range low (Coste 2010)",
-    30: "published conductance range high (Shi 2020)",
+    25: "published conductance range low (Shi 2020)",
+    30: "published conductance range high (Coste 2012)",
     41: "the model's conductance, pinned in test_permeation.py",
     0.9: "the dome bootstrap half-width, from published_interval",
-    2019: "a citation year (Rao)", 2018: "a citation year (Haselwandter)",
+    2019: "a citation year (Rao)", 2017: "a citation year (Guo & MacKinnon)",
     2015: "a citation year (Lewis & Grandl)", 2010: "a citation year (Coste)",
 }
 

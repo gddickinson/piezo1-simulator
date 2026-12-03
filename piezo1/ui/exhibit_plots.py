@@ -66,7 +66,7 @@ def permeation_conductance(data: dict) -> ChartData:
         references=[Reference(_p("permeation.published_conductance"),
                               "published single-channel conductance")],
         note="The two inputs that dominate this number — in-pore diffusivity "
-             "and ion radius — are unmeasured, and span 16-94 pS between "
+             "and ion radius — are unmeasured, and span 16-92 pS between "
              "them. The series-resistor bar is a closed-form check that shares "
              "no code with the solver, not a second measurement.")
     return chart

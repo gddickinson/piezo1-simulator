@@ -145,6 +145,11 @@ SEED = [
      'TITLE:"Piezo1 and Piezo2 are essential components of distinct mechanically activated cation channels"',
      "The original PIEZO1 characterisation; single-channel conductance and "
      "cation non-selectivity", "piezo"),
+    ("coste2012",
+     'DOI:10.1038/nature10812',
+     "Piezo1 unitary conductance: 29.9 pS cell-attached with divalents in the "
+     "pipette, 58.0 pS without - the measured target for the PNP model",
+     "pore-forming"),
     ("gnanasambandam2015",
      'TITLE:"Ionic Selectivity and Permeation Properties of Human PIEZO1 Channels"',
      "PIEZO1 selectivity and permeation - the direct target of the PNP model",
@@ -153,6 +158,11 @@ SEED = [
      'TITLE:"Access resistance of a small circular pore"',
      "Access resistance of a circular pore mouth - the term that limits a short "
      "wide pore", "access resistance"),
+    # --- gating kinetics origin (citation audit, 2026-12) ---------------------
+    ("lewis2017",
+     'DOI:10.1016/j.celrep.2017.05.079',
+     "Origin of the four-state Piezo1 scheme and its fitted rates, which Young "
+     "et al. 2023 re-expressed in membrane tension", "repetitive"),
     # --- population constraint, Round 41 ------------------------------------
     ("chen2024gnomad",
      'TITLE:"A genomic mutational constraint map using variation in 76,156 human genomes"',

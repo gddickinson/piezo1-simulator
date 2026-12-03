@@ -27,7 +27,7 @@ These are measured, reproduced, and guarded against drift by `make verify`.
 
 | Quantity | This project | Published | Agreement |
 |---|---|---|---|
-| Dome radius of curvature (7WLT) | **9.72 nm** | 10.2 nm (Haselwandter & MacKinnon 2018) | inside the interval |
+| Dome radius of curvature (7WLT) | **9.72 nm** | 10.2 nm (Guo & MacKinnon 2017) | inside the interval |
 | Half-activation tension T₅₀ | **2.71 mN/m** | 2.7 ± 0.1 mN/m (Lewis & Grandl 2015) | 0.4% |
 | Membrane tension at κ = 20 k_BT, λ = 14 nm | **0.42 mN/m** | 0.42 mN/m | exact |
 | Decay length recovered by the solver | **13.998 nm** | 14.0 nm by construction | 0.01% |

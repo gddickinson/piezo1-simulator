@@ -1298,7 +1298,7 @@
    "numbering": "mouse",
    "species": "mouse",
    "state": "flat",
-   "gating": "open-like",
+   "gating": "possibly open",
    "note": "Flat mPiezo1 in native plasma-membrane vesicles. The only flat endpoint with pore changes consistent with conduction. 6.0 A and largely backbone-only.",
    "recommended_for": [
     "morph_end",

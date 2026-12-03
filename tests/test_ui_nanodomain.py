@@ -9,7 +9,7 @@ speck of protein. They are reported as numbers instead — the same rule
 
 That makes the *budget* the load-bearing part of this feature, so it is
 measured here rather than trusted: the near shells must fall inside it and the
-occupancy surfaces must fall outside it, on the one open-like entry the project
+occupancy surfaces must fall outside it, on the one possibly-open entry the project
 has. A budget that admitted everything, or nothing, would produce a picture
 that looks the same either way.
 """
