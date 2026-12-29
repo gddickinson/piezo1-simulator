@@ -7990,3 +7990,20 @@ Joins shape, mechanics, per-state volume, constraint, PIEZO2 conservation and cu
 
 Mid-run: `report` with no `--analyses` now includes `sites`, about two minutes cold. The GUI entry runs on the main thread like the other registry analyses (homology is a minute); a worker thread would be better and is on the roadmap.
 
+
+## Tutorials for a first-time audience (2026-12-29)
+
+The tour was rehearsed for a lab meeting and was not fit to show. Four faults, all found by running it rather than reading it:
+
+- The modes step reported a `ValueError`: `symmetry or []` asks a numpy array for its truth value. No test caught it because the junk-input test accepts any string.
+- A highlight outlived its step. It is bare residue numbers, so the human anchor was marked at the same numbers on mouse 11ZC, which is a different place.
+- The flattened step showed the closed pore's bottleneck (0.93 Å) under 11ZC until the new one (3.27 Å) arrived 2.5 s later, in the one step whose text says to compare the two.
+- The measurement was below the fold of its own panel.
+
+**Why the controller now takes everything down first:** each of these is something carried from one step to the next, so the rule is that nothing is. Results are kept only for the structure they were measured on, and a threaded result is polled for rather than guessed at with one fixed delay.
+
+**Why private packs:** the lab has unpublished constructs to show and this repository is public. `local_tutorials/` is git-ignored and a test holds that.
+
+**Also found:** the UI suites called `settings.clear()` on the developer's real preferences, so running them erased the saved panel layout. `PIEZO1_SETTINGS` now points tests at a throwaway file. The README's install steps used a folder name the clone does not create; `pip install -e ".[gui]"` was tested from a fresh clone (41 s, 539 MB, against 143 s and 2.4 GB for `create_env.sh`).
+
+**Speed.** Tutorial steps took up to 9.9 s. Two causes, neither the file size (dropping side chains changed nothing): `set_state` announced style, colour and ligands separately, each a full rebuild, and `parallel_transport_frames` called `np.cross` on single 3-vectors. The second is now plain floats, checked against the numpy form in `test_spline_frames.py`, so every structure load is faster, not only the tutorials. The slowest step is now about 2 s.

@@ -315,13 +315,17 @@ class StructurePanel(QWidget):
 
     def set_state(self, style: str | None = None, color_by: str | None = None,
                   ligands: bool | None = None,
-                  radius_scale: float | None = None) -> None:
+                  radius_scale: float | None = None,
+                  announce: bool = True) -> None:
         """Restore appearance controls from a saved session.
 
         Signals are blocked while the widgets are set and re-emitted once at
         the end, so restoring four settings triggers one rebuild of the scene
         rather than four — the intermediate states are not views anybody asked
         for, and on a 120k-atom trimer they are visible as flicker.
+
+        ``announce=False`` moves the controls only, for a caller about to load
+        a structure: loading reads them, so redrawing the old one is wasted.
         """
         for widget in (self.style_combo, self.color_combo, self.ligand_check,
                        self.radius_slider):
@@ -346,6 +350,8 @@ class StructurePanel(QWidget):
                            self.ligand_check, self.radius_slider):
                 widget.blockSignals(False)
 
+        if not announce:
+            return
         self.style_changed.emit(self.current_style())
         self.color_changed.emit(self.current_color())
         self.ligands_toggled.emit(self.ligand_check.isChecked())

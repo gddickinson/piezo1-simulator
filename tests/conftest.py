@@ -4,12 +4,22 @@ Tests that need real structures are skipped rather than failed when the data
 has not been fetched, so the suite still runs on a fresh clone.
 """
 
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# A developer's own tutorial packs are not part of what is being tested.
+os.environ["PIEZO1_TUTORIALS"] = tempfile.mkdtemp(prefix="piezo1_test_packs_")
+
+# The UI suites clear the settings of the window they open. Point them at a
+# throwaway file, or a test run erases the developer's own saved layout.
+os.environ["PIEZO1_SETTINGS"] = str(
+    Path(tempfile.mkdtemp(prefix="piezo1_test_settings_")) / "settings.ini")
 
 from piezo1.config import STRUCTURE_DIR  # noqa: E402
 from piezo1.core import Structure  # noqa: E402

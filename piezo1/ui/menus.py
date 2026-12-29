@@ -7,6 +7,8 @@ nothing to do with what the window *is*.
 
 from __future__ import annotations
 
+import os
+
 from PyQt6.QtCore import QSettings
 from PyQt6.QtGui import QAction, QKeySequence
 
@@ -452,9 +454,8 @@ def _options_menu(win, bar) -> None:
 def _help_menu(win, bar) -> None:
     menu = bar.addMenu("&Help")
     menu.setToolTipsVisible(True)
-    _action(menu, "&Guided tour", win._start_tour, "F2",
-            "Walk the mechanism — dome, blades, lever, gate — with every "
-            "number measured live rather than quoted")
+    from .menus_styles import build_tutorial_menu
+    build_tutorial_menu(win, menu, _action)
     _action(menu, "&Feature guide…", win._show_help, "F1",
             "What every panel does, and what the numbers mean")
     _action(menu, "&Keyboard and mouse…",
@@ -478,4 +479,12 @@ def _help_menu(win, bar) -> None:
 
 
 def make_settings() -> QSettings:
+    """The user's stored preferences, or the file ``PIEZO1_SETTINGS`` names.
+
+    The variable is for tests and scripted runs. The UI suites clear the
+    settings they are given, and without it those were the user's own.
+    """
+    path = os.environ.get("PIEZO1_SETTINGS")
+    if path:
+        return QSettings(path, QSettings.Format.IniFormat)
     return QSettings(SETTINGS_ORG, SETTINGS_APP)

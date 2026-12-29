@@ -17,6 +17,8 @@ untwisted ribbon.
 
 from __future__ import annotations
 
+from math import atan2, cos, sin, sqrt
+
 import numpy as np
 
 __all__ = ["catmull_rom", "resample_uniform", "parallel_transport_frames",
@@ -100,6 +102,41 @@ def resample_uniform(path: np.ndarray, spacing: float) -> np.ndarray:
 # Frames
 # --------------------------------------------------------------------------
 
+def _carry_normal(tangents: list, first: list) -> list:
+    """Rotate the first normal along the tangents, one point at a time.
+
+    Plain floats, not arrays. Each point depends on the one before, so this
+    cannot be vectorised, and numpy's overhead on single 3-vectors was over
+    90% of the time taken to draw a ribbon.
+    """
+    out = []
+    nx, ny, nz = first
+    ax, ay, az = tangents[0]
+    for bx, by, bz in tangents[1:]:
+        px, py, pz = nx, ny, nz
+        kx, ky, kz = ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx
+        s = sqrt(kx * kx + ky * ky + kz * kz)
+        if s >= 1e-9:
+            # Rodrigues rotation of the previous normal onto the new tangent.
+            kx, ky, kz = kx / s, ky / s, kz / s
+            angle = atan2(s, ax * bx + ay * by + az * bz)
+            c, sn = cos(angle), sin(angle)
+            along = (kx * px + ky * py + kz * pz) * (1.0 - c)
+            nx = px * c + (ky * pz - kz * py) * sn + kx * along
+            ny = py * c + (kz * px - kx * pz) * sn + ky * along
+            nz = pz * c + (kx * py - ky * px) * sn + kz * along
+        d = nx * bx + ny * by + nz * bz
+        nx, ny, nz = nx - bx * d, ny - by * d, nz - bz * d
+        length = sqrt(nx * nx + ny * ny + nz * nz)
+        if length > 1e-9:
+            nx, ny, nz = nx / length, ny / length, nz / length
+        else:
+            nx, ny, nz = px, py, pz
+        out.append((nx, ny, nz))
+        ax, ay, az = bx, by, bz
+    return out
+
+
 def parallel_transport_frames(path: np.ndarray,
                               initial_normal: np.ndarray | None = None
                               ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -133,23 +170,7 @@ def parallel_transport_frames(path: np.ndarray,
     nv = np.linalg.norm(v)
     normal[0] = v / nv if nv > 1e-9 else np.array([0.0, 0.0, 1.0])
 
-    for i in range(1, n):
-        t0, t1 = tangent[i - 1], tangent[i]
-        axis = np.cross(t0, t1)
-        s = np.linalg.norm(axis)
-        if s < 1e-9:
-            normal[i] = normal[i - 1]
-        else:
-            axis = axis / s
-            angle = np.arctan2(s, float(np.dot(t0, t1)))
-            c, sn = np.cos(angle), np.sin(angle)
-            v = normal[i - 1]
-            # Rodrigues rotation of the previous normal onto the new tangent.
-            normal[i] = (v * c + np.cross(axis, v) * sn
-                         + axis * np.dot(axis, v) * (1.0 - c))
-        normal[i] -= tangent[i] * np.dot(normal[i], tangent[i])
-        ln = np.linalg.norm(normal[i])
-        normal[i] = normal[i] / ln if ln > 1e-9 else normal[i - 1]
+    normal[1:] = _carry_normal(tangent.tolist(), normal[0].tolist())
 
     binormal = np.cross(tangent, normal)
     return tangent, normal, binormal

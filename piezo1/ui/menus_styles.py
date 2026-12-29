@@ -20,7 +20,7 @@ from __future__ import annotations
 from PyQt6.QtGui import QActionGroup
 
 __all__ = ["build_halotag_menu", "build_companion_style_menu",
-           "build_hybrid_style_menu", "build_component_style_menu"]
+           "build_hybrid_style_menu", "build_component_style_menu", "build_tutorial_menu"]
 
 
 def _radio_group(win, menu, _action, choices, current, apply, tip) -> None:
@@ -132,3 +132,18 @@ def build_component_style_menu(win, parent, _action) -> None:
             "what says these are annotation rather than structure — and none\n"
             "changes WHICH residues are highlighted, which comes from the\n"
             "curated groups alone.")
+
+
+def build_tutorial_menu(win, parent, _action) -> None:
+    """The Tutorials submenu: F2 for the chosen one, and each by name."""
+    menu = parent.addMenu("&Tutorials")
+    menu.setToolTipsVisible(True)
+    _action(menu, "&Start the chosen tutorial",
+            lambda _=False: win._start_tour(), "F2",
+            "Starts at the first step. Every measured number is computed as "
+            "you arrive at the step, not quoted.")
+    menu.addSeparator()
+    for tutorial in win.tour_panel.tutorials:
+        _action(menu, tutorial.title,
+                lambda _=False, key=tutorial.key: win._start_tour(key),
+                tip=tutorial.summary)

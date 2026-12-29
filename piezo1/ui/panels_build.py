@@ -145,9 +145,9 @@ class PanelsMixin:
                      Qt.DockWidgetArea.RightDockWidgetArea,
                      "Ranked candidate drug sites, with every control",
                      tabify_with="annotation"),
-            DockSpec("tour", "Guided tour", self.tour_panel,
+            DockSpec("tour", "Tutorials", self.tour_panel,
                      Qt.DockWidgetArea.LeftDockWidgetArea,
-                     "Walk the mechanism, with every number measured live",
+                     "Short tutorials and the full guided tour",
                      tabify_with="physics"),
         ):
             self.docks.add(spec)

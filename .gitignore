@@ -36,6 +36,9 @@ Thumbs.db
 # ---- Generated animations: regenerable with scripts/make_animations.py ----
 docs/anim/
 
+# ---- Tutorial packs a lab keeps private (piezo1/local_tutorials.py) ----
+local_tutorials/
+
 # ---- Outputs ----
 outputs/
 *.mp4

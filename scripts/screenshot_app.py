@@ -248,7 +248,7 @@ def main() -> int:
 
     def step_tour() -> None:
         """Walk the tour, checking each step actually measures something."""
-        win._start_tour()
+        win._start_tour("mechanism")
         empty = []
         for i in range(win.tour_panel.steps.count()):
             win.tour_panel.steps.setCurrentRow(i)

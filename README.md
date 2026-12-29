@@ -485,17 +485,32 @@ desktop application.
 
 ## Installing
 
+No install: the [web version](https://gddickinson.github.io/piezo1-simulator/)
+runs in a browser. It has the 3-D structure, the dome, the motions and the
+variants, but not the tutorials or the tags.
+
+For the full viewer you need [conda](https://conda-forge.org/download/) and
+git. Then:
+
 ```bash
-git clone <this repository>
-cd piezo1_simulation
+git clone https://github.com/gddickinson/piezo1-simulator.git
+cd piezo1-simulator
 
-bash scripts/create_env.sh      # creates the conda environment, ~5 min
+conda create -n piezo1 -c conda-forge python=3.11
 conda activate piezo1
+pip install -e ".[gui]"         # about 540 MB in all
 
-python -m piezo1.io.fetch       # downloads ~90 MB of structures and sequences
+python -m piezo1.io.fetch       # downloads ~110 MB of structures and sequences
 
 python -m piezo1                # run
 ```
+
+Next time, only `conda activate piezo1` and `python -m piezo1` are needed, from
+the project folder.
+
+To develop the project rather than use it, `bash scripts/create_env.sh`
+replaces the `conda create` and `pip install` lines. It adds the test,
+figure and molecular-dynamics packages (about 2.4 GB).
 
 You need a GPU supporting **OpenGL 4.1 core**. Verified on macOS with Apple
 Silicon; Linux and Windows should work but are not routinely tested.
@@ -506,6 +521,26 @@ regenerates all of it.
 ---
 
 ## Running it
+
+### Start here: the tutorials
+
+Press **F2**, or choose **Help → Tutorials**. The Tutorials panel opens by
+itself the first time you run the viewer.
+
+| Tutorial | What it covers | Steps |
+|---|---|---|
+| **Meet PIEZO1** | What it looks like, how force opens it, what the viewer can't tell you | 8 |
+| **HaloTag on PIEZO1** | Where a C-terminal tag sits, and how much of that is known | 3 |
+| **Look up a variant** | Find a residue, and avoid the human/mouse numbering trap | 3 |
+| **The full mechanism** | The detailed tour, with the physics and the tests that failed | 13 |
+
+Each step sets up the view, measures what it describes, and gives you one thing
+to try. Tick **Larger text** when showing it on a projector.
+
+**Your own tutorials.** Put a folder holding a `tutorial.json` and its model
+files into `local_tutorials/`. Git ignores that folder, so an unpublished
+construct stays private. The format is at the top of
+[`piezo1/local_tutorials.py`](piezo1/local_tutorials.py).
 
 ![Application](docs/img/app_modes.png)
 
@@ -529,7 +564,7 @@ saves the panel layout.
 | **Right-click** | Context menu for whatever is under the cursor |
 | `R` / `O` / `Space` | Reset camera / switch projection / spin |
 | `+` `-` | Grow or shrink the drawn atoms |
-| `F1` / `F2` | Feature guide / guided tour |
+| `F1` / `F2` | Feature guide / start the chosen tutorial |
 | `Ctrl+P` | Every registered parameter, with its source |
 
 The right-click menu offers to select the residue you clicked, the same residue

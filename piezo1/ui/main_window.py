@@ -150,6 +150,11 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.docks.capture_default()
         if self.settings.value("options/remember_layout", True, type=bool):
             self.docks.restore(self.settings)
+        # Once only: somebody opening this for the first time sees where to
+        # start, and everybody else keeps the panels they arranged.
+        if not self.settings.value("tutorials/offered", False, type=bool):
+            self._show_tour_dock()
+            self.settings.setValue("tutorials/offered", True)
 
         bar = QStatusBar()
         self.setStatusBar(bar)

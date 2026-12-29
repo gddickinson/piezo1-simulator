@@ -1,18 +1,32 @@
-"""Runs a tour step: sets the view, triggers the analysis, reports the result.
+"""Runs a tutorial step: sets the view, triggers the analysis, reports it.
 
 The controller deliberately calls the *same* controllers the panels use rather
 than computing anything itself. A tour that recomputed would be a second
 implementation, and a teaching tool that quietly disagreed with the application
 it is teaching would be worse than none.
+
+**Nothing carries over between steps.** A highlight is bare residue numbers, so
+one left up while a mouse entry replaced a human one marked the wrong residues;
+a result left in hand put the closed pore's number under the flattened
+structure. So each step first takes down what the last one put up, and results
+are kept only for the structure they were measured on.
 """
 
 from __future__ import annotations
 
+import time
+
+import numpy as np
 from PyQt6.QtCore import QTimer
 
-from ..tour import TOUR
+from ..tutorials import SHOWS
 
 __all__ = ["TourController"]
+
+POLL_MS = 150
+GIVE_UP_S = 120.0
+#: The morph the tutorials play: curved to flattened, both in a lipid bilayer.
+MORPH = ("7WLT", "7WLU")
 
 
 class TourController:
@@ -20,39 +34,78 @@ class TourController:
 
     def __init__(self, window) -> None:
         self.win = window
-        self.results: dict = {}
-        self._pending: str = ""
+        self.step = None
+        self._shown: list[str] = []
+        self._own: dict = {}            # results only this controller holds
+        self._own_for = None            # the structure they were measured on
+        self._opened = ""               # the model file on screen, if any
+        self._marks: list[str] = []     # scene batches drawn for chain marks
 
-    def run_step(self, index: int) -> None:
-        if not (0 <= index < len(TOUR)):
-            return
-        step = TOUR[index]
+    # ------------------------------------------------------------- one step
+
+    def run_step(self, step) -> None:
+        self.apply(step)
+
+    def apply(self, step) -> None:
         win = self.win
-
-        if step.structure and (win.structure is None
-                               or win.structure.name != step.structure):
-            win.structure_panel.select(step.structure)
-            # Loading is synchronous, but the scene rebuild is not; give Qt a
-            # turn before measuring so the view the user sees matches the
-            # number they are about to read.
-            QTimer.singleShot(120, lambda: self._after_load(step))
-            return
-        self._after_load(step)
-
-    def _after_load(self, step) -> None:
-        win = self.win
-        if step.style or step.color_by:
-            win.structure_panel.set_state(style=step.style or None,
-                                          color_by=step.color_by or None)
+        self.step = step
+        self._take_down()
+        win._highlight([], "")
+        self._load(step)
+        self._dress(step)
         if step.highlight:
-            win._highlight(list(step.highlight), f"tour: {step.key}")
+            win._highlight(list(step.highlight), step.title)
         elif step.highlight_group:
             self._highlight_group(step.highlight_group)
 
-        self._pending = step.key
         if step.run:
             self._trigger(step.run)
-        self._report(step)
+        if self._waiting(step):
+            self._poll(step, time.monotonic())
+        else:
+            self._finish(step)
+
+    def _load(self, step) -> None:
+        """Put the step's structure up, or reframe it if it is already there."""
+        win = self.win
+        wanted = step.model_file or step.structure
+        shown = self._opened if win.record is None else (
+            win.record.pdb if win.structure is not None else "")
+        if not wanted or wanted == shown:
+            win._reset_camera()
+            return
+        # Before loading, so the new structure is drawn once, not redrawn.
+        win.structure_panel.set_state(style=step.style or None,
+                                      color_by=step.color_by or None,
+                                      announce=False)
+        if step.model_file:
+            from ..core.structure import Structure
+            win.show_opened_structure(Structure.from_file(step.model_file),
+                                      step.numbering)
+            self._opened = step.model_file
+            return
+        win.structure_panel.select(step.structure)
+        if win.record is None or win.record.pdb != step.structure:
+            # Opening a file leaves the selector naming the entry before it,
+            # and selecting what is already selected does nothing.
+            win.load_structure(step.structure)
+
+    def _dress(self, step) -> None:
+        """Apply the step's style and colour if the view does not have them."""
+        view = self.win.view
+        if view is None or ((not step.style or view.style.value == step.style)
+                            and (not step.color_by
+                                 or view.color_by.value == step.color_by)):
+            return
+        self.win.structure_panel.set_state(style=step.style or None,
+                                           color_by=step.color_by or None)
+
+    def _finish(self, step) -> None:
+        """Draw what the step shows, then report — some reports read it."""
+        for key in step.show:
+            self._put_up(key)
+        self._draw_marks(step.marks)
+        self.win.tour_panel.set_measurement(step.report(self.collect()))
 
     def _highlight_group(self, needle: str) -> None:
         residues: list[int] = []
@@ -65,65 +118,137 @@ class TourController:
         if residues:
             self.win._highlight(sorted(set(residues)), f"tour: {needle}")
 
+    # ------------------------------------------------------------- displays
+
+    def _put_up(self, key: str) -> None:
+        if key == "morph":
+            self._play_morph()
+            self._shown.append(key)
+            return
+        action = self._menu_entry(key)
+        # Only what this step turned on is turned off again: a display the
+        # user already had up is theirs.
+        if action is not None and not action.isChecked():
+            action.setChecked(True)
+            self._shown.append(key)
+
+    def _take_down(self) -> None:
+        for key in self._shown:
+            if key == "morph":
+                self.win.morph_controller.show_frame(0.0)
+                self.win.morph_controller.reset()
+                continue
+            action = self._menu_entry(key)
+            if action is not None:
+                action.setChecked(False)
+        self._shown.clear()
+        scene = self.win.viewport.scene
+        for name in self._marks:
+            if scene is not None:
+                scene.remove(name)
+        self._marks.clear()
+
+    def _draw_marks(self, marks) -> None:
+        """Whole chains as solid spheres: how a tag stands out from a blade."""
+        st, scene = self.win.structure, self.win.viewport.scene
+        if st is None or scene is None:
+            return
+        for i, mark in enumerate(marks):
+            mask = np.isin(st.chain, mark.chains)
+            n = int(mask.sum())
+            if not n:
+                continue
+            name = f"tutorial:mark{i}"
+            scene.spheres(name).upload(
+                st.xyz[mask], st.vdw_radii()[mask],
+                np.tile(np.float32(mark.color), (n, 1)),
+                np.zeros(n, np.float32))
+            self._marks.append(name)
+        self.win.viewport.update()
+
+    def _menu_entry(self, key: str):
+        from .model_actions import find_menu_action
+        return find_menu_action(self.win, SHOWS[key])
+
+    def _play_morph(self) -> None:
+        panel = self.win.physics_panel
+        index = next((i for i in range(panel.morph_combo.count())
+                      if tuple(panel.morph_combo.itemData(i)) == MORPH), -1)
+        if index < 0:
+            self.win._set_status("the curved/flattened pair is not downloaded")
+            return
+        panel.morph_combo.setCurrentIndex(index)
+        panel.morph_button.click()
+        if panel.morph_play.isEnabled():
+            panel.morph_play.setChecked(True)
+
     # ---------------------------------------------------------- the analyses
 
     def _trigger(self, what: str) -> None:
         win = self.win
-        if what == "dome":
-            win.physics.measure_dome()
-            dome = getattr(win.physics_panel, "dome_result", None)
-            if dome is not None:
-                self.results["dome"] = dome
-        elif what == "pore":
+        if what in ("dome", "footprint"):
+            self._measure_dome()
+            if what == "footprint" and "dome" in self._own:
+                self._own["footprint"] = self._footprint(self._own["dome"])
+        elif what == "pore" and win.analysis.pore is None:
             win.analysis.compute_pore()
-        elif what == "modes":
-            if win.modes is None:
-                win.physics.compute_modes(
-                    {"cutoff": 15.0, "spring": "inverse_square", "n_modes": 20})
-            else:
-                self.results["modes"] = win.modes
-        elif what == "footprint":
-            self.results["footprint"] = self._footprint()
+        elif what == "modes" and win.modes is None:
+            win.physics.compute_modes(
+                {"cutoff": 15.0, "spring": "inverse_square", "n_modes": 20})
 
-    def _footprint(self):
+    def _measure_dome(self) -> None:
+        self._forget_other_structures()
+        self.win.physics.measure_dome()
+        dome = getattr(self.win.physics_panel, "dome_result", None)
+        if dome is not None:
+            self._own["dome"] = dome
+
+    def _footprint(self, dome):
         """The linear-versus-nonlinear comparison at the measured geometry."""
-        import numpy as np
-
         from ..physics.dome import DomeGeometrySummary, DomeModel
-        dome = self.results.get("dome")
-        if dome is None:
-            self.win.physics.measure_dome()
-            dome = getattr(self.win.physics_panel, "dome_result", None)
-            if dome is None:
-                return None
-            self.results["dome"] = dome
-        model = DomeModel(geometry=DomeGeometrySummary.from_measurement(dome))
         from ..physics.elastica import compare_with_linear
+        model = DomeModel(geometry=DomeGeometrySummary.from_measurement(dome))
         radius = float(np.sqrt(max(model.geometry.projected_area, 0.0) / np.pi))
         return compare_with_linear(radius, model.contact_slope(), model.membrane)
 
+    def _waiting(self, step) -> bool:
+        return ((step.run == "pore" and self.win.analysis.pore is None)
+                or (step.run == "modes" and self.win.modes is None))
+
+    def _poll(self, step, started: float) -> None:
+        """Report when the threaded analysis lands, however long it takes.
+
+        Triggered again each time, because an analysis still running for the
+        previous structure refuses a new one, and its own result is dropped
+        when it arrives: moving on quickly left the step with no answer.
+        """
+        if self.step is not step:
+            return
+        if not self._waiting(step):
+            self._finish(step)
+        elif time.monotonic() - started > GIVE_UP_S:
+            self.win.tour_panel.set_measurement(
+                "This measurement did not finish. The status bar says why.")
+        else:
+            if not self._busy(step.run):
+                self._trigger(step.run)
+            QTimer.singleShot(POLL_MS, lambda: self._poll(step, started))
+
+    def _busy(self, what: str) -> bool:
+        owner = self.win.analysis if what == "pore" else self.win.physics
+        return owner._thread is not None
+
     # ------------------------------------------------------------- reporting
 
+    def _forget_other_structures(self) -> None:
+        if self._own_for is not self.win.structure:
+            self._own = {}
+            self._own_for = self.win.structure
+
     def collect(self) -> dict:
-        """Pull in anything the panels have computed since the step started."""
+        """What is known about the structure on screen, and nothing else."""
+        self._forget_other_structures()
         win = self.win
-        if win.modes is not None:
-            self.results["modes"] = win.modes
-        if win.analysis.pore is not None:
-            self.results["pore"] = win.analysis.pore
-        if win.analysis.hydration is not None:
-            self.results["hydration"] = win.analysis.hydration
-        dome = getattr(win.physics_panel, "dome_result", None)
-        if dome is not None:
-            self.results["dome"] = dome
-        return self.results
-
-    def _report(self, step) -> None:
-        self.win.tour_panel.set_measurement(step.report(self.collect()))
-        # Threaded analyses finish after the step returns, so look again.
-        if step.run in ("pore", "modes"):
-            QTimer.singleShot(2500, lambda: self._late_report(step))
-
-    def _late_report(self, step) -> None:
-        if self._pending == step.key:
-            self.win.tour_panel.set_measurement(step.report(self.collect()))
+        live = {"modes": win.modes, "pore": win.analysis.pore,
+                "hydration": win.analysis.hydration, "fusion": win.fusion.model}
+        return {**self._own, **{k: v for k, v in live.items() if v is not None}}

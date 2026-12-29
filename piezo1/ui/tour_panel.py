@@ -1,111 +1,177 @@
-"""The guided tour, driving the real application rather than describing it.
+"""The tutorials panel, driving the real application rather than describing it.
 
 Each step sets up the view and then triggers the *same* analysis the Analysis
 and Physics panels use, so the number it reports is the number the application
 computes. Nothing is narrated from a literal — see :mod:`piezo1.tour`.
+
+Choosing a tutorial does not start it: starting one loads a structure, and a
+person reading what is on offer has not asked for that.
 """
 
 from __future__ import annotations
 
+from html import escape
+
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QProgressBar,
-                             QPushButton, QSplitter, QTextBrowser, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel,
+                             QListWidget, QPushButton, QTextBrowser,
+                             QVBoxLayout, QWidget)
 
 from ..parameters import PARAMETERS
-from ..tour import TOUR
+from ..local_tutorials import all_tutorials
 
 __all__ = ["TourPanel"]
 
+NORMAL_PX, LARGE_PX = 13, 18
+
 
 class TourPanel(QWidget):
-    """Step list, prose, and the live measurement for the current step."""
+    """Tutorial chooser, step list, prose and the live measurement."""
 
-    step_requested = pyqtSignal(int)
+    step_requested = pyqtSignal(object)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
+        self.text_px = NORMAL_PX
+        self.tutorials, self.problems = all_tutorials()
+        self.tutorial = self.tutorials[0]
+        self._step = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 6, 6, 6)
 
-        header = QLabel(
-            "<b>Guided tour of the mechanism.</b> Every number below is "
-            "computed when the step runs — none is written into the text.")
-        header.setWordWrap(True)
-        layout.addWidget(header)
-
-        splitter = QSplitter(Qt.Orientation.Vertical)
+        row = QHBoxLayout()
+        self.chooser = QComboBox()
+        for tutorial in self.tutorials:
+            self.chooser.addItem(tutorial.title, tutorial.key)
+            self.chooser.setItemData(self.chooser.count() - 1,
+                                     tutorial.summary,
+                                     Qt.ItemDataRole.ToolTipRole)
+        self.chooser.currentIndexChanged.connect(self._on_chosen)
+        row.addWidget(self.chooser, 1)
+        self.larger = QCheckBox("Larger text")
+        self.larger.setToolTip("For a projector or a shared screen.")
+        self.larger.toggled.connect(self._on_larger)
+        row.addWidget(self.larger)
+        layout.addLayout(row)
 
         self.steps = QListWidget()
-        for step in TOUR:
-            self.steps.addItem(step.title)
         self.steps.currentRowChanged.connect(self._on_row)
-        self.steps.setMaximumHeight(150)
-        splitter.addWidget(self.steps)
+        self.steps.setMaximumHeight(120)
+        layout.addWidget(self.steps)
 
         self.body = QTextBrowser()
         self.body.setOpenExternalLinks(True)
-        splitter.addWidget(self.body)
-        splitter.setStretchFactor(1, 1)
-        layout.addWidget(splitter, 1)
+        self.body.setMinimumHeight(120)
+        layout.addWidget(self.body, 1)
 
-        self.measurement = QLabel("")
-        self.measurement.setWordWrap(True)
-        self.measurement.setTextFormat(Qt.TextFormat.RichText)
-        self.measurement.setStyleSheet(
-            "background:#1c2027; border:1px solid #2a2f38; padding:8px;")
-        self.measurement.setMinimumHeight(72)
+        self.try_this = self._label("background:#1d2a22; "
+                                    "border:1px solid #2f4a3a; padding:8px;")
+        layout.addWidget(self.try_this)
+        self.measurement = self._label("background:#1c2027; "
+                                       "border:1px solid #2a2f38; padding:8px;")
         layout.addWidget(self.measurement)
-
-        self.sources = QLabel("")
-        self.sources.setWordWrap(True)
-        self.sources.setStyleSheet("color:#8a919e;")
+        self.sources = self._label("color:#8a919e;")
         layout.addWidget(self.sources)
-
-        self.progress = QProgressBar()
-        self.progress.setRange(0, len(TOUR))
-        self.progress.setTextVisible(True)
-        layout.addWidget(self.progress)
 
         row = QHBoxLayout()
         self.back_button = QPushButton("← Back")
         self.back_button.clicked.connect(lambda: self._move(-1))
         row.addWidget(self.back_button)
-        self.next_button = QPushButton("Next →")
+        self.next_button = QPushButton("Start")
         self.next_button.clicked.connect(lambda: self._move(1))
         row.addWidget(self.next_button)
         layout.addLayout(row)
 
         self.setMinimumWidth(300)
+        self.set_tutorial(self.tutorial.key)
+
+    @staticmethod
+    def _label(style: str) -> QLabel:
+        label = QLabel("")
+        label.setWordWrap(True)
+        label.setTextFormat(Qt.TextFormat.RichText)
+        label.setStyleSheet(style)
+        label.hide()
+        return label
 
     # ------------------------------------------------------------- navigation
 
+    def set_tutorial(self, key: str) -> None:
+        """Offer a tutorial, with no step begun."""
+        tutorial = next((t for t in self.tutorials if t.key == key), None)
+        if tutorial is None:
+            return
+        self.tutorial = tutorial
+        index = self.chooser.findData(key)
+        for widget in (self.chooser, self.steps):
+            widget.blockSignals(True)
+        self.chooser.setCurrentIndex(index)
+        self.steps.clear()
+        self.steps.addItems([s.title for s in tutorial.steps])
+        self.steps.setCurrentRow(-1)
+        for widget in (self.chooser, self.steps):
+            widget.blockSignals(False)
+        self._step = None
+        self._render()
+
     def start(self) -> None:
+        self.steps.setCurrentRow(-1)
         self.steps.setCurrentRow(0)
+
+    def _on_chosen(self, index: int) -> None:
+        self.set_tutorial(self.chooser.itemData(index))
+
+    def _on_larger(self, on: bool) -> None:
+        self.text_px = LARGE_PX if on else NORMAL_PX
+        self._render()
 
     def _move(self, delta: int) -> None:
         row = self.steps.currentRow() + delta
-        if 0 <= row < len(TOUR):
+        if 0 <= row < len(self.tutorial.steps):
             self.steps.setCurrentRow(row)
 
     def _on_row(self, row: int) -> None:
-        if not (0 <= row < len(TOUR)):
+        if not (0 <= row < len(self.tutorial.steps)):
             return
-        step = TOUR[row]
-        self.body.setHtml(_style(step.body_html()))
-        self.measurement.setText(
-            "<i>running…</i>" if step.run or step.measure else "")
-        self.progress.setValue(row + 1)
-        self.progress.setFormat(f"step {row + 1} of {len(TOUR)}")
+        step = self.tutorial.steps[row]
+        self.show_step(step)
+        self.step_requested.emit(step)
+
+    # ---------------------------------------------------------------- drawing
+
+    def show_step(self, step) -> None:
+        """Put a step's text up. The controller fills in the measurement."""
+        self._step = step
+        self.set_measurement("<i>measuring…</i>" if step.run or step.measure
+                             else "")
+        self._render()
+
+    def _render(self) -> None:
+        row, last = self.steps.currentRow(), len(self.tutorial.steps) - 1
         self.back_button.setEnabled(row > 0)
-        self.next_button.setEnabled(row < len(TOUR) - 1)
+        self.next_button.setEnabled(row < last)
+        self.next_button.setText("Start" if row < 0 else "Next →")
+        font = self.measurement.font()
+        font.setPixelSize(self.text_px)
+        for label in (self.measurement, self.try_this):
+            label.setFont(font)
+
+        step = self._step
+        if step is None:
+            self.body.setHtml(_style(
+                f"<p><b>{self.tutorial.title}</b></p>"
+                f"<p>{self.tutorial.summary}</p>"
+                + "".join(f"<p><i>{escape(p)}</i></p>" for p in self.problems),
+                self.text_px))
+            for label in (self.try_this, self.measurement, self.sources):
+                label.hide()
+            return
+        self.body.setHtml(_style(step.body_html(), self.text_px))
+        self.try_this.setText(f"<b>Try this:</b> {step.try_this}")
+        self.try_this.setVisible(bool(step.try_this))
         self._show_sources(step)
-        self.step_requested.emit(row)
 
     def _show_sources(self, step) -> None:
-        if not step.cites:
-            self.sources.setText("")
-            return
         parts = []
         for key in step.cites:
             try:
@@ -116,20 +182,21 @@ class TourPanel(QWidget):
             unit = f" {parameter.unit}" if parameter.unit else ""
             parts.append(f"{parameter.name} {value}{unit} [{parameter.citation}]")
         self.sources.setText("Values used: " + "; ".join(parts) if parts else "")
+        self.sources.setVisible(bool(parts))
 
     # --------------------------------------------------------------- results
 
     def set_measurement(self, text: str) -> None:
         self.measurement.setText(text or "")
+        self.measurement.setVisible(bool(text))
 
     def current_step(self):
-        row = self.steps.currentRow()
-        return TOUR[row] if 0 <= row < len(TOUR) else None
+        return self._step
 
 
-def _style(body: str) -> str:
+def _style(body: str, px: int) -> str:
     return f"""<html><head><style>
-      body {{ color:#c8ccd4; font-size:13px; line-height:1.55; }}
+      body {{ color:#c8ccd4; font-size:{px}px; line-height:1.5; }}
       b {{ color:#f0f3f8; }}
       i {{ color:#8a919e; }}
     </style></head><body>{body}</body></html>"""

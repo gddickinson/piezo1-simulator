@@ -101,7 +101,7 @@ class AlignmentMixin:
             return
         self.show_opened_structure(st)
 
-    def show_opened_structure(self, st) -> None:
+    def show_opened_structure(self, st, species: str = "") -> None:
         """Display a structure opened from outside the catalogue.
 
         Split from the dialog so the whole path can be driven in a test —
@@ -114,7 +114,9 @@ class AlignmentMixin:
         # An opened file has no registry record, so it has no declared numbering
         # species. Assume human — every reference alignment then goes through
         # the same check as a catalogued entry rather than skipping it.
-        species = self.record.numbering_species if self.record else "human"
+        # A caller that knows the numbering says so.
+        species = species or (self.record.numbering_species if self.record
+                              else "human")
         st, frame = self._standardise(st, _OpenedFile(st.name, species))
 
         # Overlay first, while the old view still exists — its clear ends by

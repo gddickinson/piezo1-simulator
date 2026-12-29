@@ -76,7 +76,7 @@ SHORTCUTS = [
     ("Ctrl+R", "Reset the panel layout"),
     ("F11", "Presentation mode (full screen)"),
     ("F1", "This help"),
-    ("F2", "Guided tour"),
+    ("F2", "Start the chosen tutorial"),
     ("Ctrl+Q", "Quit"),
 ]
 

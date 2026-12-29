@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QTabWidget
 
 from .help_dialog import HelpDialog, open_document
@@ -292,11 +293,24 @@ class PreferencesMixin:
                 "space spin · click to identify")
             self.hint_label.setStyleSheet("color:#6f7684;")
 
-    def _start_tour(self) -> None:
-        """Show the tour dock and begin at the first step."""
-        dock = self.docks.docks.get("tour")
-        if dock is not None:
-            dock.show()
-            dock.raise_()
+    def _start_tour(self, key: str = "") -> None:
+        """Open the tutorials and begin the named one, or the one chosen."""
+        self._show_tour_dock()
+        if key:
+            self.tour_panel.set_tutorial(key)
         self.tour_panel.start()
-        self._set_status("guided tour — every number is measured, not quoted")
+
+    def _show_tour_dock(self) -> None:
+        """Bring the tutorials forward, with enough height to read them.
+
+        They share the left column with the Model panel, and at an even split
+        the measurement under each step was below the fold.
+        """
+        dock = self.docks.docks.get("tour")
+        if dock is None:
+            return
+        dock.show()
+        dock.raise_()
+        model = self.docks.docks["model"]
+        if not dock.isFloating() and model.isVisible():
+            self.resizeDocks([model, dock], [1, 4], Qt.Orientation.Vertical)

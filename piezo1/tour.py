@@ -23,12 +23,21 @@ from typing import Callable
 
 from .parameters import PARAMETERS
 
-__all__ = ["TourStep", "TOUR", "step_by_key", "Results"]
+__all__ = ["ChainMark", "TourStep", "TOUR", "step_by_key", "Results"]
 
 #: What a step's ``measure`` callable receives: whatever the application has
 #: computed so far, keyed by analysis name. Missing keys are normal — a step
 #: says so rather than inventing a number.
 Results = dict
+
+
+@dataclass(frozen=True)
+class ChainMark:
+    """Whole chains to draw as solid spheres in one colour, such as a tag."""
+
+    chains: tuple[str, ...]
+    color: tuple[float, float, float]
+    label: str = ""
 
 
 @dataclass
@@ -57,6 +66,17 @@ class TourStep:
     #: project is installed, and Qt-free so the tour can be read headlessly.
     image: str = ""
     image_caption: str = ""
+    #: One thing for the reader to do with the mouse at this step.
+    try_this: str = ""
+    #: Displays to draw for this step and take down after it — keys of
+    #: :data:`piezo1.tutorials.SHOWS`.
+    show: tuple[str, ...] = field(default_factory=tuple)
+    #: A model file to open instead of a catalogued structure, and the residue
+    #: numbering it uses. Only a local pack sets these: see
+    #: :mod:`piezo1.local_tutorials`.
+    model_file: str = ""
+    numbering: str = "human"
+    marks: tuple[ChainMark, ...] = field(default_factory=tuple)
 
     def image_path(self):
         """Absolute path to the figure, or ``None`` if it is not there.
@@ -140,7 +160,9 @@ def _modes(results: Results) -> str:
     modes = results.get("modes")
     if modes is None:
         return "compute normal modes to see this number"
-    symmetry = list(getattr(modes, "symmetry", []) or [])
+    # Tested against None, not for truth: the solver returns a numpy array.
+    labels = getattr(modes, "symmetry", None)
+    symmetry = [] if labels is None else list(labels)
     n_a = sum(1 for s in symmetry if s == "A")
     n_e = len(symmetry) - n_a
     return (f"{modes.n_modes} modes over {modes.n_sites} sites: "
