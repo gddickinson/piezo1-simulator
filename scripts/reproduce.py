@@ -131,9 +131,11 @@ def main() -> int:
     parser.add_argument("--quick", action="store_true",
                         help="skip slow steps and slow claims")
     parser.add_argument("--skip", nargs="*", default=[], metavar="STEP",
-                        help=f"steps to skip: {', '.join(s[0] for s in STEPS)}")
+                        help="steps to skip: "
+                             f"{', '.join(s[0] for s in STEPS)}, verify")
     parser.add_argument("--only", nargs="*", default=[], metavar="STEP",
-                        help="run only these steps")
+                        help="run only these steps; name `verify` to include "
+                             "the check of every documented number")
     args = parser.parse_args()
 
     max_cost = "medium" if args.quick else "slow"
@@ -155,7 +157,19 @@ def main() -> int:
         if not run(label, command, optional):
             failures.append(key)
 
-    code = verify(max_cost)
+    # Verification is a step like any other, so --only and --skip can select
+    # it. It was unconditional: `--only sites_settings` wrote its one file and
+    # then spent minutes recomputing every documented number, exiting 1 on a
+    # clone whose claims cannot run -- reporting failure for work nobody asked
+    # for, and hiding the fact that the requested step had succeeded.
+    verified = not ("verify" in args.skip
+                    or (args.only and "verify" not in args.only))
+    if verified:
+        code = verify(max_cost)
+    else:
+        print("\n=== Verify every documented number"
+              "\n    skipped (not selected); run `--verify` for it alone")
+        code = 0
 
     print("\n" + "=" * 70)
     if failures:
@@ -163,8 +177,17 @@ def main() -> int:
     if code:
         print("Documented numbers have drifted — see above.")
     if not failures and not code:
-        print("Reproduced cleanly: every step ran and every documented number "
-              "still comes out.")
+        # A partial run must not report a full reproduction. The whole point of
+        # this script is that the claim at the end is true.
+        partial = bool(args.only or args.skip) or args.quick
+        if not partial:
+            print("Reproduced cleanly: every step ran and every documented "
+                  "number still comes out.")
+        else:
+            print("The selected steps ran cleanly. This was a partial run: "
+                  + ("documented numbers were checked."
+                     if verified else
+                     "documented numbers were NOT checked."))
     return 1 if (failures or code) else 0
 
 

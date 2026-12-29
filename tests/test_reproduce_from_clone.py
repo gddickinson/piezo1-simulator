@@ -110,3 +110,81 @@ def test_every_data_dependent_test_declares_how_it_skips():
 def test_the_conftest_rule_is_stated_where_it_can_be_found():
     text = (ROOT / "tests" / "conftest.py").read_text().lower()
     assert "skip" in text and ("download" in text or "fetch" in text)
+
+
+# ------------------------------------------------- --only selects one step
+
+def _reproduce_module():
+    """Import `scripts/reproduce.py` as a module, by path."""
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "reproduce.py"
+    spec = importlib.util.spec_from_file_location("_reproduce_probe", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["_reproduce_probe"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _drive(monkeypatch, argv):
+    """Run `main()` with every step and the verifier stubbed out."""
+    mod = _reproduce_module()
+    ran, verified = [], []
+    monkeypatch.setattr(mod, "run",
+                        lambda label, command, optional: ran.append(label) or True)
+    monkeypatch.setattr(mod, "verify",
+                        lambda max_cost: verified.append(max_cost) or 0)
+    monkeypatch.setattr(mod.sys, "argv", ["reproduce.py", *argv])
+    code = mod.main()
+    return code, ran, verified
+
+
+def test_only_one_step_does_not_also_verify_every_number(monkeypatch):
+    """`--only sites_settings` asks for one step, not the whole check.
+
+    Verifying every documented number takes minutes and exits 1 on a clone
+    whose claims cannot compute, so a one-step run reported failure for work
+    it was never asked to do.
+    """
+    code, ran, verified = _drive(monkeypatch, ["--only", "sites_settings"])
+    assert len(ran) == 1, ran
+    assert verified == [], "a one-step run must not verify every number"
+    assert code == 0
+
+
+def test_only_verify_runs_the_verifier_and_no_steps(monkeypatch):
+    """Verification is selectable like any other step."""
+    _, ran, verified = _drive(monkeypatch, ["--only", "verify"])
+    assert ran == [], ran
+    assert verified == ["slow"]
+
+
+def test_a_full_run_still_verifies(monkeypatch):
+    """The calibration: a guard that never verified would pass the two above."""
+    _, ran, verified = _drive(monkeypatch, [])
+    assert len(ran) > 5, ran
+    assert verified == ["slow"]
+
+
+def test_skip_verify_is_honoured_on_a_full_run(monkeypatch):
+    _, ran, verified = _drive(monkeypatch, ["--skip", "verify"])
+    assert len(ran) > 5, ran
+    assert verified == []
+
+
+def test_a_partial_run_does_not_claim_a_full_reproduction(monkeypatch, capsys):
+    """The closing line is the script's whole product. It must be true."""
+    _drive(monkeypatch, ["--only", "sites_settings"])
+    out = capsys.readouterr().out
+    assert "partial run" in out
+    assert "documented numbers were NOT checked" in out
+    assert "every step ran" not in out
+
+
+def test_a_full_run_still_claims_a_full_reproduction(monkeypatch, capsys):
+    _drive(monkeypatch, [])
+    out = capsys.readouterr().out
+    assert "every step ran" in out
+    assert "partial run" not in out
