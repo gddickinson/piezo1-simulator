@@ -68,14 +68,4 @@ DOCKING_PARAMETERS = [
                      "lipid in the PIEZO catalogue is far beyond it.",
          description="Rotatable-bond count above which a ligand is treated as "
                      "too flexible for a docking result to be believed."),
-    dict(key="docking.n_random_cavities", name="Random cavities in the null",
-         value=30, unit="", minimum=5, maximum=200, kind="method",
-         category=_C, citation="method_choice",
-         source_note="the size-matched comparison set for asking whether "
-                     "docking ranks the registry's cavities above arbitrary "
-                     "ones. Thirty keeps the null's own spread small enough "
-                     "to see a real separation while staying affordable: each "
-                     "cavity is a full Vina run.",
-         description="How many size-matched cavities drawn from the detector's "
-                     "full output form the null a candidate is read against."),
 ]

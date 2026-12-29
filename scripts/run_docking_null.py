@@ -96,6 +96,17 @@ def main() -> int:
     parser.add_argument("--ligand", default="Yoda1")
     parser.add_argument("--top", type=int, default=10)
     parser.add_argument("--out", default=None)
+    # Not a registered parameter: only this script reads it, and a number in
+    # the parameters dialog that no package code resolves is worse than an
+    # honest default here -- it would carry a unit and a citation, an override
+    # on it would be recorded, and reports would fly the non-default banner
+    # while nothing moved. `test_no_registered_parameter_is_read_by_nothing`
+    # is the guard that caught exactly that.
+    parser.add_argument("--n-null", type=int, default=30,
+                        help="size-matched comparison cavities per run; 30 "
+                             "keeps the null's spread small enough to see a "
+                             "real separation while staying affordable, since "
+                             "each cavity is a full Vina run")
     args = parser.parse_args()
 
     refusal = toolchain_available()
@@ -133,8 +144,7 @@ def main() -> int:
     # the top rows by that order is taking the registry's own candidates.
     candidates = list(pockets[:args.top])
     rng = np.random.default_rng(int(_P.value("docking.seed")))
-    nulls = matched(pockets, candidates,
-                    int(_P.value("docking.n_random_cavities")), rng)
+    nulls = matched(pockets, candidates, args.n_null, rng)
     print(f"{len(candidates)} candidates, {len(nulls)} volume-matched nulls")
     print("  candidate box volumes: "
           f"{np.median([_volume(p) for p in candidates]):.0f} A^3 median")

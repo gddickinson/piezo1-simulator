@@ -2644,7 +2644,7 @@
    "kind": "convention",
    "category": "Docking",
    "citation": "convention",
-   "source_note": "the community's conventional threshold for a redocked pose counting as reproduced. Stated before the case was run; it is an admissibility test the setup must pass, not a result. Our trypsin/benzamidine case returns 0.39 A, well inside it.",
+   "source_note": "the community's conventional threshold for a redocked pose counting as reproduced. Stated before the case was run; it is an admissibility test the setup must pass, not a result. Our trypsin/benzamidine case returns 0.37 A, well inside it.",
    "description": "Worst RMSD to the crystal pose at which a redocking calibration counts as having reproduced it."
   },
   {
@@ -2659,19 +2659,6 @@
    "citation": "method_choice",
    "source_note": "AutoDock Vina's accuracy falls away as torsions grow, and its own documentation treats highly flexible ligands as outside reliable use. Twelve is the conservative line this project applies when deciding whether a resolved ligand is redockable at all: every lipid in the PIEZO catalogue is far beyond it.",
    "description": "Rotatable-bond count above which a ligand is treated as too flexible for a docking result to be believed."
-  },
-  {
-   "key": "docking.n_random_cavities",
-   "name": "Random cavities in the null",
-   "value": 30,
-   "unit": "",
-   "minimum": 5,
-   "maximum": 200,
-   "kind": "method",
-   "category": "Docking",
-   "citation": "method_choice",
-   "source_note": "the size-matched comparison set for asking whether docking ranks the registry's cavities above arbitrary ones. Thirty keeps the null's own spread small enough to see a real separation while staying affordable: each cavity is a full Vina run.",
-   "description": "How many size-matched cavities drawn from the detector's full output form the null a candidate is read against."
   }
  ]
 }

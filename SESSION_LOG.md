@@ -7,8 +7,8 @@ Running record of what was done and — more importantly — *why*. Newest first
 ## Docking: the instrument works, the target cannot be calibrated
 
 `analysis/docking.py`, `analysis/docking_calibration.py`,
-`scripts/run_docking_null.py`, `scripts/parameter_table_docking.py` (6 new
-parameters, 205 total), `tests/test_docking.py`, `docs/RESULT_DOCKING.md`.
+`scripts/run_docking_null.py`, `scripts/parameter_table_docking.py` (5 new
+parameters, 204 total), `tests/test_docking.py`, `docs/RESULT_DOCKING.md`.
 **Verdict: docking is not admitted as a third scorer.** The registry is
 unchanged and no docking column was added.
 
@@ -50,6 +50,20 @@ the documented 566 got checked.
 property-matched decoy library this project does not hold, and generating
 decoys here would mean inventing the comparison set for a comparison. Recorded
 as not run rather than approximated.
+
+**A sixth parameter was registered and then removed**, by the guard that
+exists for it. `test_no_registered_parameter_is_read_by_nothing` failed on
+`docking.n_random_cavities` and `docking.max_rotatable_bonds`: both sat in the
+parameters dialog with a unit and a citation, an override on either would be
+recorded and would fly the non-default banner on every report and block
+`verify_claims` -- while nothing in the package resolved them. The two needed
+opposite fixes. The ceiling was wired as a **real guard**: `prepare_ligand` now
+refuses a ligand beyond it, which is what stops somebody docking a
+phospholipid and believing the number, and the test drives the refusal with the
+ceiling dropped below Yoda1's own torsion count *and* the null beside it. The
+null size was **unregistered**: only the script reads it, so it is a
+command-line default with its reason in the help text rather than a dialog
+entry that moves nothing.
 
 **One housekeeping consequence.** The validation case lives in `ref/docking/`,
 never `ref/structures/`: tests glob that directory and assert PIEZO-shaped

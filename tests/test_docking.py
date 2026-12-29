@@ -175,6 +175,26 @@ def test_every_curated_modulator_is_within_the_flexibility_ceiling(key):
     assert 10 <= heavy_atoms(sdf) <= 40
 
 
+def test_a_ligand_beyond_the_flexibility_ceiling_is_refused(tmp_path):
+    """The guard that stops a phospholipid producing a confident number.
+
+    Vina will dock a 25-torsion lipid and return a plausible affinity that
+    reports the search's failure to converge rather than the site. Driven with
+    the ceiling dropped below Yoda1's own torsion count, so the refusal is
+    demonstrated rather than assumed -- and with the null beside it, since a
+    guard that refused everything would pass the first half alone.
+    """
+    sdf = ligand_sdf("Yoda1")
+    if isinstance(sdf, Unavailable):
+        pytest.skip(sdf.reason)
+    torsions = rotatable_bonds(sdf)
+    refusal = prepare_ligand(sdf, tmp_path / "x.pdbqt", ceiling=torsions - 1)
+    assert isinstance(refusal, Unavailable)
+    assert str(torsions) in refusal.reason and "ceiling" in refusal.reason
+    # The null: at the real ceiling the same ligand must prepare.
+    assert not isinstance(prepare_ligand(sdf, tmp_path / "y.pdbqt"), Unavailable)
+
+
 def test_a_prepared_ligand_declares_its_torsions(tmp_path):
     sdf = ligand_sdf("Yoda1")
     if isinstance(sdf, Unavailable):

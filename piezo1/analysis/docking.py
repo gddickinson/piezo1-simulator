@@ -207,14 +207,30 @@ def rotatable_bonds(path: Path) -> int | None:
     return None if mol is None else int(Descriptors.NumRotatableBonds(mol))
 
 
-def prepare_ligand(path: Path, out: Path) -> Path | Unavailable:
-    """SDF -> PDBQT through Meeko, hydrogens added."""
+def prepare_ligand(path: Path, out: Path,
+                   ceiling: int | None = None) -> Path | Unavailable:
+    """SDF -> PDBQT through Meeko, hydrogens added.
+
+    **Refuses a ligand beyond the registered flexibility ceiling.** Vina will
+    happily dock a 25-torsion phospholipid and return a confident number that
+    reports the search's failure to converge rather than the site; refusing
+    here is what stops that number being produced at all. The ceiling is
+    resolved at call time so an override takes effect on the next call.
+    """
     from meeko import MoleculePreparation, PDBQTWriterLegacy
     from rdkit import Chem
 
     mol = _read_sdf(path)
     if mol is None:
         return Unavailable(f"RDKit could not read {path.name}")
+    limit = int(_P.value("docking.max_rotatable_bonds")
+                if ceiling is None else ceiling)
+    torsions = rotatable_bonds(path)
+    if torsions is not None and torsions > limit:
+        return Unavailable(
+            f"{path.name} has {torsions} rotatable bonds, beyond the "
+            f"flexibility ceiling of {limit}: a docked pose would report the "
+            f"search's failure to converge rather than the site")
     mol = Chem.AddHs(mol, addCoords=True)
     setups = MoleculePreparation().prepare(mol)
     if not setups:
