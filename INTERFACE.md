@@ -33,6 +33,7 @@ testable headlessly and lets the whole engine be driven from a notebook.
 | `ref/` | Downloaded reference material — **git-ignored, regenerable** |
 | `data/` | Fetched and derived artefacts — **git-ignored, regenerable** |
 | `web_cache/` | The web interface's RCSB downloads and structure export (`piezo1.web.structure_cache`) — **git-ignored, rebuilt at deploy** |
+| `Start Viewer.command`, `Stop Viewer.command` | Double-click in Finder to start or stop the desktop viewer (`scripts/viewer.sh`) |
 | `run_web.py`, `requirements-web.txt` | Start the web interface (127.0.0.1:8116); its pinned dependencies |
 | `.github/workflows/pages.yml` | Builds and publishes the static site on push to `main` |
 
@@ -358,6 +359,7 @@ exported as a static GitHub Pages site by `scripts/build_static.py`. Imports fro
 | File | Purpose | Status |
 |---|---|---|
 | `create_env.sh` | Creates the `piezo1` conda environment with the full stack. | ✅ |
+| `viewer.sh` | `start`, `stop`, `status` for the desktop viewer in the background; pid and log in `data/`. Stop sends the Cmd-Q request rather than a signal, so `closeEvent` runs and the panel layout is saved. | ✅ |
 | `make_web_data.py` | Kept for the old command: same as `python -m piezo1.web.structure_cache` (download if missing, export, check). | ✅ |
 | `make_web_export_fixture.py` | Writes `tests/fixtures/web_export_index.json`, the committed copy of the export's `index.json` the web tests use when the export has not been built (they never touch the network). | ✅ |
 | `make_web_fixture.py` | Python reference values for the JS engines (`tests/fixtures/web_engine_fixture.json`); `--check` compares the basis-independent part. | ✅ |

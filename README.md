@@ -513,6 +513,11 @@ regenerates all of it.
 python -m piezo1                            # or --structure 8YEZ --geometry 1280x800
 ```
 
+On macOS you can also double-click **Start Viewer.command** and
+**Stop Viewer.command** in the project folder. They run `scripts/viewer.sh start`
+and `stop`, which keep the viewer in the background; stopping it this way still
+saves the panel layout.
+
 ### Controls
 
 | Input | What it does |

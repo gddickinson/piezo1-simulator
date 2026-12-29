@@ -4,6 +4,14 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Start and stop commands for the desktop viewer (2026-12-29)
+
+`Start Viewer.command` and `Stop Viewer.command` (double-click in Finder) wrap
+`scripts/viewer.sh start|stop|status`, the convention George's other projects
+use. Stop sends the same request as Cmd-Q instead of a signal, because the panel
+layout is saved in `MainWindow.closeEvent`, which SIGTERM never reaches; it
+forces the process only after 15 s. It stops only the viewer it started.
+
 ## Two corrections and a split
 
 **`main_window.py` was over budget and is not now: 516 -> 385 lines.**
