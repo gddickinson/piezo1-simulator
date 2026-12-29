@@ -239,6 +239,32 @@ CALIBRATED = {
         "test_crosscheck.py::test_the_steady_state_is_a_different_quantity",
     "crosscheck.compare": "test_crosscheck.py",
 
+    # docking: Vina returns a plausible affinity for any box, including an
+    # empty one, so every public callable here is held to a known answer.
+    "docking.toolchain": "test_docking.py (reports what is installed)",
+    "docking.toolchain_available":
+        "test_docking.py (refusal names the absent tool, with a planted absence)",
+    "docking.box_for_pocket":
+        "test_docking.py (constructed spheres: extent plus twice the padding)",
+    "docking.prepare_receptor": "test_docking.py (3PTB, a PDBQT that vina reads)",
+    "docking.prepare_ligand": "test_docking.py (Yoda1 SDF, torsions declared)",
+    "docking.dock": "test_docking.py (the 3PTB redock, 0.37 A)",
+    "docking.parse_poses":
+        "test_docking.py (constructed PDBQT text: affinity read, hydrogens dropped)",
+    "docking.symmetric_rmsd":
+        "test_docking.py (identical, translated by a known distance, permuted, mismatched)",
+    "docking.ligand_sdf": "test_docking.py (absent key refuses, names the fetch)",
+    "docking.heavy_atoms": "test_docking.py (Yoda1 counted against RDKit)",
+    "docking.rotatable_bonds": "test_docking.py (Yoda1 counted against RDKit)",
+    "docking_calibration.case_path":
+        "test_docking.py (absent case refuses rather than returning a path)",
+    "docking_calibration.redock":
+        "test_docking.py (reproduces the deposited BEN pose inside the limit)",
+    "docking_calibration.redockable":
+        "test_docking.py (every resolved ligand refused, each with a reason)",
+    "docking_calibration.target_is_calibrated":
+        "test_docking.py (False, and the reason names the missing pose)",
+
     # crosscheck_methods: re-derivations of algorithms
     "crosscheck_methods.pore_radius_by_random_search":
         "test_crosscheck_methods.py (slab with a known gap)",

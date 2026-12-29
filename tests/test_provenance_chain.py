@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from piezo1.analysis.claims import InputNotAvailable
 from piezo1.analysis.provenance_chain import (LINKS, ChainTrace,
                                               number_in_document,
                                               record_sources, resolved_keys,
@@ -260,3 +261,54 @@ def test_the_incomplete_chains_are_incomplete_for_benign_reasons(calibrated=None
         f"a chain breaks for a reason that is not benign: "
         f"{sorted(explanation['breaks'])}")
     assert explanation["complete"] > 0
+
+
+# ------------------------------------------------- absent regenerable inputs
+
+def _report_for(exc: Exception):
+    """A one-claim report whose only claim raises ``exc``."""
+
+    class Claim:
+        key = "probe.claim"
+        document = "docs/SCIENCE.md"
+        expected = 1.0
+        tolerance = 0.1
+        unit = ""
+        cost = "fast"
+        description = "a probe"
+
+        @staticmethod
+        def compute():
+            raise exc
+
+    return walk(claims=[Claim()], cost=None, run=True)
+
+
+def test_an_absent_regenerable_input_is_a_benign_break():
+    """`ref/` and `data/` are git-ignored: absent is the ordinary state.
+
+    Seven real claims read the CHAP grid, the human CDS or a validation record
+    that `scripts/run_validation.py` writes. On a clone that has not fetched
+    them the chain legitimately stops, and the project's standing convention is
+    that absent regenerable data is reported, never failed.
+    """
+    report = _report_for(InputNotAvailable("CHAP grid not downloaded"))
+    explanation = report.explain()
+    assert explanation["benign"], explanation["breaks"]
+    assert "a regenerable input is absent" in explanation["breaks"]
+
+
+def test_a_genuine_failure_is_still_not_benign():
+    """The calibration that makes the test above mean something.
+
+    If every failed computation counted as benign the guard would pass on a
+    broken instrument, which is the one thing it exists to catch.
+    """
+    explanation = _report_for(ValueError("the solver diverged")).explain()
+    assert not explanation["benign"], explanation["breaks"]
+    assert "a regenerable input is absent" not in explanation["breaks"]
+
+
+def test_the_absent_input_error_is_a_file_not_found_error():
+    """Subclassing keeps every existing `except FileNotFoundError` working."""
+    assert issubclass(InputNotAvailable, FileNotFoundError)

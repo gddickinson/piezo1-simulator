@@ -54,6 +54,11 @@ def _row(c, sel: dict | None) -> dict:
         "same_cavity_as": c.same_cavity_as,
         "distinct_cavity": c.same_cavity_as is None,
         "n_lining": len(c.residues), "numbering": c.numbering,
+        # The numbers themselves, so a viewer can mark the lining
+        # without re-running the detector. In the entry's own
+        # numbering, which `numbering` names -- a consumer that mixes
+        # the two lands on a real, wrong residue.
+        "residues": [int(r) for r in c.residues],
         "protomers_lined": c.mechanics.n_protomers_lined,
         "volume_A3": _num(c.druggability.volume),
         "shape_score": _num(c.druggability.score),

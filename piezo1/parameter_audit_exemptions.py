@@ -35,6 +35,15 @@ EXEMPT_NAMES = {
     "ROUND": "which recorded validation a design analysis refers to; an "
              "identifier, not a quantity — the numbers are read from the record",
     "chunk": "memory blocking; cannot change a result",
+    # Docking result fields initialised empty. Each is overwritten with a
+    # measured count or the run's own setting before anything reads it; the
+    # zero is "nothing recorded yet", and a registered parameter here would be
+    # an overridable default for a quantity nobody chooses.
+    "exhaustiveness": "zero-initialised field; the run records the value it "
+                      "was given, which comes from docking.exhaustiveness",
+    "n_reference_atoms": "zero-initialised count, measured from the deposited "
+                         "ligand when the redock runs",
+    "n_pose_atoms": "zero-initialised count, measured from the docked pose",
     "n_corresponding": "zero-initialised count on a refusal result; the real "
                        "value is measured, never defaulted",
     "n_core": "zero-initialised count on a refusal result",

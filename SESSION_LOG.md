@@ -4,6 +4,158 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Two corrections and a split
+
+**`main_window.py` was over budget and is not now: 516 -> 385 lines.**
+`_build_docks` moved to `ui/panels_build.py` as `PanelsMixin`, the idiom the
+other six mixins already use. The seam is one the file had: the window owns the
+*lifecycle* -- load, clear, keys, close -- and this owns one-off construction
+and signal wiring. They fail differently, and that is the reason to split here
+rather than anywhere else: an unconnected control is visible the first time
+anybody presses it, while an overlay describing a structure that is no longer
+loaded looks exactly like a correct picture. So `_clear_structure_overlays`
+stayed in the window, beside the load path it has to agree with. Thirteen
+imports moved with the code; the whole `ui` tier is green.
+
+**"About 30 pockets at the registry default" was wrong in four places**, one of
+them a menu tooltip users read. Measured: at `cluster_distance` 2.0 with the
+other two settings unchanged the detector finds **560** cavities on 7WLT --
+within six of the calibrated run's 566. The 30 is `find_pockets`' `max_pockets`
+cap, not the clustering. The substance of the warning survives (pocket 3 there
+is still not row 3, because the clustering *and* the truncation both differ),
+but the number was attributed to the wrong cause. Found while chasing the same
+cap during the docking null.
+
+**`pockets.cluster_distance` stays at 2.0, and 1.5 is not the value to move
+it to.** Three reasons, in order of weight. (a) 1.5 is not the benchmark-chosen
+setting -- **1.75** is, by a rule fixed in advance, and 1.5 merges harder (508
+pockets against 566). (b) The default is an *input to that rule*:
+`chosen_settings` picks "the recovering setting nearest the registry defaults",
+reading `_P.value("pockets.cluster_distance")` as its reference, so setting the
+default to a recovering value makes the selection self-confirming. (c) The
+default being the **uncalibrated shipped value is load-bearing**:
+`test_the_detector_as_shipped_does_not_recover_indinavirs_site` pins that the
+detector as shipped fails on 1HSG, which is the case showing overlap alone is
+not recovery and that the criterion has a failing input on real data and not
+only a planted one. Move the default onto a recovering setting and that
+demonstration disappears. The test already carried a note saying editing it
+would be a deliberate act; this is that note being honoured rather than
+overruled.
+
+---
+
+## Docking: the instrument works, the target cannot be calibrated
+
+`analysis/docking.py`, `analysis/docking_calibration.py`,
+`scripts/run_docking_null.py`, `scripts/parameter_table_docking.py` (5 new
+parameters, 204 total), `tests/test_docking.py`, `docs/RESULT_DOCKING.md`.
+**Verdict: docking is not admitted as a third scorer.** The registry is
+unchanged and no docking column was added.
+
+**Why the plan's two conditions were the right ones.** It admitted docking only
+with a redocking calibration and a decoy null. The first passed and the second
+turned out to be unbuildable, and that asymmetry is the whole result.
+
+**The setup is calibrated: 0.37 Å.** Benzamidine rebuilt from its chemistry,
+embedded fresh so the search starts from a conformer carrying none of the
+answer, redocked into trypsin. Nothing below is a complaint about the software.
+
+**The target cannot be calibrated, and the inventory is the evidence.** A
+redocking case needs an observed non-covalent pose; the catalogue has none.
+Four resolved phospholipids (51-54 heavy atoms) are far beyond Vina's usable
+flexibility, D12 is featureless dodecane whose RMSD is degenerate under chain
+reversal, NAG is a covalent glycan. And no PIEZO structure anywhere resolves a
+bound modulator. `target_is_calibrated` derives this from the catalogue on disk
+rather than asserting it, so a future deposition fails its test by design.
+
+**The null could not be built, and the script found that by disagreeing with
+itself.** Matched on sphere count, the top ten cavities beat arbitrary ones by
+0.69 kcal/mol at p = 0.000 -- with boxes 45% larger. Box volume predicts
+affinity at rho = -0.41, so that separation was suspect; matching on volume
+instead changed nothing, because **the detector's rank order is a size order**
+(rho = -0.980 over all 566 pockets) and only **4 of 556** non-candidate
+cavities are as large as the smallest candidate. The registry is ordered by
+that rank -- it is the only ordering here that has beaten anything -- so the
+cavities docking would rank are the largest in the structure and there is no
+comparable pool. The result is uninterpretable rather than negative: the
+comparison cannot be constructed.
+
+**Two defects the work found in itself**, both pinned in comments. Matching on
+sphere count does not match box volume. And `find_pockets` caps at 30 unless
+`calibration.max_pockets_reported` is passed, as `site_survey` does -- so the
+first null drew from 20 cavities while believing it had 556, which is also how
+the documented 566 got checked.
+
+**Deliberately not done:** a ligand-level decoy null. It needs a
+property-matched decoy library this project does not hold, and generating
+decoys here would mean inventing the comparison set for a comparison. Recorded
+as not run rather than approximated.
+
+**A sixth parameter was registered and then removed**, by the guard that
+exists for it. `test_no_registered_parameter_is_read_by_nothing` failed on
+`docking.n_random_cavities` and `docking.max_rotatable_bonds`: both sat in the
+parameters dialog with a unit and a citation, an override on either would be
+recorded and would fly the non-default banner on every report and block
+`verify_claims` -- while nothing in the package resolved them. The two needed
+opposite fixes. The ceiling was wired as a **real guard**: `prepare_ligand` now
+refuses a ligand beyond it, which is what stops somebody docking a
+phospholipid and believing the number, and the test drives the refusal with the
+ceiling dropped below Yoda1's own torsion count *and* the null beside it. The
+null size was **unregistered**: only the script reads it, so it is a
+command-line default with its reason in the help text rather than a dialog
+entry that moves nothing.
+
+**One housekeeping consequence.** The validation case lives in `ref/docking/`,
+never `ref/structures/`: tests glob that directory and assert PIEZO-shaped
+properties of every file, which is exactly how a stray SNAP-tag crystal broke
+`test_entities` earlier today.
+
+---
+
+## The candidate drug sites, as something you can look at
+
+`ui/site_controller.py` and `ui/site_panel.py` (new), a View entry, a dock, and
+`tests/test_ui_sites.py`. `report_sites._row` gains `residues`.
+
+**The gap, in the application's own words.** The registry could be read and not
+looked at. The existing exhibit for it says: *"Pocket numbers are not
+comparable between the two: the button does not draw row 3."* `View -> Pockets`
+runs the detector at the registry default `pockets.cluster_distance = 2.0`
+(about 30 pockets on 7WLT -- and the setting that **failed** the detector
+benchmark), while the rows come from the stored benchmark-chosen settings
+(566 pockets). Nothing put a row on the structure, which for a project whose
+claim is that PIEZO1's shape is its mechanism is half the job undone.
+
+**Why lining first and cavity on demand.** `Candidate.residues` already holds
+the lining in the entry's own numbering, so marking is free and exact; the
+cavity needs the detector re-run and that is minutes. Storing the alpha-sphere
+geometry in the payload would have made every row instant, and was rejected:
+it enlarges a payload the document guard and `test_drug_sites_surfaces` pin,
+which is reopening reviewed work to save a button.
+
+**The stamp is the correctness property.** `assess` takes about two minutes --
+long enough to load another entry meanwhile -- and a worker cannot be
+interrupted. Each run is held to the structure it started on by identity, and a
+stale result is dropped with a message. This is the defect Round 88 found in
+`analysis_controller`, in a module written after it; the alternative is one
+entry's cavity drawn inside another's lumen, which looks exactly like a correct
+picture.
+
+**A hollow guard, caught by mutation.** Three guards were mutation-tested.
+Dropping the stale check and rendering unavailable as `0` both failed by name.
+Sorting unavailable *first* did **not** -- the test passed with the guard
+removed, because every sort but two is descending, where a missing value lands
+last regardless. Rewritten against the one ascending column, where treating a
+missing shape rank as 0 presents an unscored row as the best-scoring cavity in
+the table. A test that cannot fail asserts nothing, and this one could not.
+
+**Noted, not fixed:** `ui/main_window.py` was already 513 lines before this
+work. The two handlers it would naturally have gained live on the controller
+instead, so the file grew by six lines rather than fifty, but it is over the
+500-line budget and wants a split.
+
+---
+
 ## Drug sites, Task 8 (code half) -- what PIEZO2 kept of each candidate's lining
 
 `analysis/drug_site_selectivity.py` (new; `drug_sites.py` was at 422 lines).

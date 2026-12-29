@@ -123,13 +123,27 @@ def _selectivity(mode: str | None) -> float:
     return float(result.p_anion_over_cation)
 
 
+class InputNotAvailable(FileNotFoundError):
+    """A regenerable input this claim needs has not been fetched or generated.
+
+    `ref/` and `data/` are git-ignored, so their absence is the ordinary state
+    of a fresh clone rather than a defect. A claim that stops for want of the
+    CHAP grid, the human CDS or a validation record is reporting the
+    environment; a claim that stops because a solver diverged is reporting a
+    bug, and the provenance walk must be able to tell them apart.
+
+    Subclasses :class:`FileNotFoundError` so every existing handler still
+    catches it.
+    """
+
+
 def _wetting_score(pdb: str) -> float:
     from .hydration import load_grid, predict_wetting
     from ..structure.pore import pore_profile
     from ..structure.superpose import detect_c3_axis
     grid = load_grid()
     if not grid.available:
-        raise FileNotFoundError("CHAP grid not downloaded")
+        raise InputNotAvailable("CHAP grid not downloaded")
     st = _structure(pdb)
     blocks, _ = _blocks(st)
     profile = pore_profile(st, detect_c3_axis(blocks))

@@ -78,20 +78,36 @@ def disease_odds(data: dict) -> ChartData:
     if not results:
         return empty_chart("no enrichment in the result")
     names, values, notes = [], [], []
+    undefined = []
     for key in ("census", "ours"):
         row = results.get(key)
         if not row:
+            continue
+        # An undefined odds ratio is not a small one. With no population
+        # comparator -- gnomAD uncached, or every comparator position also
+        # pathogenic and so assigned to the pathogenic side -- the ratio has no
+        # value, and the analysis says "odds ratio undefined". Substituting 0
+        # or 1 would put a bar on the no-enrichment line, which is a finding,
+        # and not the one the data supports. So the bar is omitted and named.
+        if row.get("odds_ratio") is None:
+            undefined.append(row["region"])
             continue
         names.append(row["region"])
         values.append(row["odds_ratio"])
         notes.append(f"{row['region']}: P = {row['p_fisher']:.3g}"
                      + ("" if row["significant"] else " (not significant)"))
     census = (data.get("census") or {}).get("numbers") or {}
-    if "odds_ratio" in census:
+    if census.get("odds_ratio") is not None:
         names.append("the census's own result")
         values.append(census["odds_ratio"])
         notes.append(f"the census: P = {census.get('p_fisher', float('nan')):.3g}, "
                      f"two genes pooled against ClinVar benign labels")
+    if undefined:
+        notes.append("odds ratio undefined for " + ", ".join(undefined)
+                     + " (no population comparator), so not drawn")
+    if not names:
+        return empty_chart("odds ratio undefined under every partition: "
+                           "no population comparator in this run")
     return ChartData(
         title="Pathogenic missense in the pore module", y_label="odds ratio",
         categories=names,

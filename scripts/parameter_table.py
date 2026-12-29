@@ -19,6 +19,7 @@ from parameter_table_figures import FIGURE_PARAMETERS
 from parameter_table_family import FAMILY_PARAMETERS
 from parameter_table_homology import HOMOLOGY_PARAMETERS
 from parameter_table_tags import TAG_PARAMETERS
+from parameter_table_docking import DOCKING_PARAMETERS
 from parameter_table_sites import SITE_PARAMETERS
 
 #: kind: physical | empirical | method | convention
@@ -448,3 +449,4 @@ P += FIGURE_PARAMETERS
 P += HOMOLOGY_PARAMETERS
 P += FAMILY_PARAMETERS
 P += SITE_PARAMETERS
+P += DOCKING_PARAMETERS

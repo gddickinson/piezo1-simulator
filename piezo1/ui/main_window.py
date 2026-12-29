@@ -22,12 +22,11 @@ from ..core.structure import Structure
 from ..io.registry import load_registry
 from ..render.representations import ColorBy, MolecularView, Style
 from ..structure.frame import ALIGNMENT_MODES
-from .analysis_controller import AnalysisController
-from .docks import DockManager, DockSpec
 from .gl_widget import ViewportWidget
 from .menus import build_menus, make_settings
 from .alignment import AlignmentMixin
 from .companions import CompanionMixin
+from .panels_build import PanelsMixin
 from .completeness import CompletenessMixin
 from .tabular_analyses import TabularAnalysisMixin
 from .fusion_controller import FusionController
@@ -40,6 +39,7 @@ from .micelle_controller import MicelleController
 from .nanodomain_controller import NanodomainController
 from .path_controller import AllostericPathController
 from .pocket_controller import PocketController
+from .site_controller import DrugSiteController
 from .planar_membrane_controller import PlanarMembraneController
 from .constraint_controller import ConstraintColourController
 from .potential_controller import ElectrostaticColourController
@@ -50,25 +50,16 @@ from .presentation import PresentationController
 from .context_menu import ContextMenuMixin
 from .selection import PICK_HINTS, SelectionMixin
 from ..structure.protomers import modelled_residues, protomer_blocks
-from .morph_controller import MorphController
-from .physics_controller import PhysicsController
 from . import status_bar
 from .session_controller import SessionController
-from .overlay_controller import OverlayController
-from .panels.analysis_panel import AnalysisPanel
-from .panels.overlay_panel import OverlayPanel
-from .tour_controller import TourController
-from .tour_panel import TourPanel
 from .panels.annotation_panel import AnnotationPanel
-from .panels.measure_panel import MeasurePanel
-from .panels.physics_panel import PhysicsPanel
-from .panels.structure_panel import StructurePanel
 
 __all__ = ["MainWindow", "PICK_HINTS"]
 
 
 
 class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
+                 PanelsMixin,
                  TabularAnalysisMixin,
                  AppearanceMixin, PreferencesMixin, SelectionMixin,
                  ContextMenuMixin, QMainWindow):
@@ -126,6 +117,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.viewport.atom_picked.connect(self._on_pick)
         self.viewport.feature_picked.connect(self._on_feature_pick)
         self.viewport.context_requested.connect(self._show_context_menu)
+
+        # Built before the docks: the Candidate sites panel connects to it.
+        self.drug_sites = DrugSiteController(self)
 
         self._build_docks()
         self.fusion = FusionController(self)
@@ -197,114 +191,6 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.move(available.left() + (available.width() - width) // 2,
                   available.top() + (available.height() - height) // 2)
 
-    def _build_docks(self) -> None:
-        self.structure_panel = StructurePanel()
-        self.structure_panel.structure_requested.connect(self.load_structure)
-        self.structure_panel.fill_changed.connect(self._reload_for_fill)
-        self.structure_panel.style_changed.connect(self._set_style)
-        self.structure_panel.color_changed.connect(self._set_color)
-        self.structure_panel.ligands_toggled.connect(self._set_ligands)
-        self.structure_panel.ligand_style_changed.connect(self._set_ligand_style)
-        self.structure_panel.radius_changed.connect(self._set_radius)
-        self.structure_panel.entities_changed.connect(self._set_entities)
-        self.structure_panel.spin_toggled.connect(
-            lambda on: self.viewport.set_spin(self._spin_speed() if on else 0.0))
-
-        self.annotation_panel = AnnotationPanel("human")
-        self.annotation_panel.residues_selected.connect(self._highlight)
-        self.annotation_panel.focus_requested.connect(self._focus_residues)
-
-        self.measure_panel = MeasurePanel()
-        self.measure_panel.measurements_changed.connect(self._refresh_measurements)
-        self.measure_panel.status.connect(self._set_status)
-        self.measure_panel.mode_changed.connect(self._set_measure_mode)
-
-        self.physics_panel = PhysicsPanel()
-        self.physics = PhysicsController(self)
-        self.physics_panel.measure_dome_requested.connect(self.physics.measure_dome)
-        self.physics_panel.compute_modes_requested.connect(self.physics.compute_modes)
-        self.physics_panel.mode_selected.connect(self.physics.select_mode)
-        self.physics_panel.animate_toggled.connect(self.physics.animate_mode)
-        self.physics_panel.amplitude_changed.connect(self.physics.set_amplitude)
-        self.physics_panel.color_by_mode_requested.connect(self.physics.color_by_mode)
-        self.physics_panel.color_by_fluctuation_requested.connect(
-            self.physics.color_by_fluctuation)
-        self.morph_controller = MorphController(self)
-        self.physics_panel.morph_requested.connect(self.morph_controller.build)
-        self.physics_panel.morph_position_changed.connect(
-            self.morph_controller.show_frame)
-        self.physics_panel.morph_play_toggled.connect(self.morph_controller.play)
-
-        self.analysis_panel = AnalysisPanel()
-        self.analysis = AnalysisController(self)
-        self.analysis_panel.pore_requested.connect(self.analysis.compute_pore)
-        self.analysis_panel.pockets_requested.connect(
-            self.analysis.compute_pockets)
-        self.analysis_panel.conservation_requested.connect(
-            self.analysis.compute_conservation)
-        self.analysis_panel.allostery_requested.connect(
-            self.analysis.compute_allostery)
-        self.analysis_panel.residues_selected.connect(self._highlight)
-        self.analysis_panel.focus_requested.connect(self._focus_residues)
-        self.analysis_panel.color_requested.connect(self.analysis.apply_color)
-        self.analysis_panel.pore_position_picked.connect(
-            self.analysis.focus_pore_position)
-
-        self.overlay_panel = OverlayPanel()
-        self.overlay = OverlayController(self)
-        self.overlay_panel.overlay_requested.connect(self.overlay.load)
-        self.overlay_panel.clear_requested.connect(self.overlay.clear)
-        self.overlay_panel.style_changed.connect(self.overlay.set_style)
-        self.overlay_panel.visibility_changed.connect(self.overlay.set_visible)
-        self.overlay_panel.deviation_colour_requested.connect(
-            self.overlay.color_reference_by_deviation)
-
-        self.tour_panel = TourPanel()
-        self.tour = TourController(self)
-        self.tour_panel.step_requested.connect(self.tour.run_step)
-
-        self.docks = DockManager(self)
-        for spec in (
-            DockSpec("model", "Model", self.structure_panel,
-                     Qt.DockWidgetArea.LeftDockWidgetArea,
-                     "Choose a structure and how it is drawn"),
-            DockSpec("physics", "Physics", self.physics_panel,
-                     Qt.DockWidgetArea.LeftDockWidgetArea,
-                     "Dome geometry, normal modes and morphing"),
-            DockSpec("annotation", "Annotation", self.annotation_panel,
-                     Qt.DockWidgetArea.RightDockWidgetArea,
-                     "Domains, functional sites and curated variants"),
-            DockSpec("analysis", "Analysis", self.analysis_panel,
-                     Qt.DockWidgetArea.RightDockWidgetArea,
-                     "Pore, pockets, conservation and allostery",
-                     tabify_with="annotation"),
-            DockSpec("measure", "Measure", self.measure_panel,
-                     Qt.DockWidgetArea.RightDockWidgetArea,
-                     "Click-to-measure distances, angles and dihedrals",
-                     tabify_with="annotation"),
-            DockSpec("overlay", "Overlay", self.overlay_panel,
-                     Qt.DockWidgetArea.RightDockWidgetArea,
-                     "Superpose a second structure and compare them",
-                     tabify_with="annotation"),
-            DockSpec("tour", "Guided tour", self.tour_panel,
-                     Qt.DockWidgetArea.LeftDockWidgetArea,
-                     "Walk the mechanism, with every number measured live",
-                     tabify_with="physics"),
-        ):
-            self.docks.add(spec)
-        self.docks.docks["annotation"].raise_()
-
-        # Proportional, not absolute: a fixed 420+520 split needs a 940 px
-        # column, which a laptop does not have once menu and status bars are
-        # taken.
-        usable = max(self.height() - 120, 320)
-        self.resizeDocks([self.docks.docks["model"], self.docks.docks["physics"]],
-                         [int(usable * 0.45), int(usable * 0.55)],
-                         Qt.Orientation.Vertical)
-        self.resizeDocks([self.docks.docks["annotation"]],
-                         [min(400, max(self.width() // 4, 280))],
-                         Qt.Orientation.Horizontal)
-
     def _build_menu(self) -> None:
         build_menus(self)
 
@@ -345,6 +231,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # picture nothing on screen would contradict.
         self.pore_surface.clear()
         self.pocket_view.clear()
+        self.drug_sites.reset()
         self.path.reset()
         self.nanodomain.clear()
         self.micelle.clear()

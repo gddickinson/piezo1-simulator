@@ -23,12 +23,13 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from .claims_structural import (  # noqa: F401  (the registry calls them)
-    _blocks, _dome_radius, _gating_overlap, _guo_beam_angle, _guo_blade_share,
-    _guo_patch_interaction, _guo_pore_offset, _pore_bottleneck,
-    _selectivity, _structure, _tm_surface, _wetting_score,
-    _within_position_variance)
+    InputNotAvailable, _blocks, _dome_radius, _gating_overlap,
+    _guo_beam_angle, _guo_blade_share, _guo_patch_interaction,
+    _guo_pore_offset, _pore_bottleneck, _selectivity, _structure,
+    _tm_surface, _wetting_score, _within_position_variance)
 
-__all__ = ["Claim", "ClaimResult", "CLAIMS", "verify_claims", "claims_by_cost"]
+__all__ = ["Claim", "ClaimResult", "CLAIMS", "InputNotAvailable",
+           "verify_claims", "claims_by_cost"]
 
 
 @dataclass
@@ -145,7 +146,7 @@ def _cds_identity() -> float:
     from ..core.sequences import compare_sequences, load_named_sequences
     seqs = {s.key: s for s in load_named_sequences()}
     if "cds_human" not in seqs:
-        raise FileNotFoundError("human CDS not downloaded")
+        raise InputNotAvailable("human CDS not downloaded")
     return compare_sequences(seqs["uniprot_human"], seqs["cds_human"],
                              "positional").identity
 
@@ -156,7 +157,7 @@ def _recorded(path: str, *keys) -> float:
     from ..config import DERIVED_DIR
     file = DERIVED_DIR / path
     if not file.exists():
-        raise FileNotFoundError(f"{path} not generated")
+        raise InputNotAvailable(f"{path} not generated")
     node = json.loads(file.read_text())
     for key in keys:
         node = node[key]

@@ -352,3 +352,61 @@ def test_the_sites_pockets_exhibit_does_not_claim_to_draw_the_registry_rows():
     assert "different run" in text
     assert "index-comparable" in text
     assert "2.0" in text
+
+
+# ------------------------------------------------- an undefined odds ratio
+
+def _disease_result(our_or: float | None, census_or: float | None):
+    """A `disease` analysis payload with the odds ratios set explicitly."""
+    def row(name, odds):
+        return {"region": name, "odds_ratio": odds, "p_fisher": 1.0,
+                "significant": False, "region_fraction": 0.14,
+                "pathogenic_in": 6, "pathogenic_out": 23,
+                "comparator_in": 0, "comparator_out": 0}
+    # The census's own imported number is always present: it comes from
+    # `family_findings.json`, not from this run.
+    return {"results": {"ours": row("pore module (ours)", our_or),
+                        "census": row("pore module (census)", census_or)},
+            "census": {"numbers": {"odds_ratio": 2.312,
+                                   "p_fisher": 0.06116}}}
+
+
+def test_an_undefined_odds_ratio_does_not_break_the_chart():
+    """With no population comparator the odds ratio is undefined, not zero.
+
+    `population_positions` returns an empty set when gnomAD is not cached, and
+    a position carrying both pathogenic and common variation is assigned to the
+    pathogenic side -- so a real run can leave the comparator empty and
+    `odds_ratio` None. The analysis says "odds ratio undefined"; the chart used
+    to call float() on it and die.
+    """
+    from piezo1.ui.exhibit_plots_family import disease_odds
+
+    chart = disease_odds(_disease_result(None, None))
+    assert not chart.empty, chart.note
+    assert "undefined" in chart.note
+
+
+def test_an_undefined_odds_ratio_is_never_drawn_as_a_number():
+    """The calibration: a substituted 0 or 1 would read as "no enrichment".
+
+    That is a finding, and it is not the finding. An undefined ratio must be
+    absent from the bars, not plotted at the reference line.
+    """
+    from piezo1.ui.exhibit_plots_family import disease_odds
+
+    chart = disease_odds(_disease_result(None, None))
+    drawn = [v for s in chart.series for v in s.y]
+    assert 0.0 not in drawn and 1.0 not in drawn, drawn
+    assert len(drawn) == 1, drawn          # only the census's own result
+    assert chart.categories == ["the census's own result"], chart.categories
+
+
+def test_a_defined_odds_ratio_is_still_drawn():
+    """A guard that dropped every bar would pass the two tests above."""
+    from piezo1.ui.exhibit_plots_family import disease_odds
+
+    chart = disease_odds(_disease_result(3.63, 1.60))
+    drawn = [v for s in chart.series for v in s.y]
+    assert 3.63 in drawn and 1.60 in drawn, drawn
+    assert "undefined" not in chart.note
