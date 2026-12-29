@@ -221,6 +221,15 @@ SEED = [
      'TITLE:"Open channel structure of MscL and the gating mechanism of mechanosensitive channels"',
      "MscL's ~20 nm^2 in-plane expansion, the comparison the dome mechanism is "
      "argued against", "mscl"),
+    # --- drug-site identification, Round 1 -----------------------------------
+    # Verkest et al.: the F1715 flattened-only cavity the pre-registration
+    # tests. Jiang et al.: the independent open-state Yoda1 site.
+    ("verkest2025", "PMID:41402296",
+     "F1715 lines a cavity accessible only in the flattened conformation; "
+     "separates Yoda1 modulation from activation", "minflux"),
+    ("jiang2023", "PMID:38060566",
+     "Structural and thermodynamic framework for PIEZO1 modulation by small "
+     "molecules; Yoda1 site deeper in the open state", "modulation"),
 ]
 
 

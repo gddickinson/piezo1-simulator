@@ -108,6 +108,19 @@ def validate(ligands: list, references: set) -> list:
                             f"{ligand['site_evidence']!r}")
         if ligand["site_evidence"] == "bound_structure":
             problems.append(f"{key}: claims a bound structure; none exists")
+        wt = ligand.get("site_wild_type", ())
+        if len(wt) != len(ligand["site_residues"]):
+            problems.append(f"{key}: site_wild_type is not parallel to "
+                            "site_residues")
+        elif wt:
+            from piezo1.core.sequence import human_sequence, mouse_sequence
+            seq = (human_sequence() if ligand["site_numbering"] == "human"
+                   else mouse_sequence())
+            for resi, aa in zip(ligand["site_residues"], wt):
+                if seq[resi - 1] != aa:
+                    problems.append(
+                        f"{key}: {ligand['site_numbering']} {resi} is "
+                        f"{seq[resi - 1]}, source states {aa}")
         if ligand["site_residues"] and not ligand.get("site_citation"):
             problems.append(f"{key}: names residues without a citation")
         if not ligand["site_residues"] and not ligand.get("site_note"):
@@ -154,6 +167,7 @@ def main() -> int:
     for ligand in LIGANDS:
         record = dict(ligand)
         record["site_residues"] = list(ligand["site_residues"])
+        record["site_wild_type"] = list(ligand.get("site_wild_type", ()))
         cid = ligand.get("pubchem_cid")
         if cid:
             chemistry = fetch_chemistry(cid)

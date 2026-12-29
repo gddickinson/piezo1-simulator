@@ -49,6 +49,11 @@ def run(label: str, command: list[str], optional: bool = False) -> bool:
 STEPS = [
     ("fetch", "Download structures, sequences, ligands and the CHAP grid",
      [sys.executable, "-m", "piezo1.io.fetch"], False),
+    ("sites_settings", "Store the benchmark-chosen pocket-detection settings "
+     "(minutes; needed by `piezo1.cli sites`)",
+     [sys.executable, "-c",
+      "from piezo1.analysis.druggability import precompute_chosen_settings as p;"
+      "print(p())"], True),
     ("parameters", "Rebuild the parameter registry (checks every citation)",
      [sys.executable, "scripts/build_parameters.py"], False),
     ("audit", "Check no number in the science modules is unregistered",

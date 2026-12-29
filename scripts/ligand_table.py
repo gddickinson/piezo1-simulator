@@ -37,11 +37,18 @@ LIGANDS = [
         potency=dict(value=26.6, unit="uM", measure="EC50", species="human",
                      assay="Ca2+ influx, HEK293T",
                      citation="syeda2015"),
-        site_residues=(1718, 2075, 2078), site_numbering="human",
-        site_evidence="docking_md",
+        site_residues=(1718, 2075, 2078), site_wild_type=("A", "A", "A"),
+        site_numbering="human", site_evidence="docking_md",
         site_note="A pocket between the beam and the repeat-A region, proposed "
                   "from MD simulation and supported by the fenestration it "
-                  "occupies. No bound structure exists.",
+                  "occupies. No bound structure exists. Numbering verified "
+                  "against Q92508 (Round 1, drug-sites): Botello-Smith 2019's "
+                  "tryptophan scan is A1718/A2091/A2094 in MOUSE, which the "
+                  "human-mouse alignment maps to human 1718/2075/2078 - so "
+                  "these are human numbers and the label is right (the offset "
+                  "is not constant: 2091 -> 2075, 1718 -> 1718). Massa 2026 "
+                  "(preprint, human, on 8YEZ) lists the same three among "
+                  "V1714, F1715, A1718, R1724, A2075, A2078, R2082.",
         site_citation="botellosmith2019",
     ),
     dict(
@@ -77,10 +84,16 @@ LIGANDS = [
         description="A hydrophilic activator acting on the distal blade rather "
                     "than the Yoda1 pocket.",
         potency=None,
-        site_residues=(), site_numbering="human", site_evidence="mutagenesis",
-        site_note="Acts through the peripheral blade and the beam: the lever "
-                  "mechanism was mapped by mutation, but no residue set is "
-                  "specific enough to record as a binding site.",
+        site_residues=(1347, 1350), site_wild_type=("L", "L"),
+        site_numbering="human", site_evidence="mutagenesis",
+        site_note="NOT a demonstrated Jedi binding pocket. The residues are "
+                  "the proposed beam pivot, mouse L1342/L1345 (Wang 2018, full "
+                  "text; beam H1300-S1362), converted through core.sequence to "
+                  "human L1347/L1350 (the same numbers are I/K in human, so "
+                  "they cannot be assumed). All five pivot mutants lost BOTH "
+                  "Jedi1- and Yoda1-evoked Ca2+ responses, so the pivot is a "
+                  "node shared by chemical and mechanical activation, and the "
+                  "extracellular loops are explicitly not Jedi's binding site.",
         site_citation="wang2018jedi",
     ),
     dict(
@@ -89,8 +102,12 @@ LIGANDS = [
         chembl_id=None,
         description="Jedi1 analogue, same proposed mechanism.",
         potency=None,
-        site_residues=(), site_numbering="human", site_evidence="mutagenesis",
-        site_note="As Jedi1.", site_citation="wang2018jedi",
+        site_residues=(1347, 1350), site_wild_type=("L", "L"),
+        site_numbering="human", site_evidence="mutagenesis",
+        site_note="As Jedi1: the shared beam pivot (human L1347/L1350 = mouse "
+                  "L1342/L1345), a node shared by chemical and mechanical "
+                  "activation, not a demonstrated Jedi2 binding pocket.",
+        site_citation="wang2018jedi",
     ),
     dict(
         key="gsmtx4", name="GsMTx4", role="inhibitor", kind="peptide",

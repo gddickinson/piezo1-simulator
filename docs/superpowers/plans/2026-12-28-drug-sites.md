@@ -189,9 +189,146 @@ The commit is its own, before Task 4, so the registration provably precedes the 
 
 ---
 
+## Round 3a — Does the detector find pockets at all? (amendment, 2026-12-28)
+
+**Why this task exists.** The spec (§1, §6.1) asserts "Detection exists… Finding
+cavities is solved. Assessing them is not." A controller probe measured that
+claim and it is false at registry defaults. On 7WLT, `find_pockets` returns 30
+pockets of volume **3128–7168 Å³** (median 4421) with **19–58 lining
+residues**; **0 of 30** fall in the 300–1500 Å³ drug-sized band. On 7WLU the
+top pockets reach 22,671 Å³. These are grooves and channels, not binding
+sites.
+
+A druggability score computed over such objects ranks surface topology — and
+would still **pass** Task 3's calibration, because an analytic enclosed cavity
+and a shallow patch separate on enclosure regardless. A sound calibration on a
+useless instrument is exactly the failure `CLAUDE.md` warns of, so the
+*detector* is calibrated here before the *scorer* is built on it.
+
+### Task 3a: Calibrate the detector against a known ligand site
+
+**Files:**
+- Create: `piezo1/analysis/pocket_calibration.py`
+- Create: `tests/test_pocket_calibration.py`
+- Modify: `scripts/parameter_table_sites.py` (or create it here if Task 3 has not run), `tests/calibration_register.py`, `tests/tiers.py` (`science`)
+
+**Interfaces:**
+- Consumes: `piezo1.analysis.pockets.find_pockets`, `ligand_contact_residues`; `piezo1.io.fetch.fetch_pdb`
+- Produces:
+  - `BENCHMARK: tuple[tuple[str, str], ...]` — (PDB id, ligand chem-comp id) pairs, deposited complexes whose bound ligand marks a known drug-sized site
+  - `@dataclass DetectorCalibration` with `entry: str`, `ligand: str`, `recovered: bool`, `rank: int | None`, `volume: float | None`, `ligand_volume: float`, `overlap: float`, `settings: dict`
+  - `calibrate_detector(entry: str, ligand: str, **settings) -> DetectorCalibration`
+  - `settings_scan(entry: str, ligand: str) -> list[DetectorCalibration]`
+  - `piezo1_pocket_sizes(entries: Sequence[str]) -> dict[str, dict]` — the volume distribution per entry at chosen settings
+
+- [ ] **Step 1: Write the failing test — the detector must recover a known ligand site at a plausible volume**
+
+```python
+def test_the_detector_recovers_a_known_ligand_pocket():
+    """Known answer, independent of this project: a deposited complex whose
+    ligand occupies a real drug-binding site. Detection run with the ligand
+    excluded must return a pocket at the ligand's position."""
+    cal = calibrate_detector(*BENCHMARK[0])
+    assert cal.recovered, cal
+    assert cal.rank is not None and cal.rank <= 5
+    assert 200 <= cal.volume <= 3000, cal.volume
+
+def test_the_recovered_pocket_actually_contains_the_ligand():
+    """Rank alone is not recovery: the pocket must overlap the ligand's own
+    atoms, or a pocket elsewhere on the protein would count."""
+    cal = calibrate_detector(*BENCHMARK[0])
+    assert cal.overlap >= 0.5, cal.overlap
+```
+
+- [ ] **Step 1a: Write the failing test that the calibration can say no**
+
+```python
+def test_absurd_settings_fail_to_recover_the_site():
+    """A calibration with no failing input asserts nothing. Settings that
+    cannot work must be reported as not recovering, not silently rescored."""
+    cal = calibrate_detector(*BENCHMARK[0], r_min=0.5, r_max=0.9)
+    assert not cal.recovered
+```
+
+- [ ] **Step 1b: Write the measurement test for PIEZO1 itself**
+
+```python
+def test_piezo1_pocket_sizes_are_reported_against_the_drug_sized_band(curved_structure):
+    """The finding, whichever way it falls: how many PIEZO1 cavities are
+    drug-sized at settings the detector was shown to work at."""
+    sizes = piezo1_pocket_sizes(["7WLT"])["7WLT"]
+    assert "n_drug_sized" in sizes and "median_volume" in sizes
+    assert sizes["settings"]  # the settings used are recorded with the result
+```
+
+- [ ] **Step 2: Run to verify they fail**
+
+Run: `pytest tests/test_pocket_calibration.py -v`
+Expected: FAIL with `ModuleNotFoundError: piezo1.analysis.pocket_calibration`
+
+- [ ] **Step 3: Choose and fetch the benchmark complexes**
+
+Pick 2–3 deposited protein–ligand complexes with unambiguous drug-sized sites,
+fetched through `piezo1.io.fetch.fetch_pdb` so they land in the normal cache
+and are regenerable. State in the module docstring **why each was chosen** and
+that none is a PIEZO — the point is an answer this project cannot influence.
+Record the ligand chem-comp ids in `BENCHMARK`.
+
+- [ ] **Step 4: Implement `pocket_calibration.py`**
+
+`calibrate_detector` runs `find_pockets` with the ligand excluded (it already
+excludes HETATM by default), then measures overlap between the top pockets and
+the ligand's own atom positions. `overlap` is the fraction of ligand heavy
+atoms falling inside any alpha sphere of the pocket. Any setting the scan
+varies must be a **registered parameter** or an explicit argument — no literals.
+
+- [ ] **Step 5: Run the scan, and report what PIEZO1 needs**
+
+Run: `pytest tests/test_pocket_calibration.py -v`
+
+Record in the report: the settings at which the benchmark recovers, and the
+PIEZO1 volume distribution at those same settings. **If PIEZO1 still yields no
+drug-sized cavity, that is the result** — it goes in `docs/DRUG_SITES.md` as a
+finding about PIEZO1 rather than a failure of the task, and Tasks 3–5 proceed
+on the largest-pocket objects with that caveat attached to every score.
+
+- [ ] **Step 6: Register in `CALIBRATED`, assign the tier, commit**
+
+```bash
+git add piezo1/analysis/pocket_calibration.py tests/test_pocket_calibration.py         scripts/parameter_table_sites.py piezo1/resources/parameters.json         tests/calibration_register.py tests/tiers.py
+git commit -m "Calibrate the cavity detector against a known ligand site"
+```
+
+---
+
 ## Round 3 — Can a cavity be scored, and can the scorer say no?
 
 ### Task 3: `analysis/druggability.py`
+
+**Amendment, 2026-12-28, from Task 3a's calibration.** Task 3a calibrated the
+detector against four deposited complexes and measured three things this task
+must obey:
+
+- **Volume is reported, never scored.** At the two settings examined the
+  200–3000 Å³ band separates nothing: at the chosen settings every pocket on
+  every benchmark entry is inside it (15/15, 13/13, 32/32, 38/39), and at the
+  registry default it rejects only oversized objects — including **two true
+  binding sites**, 1HSG's at 4853 Å³ and 2RH1's at 3076 Å³. It is a blob
+  filter, not a discriminator. `DruggabilityScore.volume` stays as a reported
+  field; `components` must not contain a volume term.
+- **Rank within the entry is a discriminator and may be used.** The true site
+  ranks 1–2 of 13–39 on every benchmark entry.
+- **The burial filter gets no credit.** Its value had no effect on recovery
+  anywhere in 0–40, so this benchmark did not test it. No scoring term may rest
+  on it, and no docstring may claim it contributes.
+- **Detection settings travel with every score.** PIEZO1 is measured to
+  fragment: 13.9 pockets per 100 residues against the benchmark's 5.9–8.8, and
+  its median pocket volume is a property of `cluster_distance` rather than an
+  independent cavity size. `components` carries the settings used, and the
+  registry `cluster_distance` default is **not** changed (it feeds every
+  existing pocket result and the claims registry).
+
+Consume Task 3a's `chosen_settings()` rather than writing settings here.
 
 **Files:**
 - Create: `piezo1/analysis/druggability.py`
@@ -302,6 +439,44 @@ git commit -m "Score pocket druggability from geometry, blind to the known sites
 
 ### Task 4: The state sweep, and the pre-registered F1715 answer
 
+**Amendment, 2026-12-28 — five things routed here from Tasks 2, 3a and 3.**
+Items 1 and 2 happen **before any detection is run**, because this is the task
+that answers a pre-registered question and the document must be correct before
+its answer exists.
+
+1. **Correct `docs/PREREGISTRATION_SITES.md` §6 first.** It calls "Not
+   supported" the firmer direction on the grounds that no cavity appears even
+   with the ring absent — but §5.2 also reaches Not supported through the
+   control failing, pairing ambiguity, or too few evaluable protomers, and none
+   of those says anything about a cavity. Qualify it: the firmness holds only
+   when Not supported comes from **clause 1** failing. One sentence; change no
+   frozen constant; add a mutation for it.
+2. **Make the `confounded` tag executable.** §5.3's condition — a supported
+   verdict takes `confounded` whenever the flattened entry does not model
+   residue 1715's complete side chain in the protomers the verdict rests on —
+   is currently pinned only by prose plus a separate coordinate test. Assert it
+   **from coordinates** at the point the tag is applied. (7WLT models all 11
+   atoms at 1715; 7WLU models 5 — N, CA, C, O, CB — in all three protomers.)
+3. **Implement the control's three outcomes in their stated order**: `fail` on
+   the permissive contact reading, then `uninformative` on a strict
+   side-chain reading, then `pass` as the remainder, reporting **both readings**
+   per entry and protomer. Computing `fail` and `uninformative` independently
+   can contradict (a large permissive |d| with no strict contact), which is why
+   the order exists — pin it with a test.
+4. **Both controls must pass before the F1715 verdict is recorded**: the
+   coverage control **and** a percolation control. At registry defaults every
+   7WLT pocket is 3128–7168 Å³ with 19–58 lining residues, so a "cavity"
+   there may be a percolating groove.
+5. **Detection settings:** consume `pocket_calibration.chosen_settings()` via
+   `druggability.chosen_detection_settings()`, which now reads a stored file
+   and **raises** if absent. Call `precompute_chosen_settings()` explicitly, off
+   any UI thread, or pass `settings` through. Do not let a default path scan.
+
+Carry forward from Task 3: `rank_pockets` ranks **ordinary-sized pockets at
+saturated enclosure** on 7WLT and does **not** beat the detector's own order,
+so rank 1 is not a site. Use the detector's own rank as the shape baseline and
+report the score beside it rather than in place of it.
+
 **Files:**
 - Create: `piezo1/analysis/site_survey.py`
 - Create: `tests/test_site_survey.py`
@@ -374,7 +549,7 @@ git commit -m "Detect cavities across the four gating states; answer the F1715 t
 - Produces:
   - `@dataclass KnownSiteRecovery` with `agent: str`, `evidence: str`, `anchor_residues: tuple[int, ...]`, `rank: int | None`, `score: float | None`, `volume: float | None`, `note: str`
   - `recover_known_sites(survey: StateSurvey) -> list[KnownSiteRecovery]`
-  - `random_pocket_null(survey: StateSurvey, n: int = 200, seed: int = 0) -> np.ndarray`
+  - `random_pocket_null(survey: StateSurvey, n: int = 200, seed: int = 0, *, volume: float) -> np.ndarray`
 
 This is the module allowed to read `ligands.json`; Task 3's is not.
 
@@ -387,7 +562,7 @@ def test_the_yoda1_pocket_is_recovered_and_ranks_above_the_null():
     rec = {r.agent: r for r in recover_known_sites(survey_states(["7WLT"])[0])}
     yoda1 = rec["Yoda1"]
     assert yoda1.rank is not None, "the curated site is in no detected pocket"
-    null = random_pocket_null(survey_states(["7WLT"])[0])
+    null = random_pocket_null(survey_states(["7WLT"])[0], volume=yoda1.volume)
     assert yoda1.score > np.percentile(null, 90)
 ```
 

@@ -215,6 +215,8 @@ SECTION_OF = {
     "buyan2023": "Lipids and pharmacology", "hashad2025": "Lipids and pharmacology",
     "syeda2015": "Lipids and pharmacology",
     "botellosmith2019": "Lipids and pharmacology",
+    "verkest2025": "Lipids and pharmacology",
+    "jiang2023": "Lipids and pharmacology",
     "wang2018jedi": "Lipids and pharmacology",
     "evans2018dooku": "Lipids and pharmacology", "bae2011": "Lipids and pharmacology",
     "poole2014": "Lipids and pharmacology", "qi2015": "Lipids and pharmacology",

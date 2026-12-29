@@ -35,6 +35,21 @@ ROOT = Path(__file__).resolve().parent
 from calibration_register import CALIBRATED  # noqa: E402
 
 CHECKING_MODULES = (
+    "analysis.pocket_calibration",
+    # Task 3: the scorer, the constructed cases it is held to, and the check
+    # that it ranks a deposited complex's true site.
+    "analysis.druggability",
+    "analysis.druggability_cases",
+    "analysis.druggability_benchmark",
+    # Task 4: the pre-registered F1715 test's rule and its coordinate checks.
+    "analysis.f1715_rule",
+    "analysis.f1715_coverage",
+    "analysis.f1715_procedure",
+    "analysis.site_survey",
+    "analysis.site_controls",
+    "analysis.site_mechanics",
+    "analysis.site_distance_control",
+    "analysis.drug_sites",
     "analysis.crosscheck",
     "analysis.hydropathy",
     "structure.planarity",

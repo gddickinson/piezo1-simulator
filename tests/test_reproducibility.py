@@ -7,6 +7,8 @@ can leave a document confidently asserting something the code stopped producing.
 registry itself is sound, and that the packaging actually describes the project.
 """
 
+import posixpath
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -146,6 +148,63 @@ def test_curated_resources_are_packaged_but_downloads_are_not(pyproject):
     assert "*.json" in package_data["piezo1.resources"]
     assert not any(key.startswith(("ref", "data"))
                    for key in package_data)
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(["git", "-C", str(ROOT), *args], check=True,
+                          capture_output=True, text=True).stdout
+
+
+def _escapes_repository(path: str, target: str) -> bool:
+    """Whether a symlink at repository-relative `path` points outside it."""
+    if posixpath.isabs(target):
+        return True
+    resolved = posixpath.normpath(
+        posixpath.join(posixpath.dirname(path), target))
+    return resolved == ".." or resolved.startswith("../")
+
+
+def test_no_tracked_symlink_escapes_the_repository():
+    """A tracked link to one machine's disk dangles on every other clone, and
+    at `data` or `ref` it shadows the directory the fetcher writes into. Read
+    from git's index, so it judges what would be committed rather than what
+    happens to be on disk."""
+    assert _escapes_repository("data", "/home/someone/data")
+    assert _escapes_repository("a/link", "../../outside")
+    assert not _escapes_repository("a/link", "../inside")
+    if not (ROOT / ".git").exists():
+        pytest.skip("not a git checkout")
+    escaping = []
+    for entry in _git("ls-files", "-s", "-z").split("\0"):
+        if not entry.startswith("120000 "):
+            continue
+        meta, path = entry.split("\t", 1)
+        target = _git("cat-file", "blob", meta.split()[1])
+        if _escapes_repository(path, target):
+            escaping.append(f"{path} -> {target}")
+    assert not escaping, f"tracked symlinks leave the repository: {escaping}"
+
+
+def _in_plan_workspace(path: str) -> bool:
+    """Whether a repository-relative `path` lies in a `.superpowers/` directory,
+    where a plan keeps its git-ignored briefs, reports and ledger."""
+    return ".superpowers" in path.split("/")[:-1]
+
+
+def test_no_plan_workspace_file_is_tracked():
+    """An ignore rule cannot untrack a file already in the index, so one forced
+    or early-added scratch file stays committed. Decisions belong in
+    SESSION_LOG.md. Read from git's index, like the symlink test above."""
+    assert _in_plan_workspace(".superpowers/sdd/some-plan/task-1-report.md")
+    assert _in_plan_workspace("nested/.superpowers/notes.md")
+    assert not _in_plan_workspace("docs/superpowers/plans/some-plan.md")
+    if not (ROOT / ".git").exists():
+        pytest.skip("not a git checkout")
+    paths = [p for p in _git("ls-files", "-z").split("\0") if p]
+    assert "tests/test_reproducibility.py" in paths, "index was not read"
+    tracked = [p for p in paths if _in_plan_workspace(p)]
+    assert not tracked, (f"plan workspace files are tracked: {tracked}; "
+                         "untrack with `git rm --cached`")
 
 
 def test_environment_locks_exist_and_pin_versions():

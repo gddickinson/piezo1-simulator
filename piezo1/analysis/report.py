@@ -410,6 +410,7 @@ from .report_tags import (analysis_hybrid,   # noqa: E402
 from .report_family import (analysis_constraint,   # noqa: E402
                             analysis_core_periphery, analysis_disease,
                             analysis_family, analysis_piezo3)
+from .report_sites import analysis_sites   # noqa: E402
 from .report_validation import (analysis_fluctuations,   # noqa: E402
                                 analysis_homology, analysis_paralogue)
 
@@ -438,6 +439,7 @@ ANALYSES = {
     "piezo3": analysis_piezo3,
     "guo2017": analysis_guo2017,
     "liu2025": analysis_liu2025,
+    "sites": analysis_sites,
 }
 
 

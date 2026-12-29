@@ -47,6 +47,7 @@ EXEMPT_NAMES = {
                    "interval, never the quantity being estimated",
     "n_shuffles": "permutation replicate count; changes the precision of the "
                   "control distribution, never its centre",
+    "n_pockets": "zero-initialised count on a no-anchor result; the real count is measured",
     "n_modelled": "counter, initialised to zero",
     "n_pairs": "how many site pairs are sampled; changes the precision of the "
                "correlation, not its expected value",
@@ -304,6 +305,24 @@ EXEMPT = {
         "record of the density used",
     ("analysis/pockets.py", "AlphaSpheres", "n_total"): "counter, initialised to zero",
     ("analysis/pockets.py", "Pocket", "buriedness"): "computed field, zero-initialised",
+    ("analysis/druggability.py", None, "_CACHE_SIZE"):
+        "bound on how many structure contexts are kept in memory; evicts and rebuilds, cannot change a result",
+    ("analysis/druggability_cases.py", None, "CASE_RADIUS"):
+        "construction geometry of a constructed test object; sizes a fixture, enters no calculation on a real structure",
+    ("analysis/druggability_cases.py", None, "_WALL_GAP"):
+        "construction geometry of a constructed test object (a cavity or patch whose answer is known by arithmetic); sizes a fixture, enters no calculation on a real structure",
+    ("analysis/druggability_cases.py", None, "_ATOM_SPACING"):
+        "construction geometry of a constructed test object (a cavity or patch whose answer is known by arithmetic); sizes a fixture, enters no calculation on a real structure",
+    ("analysis/druggability_cases.py", None, "_SPHERE_SPACING"):
+        "construction geometry of a constructed test object (a cavity or patch whose answer is known by arithmetic); sizes a fixture, enters no calculation on a real structure",
+    ("analysis/druggability_cases.py", None, "_SPHERE_RADIUS"):
+        "construction geometry of a constructed test object (a cavity or patch whose answer is known by arithmetic); sizes a fixture, enters no calculation on a real structure",
+    ("analysis/druggability_cases.py", None, "_DOME_RADIUS"):
+        "construction geometry of a constructed test object (a cavity or patch whose answer is known by arithmetic); sizes a fixture, enters no calculation on a real structure",
+    ("analysis/druggability_cases.py", None, "_DOME_HALF_ANGLE"):
+        "construction geometry of a constructed test object (a cavity or patch whose answer is known by arithmetic); sizes a fixture, enters no calculation on a real structure",
+    ("analysis/pocket_calibration.py", "DetectorCalibration", "n_pockets"):
+        "counter recording how many pockets the run returned; zero-initialised",
     ("analysis/validation.py", "EffectSize", "n_bootstrap"): "records what was used",
     ("analysis/conservation.py", "ConservationProfile", "n_orthologs"):
         "counter filled in after the alignment; zero means nothing was fetched",

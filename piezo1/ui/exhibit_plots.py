@@ -323,6 +323,72 @@ def paired_wetting(data: dict) -> ChartData:
 
 
 # --------------------------------------------------------------------------
+# Candidate drug sites
+# --------------------------------------------------------------------------
+
+def _site_rows(data: dict) -> list[dict]:
+    rows = data.get("candidates") or []
+    return [r for r in rows if isinstance(r, dict)]
+
+
+def _site_labels(rows: list[dict]) -> list[str]:
+    """Detector rank, with a mark where the row repeats an earlier cavity."""
+    return [f"{r['rank']}{'*' if r.get('same_cavity_as') else ''}"
+            for r in rows]
+
+
+def sites_shape_vs_detector(data: dict) -> ChartData:
+    """The shape score's own rank beside the detector's, row by row.
+
+    The registry is in the detector's order because the shape score loses to
+    it; this draws that loss. Bars are on a log axis so rank 1 and rank 298
+    can share one panel.
+    """
+    rows = [r for r in _site_rows(data) if r.get("shape_score_rank")]
+    if not rows:
+        return empty_chart(
+            data.get("error") or "no candidate carries a shape-score rank, "
+            "so there is no contrast to draw")
+    names = _site_labels(rows)
+    return ChartData(
+        title="Detector order against the shape score's own order",
+        y_label="rank (log; 1 = best)", categories=names, log_y=True,
+        series=[bar_series(names, [r["rank"] for r in rows],
+                           "detector rank (the order shown)", PALETTE[0]),
+                bar_series(names, [r["shape_score_rank"] for r in rows],
+                           "shape-score rank", PALETTE[4])],
+        note="* marks a row that repeats an earlier cavity. If the shape "
+             "score were worth ranking by, the two bars would be about the "
+             "same height. They are not, which is why the table is in the "
+             "detector's order and the score is shown only as a contrast.")
+
+
+def sites_controlled_percentile(data: dict) -> ChartData:
+    """Where each row's gate-coupling sits in the size-matched null, with the
+    distance control applied. The line is the registered limit."""
+    rows = [r for r in _site_rows(data)
+            if r.get("gate_response_controlled_null_percentile") is not None]
+    if not rows:
+        return empty_chart(
+            data.get("error") or "no candidate has a controlled null "
+            "percentile")
+    names = _site_labels(rows)
+    limit = _p("sites.null_inside_percentile")
+    return ChartData(
+        title="Mechanical coupling, distance-controlled, against its null",
+        y_label="controlled null percentile", categories=names,
+        series=[bar_series(
+            names, [r["gate_response_controlled_null_percentile"]
+                    for r in rows], "controlled null percentile",
+            PALETTE[1])],
+        references=[Reference(limit, "registered limit for a row to be "
+                                     "called outside the null")],
+        note="* marks a repeat of an earlier cavity. A bar short of the line "
+             "is inside the null: that row has no mechanical signal this "
+             "project can distinguish from a size-matched patch.")
+
+
+# --------------------------------------------------------------------------
 
 BUILDERS = {
     "permeation_conductance": permeation_conductance,
@@ -338,6 +404,8 @@ BUILDERS = {
     "variant_survey": variant_survey,
     "paired_bottleneck": paired_bottleneck,
     "paired_wetting": paired_wetting,
+    "sites_shape_vs_detector": sites_shape_vs_detector,
+    "sites_controlled_percentile": sites_controlled_percentile,
 }
 
 

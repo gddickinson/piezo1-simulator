@@ -160,6 +160,17 @@ CAVEATS = {
         "survived, not a positive demonstrated — no current has ever been "
         "recorded from any piezo3, and human piezo3 has been a pseudogene "
         "since before the primate radiation."),
+    "sites": (
+        "CANDIDATE SITES, NOT BINDING SITES: there is no bound structure, so "
+        "no row here has been observed, and nothing was docked. The table is "
+        "in the detector's own order because the shape score lost to it on "
+        "four benchmark entries and on the one known site (Yoda1: score rank "
+        "86 of 566 against detector rank 3, corrected p about 0.31), so this "
+        "order is the only one that has beaten anything, not a validated "
+        "one. The mechanical column failed its distance control and no row "
+        "reaches the limit. Rows are not independent: the detector splits "
+        "one cavity into several pockets, so read the distinct-cavity count "
+        "in the summary, not the row count."),
     "variant_structures": (
         "A null result, reported rather than worked around: every deposited "
         "human PIEZO1 structure is closed, so no difference in conductance can "
@@ -312,6 +323,11 @@ class TabularAnalysisMixin:
     def show_piezo3(self) -> None:
         self._run_registry_analysis(
             "piezo3", "piezo3 — the third vertebrate PIEZO")
+
+    def show_sites(self) -> None:
+        """Candidate drug sites on the loaded entry (about two minutes once)."""
+        self._run_registry_analysis(
+            "sites", "Candidate drug sites — and the controls they failed")
 
     def show_paired_variant(self) -> None:
         self._run_registry_analysis(

@@ -1,6 +1,6 @@
 {
  "note": "Bibliography for the PIEZO1 simulator. Metadata resolved from Europe PMC, not hand-typed. Regenerate with scripts/build_references.py.",
- "n_references": 85,
+ "n_references": 87,
  "unresolved": [],
  "references": [
   {
@@ -667,6 +667,23 @@
    "section": "Other"
   },
   {
+   "key": "jiang2023",
+   "topic": "Structural and thermodynamic framework for PIEZO1 modulation by small molecules; Yoda1 site deeper in the open state",
+   "title": "Structural and thermodynamic framework for PIEZO1 modulation by small molecules",
+   "authors": "Jiang W, Wijerathne TD, Zhang H, Lin YC, Jo S, Im W, Lacroix JJ, Luo YL.",
+   "journal": "Proceedings of the National Academy of Sciences of the United States of America",
+   "year": "2023",
+   "volume": "120",
+   "pages": "e2310933120",
+   "pmid": "38060566",
+   "pmcid": "PMC10723123",
+   "doi": "10.1073/pnas.2310933120",
+   "is_open_access": true,
+   "has_pdf": false,
+   "url": "https://doi.org/10.1073/pnas.2310933120",
+   "section": "Lipids and pharmacology"
+  },
+  {
    "key": "jumper2021",
    "topic": "AlphaFold",
    "title": "Highly accurate protein structure prediction with AlphaFold",
@@ -1295,6 +1312,23 @@
    "has_pdf": false,
    "url": "https://doi.org/10.1093/nar/gkad1011",
    "section": "Methods"
+  },
+  {
+   "key": "verkest2025",
+   "topic": "F1715 lines a cavity accessible only in the flattened conformation; separates Yoda1 modulation from activation",
+   "title": "3D-MINFLUX nanoscopy reveals distinct allosteric mechanisms for activation and modulation of PIEZO1 by Yoda1",
+   "authors": "Verkest C, Roettger L, Zeitzschel N, Lechner SG.",
+   "journal": "Nature communications",
+   "year": "2025",
+   "volume": "16",
+   "pages": "11192",
+   "pmid": "41402296",
+   "pmcid": "PMC12712055",
+   "doi": "10.1038/s41467-025-67610-x",
+   "is_open_access": true,
+   "has_pdf": false,
+   "url": "https://doi.org/10.1038/s41467-025-67610-x",
+   "section": "Lipids and pharmacology"
   },
   {
    "key": "vonheijne1992",

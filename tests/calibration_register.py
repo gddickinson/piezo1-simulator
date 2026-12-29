@@ -16,6 +16,117 @@ __all__ = ["CALIBRATED"]
 
 #: instrument -> the test that drives it against a known answer.
 CALIBRATED = {
+    # --- pocket_calibration: the detector judged against ligands it never saw
+    "pocket_calibration.ligand_overlap":
+        "test_pocket_calibration.py::test_ligand_overlap_is_exact_on_constructed_cases",
+    "pocket_calibration.calibrate_detector":
+        "test_pocket_calibration.py::test_absurd_settings_fail_to_recover_the_site",
+    "pocket_calibration.settings_scan":
+        "test_pocket_calibration.py::test_the_scan_covers_the_whole_grid_and_varies_the_outcome",
+    "pocket_calibration.default_grid":
+        "test_pocket_calibration.py::test_the_default_scan_follows_the_registered_axes",
+    "pocket_calibration.recovering_settings":
+        "test_pocket_calibration.py::test_recovering_settings_is_an_intersection",
+    "pocket_calibration.chosen_settings":
+        "test_pocket_calibration.py::test_chosen_settings_is_the_nearest_to_the_defaults",
+    "pocket_calibration.piezo1_pocket_sizes":
+        "test_pocket_calibration.py::test_the_true_site_ranks_within_max_rank_in_every_entry",
+    "pocket_calibration.band_discrimination":
+        "test_pocket_calibration.py::test_the_band_rejects_a_blob_at_the_default_but_not_the_other_pockets",
+    # --- f1715_rule / f1715_coverage: the pre-registered test's own arithmetic
+    "f1715_rule.load_rule":
+        "test_f1715_rule.py::test_a_rule_block_with_a_missing_key_is_refused",
+    "f1715_rule.control_outcome":
+        "test_f1715_rule.py::test_the_control_states_are_evaluated_fail_then_uninformative_then_pass",
+    "f1715_rule.decide":
+        "test_f1715_rule.py::test_two_of_three_supports_and_one_of_three_does_not",
+    "f1715_rule.weakest":
+        "test_f1715_rule.py::test_the_weakest_pairing_decides",
+    "f1715_rule.verdict_name":
+        "test_f1715_rule.py::test_an_untagged_supported_verdict_does_not_exist",
+    "f1715_rule.percolation_control":
+        "test_f1715_rule.py::test_the_percolation_control_can_say_no_and_yes_and_nothing",
+    "f1715_procedure.load_entry":
+        "test_f1715_procedure.py::test_a_true_null_gives_no_difference_and_is_not_supported",
+    "f1715_procedure.common_residues":
+        "test_f1715_procedure.py::test_a_shell_residue_outside_the_common_set_fails_it",
+    "f1715_procedure.restrict":
+        "test_f1715_procedure.py::test_the_restricted_structure_is_what_atom_indices_index",
+    "f1715_procedure.pairings":
+        "test_f1715_procedure.py::test_the_pairing_recovers_a_planted_reordering",
+    "f1715_procedure.pocket_contacts":
+        "test_f1715_procedure.py::test_permissive_counts_the_backbone_and_strict_does_not",
+    "f1715_procedure.slot_volumes":
+        "test_f1715_procedure.py::test_a_pocket_touching_two_protomers_is_attributed_once_to_the_larger",
+    "f1715_procedure.shell_evaluable":
+        "test_f1715_procedure.py::test_the_shell_check_passes_on_a_complete_pair_and_fails_on_a_planted_gap",
+    "f1715_procedure.run_f1715":
+        "test_f1715_procedure.py::test_a_true_null_gives_no_difference_and_is_not_supported",
+    "f1715_procedure.other_entry_report":
+        "test_f1715_procedure.py::test_other_entries_are_reported_unpaired_and_never_decide",
+    "site_survey.survey_states":
+        "test_site_survey.py::test_absent_or_stale_settings_raise_and_never_scan",
+    "site_survey.pockets_contacting":
+        "test_site_survey.py::test_pockets_contacting_returns_exactly_the_pockets_lined_by_the_residue",
+    "site_survey.measured_coverage":
+        "test_site_survey.py::test_measured_coverage_separates_a_backbone_only_entry",
+    "site_controls.recover_known_sites":
+        "test_site_controls.py::test_an_agent_with_no_residue_anchor_reports_no_anchor_not_a_miss",
+    "site_controls.random_pocket_null":
+        "test_site_controls.py::test_the_registered_min_pool_is_what_decides_acceptance",
+    "site_controls.unmatched_drug_band_null":
+        "test_site_controls.py::test_a_pool_too_small_for_the_draw_is_refused_not_resampled",
+    "site_mechanics.site_mechanics":
+        "test_site_mechanics.py::test_a_pocket_on_the_gate_scores_above_a_pocket_on_the_blade_tip",
+    "site_mechanics.size_matched_null":
+        "test_site_mechanics.py::test_the_size_matched_null_is_harder_for_the_statistic_that_grows_with_size",
+    "site_mechanics.mechanics_table":
+        "test_site_mechanics.py::test_a_pocket_on_the_gate_scores_above_a_pocket_on_the_blade_tip",
+    "site_mechanics.calibration":
+        "test_site_mechanics.py::test_calibration_names_its_tests",
+    "site_distance_control.rank_residual":
+        "test_site_mechanics.py::test_the_control_destroys_a_signal_that_is_only_distance",
+    "site_distance_control.controlled_columns":
+        "test_site_mechanics.py::test_the_confounder_is_real_on_7wlt_and_removed_by_the_control",
+    "site_distance_control.distance_partial":
+        "test_site_mechanics.py::test_distance_partial_is_zero_for_pure_distance_and_unity_without_it",
+    "f1715_coverage.locate_residue":
+        "test_f1715_coverage.py::test_the_control_is_located_through_the_alignment_not_an_offset",
+    "f1715_coverage.residue_atoms":
+        "test_f1715_coverage.py::test_7wlt_models_the_whole_phenylalanine_and_7wlu_only_to_cb",
+    "f1715_coverage.side_chain_complete":
+        "test_f1715_coverage.py::test_has_side_chain_is_the_weak_test_cb_satisfies_and_complete_is_not",
+    "f1715_coverage.has_side_chain":
+        "test_f1715_coverage.py::test_11zc_models_no_side_chain_and_the_tag_would_apply",
+    "f1715_coverage.side_chain_centroid":
+        "test_f1715_coverage.py::test_the_centroid_is_cb_alone_where_the_ring_is_missing",
+    "f1715_coverage.confound_tag":
+        "test_f1715_coverage.py::test_the_tag_follows_the_protomers_the_verdict_rests_on",
+    # --- druggability: the scorer, its constructed cases, its benchmark check
+    "druggability.druggability_score":
+        "test_druggability.py::test_an_analytic_enclosed_cavity_scores_high_and_a_surface_patch_does_not",
+    "druggability.rank_pockets":
+        "test_druggability.py::test_rank_pockets_is_sorted_and_drops_what_it_cannot_score",
+    "druggability.detect_and_rank":
+        "test_druggability.py::test_detection_settings_travel_with_every_score",
+    "druggability.chosen_detection_settings":
+        "test_druggability.py::test_a_stale_stored_choice_is_refused_not_used",
+    "druggability.precompute_chosen_settings":
+        "test_druggability.py::test_chosen_detection_settings_applies_the_calibration_rule",
+    "druggability.calibration":
+        "test_druggability.py::test_calibration_reports_the_known_cases_and_the_refusals",
+    "druggability_cases.analytic_cavity":
+        "test_druggability.py::test_wall_coverage_lowers_enclosure_monotonically",
+    "druggability_cases.analytic_surface_patch":
+        "test_druggability.py::test_enclosure_is_the_term_that_separates_them",
+    "druggability_cases.sphere_structure":
+        "test_druggability.py::test_the_lining_composition_is_exact_on_a_constructed_wall",
+    "druggability_cases.ball_pocket":
+        "test_druggability.py::test_wall_coverage_lowers_enclosure_monotonically",
+    "druggability_benchmark.site_rank":
+        "test_druggability.py::test_site_rank_responds_to_the_order_it_is_given",
+    "druggability_benchmark.benchmark_ranking":
+        "test_druggability.py::test_the_true_site_ranks_better_than_chance_on_every_benchmark_entry",
     "homology.reviewed_family":
         "test_homology.py::test_nine_are_reviewed_and_the_tenth_is_a_real_paralogue",
     "homology.unreviewed_family":
@@ -334,6 +445,28 @@ CALIBRATED = {
     "micelle.belt_atoms":
         "test_ui_membrane_views.py::"
         "test_the_belt_is_apolar_transmembrane_side_chains",
+
+    # --- drug_sites: the joined registry; every helper that decides a value
+    "drug_sites.assess":
+        "test_drug_sites.py::test_the_order_is_the_detectors_and_there_is_no_composite",
+    "drug_sites.distinct_cavities":
+        "test_drug_sites.py::test_distinct_cavities_counts_repeats_and_can_say_all_distinct",
+    "drug_sites.walk_scored":
+        "test_drug_sites.py::test_walk_scored_counts_exactly_the_pockets_it_passed_over",
+    "drug_sites.mean_over_scored":
+        "test_drug_sites.py::test_mean_over_scored_keeps_zero_distinct_from_unscored",
+    "drug_sites.paralogue_conservation":
+        "test_drug_sites.py::test_paralogue_conservation_has_a_positive_control_and_can_say_none",
+    "drug_sites.state_volume":
+        "test_drug_sites.py::test_state_volume_distinguishes_absent_from_unmodelled",
+    "drug_sites.not_this_for":
+        "test_drug_sites.py::test_not_this_names_what_is_weak_about_this_row",
+
+    # drug_site_selectivity: the lining carried into PIEZO2 through the alignment
+    "drug_site_selectivity.map_lining":
+        "test_drug_site_selectivity.py::test_the_mapping_goes_through_the_alignment_and_not_the_residue_number",
+    "drug_site_selectivity.selectivity_report":
+        "test_drug_site_selectivity.py::test_a_candidate_with_too_little_readable_lining_gets_none",
 
     # parameter_effect
     "parameter_effect.measure_effect":

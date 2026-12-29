@@ -39,6 +39,7 @@ class Ligand:
     smiles: str | None = None
     potency: dict | None = None
     site_residues: tuple = ()
+    site_wild_type: tuple = ()     # parallel to site_residues: the identity the source states
     site_numbering: str = "human"
     site_evidence: str = "none"
     site_note: str = ""
@@ -116,6 +117,12 @@ def load_ligands() -> LigandSet:
         fields = {k: v for k, v in record.items()
                   if k in Ligand.__dataclass_fields__}
         fields["site_residues"] = tuple(fields.get("site_residues") or ())
+        fields["site_wild_type"] = tuple(fields.get("site_wild_type") or ())
+        if len(fields["site_wild_type"]) != len(fields["site_residues"]):
+            raise ValueError(
+                f"{record['key']}: site_wild_type must be parallel to "
+                f"site_residues ({len(fields['site_wild_type'])} vs "
+                f"{len(fields['site_residues'])})")
         ligands.append(Ligand(**fields))
     return LigandSet(ligands=ligands,
                      evidence_levels=data.get("site_evidence_levels", {}),

@@ -40,10 +40,13 @@ def test_no_site_claims_a_bound_structure(ligands):
         assert not ligand.site_is_observed
 
 
-def test_the_one_residue_level_site_says_it_is_inferred(ligands):
-    """Yoda1's pocket is from MD, and the text has to say so where it is read."""
+def test_the_residue_level_sites_say_they_are_inferred(ligands):
+    """Yoda1's pocket is from MD, and the text has to say so where it is read.
+    Since Round 1 of the drug-sites project Jedi1/2 also carry the beam pivot,
+    which is mutagenesis and not a pocket; every site text says inferred."""
     sited = ligands.with_sites()
-    assert [l.key for l in sited] == ["yoda1"]
+    assert [l.key for l in sited] == ["yoda1", "jedi1", "jedi2"]
+    assert all("INFERRED" in l.site_text() for l in sited)
     yoda1 = sited[0]
     assert yoda1.site_residues == (1718, 2075, 2078)
     assert yoda1.site_evidence == "docking_md"

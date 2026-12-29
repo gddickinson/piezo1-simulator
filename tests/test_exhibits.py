@@ -337,3 +337,18 @@ def test_the_family_analyses_are_explored_as_imported_results():
     for key in ("family", "constraint"):
         bases = {item.basis for item in exhibits_for(key)}
         assert "imported" in bases, (key, bases)
+
+
+def test_the_sites_pockets_exhibit_does_not_claim_to_draw_the_registry_rows():
+    """View -> Pockets runs find_pockets at the registry default
+    (cluster_distance 2.0), not the stored benchmark-chosen settings the
+    registry rows come from, so pocket indices differ. The exhibit must say
+    so and must not call the drawing "the same" cavities."""
+    from piezo1.ui.exhibits import exhibits_for
+    ex = [e for e in exhibits_for("sites") if e.action == "pockets"]
+    assert len(ex) == 1
+    text = " ".join((ex[0].title, ex[0].what, ex[0].not_this)).lower()
+    assert "same top-ranked" not in text
+    assert "different run" in text
+    assert "index-comparable" in text
+    assert "2.0" in text

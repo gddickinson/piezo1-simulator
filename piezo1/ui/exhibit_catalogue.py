@@ -228,4 +228,45 @@ MEASURED: tuple[Exhibit, ...] = (
         basis="measured", plot="paired_wetting",
         not_this="The spread is what makes a single pair interpretable, and "
                  "it is wide enough to hide a real difference."),
+
+    # ------------------------------------------------ candidate drug sites --
+    Exhibit(
+        analysis="sites", kind="chart",
+        title="The order shown, against the shape score's own order",
+        what="Each row's detector rank beside the rank the geometric shape "
+             "score would give it. The registry is in the detector's order "
+             "because the score loses to it.",
+        basis="measured", plot="sites_shape_vs_detector",
+        not_this="Not a ranking of sites by quality. The shape score did not "
+                 "recover the one known site above chance (Yoda1: score rank "
+                 "86 of 566, detector rank 3, corrected p about 0.31), and "
+                 "the detector's order is not validated either; it is only "
+                 "the one that has beaten anything."),
+    Exhibit(
+        analysis="sites", kind="chart",
+        title="Mechanical coupling to the gate, against its null",
+        what="Each row's gate-coupling percentile among size-matched patches, "
+             "with the distance to the gate held fixed, and the registered "
+             "limit a row would have to reach to count as outside the null.",
+        basis="measured", plot="sites_controlled_percentile",
+        not_this="Not evidence that any pocket moves the gate. The statistic "
+                 "failed its distance control: three of four statistics "
+                 "fall inside the null once distance is held fixed, and no "
+                 "row reaches the limit."),
+    Exhibit(
+        analysis="sites", kind="model",
+        title="Draw the detector's default-setting cavities on the structure",
+        what="View -> Pockets runs the detector at the parameter registry's "
+             "defaults (cluster_distance 2.0, about 30 pockets on 7WLT), "
+             "which is a DIFFERENT run from the registry rows (stored "
+             "benchmark-chosen settings, 566 pockets). Pocket numbers are not "
+             "comparable between the two: the button does not draw row 3.",
+        basis="measured", action="pockets",
+        not_this="Not the registry's rows and not index-comparable with "
+                 "them: pocket 3 here is a different object from row 3, and "
+                 "2.0 is the default that failed the detector benchmark. A "
+                 "cavity is geometry, not a binding site. Ligands were "
+                 "excluded before detection, no PIEZO structure with a bound "
+                 "modulator exists, and the detector may split one cavity "
+                 "across several pockets."),
 )

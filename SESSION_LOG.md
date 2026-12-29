@@ -4,6 +4,190 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Drug sites, Task 8 (code half) -- what PIEZO2 kept of each candidate's lining
+
+`analysis/drug_site_selectivity.py` (new; `drug_sites.py` was at 422 lines).
+`map_lining` is now the one implementation of lining -> PIEZO2 identity through
+the alignment, gated by `alignment_windows`; `drug_sites.paralogue_conservation`
+delegates to it (the registry's `piezo2_conserved` and the report's `identity`
+are one route, not two that could disagree). Unreliable windows are counted
+apart from divergent ones; too little readable lining is `None`. New registered
+parameter `sites.region_majority` (labels core/blade/mixed only; nothing is
+filtered by it).
+
+**Why top=60 in the ordering test:** the first ten rows contain no blade-lined
+cavity, so the pore-versus-blade comparison would be empty. Result: a **null**.
+Core-lined (n=5) vs blade-lined (n=7) distinct cavities: +0.07 identity, exact
+permutation p = 0.29, so the pocket-level ordering is not established (the
+mapping-only ordering is, and calibrates the instrument). Cap-lined cavities
+(~0.5) drag the core mean down and the rank-6 anchor candidate (0.94) is
+"mixed" because the anchor is not in CORE_DOMAINS; grouping left alone. The
+test records the null and fails if the data ever separate. The ChEMBL figures in DRUG_SITES section 5 are a one-off manual ChEMBL v34 query of 2026-12-29 (no script, not re-checked by tests).
+
+---
+
+## Drug-sites Round 2b — the confound is in the verdict's name, not beside it
+
+Three closing changes to `docs/PREREGISTRATION_SITES.md`, all the same species
+as everything else this task fixed: **a reader quotes the label, not the
+qualifier.** No frozen constant touched; `find_pockets` still never run.
+
+**The label.** §5.3 already made the ring sentence compulsory beside the
+verdict, and that does nothing for someone who quotes the verdict. On this
+comparison a bare "Supported" asserts no more than *the detector reports a
+cavity in the one model missing the ring that would fill it*, so the supported
+verdicts are now named **Supported, confounded (ring unmodelled in 7WLU)** and
+**Supported, confounded, specificity untested** — the qualifiers compose, and
+the untagged form is stated to be unavailable here. The tag is attached by a
+**condition**, not by fiat: a supported verdict takes `confounded` whenever the
+flattened entry does not model residue 1715's complete side chain in the
+protomers it rests on. That is a coordinate check, so a future flattened entry
+that models the ring would earn the plain name; 7WLU does not. The sentence
+stays: a name travels where a sentence does not, it does not discharge it.
+
+**Two contact readings, each where it weakens.** The permissive definition (any
+heavy atom in `Pocket.atom_indices`) is safe for the invalidity clause, which
+only ever removes a control, and for the statistic. It is **unsafe** for
+deciding whether the control bordered a cavity at all, because permissive makes
+"uninformative" rarer and so favours reaching the stronger verdict — a backbone
+atom inside the lining cutoff of a pocket the side chain never reaches would
+count. But the two readings pull **opposite** ways: strict also shrinks the
+control's d and so makes failure *less* likely, which is the unsafe direction
+for the other half. So neither reading is conservative throughout, and the
+states are now evaluated in an order with each half taking its weakening
+reading — **fail** first on the permissive reading (largest |d|, failure
+easiest), then **uninformative** on a strict side-chain reading. Both readings
+are reported per entry and per protomer. Also corrected: round 4 claimed the
+permissive definition was "permissive symmetrically in the two entries", which
+is false at residue 1715 — 7WLT offers eleven atoms there and 7WLU five. The
+asymmetry runs *against* H₁, which is why the definition is kept, but the claim
+was wrong and is now stated as the asymmetry it is.
+
+**The null is the firmer direction, said before the run.** §6 did not say it,
+and a reader would under-read it. 7WLU is missing six atoms that would
+otherwise occupy the space in question, so the detector has been handed a model
+biased *towards* a cavity there; finding none is a statement these coordinates
+can carry, while a supported verdict cannot be separated from the missing ring
+at all. Still not a refutation of Verkest et al., which is a different question
+and stays answered the same way.
+
+Split again at the 500-line limit: `preregistration_sites_checks.py` now holds
+the twelve checks (the half audited by eye) and `test_preregistration_sites.py`
+the 111 weakened copies that prove each can fail — the seam
+`calibration_register.py` uses. Four mutation targets had gone stale under the
+renaming and one check asserted lower-case "no fourth, no borderline" against a
+capitalised sentence, which would have failed on the real document: both found
+by running, not by reading.
+
+---
+
+## Drug-sites Round 2 — the F1715 registration, and the entry that does not model the ring
+
+`docs/PREREGISTRATION_SITES.md` fixes, before Task 4 runs any detection, how
+Verkest et al. 2025's claim — a cavity at F1715 accessible only in the flattened
+conformation — will be tested by a detector that knows nothing about the paper.
+The frozen constants (100 Å³, one half, 2 of 3) have not moved since the first
+commit; four review rounds made the procedure executable and twice replaced a
+negative control that could not have done its job. This entry records the fourth
+round, which is the only one that changed what the document *claims*.
+
+### The primary flattened entry does not model F1715's side chain
+
+Found while defining the side-chain centroid, which the rule measures every
+distance to and which the document had never defined. Read by atom name, no
+detection: **7WLU models residue 1715 as N, CA, C, O and CB in all three
+protomers** — one of the phenylalanine's seven side-chain heavy atoms. 7WLT and
+8IXO model all seven; 11ZC none. So the confound §1 was written around, and
+which the document uses to disqualify 11ZC outright, sits in the primary
+comparison *at the target residue itself*: the space the ring would occupy is
+empty in the flattened entry and filled in the curved one. Nor does the
+matched-coverage procedure catch it — step 3 asks only for *at least one*
+side-chain atom, which CB satisfies, and step 4 matches the two entries'
+**residue** lists rather than their atom lists.
+
+Deliberately *not* repaired. Tightening step 3 to demand a complete side chain
+would leave the primary comparison with no evaluable protomer and so decide the
+verdict — a change made after the coordinates had been looked at, which is
+exactly what a registration exists to prevent. The fact is recorded in §1.2(a)
+instead, with the alternative named as considered and rejected, and it binds the
+*reading* of the result rather than its arithmetic: neither supported verdict is
+evidence that the cavity is conformation-dependent.
+
+### An uninformative control no longer reads as corroboration
+
+Round 3 had given the control a third state (fail / pass / uninformative) and
+then left an uninformative one still producing a headline "Supported", qualified
+in a clause. But the control is a buried Phe 67–75 Å away with burial as its only
+matched property, so "no pocket contacts it in either entry, d = 0, uninformative"
+is the *likely* case. §5 now names **Supported, specificity untested** as a
+verdict of its own and §1.2(b) says up front why it is likely — and that the
+control was **not** selected for any likelihood of bordering a cavity, which is a
+limitation of the design rather than a merit of it. The structural reason is
+stated plainly because no choice of residue fixes it: a control whose teeth are
+guaranteed cannot be chosen without running the detector, and one chosen with the
+detector is chosen by the thing it exists to check. The leftover sentence "There
+is no third outcome" is gone; there are three verdicts and a test pins all three.
+
+### Precision, so Task 4 cannot choose a reading after seeing the numbers
+
+Contact is now defined in the API's own terms — **any** heavy atom of the residue
+in `Pocket.atom_indices`, which are positions in the *filtered* array and not
+indices into `Structure.xyz` — and that one definition serves the statistic, the
+control's "had any pocket" test and the pocket-level invalidity clause. Which
+protomer P invalidates the control is settled (every protomer where a pocket
+contacts both residues, *not* the one-protomer volume attribution, in either
+entry), and so is the correspondence: one `match_protomers` pairing and one pair
+of detection runs for both residues, because *S* is global and does not depend on
+the shell. F1729's rejection distance is corrected to **9.9 Å**, measured as the
+quantity the rule defines; the 7.0 Å an earlier draft gave was a
+nearest-atom-to-nearest-atom distance.
+
+### The control is now the rule's output, not its assertion
+
+`tests/test_preregistration_sites_coords.py` (new, split from the prose guards at
+the 500-line limit) **applies the selection rule over the whole candidate set**:
+91 phenylalanines modelled in all three protomers of both entries, 74 clearing the
+20 Å pre-filter, winner F2239 on burial with no tie. The previous test asserted
+the premises F2239 satisfies, which a worse candidate could also have satisfied
+unnoticed, and at a tolerance looser than "closest rounded value". Calibrated
+against the runner-up: substituting it must fail. Also pinned: which atoms of
+F1715 each of the four entries models.
+
+Two test-harness defects found on the way, both the same shape as one round 3
+fixed: `rep` and the section flattener ignored line wraps but not **blockquote
+continuation markers**, so every assertion spanning a wrap inside the §5 rule —
+where the clauses most worth mutating live — was silently unmatchable. And two
+checks were too permissive to notice their own mutation (a plain "in both
+entries" elsewhere in §4 rescued the bolded one; renumbering §1.2 left it
+physically inside §1). 88 mutations now, each required to change the text and to
+break its check.
+
+---
+
+## Drug-sites Round 1 — the curated Yoda1 numbering was checked, and is right
+
+Spec s4.2 suspected the Yoda1 site `[1718, 2075, 2078]` (`site_numbering: human`,
+cited `botellosmith2019`) was in the wrong numbering or from the wrong source.
+Checked against Q92508 and E2JF22 and through `core.sequence`: **no defect.**
+Botello-Smith 2019's tryptophan scan, A1718/A2091/A2094 in mouse, maps
+(`mouse_to_human`) to human 1718/2075/2078 - exactly the curated set, each Ala in
+both species. Read as *mouse*, 2075/2078 are Gln/Val, so the human label is
+right; the offset is not constant (2091 -> 2075, 1718 -> 1718), which is why it
+looked inconsistent. Massa 2026's human list contains the same three. Nothing
+was changed in the numbers; the note now records the verification.
+
+Added: `Ligand.site_wild_type`, parallel to `site_residues` and asserted equal
+length at load and in the build gate, which also verifies each residue against
+the sequence of its stated numbering. Jedi1/2 gain the beam pivot, mouse
+L1342/L1345 (Wang 2018 full text) -> human **L1347/L1350** through the alignment
+(the same numbers are I/K in human). Evidence stays `mutagenesis`; the note says
+this is a node shared by chemical and mechanical activation, not a Jedi pocket.
+`test_ligands` now expects three sited ligands. Open: Massa 2026 is not in
+`references.json`; the Yoda1 citation stays `botellosmith2019`.
+
+---
+
+
 ## Round 88 — The tag travels with the morph, and is re-solved rather than carried
 
 Asked for directly: the morph did not include the HaloTags. It could not — the
@@ -7607,3 +7791,42 @@ Not changed, flagged: the M2225R preset uses τ ratio 2.2 with a note that the p
 "figure-embedded", but Albuisson Table 3 gives 13.6 ± 1.1 ms (1.6×, as `variants.json` says).
 `test_provenance_chain::test_the_incomplete_chains_are_incomplete_for_benign_reasons` fails on `main`
 with data present, before and after this change.
+
+## Drug sites, Task 3: the druggability scorer (2026-12-28)
+
+`analysis/druggability.py` scores a `Pocket` from geometry and lining composition only: ray-cast
+enclosure (weight 0.85) and apolar lining fraction (0.15, unavailable without side chains). **Why so
+little:** Task 3a showed the volume band separates nothing at the settings examined and the burial
+filter was never tested, so neither is a term; depth is reported (convex-hull distance — a
+solvent-accessible-surface depth counts a closed cavity's own lining as "surface") and not scored
+because it largely restates enclosure. The weights were set against the analytic cavity/patch (0.7/0.3
+let an open apolar patch score 0.39), not the benchmark.
+
+**Result on the four benchmark complexes** (chosen settings r_max 5.5, min_neighbours 30,
+cluster_distance 1.75): the bound ligand's pocket ranks 4/15, 4/13, 10/32, 7/39 by score — better than
+chance everywhere, never better than the detector's own order (1-2). Enclosure carries all of it;
+the apolar fraction does not discriminate (rank 2, 8.5, 13, 20). Within-entry pocket volume and
+lining count rank the site 1-3, and hull depth 1, 1, 6, 5 — both better than the score, neither
+adopted (volume is forbidden by the Amendment; depth would be a choice made after seeing four entries,
+and a convex hull is a poor depth for PIEZO1's concave dome). On PIEZO1 the highest scores are
+9-residue pockets with enclosure ~1.0: enclosure saturates on small interstitial voids.
+
+## Drug sites, Task 4: the state sweep and the F1715 answer (2026-12-28)
+
+Order was the point. The §6 qualification (the firmness of Not supported holds only when clause 1 fails because no flattened cavity is detected) went into the pre-registration in its own commit, before any detection; then the rule as code and the confound tag computed from coordinates (no detector imported); then the procedure, calibrated on planted pockets and run once on 7WLT against itself (d = 0, Not supported). Only then 7WLT against 7WLU, once, at registry defaults on the common residue set.
+
+Result: **Supported, confounded (ring unmodelled in 7WLU)**, satisfied by a factor of ten (V 2.2k in 7WLT, 21.5-23.8k in 7WLU), unchanged under all three protomer pairings. The negative control passed on both readings. The **percolation control failed**: the 7WLU pocket is 176 lining residues and 7-8x the drug-sized band, a groove not a cavity. 7WLT itself has a 2.2k, 20-residue pocket there, so the rule's ratio clause is met only because the flat object is huge. That is a defect in the frozen rule, recorded in docs/RESULT_SITES_F1715.md and applied anyway. The result is in its own file because `check_no_result` forbids one in the registration.
+
+Also found: §2 calls 11ZC human; `piezo1_numbering` says mouse. The brief's "7WLU models 5 atoms" is confirmed from coordinates. Lessons: a control that "cannot fail" (F2239 uninformative) was the expected case and did not occur; the control that failed was the one added after the registration.
+
+## Task 7: candidate-site registry (`analysis/drug_sites.py`)
+Joins shape, mechanics, per-state volume, constraint, PIEZO2 conservation and curated overlap -- but **ranks by the detector's own order and combines nothing**, because the shape score loses to that order (Yoda1 pocket rank 86 of 566 vs 3, p about 0.31) and three of four mechanical statistics fail the distance control. Every row is a candidate site (`geometric` ceiling) with a per-row `not_this`. 7WLT top 10 contain only 5 distinct cavities: the detector splits one cavity into several pockets (flagged by `same_cavity_as`, not deduplicated). Four parameters registered (`sites.min_scored_fraction`, `state_match_min_overlap`, `annotation_min_shared`, `null_inside_percentile`).
+
+## Drug sites, Task 9: the surfaces and `docs/DRUG_SITES.md` (2026-12-29)
+
+`sites` joins `ANALYSES` (CLI `sites`, `report_sites.analysis_sites`, Analysis menu entry, a caveat, two charts and one model exhibit). **Why the shape of it:** the one hazard in presenting a `CandidateList` is that slicing or re-sorting it returns a plain list and drops `n_distinct_cavities`, so the payload reads the counts once, before anything touches the list, and a test shows a slice really does lose them. A `Refusal` is a reported result, not an exception. The exhibits draw from the result already in the window; the 3-D one presses the existing View -> Pockets control rather than a second drawing path, so what is drawn is the detector's pockets, not the registry rows. The charts show the shape score's rank beside the detector's (the contrast that justifies the ordering) and the distance-controlled percentile against the registered 97.5 line (read from the registry, not typed).
+
+`docs/DRUG_SITES.md` leads with the failed positive control and the F1715 percolation failure, in the same opening section, because the first thing a bench group must read is that the method did not find the known site. A test pins all nine findings by number and checks the order, so a rewrite that softens one fails by name. Real 7WLT run: 10 rows, 5 distinct cavities, 0 skipped of 566 detected, highest controlled null percentile 80.
+
+Mid-run: `report` with no `--analyses` now includes `sites`, about two minutes cold. The GUI entry runs on the main thread like the other registry analyses (homology is a minute); a worker thread would be better and is on the roadmap.
+

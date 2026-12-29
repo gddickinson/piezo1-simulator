@@ -256,7 +256,8 @@ def test_every_shared_analysis_is_reachable_from_the_gui(qapp):
                "constraint": "show_constraint",
                "disease": "show_disease_geography",
                "coreperiphery": "show_core_periphery",
-               "piezo3": "show_piezo3"}
+               "piezo3": "show_piezo3",
+               "sites": "show_sites"}
 
     for name in ANALYSES:
         assert name in drawn or name in tabular, (

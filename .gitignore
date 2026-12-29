@@ -3,6 +3,10 @@ ref/
 # ---- Runtime data: fetched or derived, regenerable via scripts/ ----
 data/
 !data/.gitkeep
+# A trailing slash matches directories only, so a symlink of either name (a git
+# worktree sharing the main checkout's downloads) needs its own root-anchored line.
+/data
+/ref
 # ---- Python ----
 __pycache__/
 *.py[cod]

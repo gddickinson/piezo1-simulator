@@ -353,6 +353,12 @@ def _analysis_menu(win, bar) -> None:
             "potency and what is known about where each binds.\n"
             "NO PIEZO structure with a bound modulator has been deposited, so\n"
             "every site is inferred from mutagenesis, docking or geometry.")
+    _action(menu, "Candidate drug &sites…", win.show_sites, "",
+            "Candidate small-molecule cavities, in the detector's order, with\n"
+            "state-dependence across the four gating structures and every\n"
+            "control they failed. CANDIDATES ONLY: no bound structure exists,\n"
+            "nothing is docked, and the shape score did not recover Yoda1.\n"
+            "Takes about two minutes the first time.")
     _action(menu, "Variant &prediction record…", win.show_prediction_record, "",
             "What a variant score from this application is entitled to claim.\n"
             "The central claim - predicting gain- vs loss-of-function from\n"

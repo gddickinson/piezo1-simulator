@@ -9,7 +9,7 @@ Open-access full texts are downloaded to `ref/papers/` with
 git-ignored: the papers are other people's copyright, and the
 bibliography here is enough to retrieve them.
 
-**85 references.** 40 are open access.
+**87 references.** 42 are open access.
 
 ## Structure
 
@@ -104,8 +104,12 @@ bibliography here is enough to retrieve them.
   <sub>Used for: Sphingomyelinase disables inactivation</sub>
 - **`buyan2023`** — Buyan A, Allender DW, Corry B, Schick M. *Lipid redistribution in the highly curved footprint of Piezo1.* Biophysical journal 2023;122:1900-1913. [PMID 35927961](https://pubmed.ncbi.nlm.nih.gov/35927961/) · [doi:10.1016/j.bpj.2022.07.022](https://doi.org/10.1016/j.bpj.2022.07.022)  
   <sub>Used for: Lipid redistribution in the curved footprint</sub>
+- **`jiang2023`** — Jiang W, Wijerathne TD, Zhang H, Lin YC, Jo S, Im W, Lacroix JJ, Luo YL. *Structural and thermodynamic framework for PIEZO1 modulation by small molecules.* Proceedings of the National Academy of Sciences of the United States of America 2023;120:e2310933120. [PMID 38060566](https://pubmed.ncbi.nlm.nih.gov/38060566/) · [doi:10.1073/pnas.2310933120](https://doi.org/10.1073/pnas.2310933120) · **OA**  
+  <sub>Used for: Structural and thermodynamic framework for PIEZO1 modulation by small molecules; Yoda1 site deeper in the open state</sub>
 - **`hashad2025`** — Hashad AM, Abd-Alhaseeb MM, Lim XR, Mathieu NM, Harraz OF. *PIP&lt;sub&gt;2&lt;/sub&gt; corrects an endothelial Piezo1 channelopathy.* Proceedings of the National Academy of Sciences of the United States of America 2025;122:e2522750122. [PMID 41433068](https://pubmed.ncbi.nlm.nih.gov/41433068/) · [doi:10.1073/pnas.2522750122](https://doi.org/10.1073/pnas.2522750122) · **OA**  
   <sub>Used for: PIP2 corrects an endothelial channelopathy</sub>
+- **`verkest2025`** — Verkest C, Roettger L, Zeitzschel N, Lechner SG. *3D-MINFLUX nanoscopy reveals distinct allosteric mechanisms for activation and modulation of PIEZO1 by Yoda1.* Nature communications 2025;16:11192. [PMID 41402296](https://pubmed.ncbi.nlm.nih.gov/41402296/) · [doi:10.1038/s41467-025-67610-x](https://doi.org/10.1038/s41467-025-67610-x) · **OA**  
+  <sub>Used for: F1715 lines a cavity accessible only in the flattened conformation; separates Yoda1 modulation from activation</sub>
 
 ## Genetics and disease
 
