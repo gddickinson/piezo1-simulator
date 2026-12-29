@@ -50,6 +50,10 @@ CHECKING_MODULES = (
     "analysis.site_mechanics",
     "analysis.site_distance_control",
     "analysis.drug_sites",
+    # The docking block: the instrument that can produce a plausible number
+    # for any box anywhere, which is why it is registered here.
+    "analysis.docking",
+    "analysis.docking_calibration",
     "analysis.crosscheck",
     "analysis.hydropathy",
     "structure.planarity",

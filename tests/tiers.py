@@ -89,6 +89,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_family_constraint.py",
             "test_family_structure.py",
             "test_design.py",
+            "test_docking.py",
             "test_elastica.py",
             "test_electrostatics.py",
             "test_ensemble.py",

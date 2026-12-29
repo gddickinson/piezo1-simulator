@@ -4,6 +4,60 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Docking: the instrument works, the target cannot be calibrated
+
+`analysis/docking.py`, `analysis/docking_calibration.py`,
+`scripts/run_docking_null.py`, `scripts/parameter_table_docking.py` (6 new
+parameters, 205 total), `tests/test_docking.py`, `docs/RESULT_DOCKING.md`.
+**Verdict: docking is not admitted as a third scorer.** The registry is
+unchanged and no docking column was added.
+
+**Why the plan's two conditions were the right ones.** It admitted docking only
+with a redocking calibration and a decoy null. The first passed and the second
+turned out to be unbuildable, and that asymmetry is the whole result.
+
+**The setup is calibrated: 0.37 Å.** Benzamidine rebuilt from its chemistry,
+embedded fresh so the search starts from a conformer carrying none of the
+answer, redocked into trypsin. Nothing below is a complaint about the software.
+
+**The target cannot be calibrated, and the inventory is the evidence.** A
+redocking case needs an observed non-covalent pose; the catalogue has none.
+Four resolved phospholipids (51-54 heavy atoms) are far beyond Vina's usable
+flexibility, D12 is featureless dodecane whose RMSD is degenerate under chain
+reversal, NAG is a covalent glycan. And no PIEZO structure anywhere resolves a
+bound modulator. `target_is_calibrated` derives this from the catalogue on disk
+rather than asserting it, so a future deposition fails its test by design.
+
+**The null could not be built, and the script found that by disagreeing with
+itself.** Matched on sphere count, the top ten cavities beat arbitrary ones by
+0.69 kcal/mol at p = 0.000 -- with boxes 45% larger. Box volume predicts
+affinity at rho = -0.41, so that separation was suspect; matching on volume
+instead changed nothing, because **the detector's rank order is a size order**
+(rho = -0.980 over all 566 pockets) and only **4 of 556** non-candidate
+cavities are as large as the smallest candidate. The registry is ordered by
+that rank -- it is the only ordering here that has beaten anything -- so the
+cavities docking would rank are the largest in the structure and there is no
+comparable pool. The result is uninterpretable rather than negative: the
+comparison cannot be constructed.
+
+**Two defects the work found in itself**, both pinned in comments. Matching on
+sphere count does not match box volume. And `find_pockets` caps at 30 unless
+`calibration.max_pockets_reported` is passed, as `site_survey` does -- so the
+first null drew from 20 cavities while believing it had 556, which is also how
+the documented 566 got checked.
+
+**Deliberately not done:** a ligand-level decoy null. It needs a
+property-matched decoy library this project does not hold, and generating
+decoys here would mean inventing the comparison set for a comparison. Recorded
+as not run rather than approximated.
+
+**One housekeeping consequence.** The validation case lives in `ref/docking/`,
+never `ref/structures/`: tests glob that directory and assert PIEZO-shaped
+properties of every file, which is exactly how a stray SNAP-tag crystal broke
+`test_entities` earlier today.
+
+---
+
 ## The candidate drug sites, as something you can look at
 
 `ui/site_controller.py` and `ui/site_panel.py` (new), a View entry, a dock, and
