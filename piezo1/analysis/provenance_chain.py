@@ -45,13 +45,28 @@ import subprocess
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
-__all__ = ["ChainTrace", "ChainReport", "trace", "walk", "record_sources",
+__all__ = ["BENIGN_BREAKS", "ChainTrace", "ChainReport", "trace", "walk",
+           "record_sources",
            "git_state", "number_in_document", "resolved_keys",
            "unwired_parameters", "LINKS"]
 
 #: The five links a claim's provenance chain is made of, in the order a reader
 #: follows them: from the written number back to the commit that produced it.
 LINKS = ("document", "code", "parameters", "data", "commit")
+
+#: Break reasons that are facts about the claim or the clone, not defects.
+#:
+#: A claim computed from a frozen validation record consumes no registered
+#: parameter; an analytic claim reads no structure file; and a claim whose
+#: input lives in the git-ignored `ref/` or `data/` cannot run at all until
+#: `python -m piezo1.io.fetch` and `scripts/run_validation.py` have been run.
+#: None of the three means the provenance machinery is broken.
+#:
+#: Everything *not* in this tuple is a defect, which is the whole point of the
+#: tuple: widening it to cover an awkward failure would retire the guard.
+BENIGN_BREAKS = ("no registered parameter",
+                 "no structure or resource file",
+                 "a regenerable input is absent")
 
 #: Numbers written in prose, including exponents and thousands separators.
 #:
@@ -144,14 +159,15 @@ class ChainReport:
                        if "no registered parameter" in reason else
                        "no structure or resource file"
                        if "no structure or resource" in reason else
+                       "a regenerable input is absent"
+                       if "regenerable input is absent" in reason else
                        f"{link}: {reason[:40]}")
                 counts[key] = counts.get(key, 0) + 1
         return {"complete": len(self.complete), "total": len(self.traces),
                 "breaks": counts,
                 "document_breaks": len(self.drifted),
                 "benign": all(
-                    k in ("no registered parameter",
-                          "no structure or resource file") for k in counts)}
+                    k in BENIGN_BREAKS for k in counts)}
 
     def summary(self) -> str:
         return (f"{len(self.complete)}/{len(self.traces)} chains complete; "
@@ -385,9 +401,14 @@ def trace(claim, commit: str = "", dirty: bool = False,
                 files.append({"path": name, "sha256": _digest(raw)})
             out.data_files = sorted(files, key=lambda d: d["path"])
         except Exception as exc:  # a claim that cannot run has no chain
+            from .claims_structural import InputNotAvailable
             out.error = f"{type(exc).__name__}: {exc}"
-            out.broken["parameters"] = "the computation did not complete"
-            out.broken["data"] = "the computation did not complete"
+            # An absent regenerable input is the environment, not a defect;
+            # anything else is a defect. Only the raise site knows which.
+            out.broken["parameters"] = out.broken["data"] = (
+                "a regenerable input is absent"
+                if isinstance(exc, InputNotAvailable)
+                else "the computation did not complete")
         if run and not out.error and not out.parameters:
             out.broken["parameters"] = "consumed no registered parameter"
         if run and not out.error and not out.data_files:
