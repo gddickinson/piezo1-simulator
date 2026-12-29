@@ -214,6 +214,20 @@ def _view_menu(win, bar) -> None:
                 "being looked for — so a drawn pocket may sit on top of one.\n"
                 "A cavity is geometry, not a binding site: no deposited\n"
                 "PIEZO entry holds a bound modulator.")
+    _action(menu, "Candidate drug &sites", win.drug_sites.show_cavity, "",
+            tip="Draw the SELECTED candidate row's cavity, re-detected at the\n"
+                "stored benchmark-chosen settings — the same run the row came\n"
+                "from. This is NOT the Pockets overlay: that one runs the\n"
+                "detector at the registry default cluster_distance 2.0 (the\n"
+                "setting that FAILED the detector benchmark, about 30 pockets\n"
+                "on 7WLT) and its pocket 3 is a different object from row 3.\n"
+                "Pick a row in the Sites panel first.\n"
+                "GEOMETRIC EVIDENCE ONLY. No deposited PIEZO structure holds\n"
+                "a bound small-molecule modulator, so no site here is\n"
+                "observed; the shape score did not recover the one proposed\n"
+                "site above chance (Yoda1: rank 86 of 566 against the\n"
+                "detector's 3, corrected p about 0.31); and no row reaches\n"
+                "the controlled null percentile a mechanical claim needs.")
     _action(menu, "&Allosteric path", win.path.show, "",
             checkable=True, checked=False,
             tip="Draw the cheapest route from the blade to the hydrophobic\n"

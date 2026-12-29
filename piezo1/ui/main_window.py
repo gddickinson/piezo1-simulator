@@ -40,6 +40,7 @@ from .micelle_controller import MicelleController
 from .nanodomain_controller import NanodomainController
 from .path_controller import AllostericPathController
 from .pocket_controller import PocketController
+from .site_controller import DrugSiteController
 from .planar_membrane_controller import PlanarMembraneController
 from .constraint_controller import ConstraintColourController
 from .potential_controller import ElectrostaticColourController
@@ -63,6 +64,7 @@ from .panels.annotation_panel import AnnotationPanel
 from .panels.measure_panel import MeasurePanel
 from .panels.physics_panel import PhysicsPanel
 from .panels.structure_panel import StructurePanel
+from .site_panel import SitePanel
 
 __all__ = ["MainWindow", "PICK_HINTS"]
 
@@ -126,6 +128,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.viewport.atom_picked.connect(self._on_pick)
         self.viewport.feature_picked.connect(self._on_feature_pick)
         self.viewport.context_requested.connect(self._show_context_menu)
+
+        # Built before the docks: the Candidate sites panel connects to it.
+        self.drug_sites = DrugSiteController(self)
 
         self._build_docks()
         self.fusion = FusionController(self)
@@ -250,6 +255,14 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.analysis_panel.pore_position_picked.connect(
             self.analysis.focus_pore_position)
 
+        self.site_panel = SitePanel()
+        self.site_panel.compute_requested.connect(self.drug_sites.compute)
+        self.site_panel.row_selected.connect(self.drug_sites.mark_row)
+        self.site_panel.cavity_requested.connect(self.drug_sites.show_cavity)
+        self.site_panel.state_requested.connect(self.drug_sites.show_state)
+        self.site_panel.annotation_requested.connect(
+            self.drug_sites.show_annotation)
+
         self.overlay_panel = OverlayPanel()
         self.overlay = OverlayController(self)
         self.overlay_panel.overlay_requested.connect(self.overlay.load)
@@ -285,6 +298,10 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
             DockSpec("overlay", "Overlay", self.overlay_panel,
                      Qt.DockWidgetArea.RightDockWidgetArea,
                      "Superpose a second structure and compare them",
+                     tabify_with="annotation"),
+            DockSpec("sites", "Candidate sites", self.site_panel,
+                     Qt.DockWidgetArea.RightDockWidgetArea,
+                     "Ranked candidate drug sites, with every control",
                      tabify_with="annotation"),
             DockSpec("tour", "Guided tour", self.tour_panel,
                      Qt.DockWidgetArea.LeftDockWidgetArea,
@@ -345,6 +362,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # picture nothing on screen would contradict.
         self.pore_surface.clear()
         self.pocket_view.clear()
+        self.drug_sites.reset()
         self.path.reset()
         self.nanodomain.clear()
         self.micelle.clear()

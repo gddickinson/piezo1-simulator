@@ -160,6 +160,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_ui_display.py",
             "test_ui_dome_surface.py",
             "test_ui_explore.py",
+            "test_ui_sites.py",
             "test_ui_feature_styles.py",
             "test_ui_fluctuation_color.py",
             "test_ui_family.py",

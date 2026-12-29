@@ -4,6 +4,50 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## The candidate drug sites, as something you can look at
+
+`ui/site_controller.py` and `ui/site_panel.py` (new), a View entry, a dock, and
+`tests/test_ui_sites.py`. `report_sites._row` gains `residues`.
+
+**The gap, in the application's own words.** The registry could be read and not
+looked at. The existing exhibit for it says: *"Pocket numbers are not
+comparable between the two: the button does not draw row 3."* `View -> Pockets`
+runs the detector at the registry default `pockets.cluster_distance = 2.0`
+(about 30 pockets on 7WLT -- and the setting that **failed** the detector
+benchmark), while the rows come from the stored benchmark-chosen settings
+(566 pockets). Nothing put a row on the structure, which for a project whose
+claim is that PIEZO1's shape is its mechanism is half the job undone.
+
+**Why lining first and cavity on demand.** `Candidate.residues` already holds
+the lining in the entry's own numbering, so marking is free and exact; the
+cavity needs the detector re-run and that is minutes. Storing the alpha-sphere
+geometry in the payload would have made every row instant, and was rejected:
+it enlarges a payload the document guard and `test_drug_sites_surfaces` pin,
+which is reopening reviewed work to save a button.
+
+**The stamp is the correctness property.** `assess` takes about two minutes --
+long enough to load another entry meanwhile -- and a worker cannot be
+interrupted. Each run is held to the structure it started on by identity, and a
+stale result is dropped with a message. This is the defect Round 88 found in
+`analysis_controller`, in a module written after it; the alternative is one
+entry's cavity drawn inside another's lumen, which looks exactly like a correct
+picture.
+
+**A hollow guard, caught by mutation.** Three guards were mutation-tested.
+Dropping the stale check and rendering unavailable as `0` both failed by name.
+Sorting unavailable *first* did **not** -- the test passed with the guard
+removed, because every sort but two is descending, where a missing value lands
+last regardless. Rewritten against the one ascending column, where treating a
+missing shape rank as 0 presents an unscored row as the best-scoring cavity in
+the table. A test that cannot fail asserts nothing, and this one could not.
+
+**Noted, not fixed:** `ui/main_window.py` was already 513 lines before this
+work. The two handlers it would naturally have gained live on the controller
+instead, so the file grew by six lines rather than fifty, but it is over the
+500-line budget and wants a split.
+
+---
+
 ## Drug sites, Task 8 (code half) -- what PIEZO2 kept of each candidate's lining
 
 `analysis/drug_site_selectivity.py` (new; `drug_sites.py` was at 422 lines).

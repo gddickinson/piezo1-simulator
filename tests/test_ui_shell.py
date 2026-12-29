@@ -65,7 +65,7 @@ def test_every_panel_is_a_full_dock(window):
 
     assert set(window.docks.docks) == {"model", "physics", "annotation",
                                        "analysis", "measure", "overlay",
-                                       "tour"}
+                                       "sites", "tour"}
     for key, dock in window.docks.docks.items():
         features = dock.features()
         for wanted in (QDockWidget.DockWidgetFeature.DockWidgetMovable,
