@@ -257,10 +257,12 @@ MEASURED: tuple[Exhibit, ...] = (
         analysis="sites", kind="model",
         title="Draw the detector's default-setting cavities on the structure",
         what="View -> Pockets runs the detector at the parameter registry's "
-             "defaults (cluster_distance 2.0, about 30 pockets on 7WLT), "
-             "which is a DIFFERENT run from the registry rows (stored "
-             "benchmark-chosen settings, 566 pockets). Pocket numbers are not "
-             "comparable between the two: the button does not draw row 3.",
+             "defaults (cluster_distance 2.0) and draws the top 30 of the 560 "
+             "it finds, which is a DIFFERENT run from the registry rows "
+             "(stored benchmark-chosen settings, cluster_distance 1.75, 566 "
+             "pockets). The 30 is the max_pockets cap, not the clustering. "
+             "Pocket numbers are not comparable between the two: the button "
+             "does not draw row 3.",
         basis="measured", action="pockets",
         not_this="Not the registry's rows and not index-comparable with "
                  "them: pocket 3 here is a different object from row 3, and "

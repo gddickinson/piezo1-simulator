@@ -2,11 +2,15 @@
 
 `View -> Pockets` draws what the detector finds at the parameter registry's
 defaults. That is a different question from *where is row 3*, and the two are
-not index-comparable: the registry's rows come from the stored
-benchmark-chosen settings (566 pockets on 7WLT) and the default
-``pockets.cluster_distance = 2.0`` gives about 30 — the setting that failed
-the detector benchmark. Pocket 3 there is not row 3 here, which is why this
-module exists rather than a flag on that one.
+not index-comparable. The registry's rows come from the stored
+benchmark-chosen settings (``cluster_distance`` 1.75, 566 pockets on 7WLT);
+the overlay runs at the registry default of 2.0 — the setting that **failed**
+the detector benchmark — and shows the top 30, which is `find_pockets`'
+``max_pockets`` cap and not the clustering: at 2.0 the detector finds 560
+cavities on 7WLT, within six of the calibrated run's 566. So the two differ in
+how the spheres are clustered *and* in where the list is truncated, and pocket
+3 there is a different object from row 3 here, which is why this module exists
+rather than a flag on that one.
 
 Two things reach the screen, and they cost very different amounts:
 

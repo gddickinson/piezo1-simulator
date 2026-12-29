@@ -4,6 +4,46 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Two corrections and a split
+
+**`main_window.py` was over budget and is not now: 516 -> 385 lines.**
+`_build_docks` moved to `ui/panels_build.py` as `PanelsMixin`, the idiom the
+other six mixins already use. The seam is one the file had: the window owns the
+*lifecycle* -- load, clear, keys, close -- and this owns one-off construction
+and signal wiring. They fail differently, and that is the reason to split here
+rather than anywhere else: an unconnected control is visible the first time
+anybody presses it, while an overlay describing a structure that is no longer
+loaded looks exactly like a correct picture. So `_clear_structure_overlays`
+stayed in the window, beside the load path it has to agree with. Thirteen
+imports moved with the code; the whole `ui` tier is green.
+
+**"About 30 pockets at the registry default" was wrong in four places**, one of
+them a menu tooltip users read. Measured: at `cluster_distance` 2.0 with the
+other two settings unchanged the detector finds **560** cavities on 7WLT --
+within six of the calibrated run's 566. The 30 is `find_pockets`' `max_pockets`
+cap, not the clustering. The substance of the warning survives (pocket 3 there
+is still not row 3, because the clustering *and* the truncation both differ),
+but the number was attributed to the wrong cause. Found while chasing the same
+cap during the docking null.
+
+**`pockets.cluster_distance` stays at 2.0, and 1.5 is not the value to move
+it to.** Three reasons, in order of weight. (a) 1.5 is not the benchmark-chosen
+setting -- **1.75** is, by a rule fixed in advance, and 1.5 merges harder (508
+pockets against 566). (b) The default is an *input to that rule*:
+`chosen_settings` picks "the recovering setting nearest the registry defaults",
+reading `_P.value("pockets.cluster_distance")` as its reference, so setting the
+default to a recovering value makes the selection self-confirming. (c) The
+default being the **uncalibrated shipped value is load-bearing**:
+`test_the_detector_as_shipped_does_not_recover_indinavirs_site` pins that the
+detector as shipped fails on 1HSG, which is the case showing overlap alone is
+not recovery and that the criterion has a failing input on real data and not
+only a planted one. Move the default onto a recovering setting and that
+demonstration disappears. The test already carried a note saying editing it
+would be a deliberate act; this is that note being honoured rather than
+overruled.
+
+---
+
 ## Docking: the instrument works, the target cannot be calibrated
 
 `analysis/docking.py`, `analysis/docking_calibration.py`,
