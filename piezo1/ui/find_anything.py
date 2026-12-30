@@ -13,8 +13,14 @@ pinned to the real menu bar by test.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QDialog, QLabel, QLineEdit, QListWidget,
-                             QListWidgetItem, QVBoxLayout)
+from PyQt6.QtWidgets import (
+    QDialog,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QVBoxLayout,
+)
 
 from .feature_map import FEATURES, Feature
 

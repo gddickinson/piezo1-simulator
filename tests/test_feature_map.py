@@ -9,8 +9,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from piezo1.ui.feature_map import (FAMILIES, FEATURES, GROUPS, HOUSEKEEPING,
-                                   feature_by_path, features_in)
+from piezo1.ui.feature_map import (
+    FAMILIES,
+    FEATURES,
+    GROUPS,
+    HOUSEKEEPING,
+    feature_by_path,
+    features_in,
+)
 
 
 def test_the_six_groups_are_named_in_order():

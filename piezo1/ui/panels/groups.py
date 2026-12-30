@@ -23,6 +23,7 @@ appear as a labelled button that opens the window they always opened.
 
 from __future__ import annotations
 
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QPushButton, QToolButton, QVBoxLayout, QWidget
 
 from ..accordion import Accordion
@@ -68,7 +69,7 @@ class GroupPanel(Accordion):
             button = QToolButton()
             button.setDefaultAction(action)      # one action, two views
             button.setToolButtonStyle(
-                button.toolButtonStyle().ToolButtonTextOnly)
+                Qt.ToolButtonStyle.ToolButtonTextOnly)
             button.setCheckable(action.isCheckable())
             box.addWidget(button)
             self._controls[label] = button

@@ -18,8 +18,14 @@ because the render thread has better uses.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QFrame, QScrollArea, QToolButton, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtWidgets import (
+    QFrame,
+    QScrollArea,
+    QSizePolicy,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 __all__ = ["Accordion"]
 
@@ -65,8 +71,8 @@ class Accordion(QScrollArea):
         header.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         header.setArrowType(Qt.ArrowType.DownArrow if open
                             else Qt.ArrowType.RightArrow)
-        header.setSizePolicy(header.sizePolicy().horizontalPolicy().Expanding,
-                             header.sizePolicy().verticalPolicy())
+        header.setSizePolicy(QSizePolicy.Policy.Expanding,
+                             QSizePolicy.Policy.Fixed)
         header.toggled.connect(
             lambda on, key=title: self._on_toggled(key, on))
 

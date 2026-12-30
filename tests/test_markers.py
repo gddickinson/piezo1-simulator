@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from piezo1.ui.markers import (markers_in, render_html, render_text,
-                               unresolved)
+from piezo1.ui.markers import markers_in, render_html, render_text, unresolved
 
 
 def test_a_marker_renders_as_the_control_name_in_bold():
