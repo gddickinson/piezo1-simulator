@@ -159,6 +159,11 @@ _ANNOTATE = (
        "One protomer's membrane topology after Guo & MacKinnon 2017, as a flat "
        "diagram the 3-D view cannot show.",
        shortcut="Ctrl+Shift+T", menu_label="Topology diagram…"),
+    _f("annotate.selections", "Selections", "Annotate", "panel",
+       "Keep what you have selected as a named group, choose how it is drawn "
+       "and in what colour, and fade the rest of the structure so a site "
+       "inside the pore can be seen at all. Several groups stay on screen at "
+       "once, each with its own look."),
     _f("annotate.census_marks", "Mark census positions", "Annotate", "submenu",
        "Puts the imported census's pathogenic positions on the model — "
        "somebody else's measurements, marked as theirs.",

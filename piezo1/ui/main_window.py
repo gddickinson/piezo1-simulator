@@ -12,14 +12,11 @@ import time
 
 import numpy as np
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QApplication,
-    QDockWidget,
     QLabel,
     QMainWindow,
     QMessageBox,
-    QStackedWidget,
     QStatusBar,
 )
 
@@ -38,9 +35,7 @@ from .completeness import CompletenessMixin
 from .component_controller import ComponentController
 from .constraint_controller import ConstraintColourController
 from .context_menu import ContextMenuMixin
-from .docks import ALL_AREAS, FULL_FEATURES
 from .dome_controller import DomeController
-from .feature_map import GROUPS
 from .focus_controller import FocusController
 from .fusion_controller import FusionController
 from .gl_widget import ViewportWidget
@@ -52,7 +47,6 @@ from .menu_index import index_actions
 from .menus import build_menus, make_settings
 from .micelle_controller import MicelleController
 from .nanodomain_controller import NanodomainController
-from .panels.groups import build_group_panels
 from .panels_build import PanelsMixin
 from .path_controller import AllostericPathController
 from .planar_membrane_controller import PlanarMembraneController
@@ -62,10 +56,11 @@ from .potential_controller import ElectrostaticColourController
 from .preferences import PreferencesMixin
 from .presentation import PresentationController
 from .selection import PICK_HINTS, SelectionMixin
+from .selection_groups import SelectionGroupsController
 from .session_controller import SessionController
 from .site_controller import DrugSiteController
 from .tabular_analyses import TabularAnalysisMixin
-from .task_rail import TaskRail
+from .task_panels import TaskPanelsMixin
 
 __all__ = ["MainWindow", "PICK_HINTS"]
 
@@ -75,7 +70,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
                  PanelsMixin,
                  TabularAnalysisMixin,
                  AppearanceMixin, PreferencesMixin, SelectionMixin,
-                 ContextMenuMixin, QMainWindow):
+                 ContextMenuMixin, TaskPanelsMixin, QMainWindow):
     """Top-level window."""
 
     def __init__(self) -> None:
@@ -143,6 +138,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.contacts = InteractionController(self)
         self.ion_flux = IonFluxController(self)
         self.components = ComponentController(self)
+        # Named selection groups, each drawn as the user chose, plus the
+        # ghosting of everything outside them.
+        self.selection_groups = SelectionGroupsController(self)
         # Each of these draws something an analysis already measured, and each
         # reads that analysis's own result object rather than recomputing —
         # so a picture and the panel beside it can never be of different runs.
@@ -219,135 +217,6 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # menu says is drawn and what the panel says is drawn cannot disagree.
         self.actions_by_label = index_actions(self)
         self._build_task_rail()
-
-    def _build_task_rail(self) -> None:
-        """One dock, one group panel at a time, chosen from the rail."""
-        self.group_panels = build_group_panels(self)
-
-        self.panel_stack = QStackedWidget()
-        for group in GROUPS:
-            self.panel_stack.addWidget(self.group_panels[group])
-
-        self.panel_dock = QDockWidget("Structure", self)
-        self.panel_dock.setObjectName("dock_panels")
-        self.panel_dock.setAllowedAreas(ALL_AREAS)
-        self.panel_dock.setFeatures(FULL_FEATURES)
-        self.panel_dock.setWidget(self.panel_stack)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea,
-                           self.panel_dock)
-        self.docks.docks["panels"] = self.panel_dock
-
-        self.rail = TaskRail(self)
-        self.addToolBar(Qt.ToolBarArea.RightToolBarArea, self.rail)
-        self.rail.group_selected.connect(self._on_group_selected)
-        self.rail.select(GROUPS[0])
-
-        self.resizeDocks([self.panel_dock],
-                         [min(400, max(self.width() // 4, 280))],
-                         Qt.Orientation.Horizontal)
-
-        self.second_dock = None
-        self._second_group = ""
-        self._fill_panels_menu()
-
-    def _fill_panels_menu(self) -> None:
-        """Put the six groups into View ▸ Panels, now that the dock exists.
-
-        The submenu is built with the rest of the menu bar, before this method
-        has made any of it, so it had nothing to list and opened with a stray
-        separator. Each entry selects its group; a second entry opens it beside
-        the first.
-        """
-        menu = getattr(self, "panels_menu", None)
-        if menu is None:
-            return
-        first = menu.actions()[0] if menu.actions() else None
-        for group in GROUPS:
-            # Doubled, or Qt reads the ampersand as a mnemonic and draws
-            # "Tags ligands".
-            action = QAction(group.replace("&", "&&"), self)
-            action.setToolTip(f"Show the {group} panel")
-            action.triggered.connect(
-                lambda _checked=False, g=group: self.rail.select(g))
-            menu.insertAction(first, action)
-        beside = QAction("Open a second panel beside this one…", self)
-        beside.setToolTip(
-            "Keep one group on screen while the rail shows another — "
-            "reading an annotation while taking a measurement")
-        beside.triggered.connect(self._ask_second_panel)
-        menu.insertAction(first, beside)
-        menu.insertSeparator(first)
-        self.actions_by_label = index_actions(self)
-
-    # ------------------------------------------------- a second panel
-
-    def _ask_second_panel(self) -> None:
-        """Offer the groups that are not already the one in the rail."""
-        from PyQt6.QtWidgets import QInputDialog
-        choices = [g for g in GROUPS if g != self.rail.current()]
-        group, chosen = QInputDialog.getItem(
-            self, "Open a second panel",
-            "Keep which group on screen as well?", choices, 0, False)
-        if chosen and group:
-            self.open_second_panel(group)
-
-    def open_second_panel(self, group: str) -> None:
-        """Move one group's panel into a dock of its own, beside the first.
-
-        One panel at a time is what makes the rail legible, but it must not
-        make two-panel work impossible. The panel is moved, not copied — a
-        widget has one parent — so the rail reports it as being in its own
-        window until it is put back.
-        """
-        if group not in self.group_panels:
-            raise KeyError(group)
-        if self.second_dock is not None:
-            self.close_second_panel()
-        panel = self.group_panels[group]
-        if self.second_dock is None:
-            self.second_dock = QDockWidget(group, self)
-            self.second_dock.setObjectName("dock_panels_second")
-            self.second_dock.setAllowedAreas(ALL_AREAS)
-            self.second_dock.setFeatures(FULL_FEATURES)
-            self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea,
-                               self.second_dock)
-            self.docks.docks["panels_second"] = self.second_dock
-            self.second_dock.visibilityChanged.connect(
-                lambda visible: None if visible else self.close_second_panel())
-        self.second_dock.setWindowTitle(f"{group} (second panel)")
-        self.panel_stack.removeWidget(panel)
-        self.second_dock.setWidget(panel)
-        panel.show()
-        self.second_dock.show()
-        self._second_group = group
-        # The rail must not try to show a panel that is no longer in the stack.
-        if self.rail.current() == group:
-            others = [g for g in GROUPS if g != group]
-            self.rail.select(others[0])
-
-    def close_second_panel(self) -> None:
-        """Put the second panel back in the stack where the rail can show it."""
-        if self.second_dock is None or not self._second_group:
-            return
-        group, self._second_group = self._second_group, ""
-        panel = self.group_panels[group]
-        self.second_dock.setWidget(None)
-        panel.setParent(self.panel_stack)
-        self.panel_stack.insertWidget(GROUPS.index(group), panel)
-        panel.setVisible(self.rail.current() == group)
-        dock, self.second_dock = self.second_dock, None
-        self.docks.docks.pop("panels_second", None)
-        self.removeDockWidget(dock)
-        dock.deleteLater()
-
-    def _on_group_selected(self, group: str) -> None:
-        """Show that group's panel, and say so in the dock's title."""
-        panel = self.group_panels[group]
-        self.panel_stack.setCurrentWidget(panel)
-        self.panel_dock.setWindowTitle(group)
-        if not self.panel_dock.isVisible():
-            self.panel_dock.show()
-
 
     # ------------------------------------------------------------- lifecycle
 

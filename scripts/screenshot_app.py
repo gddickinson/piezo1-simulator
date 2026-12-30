@@ -254,6 +254,37 @@ def main() -> int:
         if not ok:
             failures.append("reset layout did not restore the dock and rail")
 
+    def step_selection_groups() -> None:
+        """Two groups at once, each styled, with the rest ghosted.
+
+        The case the feature was asked for: a binding site in red sticks while
+        the gate stays gold spheres and the structure around them fades enough
+        to see through. Checked here because it is the only place with a real
+        GL context.
+        """
+        panel = win.selection_panel
+        win.selected_residues, win.selection_label = [2483, 2485], "gate"
+        panel.keep_current()
+        win.selected_residues, win.selection_label = [1974, 1977], "site"
+        panel.keep_current()
+        panel.set_style_of("site", "sticks")
+        panel.set_colour_of("site", (0.9, 0.1, 0.1))
+        panel.set_rest_opacity(25)
+
+        scene = win.viewport.scene
+        drawn = sorted(n for n in scene.batches if n.startswith("selgroup"))
+        # The view is named after the entry, not "model".
+        ghosted = scene.get(f"{win.view.name}:ribbon")
+        names = [g.name for g in win.selection_groups.groups]
+        ok = (len(names) == 2 and len(drawn) >= 2
+              and ghosted is not None and ghosted.alpha == 0.25)
+        print(f"selection groups {names} drawn as {drawn}; "
+              f"rest ghosted to {getattr(ghosted, 'alpha', None)}: {ok}")
+        if not ok:
+            failures.append("selection groups did not draw or ghost")
+        panel.remove_all()
+        panel.set_rest_opacity(100)
+
     def step_tour() -> None:
         """Walk the tour, checking each step actually measures something."""
         win._start_tour("mechanism")
@@ -291,7 +322,8 @@ def main() -> int:
               step_dome_surface, step_contacts, step_variant, step_shot_variant, step_measure]
     if args.analysis:
         steps += [step_pore, None, None, None, None, None, step_shot_pore,
-                  step_focus_mode, step_layout, step_tour, step_session]
+                  step_focus_mode, step_layout, step_selection_groups,
+                  step_tour, step_session]
     if args.modes:
         steps += [step_modes, None, None, None, step_shot_modes]
 

@@ -28,6 +28,7 @@ from PyQt6.QtWidgets import QPushButton, QToolButton, QVBoxLayout, QWidget
 
 from ..accordion import Accordion
 from ..feature_map import GROUPS, features_in
+from .selection_panel import SelectionPanel
 
 __all__ = ["GroupPanel", "build_group_panels"]
 
@@ -128,6 +129,10 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
     # The explanation every section writes into. It sat beside the tab widget
     # rather than in it, so consuming the pages alone would have dropped every
     # description, source, confidence and PMID the panel reports.
+    # The user's own selections, after the project's curated ones: a group is
+    # made out of whatever a domain, site, variant or click selected.
+    win.selection_panel = SelectionPanel(win)
+    annotate.add_section("Selections", win.selection_panel)
     annotate.add_footer(win.annotation_panel.info)
     annotate.add_launcher(
         "Sequences",

@@ -72,6 +72,13 @@ class SequenceWindow(QMainWindow):
         row.addWidget(QLabel("Colour by"), 0)
         row.addWidget(self.colour_combo, 1)
 
+        self.key_button = QPushButton("Colour key…")
+        self.key_button.setToolTip(
+            "What the colours in the sequence mean. Opens beside this window "
+            "and follows the scheme you choose.")
+        self.key_button.clicked.connect(self.show_key)
+        row.addWidget(self.key_button)
+
         self.dna_check = QCheckBox("Show codons")
         self.dna_check.setToolTip(
             "Real coding sequence from the Ensembl canonical transcript,\n"
@@ -187,6 +194,28 @@ class SequenceWindow(QMainWindow):
             + (f" — {', '.join(missing)} not downloaded; "
                "run python -m piezo1.io.fetch" if missing else ""))
 
+    def show_key(self):
+        """Open the colour key, reusing the window if it is already up."""
+        from .sequence_key_dialog import SequenceKeyDialog
+
+        if getattr(self, "_key", None) is None:
+            self._key = SequenceKeyDialog(self)
+        self._refresh_key()
+        self._key.show()
+        self._key.raise_()
+        return self._key
+
+    def _refresh_key(self) -> None:
+        """Keep the key on the mode the window is actually showing."""
+        dialog = getattr(self, "_key", None)
+        if dialog is None:
+            return
+        sequence = self._current()
+        dialog.show_mode(
+            self.colour_combo.currentData(),
+            numbering=(sequence.numbering if sequence is not None else "human"),
+            annotations=self.annotations)
+
     def _current(self):
         return self.by_key.get(self.sequence_combo.currentData())
 
@@ -229,6 +258,7 @@ class SequenceWindow(QMainWindow):
         self.dna_check.setEnabled(bool(sequence and sequence.dna))
         self.view.set_sequence(sequence, self._styles(sequence),
                                show_dna=self.dna_check.isChecked())
+        self._refresh_key()
         if sequence is not None:
             note = f" · {sequence.note}" if sequence.note else ""
             gaps = " · has gaps" if sequence.has_gaps else ""

@@ -22,6 +22,8 @@ rather than left floating.
 from __future__ import annotations
 
 import numpy as np
+from .residue_paint import (BALL_RADIUS, BOND_RADIUS, STYLES,
+                            paint_residues)
 
 __all__ = ["ComponentController", "HIGHLIGHT_COLOR", "HIGHLIGHT_RADIUS",
            "BOND_RADIUS", "HIGHLIGHT_STYLES"]
@@ -34,22 +36,15 @@ HIGHLIGHT_COLOR = (1.0, 0.78, 0.28)
 
 #: Angstrom. Ball-and-stick sized rather than van der Waals, so a side chain
 #: reads as a side chain and does not swallow the backbone behind it.
-HIGHLIGHT_RADIUS = 0.55
-BOND_RADIUS = 0.28
+#: Kept as a name other modules import; the number lives with the painter.
+HIGHLIGHT_RADIUS = BALL_RADIUS
 
-#: Two heavy atoms closer than this in the same residue are bonded, near enough
-#: for drawing a side chain. Not a chemistry claim — `analysis.interactions` is
-#: where bond geometry is decided.
-_BOND_CUTOFF = 1.95
-
-#: How the highlighted residues are drawn. All three stay gold — the colour is
-#: what says "annotation, not structure" — and none changes which residues are
-#: highlighted, which comes from the curated groups alone.
-HIGHLIGHT_STYLES = (
-    ("ball_and_stick", "Ball and stick"),
-    ("sticks", "Sticks"),
-    ("spheres", "Spheres (van der Waals)"),
-)
+#: How the *curated component* residues are drawn. These stay gold — here the
+#: colour is what says "annotation, not structure", because the residues are
+#: the project's own curation and not the user's choice. A user's own selection
+#: group carries its own colour (`selection_groups`), and starts gold for the
+#: same reason. None of these changes which residues are highlighted.
+HIGHLIGHT_STYLES = tuple((key, spec.label) for key, spec in STYLES.items())
 
 
 class ComponentController:
@@ -128,62 +123,10 @@ class ComponentController:
         structure = getattr(self.win, "structure", None)
         if scene is None or structure is None or self.selection is None:
             return
-        mask = self.selection.highlight
-        if not mask.any():
-            return
-
-        xyz = structure.xyz[mask].astype(np.float32)
-        if self.highlight_style == "spheres":
-            radii = structure.vdw_radii()[mask].astype(np.float32)
-        elif self.highlight_style == "sticks":
-            # Joint spheres at the bond radius, so the sticks meet cleanly
-            # without reading as balls — the same convention the main view's
-            # sticks style follows.
-            radii = np.full(len(xyz), BOND_RADIUS, np.float32)
-        else:
-            radii = np.full(len(xyz), HIGHLIGHT_RADIUS, np.float32)
-        scene.spheres(f"{NAME}:atoms").upload(
-            xyz, radii,
-            np.tile(np.array(HIGHLIGHT_COLOR, np.float32), (len(xyz), 1))
-              .reshape(len(xyz), 3))
-
-        if self.highlight_style != "spheres":
-            starts, ends = self._bonds(structure, mask)
-            colour = np.tile(np.array(HIGHLIGHT_COLOR, np.float32),
-                             (len(starts), 1)).reshape(len(starts), 3)
-            scene.cylinders(f"{NAME}:bonds").upload(
-                starts, ends, np.full(len(starts), BOND_RADIUS, np.float32),
-                colour)
+        paint_residues(scene, structure, self.selection.highlight,
+                       name=NAME, style=self.highlight_style,
+                       colour=HIGHLIGHT_COLOR)
         self.win.viewport.update()
-
-    def _bonds(self, structure, mask: np.ndarray):
-        """Within-residue heavy-atom bonds, so the side chains read as sticks.
-
-        Within a residue only. A bond drawn between two residues would suggest
-        a contact, which is what `interaction_controller` draws with published
-        criteria — two overlays claiming the same thing by different rules is
-        exactly the duplication this project bans.
-        """
-        index = np.flatnonzero(mask)
-        if len(index) < 2:
-            return (np.zeros((0, 3), np.float32),) * 2
-        xyz = structure.xyz[index].astype(np.float64)
-        residue = structure.res_seq[index]
-        chain = structure.chain[index]
-
-        starts, ends = [], []
-        for key in set(zip(residue.tolist(), chain.tolist())):
-            here = np.flatnonzero((residue == key[0]) & (chain == key[1]))
-            if len(here) < 2:
-                continue
-            points = xyz[here]
-            gap = np.linalg.norm(points[:, None, :] - points[None, :, :], axis=2)
-            a, b = np.where(np.triu(gap < _BOND_CUTOFF, k=1))
-            starts.extend(points[a])
-            ends.extend(points[b])
-        if not starts:
-            return (np.zeros((0, 3), np.float32),) * 2
-        return (np.asarray(starts, np.float32), np.asarray(ends, np.float32))
 
     # ------------------------------------------------------------ reporting
 

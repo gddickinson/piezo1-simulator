@@ -406,3 +406,18 @@ class MolecularView:
     def set_visible(self, visible: bool) -> None:
         for suffix in ("ribbon", "atoms", "bonds", "ligands", "ligbonds"):
             self.scene.set_visible(f"{self.name}:{suffix}", visible)
+
+    def set_opacity(self, alpha: float) -> None:
+        """How solid the whole model is drawn, 0 to 1.
+
+        Below 1.0 each batch moves into the scene's blended pass with depth
+        writes off, so a residue selected inside the pore can be seen through
+        the structure around it. Every batch takes the same value, the ribbon
+        included: ghosting the atoms and leaving the cartoon solid hides the
+        interior just as effectively.
+        """
+        alpha = max(0.0, min(1.0, float(alpha)))
+        for suffix in ("ribbon", "atoms", "bonds", "ligands", "ligbonds"):
+            batch = self.scene.get(f"{self.name}:{suffix}")
+            if batch is not None:
+                batch.alpha = alpha
