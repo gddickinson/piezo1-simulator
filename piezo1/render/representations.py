@@ -60,6 +60,10 @@ class ColorBy(str, Enum):
     SECONDARY = "secondary"
     BFACTOR = "bfactor"
     PLDDT = "plddt"
+    #: Measured or predicted, from the recorded seams and gaps. Separate from
+    #: PLDDT because it answers a different question: pLDDT grades how sure
+    #: AlphaFold is, and this says which atoms are AlphaFold's at all.
+    PROVENANCE = "provenance"
     ELEMENT = "element"
     UNIFORM = "uniform"
     VALUE = "value"
@@ -172,6 +176,8 @@ class MolecularView:
             return colormaps.bfactor_colors(st)
         if self.color_by is ColorBy.PLDDT:
             return colormaps.plddt_colors(st)
+        if self.color_by is ColorBy.PROVENANCE:
+            return colormaps.provenance_colors(st)
         if self.color_by is ColorBy.HYDROPHOBICITY:
             return colormaps.hydrophobicity_colors(st)
         if self.color_by is ColorBy.ELEMENT:

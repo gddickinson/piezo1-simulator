@@ -14,6 +14,7 @@ uniform vec3 u_fog_color;
 uniform float u_fog_near;
 uniform float u_fog_far;
 uniform float u_fog_strength;
+uniform float u_alpha = 1.0;
 uniform float u_ambient;
 uniform float u_shininess;
 
@@ -83,5 +84,5 @@ void main()
     float depth = -hit.z;
     float fog = clamp((depth - u_fog_near) / max(u_fog_far - u_fog_near, 1e-3),
                       0.0, 1.0) * u_fog_strength;
-    f_color = vec4(mix(color, u_fog_color, fog), 1.0);
+    f_color = vec4(mix(color, u_fog_color, fog), u_alpha);
 }

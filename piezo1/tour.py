@@ -71,6 +71,29 @@ class TourStep:
     #: Displays to draw for this step and take down after it — keys of
     #: :data:`piezo1.tutorials.SHOWS`.
     show: tuple[str, ...] = field(default_factory=tuple)
+    #: Completeness to load the structure at — a key of
+    #: :data:`piezo1.structure.full_length.FILL_MODES`. Empty means
+    #: ``"none"``, deposited coordinates only, which is what every step that
+    #: does not say otherwise must get: a measurement taken on a part-predicted
+    #: model looks exactly like one taken on an experiment.
+    fill: str = ""
+    #: Frame the camera on what the step highlights, for a close-up of one
+    #: site. Whatever the user's own focus preference is, because a step that
+    #: says "look at these three side chains" has asked for the close-up.
+    zoom: bool = False
+    #: Ligand style for this step — a key of
+    #: :data:`piezo1.render.representations.LIGAND_STYLES`. Van der Waals
+    #: spheres fill a close-up; ``ball_and_stick`` shows the bonds.
+    ligand_style: str = ""
+    #: Isolate the step's selection: draw it alone, with every residue
+    #: within this many Angstrom as faint grey context and the rest of the
+    #: model not drawn. 0 leaves the whole model up.
+    isolate: float = 0.0
+    #: Atom pairs to label with their distance, each atom written
+    #: ``residue:ATOM`` or ``CHAIN/residue:ATOM`` — the second form is what an
+    #: across-protomer distance needs. Drawn as a world-anchored label and
+    #: taken down with the step.
+    pairs: tuple[tuple[str, str], ...] = field(default_factory=tuple)
     #: A model file to open instead of a catalogued structure, and the residue
     #: numbering it uses. Only a local pack sets these: see
     #: :mod:`piezo1.local_tutorials`.

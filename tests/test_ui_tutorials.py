@@ -131,3 +131,86 @@ def test_every_step_shows_the_structure_it_names(window):  # noqa: F811
         window.tour.apply(TourStep(key="k", title="k", body="<p>k</p>", **given))
         shown = window.record.pdb if window.record else "file"
         assert shown == wanted
+
+
+def test_a_step_loads_its_completeness_and_the_next_step_gets_it_back(window):  # noqa: F811
+    """Prediction must not leak into a step that did not ask for it.
+
+    The hazard is silent: every measurement runs on whatever is loaded and
+    reports the same way, so a pore measured on a part-predicted model reads
+    exactly like one measured on the experiment.
+    """
+    _ready(window)
+    from piezo1.structure.full_length import is_full_length
+
+    deposited = TourStep(key="a", title="a", body="<p>a</p>", structure="8YEZ")
+    filled = TourStep(key="b", title="b", body="<p>b</p>", structure="8YEZ",
+                      fill="full", color_by="provenance")
+
+    window.tour.apply(deposited)
+    assert window.structure_panel.current_fill() == "none"
+    assert not is_full_length(window.structure)
+
+    window.tour.apply(filled)
+    assert window.structure_panel.current_fill() == "full"
+    assert is_full_length(window.structure), "the step asked for the graft"
+    assert window.full_length is not None
+    assert window.view.color_by.value == "provenance"
+
+    window.tour.apply(deposited)
+    assert window.structure_panel.current_fill() == "none"
+    assert not is_full_length(window.structure), "the graft was not taken down"
+
+
+def test_the_alphafold_tutorial_reports_measured_against_predicted(window):  # noqa: F811
+    """Its numbers are read off the model on screen, never typed into prose."""
+    _ready(window)
+    from piezo1.tutorials import tutorial_by_key
+
+    tutorial = tutorial_by_key("alphafold")
+    window.tour.apply(tutorial.steps[1])
+    text = window.tour_panel.measurement.text()
+    assert "predicted" in text and "measured" in text
+    assert "could not measure" not in text
+    for step in tutorial.steps:
+        assert "%" not in step.body and " Å" not in step.body, (
+            f"{step.key}: a number in the prose is a number that can go stale")
+
+
+def _settled(window, step, seconds=60.0):
+    """Apply a step and let its threaded analysis land before reading it."""
+    import time
+
+    from PyQt6.QtWidgets import QApplication
+    window.tour.apply(step)
+    deadline = time.monotonic() + seconds
+    while window.tour._waiting(step) and time.monotonic() < deadline:
+        QApplication.processEvents()
+        time.sleep(0.02)
+    QApplication.processEvents()
+    assert not window.tour._waiting(step), f"{step.key} never finished"
+
+
+def test_reading_a_structure_reports_a_live_number_at_every_step(window):  # noqa: F811
+    """Its claims are read off the entry on screen, not typed into prose."""
+    _ready(window)
+    from piezo1.tutorials import tutorial_by_key
+
+    for step in tutorial_by_key("basics").steps:
+        _settled(window, step)
+        text = window.tour_panel.measurement.text()
+        assert text, f"{step.key} reports nothing"
+        assert "could not measure" not in text, f"{step.key}: {text}"
+        assert "to see this" not in text, f"{step.key} never got its result"
+
+
+def test_the_pocket_step_waits_for_the_pockets(window):  # noqa: F811
+    """A step whose analysis runs in a thread must not report before it lands."""
+    _ready(window)
+    from piezo1.tutorials import tutorial_by_key
+
+    step = next(s for s in tutorial_by_key("basics").steps if s.run == "pockets")
+    window.analysis.pockets = []
+    _settled(window, step)
+    assert window.analysis.pockets, "the step did not run the pocket search"
+    assert "cavities found" in window.tour_panel.measurement.text()

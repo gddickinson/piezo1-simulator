@@ -70,7 +70,10 @@ SHORTCUTS = [
     ("Ctrl+S / Ctrl+L", "Save / load a session"),
     ("Ctrl+E", "Export an analysis report"),
     ("Ctrl+Shift+S", "Sequence window"),
+    ("Ctrl+Shift+P", "Read a paper in 3-D — a paper's figures, rebuilt"),
     ("Ctrl+Shift+T", "Topology diagram — Figure 3 for this entry"),
+    ("Ctrl+I", "Isolate the highlighted residues — the site alone, its "
+               "neighbours within 12 Å as a faint backbone, the rest hidden"),
     ("Ctrl+D", "Display options — what the overlay shows"),
     ("Ctrl+P", "Parameters — every registered number, with its source"),
     ("Ctrl+R", "Reset the panel layout"),

@@ -233,6 +233,35 @@ class PreferencesMixin:
         self._topology_window.raise_()
         self._topology_window.activateWindow()
 
+    def _show_papers(self) -> None:
+        """Open the paper interpreter, creating it on first use."""
+        from .paper_window import PaperWindow
+        if getattr(self, "_paper_window", None) is None:
+            self._paper_window = PaperWindow(self)
+            self._paper_window.figure_chosen.connect(self._show_paper_figure)
+            self._paper_window.walk_chosen.connect(self._start_tour)
+        self._paper_window.show()
+        self._paper_window.raise_()
+        self._paper_window.activateWindow()
+
+    def _show_paper_figure(self, paper_key: str, figure_key: str) -> None:
+        """Set one catalogued figure up, as that paper's walk-through step.
+
+        Routed through the tutorial panel rather than straight at the tour
+        controller, so the step's live measurement lands where every other
+        measurement does and the reader can walk on from there.
+        """
+        from ..papers import paper_by_key, walk_through
+        paper = paper_by_key(paper_key)
+        if paper is None:
+            return
+        keys = [step.key for step in walk_through(paper)]
+        if figure_key not in keys:
+            return
+        self._show_tour_dock()
+        self.tour_panel.set_tutorial(f"paper:{paper_key}")
+        self.tour_panel.steps.setCurrentRow(keys.index(figure_key))
+
     def _highlight_topology_range(self, lo: int, hi: int,
                                   numbering: str) -> None:
         """Select a residue range from the topology diagram on the model.

@@ -529,13 +529,44 @@ itself the first time you run the viewer.
 
 | Tutorial | What it covers | Steps |
 |---|---|---|
-| **Meet PIEZO1** | What it looks like, how force opens it, what the viewer can't tell you | 8 |
+| **Meet PIEZO1** | What it looks like, how force opens it, what the viewer can't tell you | 9 |
+| **Reading a protein structure** | What a coordinate file holds, what a picture leaves out, cavities, binding sites and what a docking score is worth | 9 |
+| **Close up on the sites that matter** | Side chains, salt bridges, lipid contacts and the measured distances between them | 6 |
+| **Measured or predicted?** | Which parts are AlphaFold's, how far to trust them, and when not to measure on them | 4 |
+| **Read a paper in 3-D: Liu 2025** | The four states, panel by panel, against what the coordinates give | 7 |
 | **HaloTag on PIEZO1** | Where a C-terminal tag sits, and how much of that is known | 3 |
 | **Look up a variant** | Find a residue, and avoid the human/mouse numbering trap | 3 |
+| **Use it in your own work** | A distance to cite, a ligand's contacts, a shape change, a figure and a movie | 6 |
 | **The full mechanism** | The detailed tour, with the physics and the tests that failed | 13 |
+| **Paper: Wu 2026** | A review read with the structures behind its claims | 7 |
+| **Paper: Saotome 2018** | The first Piezo1 core model, figure by figure | 16 |
+
+### Read a paper in 3-D
+
+**Analysis → Read a paper in 3-D** (Ctrl+Shift+P) lists a catalogued paper's
+figures, each with one of four statuses: rebuilt from the deposited
+coordinates, shown as an analogue of a different quantity, added here to
+explain a mechanism the text describes, or needing data this project does not
+hold. Of Saotome 2018's 24 catalogued panels, 10 are rebuilt and 8 need a
+density map, a particle stack or a patch-clamp rig; the window lists the
+refusals beside the reproductions, each with its reason, because a catalogue
+that showed only the tractable panels would read as a reproduced paper.
+
+Selecting a figure sets its scene up on the model and recomputes the number the
+panel states — M2493's side chains 4.3 Å apart, E2133–R2482 at 4.80 Å across
+neighbouring subunits — so the figure becomes something you can turn, section
+and measure rather than something you look at. **Read it as a walk-through**
+hands the paper to the tutorial panel and steps through it.
 
 Each step sets up the view, measures what it describes, and gives you one thing
 to try. Tick **Larger text** when showing it on a projector.
+
+A step also chooses its **completeness**: the steps that show you the protein
+load the AlphaFold-filled model, and the steps that measure something load the
+deposited coordinates, because filling changes the answer — the flattened 11ZC
+pore bottleneck reads 3.27 Å deposited and 1.94 Å filled. **Colour by →
+Measured or predicted** shows the split: grey measured, orange the outer blade,
+teal the internal gaps.
 
 **Your own tutorials.** Put a folder holding a `tutorial.json` and its model
 files into `local_tutorials/`. Git ignores that folder, so an unpublished

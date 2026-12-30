@@ -192,10 +192,20 @@ class CylinderBatch(Batch):
     DTYPE = np.dtype([("start", "f4", 3), ("end", "f4", 3), ("radius", "f4"),
                       ("color_a", "f4", 3), ("color_b", "f4", 3)])
 
+    #: Per-batch opacity, as on the sphere impostor and with the same effect:
+    #: below 1 the batch is drawn in the blended pass with depth writes off,
+    #: so a ghosted backbone does not hide the site it surrounds.
+    alpha: float = 1.0
+
     def __init__(self, ctx, library: ShaderLibrary, name: str = "cylinders") -> None:
         super().__init__(name=name, ctx=ctx)
         self.program = library.get("cylinder")
         self._capacity = 0
+        self.alpha = 1.0
+
+    @property
+    def transparent(self) -> bool:
+        return self.alpha < 1.0
 
     def upload(self, starts: np.ndarray, ends: np.ndarray, radii: np.ndarray,
                colors_a: np.ndarray, colors_b: np.ndarray | None = None) -> None:
@@ -229,6 +239,9 @@ class CylinderBatch(Batch):
 
     def render(self) -> None:
         if self.visible and self.count and self.vao is not None:
+            member = self.program.get("u_alpha", None)
+            if member is not None:
+                member.value = float(self.alpha)
             self.vao.render(moderngl.TRIANGLE_STRIP, vertices=4, instances=self.count)
 
 

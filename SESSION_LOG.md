@@ -4,6 +4,54 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## The paper interpreter, and three tutorials of close-ups (2026-12-29)
+
+**A paper is now something you read with the model in front of you.**
+`piezo1/papers/` catalogues a paper figure by figure: Saotome 2018 (Nature
+554:481, PDB 6B3R) at 24 panels and Wu 2026 (Molecular Biomedicine 7:144) at 7.
+Each figure carries one of four statuses, and the constructor enforces them —
+a refusal without a reason, or a reproduction without a scene, raises. Of
+Saotome's 24, ten are rebuilt from the coordinates, five are analogues of a
+different quantity, one is ours, and eight need a density map, a particle stack
+or a patch-clamp rig.
+
+The reason the refusals are listed beside the reproductions, rather than
+omitted: a catalogue of only the tractable panels reads as a reproduced paper.
+`tests/test_papers.py` pins that (`test_a_refusal_says_what_it_would_need`,
+`test_the_refusals_are_shown_not_hidden`), and
+`tests/test_ui_papers.py::test_every_walk_through_step_reports_a_live_number`
+drives all 23 walkable steps in a real window and fails on any step that falls
+back to "load 6B3R to see this number". It caught two figures that had no
+measure at all.
+
+**Numbers recomputed on 6B3R, against the paper's own text**: M2493's side
+chains 4.3 Å apart and F2494's rings 9.3 Å (Fig 3e), P2536 5.1 Å and E2537's
+carboxylates 3.8 Å (Fig 3f), E2133–R2482 closest approach 4.80 Å and *across
+neighbouring subunits* (Fig 4b,c), 16 of 20 curated GoF positions modelled
+(Fig 5a), 0 non-protein atoms in the entry — so the lipid of Fig 4d is in the
+map and not in the model.
+
+**Figure 2d is reported as sequence identity, not RMSD.** Superposing the three
+Piezo repeats by residue index gave 15–18 Å, which is a number about an
+alignment that does not exist: the spans are 90, 145 and 149 residues long with
+gaps. The project has no structural aligner, so the step reports 21–22 %
+pairwise identity from the global alignment the family work already uses, and
+says the paper's superposition is structural and that this project does not
+fake one.
+
+**Close-ups became possible before they became tutorials.** `CylinderBatch`
+grew a per-batch `alpha`, and `ui/focus_controller.py` draws the isolated
+residues solid with their 12 Å neighbourhood as a translucent C-alpha worm
+(Ctrl+I). An earlier ghost-sphere cloud was unreadable, and the first framing
+was too tight — `CLOSE_UP_MARGIN` is 2.4 and the camera frames the whole
+residues owning the labelled atoms.
+
+Three tutorials followed: **Close up on the sites that matter** (6 steps, every
+one isolated and labelled with measured distances), **Read a paper in 3-D: Liu
+2025** (7), **Use it in your own work** (6). Liu 2025 is still hand-written in
+`tutorials_paper.py` rather than in `papers/`; moving it there is the obvious
+next consolidation and nothing depends on it happening now.
+
 ## Start and stop commands for the desktop viewer (2026-12-29)
 
 `Start Viewer.command` and `Stop Viewer.command` (double-click in Finder) wrap
@@ -8007,3 +8055,28 @@ The tour was rehearsed for a lab meeting and was not fit to show. Four faults, a
 **Also found:** the UI suites called `settings.clear()` on the developer's real preferences, so running them erased the saved panel layout. `PIEZO1_SETTINGS` now points tests at a throwaway file. The README's install steps used a folder name the clone does not create; `pip install -e ".[gui]"` was tested from a fresh clone (41 s, 539 MB, against 143 s and 2.4 GB for `create_env.sh`).
 
 **Speed.** Tutorial steps took up to 9.9 s. Two causes, neither the file size (dropping side chains changed nothing): `set_state` announced style, colour and ligands separately, each a full rebuild, and `parallel_transport_frames` called `np.cross` on single 3-vectors. The second is now plain floats, checked against the numpy form in `test_spline_frames.py`, so every structure load is faster, not only the tutorials. The slowest step is now about 2 s.
+
+## 2026-12-29 — Two tutorials, a provenance colouring, and a pLDDT fix
+
+For a lab meeting introducing the viewer (George).
+
+**Reading a protein structure**, nine steps for someone starting a PhD: sequence and numbering,
+what a coordinate file holds, secondary structure assigned from geometry, B-factors against
+resolution, the fitted membrane, the 15 curated residue groups, the 10 cavities the detector finds
+(4 s), the proposed Yoda1 pocket at EC50 26.6 µM, and what a docking score can settle. Every number
+is computed when the step runs. In `tutorials_basics.py`, split at the size limit.
+
+**Measured or predicted?**, four steps on the graft: what 8YEZ leaves out, what AlphaFold adds
+(1,279 measured, 569 blade, 537 gap residues per copy), 48 % of the blade above pLDDT 70, and the
+cost — the filled 8YEZ pore bottleneck reads 0.99 Å against the deposited 0.93 Å.
+
+**Meet PIEZO1** gained a ninth step on the beam as the lever from blade to gate.
+
+**New:** `TourStep.fill`, so a step loads the completeness it needs and the next step gets the
+deposited model back; `ColorBy.PROVENANCE`; `run="pockets"`; `record` and `pockets` in the tour's
+collected results.
+
+**Fixed:** "Colour by AlphaFold pLDDT" banded the measured atoms as well, reading cryo-EM B-factors
+as confidence — 32 % of 8YEZ's measured atoms came out "very high". Measured atoms are now grey.
+
+All 32 tutorial steps were rehearsed in the real viewer: 0.0–3.6 s each.

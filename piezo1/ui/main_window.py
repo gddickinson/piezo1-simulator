@@ -43,6 +43,7 @@ from .site_controller import DrugSiteController
 from .planar_membrane_controller import PlanarMembraneController
 from .constraint_controller import ConstraintColourController
 from .potential_controller import ElectrostaticColourController
+from .focus_controller import FocusController
 from .pore_controller import PoreSurfaceController
 from .appearance import AppearanceMixin
 from .preferences import PreferencesMixin
@@ -75,6 +76,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self._help = None
         self._sequence_window = None
         self._topology_window = None
+        self._paper_window = None
         self.registry = load_registry()
         self.annotations = load_annotations("human")
         self.structure: Structure | None = None
@@ -132,6 +134,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # reads that analysis's own result object rather than recomputing —
         # so a picture and the panel beside it can never be of different runs.
         self.pore_surface = PoreSurfaceController(self)
+        self.focus_view = FocusController(self)
         self.pocket_view = PocketController(self)
         self.path = AllostericPathController(self)
         self.nanodomain = NanodomainController(self)

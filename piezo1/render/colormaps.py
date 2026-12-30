@@ -20,7 +20,8 @@ from ..core.structure import Structure
 __all__ = ["hydrophobicity_colors", "potential_colors", "hex_to_rgb", "chain_colors", "domain_colors", "bfactor_colors",
            "plddt_band_colors",
            "plddt_colors", "value_colors", "uniform_color", "SEQUENCE_COLORS",
-           "DomainPalette", "load_domain_palette", "PLDDT_BANDS"]
+           "DomainPalette", "load_domain_palette", "PLDDT_BANDS",
+           "PROVENANCE_COLORS", "provenance_colors"]
 
 
 def hex_to_rgb(value: str) -> tuple[float, float, float]:
@@ -253,8 +254,80 @@ def plddt_band_colors(values: np.ndarray) -> np.ndarray:
 
 
 def plddt_colors(structure: Structure) -> np.ndarray:
-    """AlphaFold confidence colouring; ``b_factor`` holds pLDDT in AFDB files."""
-    return plddt_band_colors(structure.b_factor)
+    """AlphaFold confidence colouring; ``b_factor`` holds pLDDT in AFDB files.
+
+    **Only the predicted atoms are banded.** In a part-predicted model the same
+    column holds cryo-EM B-factors for everything the experiment resolved, and
+    those are not pLDDT: on the filled 8YEZ, 32% of the measured atoms carry a
+    B-factor above 90 and were painted "very high confidence". Measured atoms
+    are drawn in the measured grey instead, so the bands mean one thing.
+    """
+    out = plddt_band_colors(structure.b_factor)
+    predicted = _predicted(structure)
+    if predicted is not None:
+        out[~predicted] = PROVENANCE_COLORS["measured"]
+    return out
+
+
+#: Where an atom came from, for :attr:`ColorBy.PROVENANCE`. The grey is the
+#: deliberately dull one `ui/hybrid_controller.py` uses for the same job: the
+#: measured part is context, and the filled-in parts are what the colouring is
+#: about. Blade and gap differ because the claims differ — a gap has measured
+#: structure on both sides, a blade only at one end.
+PROVENANCE_COLORS = {
+    "measured": (0.62, 0.68, 0.78),
+    "blade": (0.95, 0.60, 0.20),
+    "gap": (0.37, 0.79, 0.77),
+}
+
+
+def _predicted(structure: Structure):
+    """Per-atom "this is prediction", or None when the question does not apply.
+
+    None is not False: a deposited entry has no predicted atoms, and an
+    AlphaFold entry on its own is predicted end to end. Returning None for a
+    structure that is neither filled nor an AFDB model keeps a caller from
+    painting a plain cryo-EM entry as if the distinction had been checked.
+    """
+    import numpy as _np
+
+    from ..structure.full_length import is_full_length, predicted_mask
+
+    if is_full_length(structure):
+        return predicted_mask(structure)
+    if str(structure.name).upper().startswith("AF-"):
+        return _np.ones(structure.n_atoms, dtype=bool)
+    return None
+
+
+def provenance_colors(structure: Structure) -> np.ndarray:
+    """Grey where an experiment measured the atom, colour where AlphaFold filled it in.
+
+    The same three colours as the lab-meeting slide, and they come from the
+    recorded seams and gaps rather than from a stored mask, so they survive
+    every operation that makes a new structure from this one.
+    """
+    from ..structure.full_length import GAP_KEY, SEAM_KEY
+
+    out = np.tile(np.float32(PROVENANCE_COLORS["measured"]),
+                  (structure.n_atoms, 1))
+    meta = getattr(structure, "meta", {}) or {}
+    if not meta.get(SEAM_KEY) and not meta.get(GAP_KEY):
+        predicted = _predicted(structure)
+        if predicted is not None:
+            out[predicted] = PROVENANCE_COLORS["blade"]
+        return out
+    for chain, gaps in (meta.get(GAP_KEY) or {}).items():
+        for first, last in gaps:
+            out[(structure.chain == chain)
+                & (structure.res_seq >= int(first))
+                & (structure.res_seq <= int(last))] = PROVENANCE_COLORS["gap"]
+    # After the gaps: the blade is the stronger claim about the atom, and the
+    # two cannot overlap anyway.
+    for chain, seam in (meta.get(SEAM_KEY) or {}).items():
+        out[(structure.chain == chain)
+            & (structure.res_seq < int(seam))] = PROVENANCE_COLORS["blade"]
+    return out
 
 
 #: Kyte-Doolittle runs -4.5 (arginine) to +4.5 (isoleucine), so the scale is

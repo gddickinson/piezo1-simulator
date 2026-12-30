@@ -19,6 +19,7 @@ import time
 import numpy as np
 from PyQt6.QtCore import QTimer
 
+from ..render.representations import LIGAND_STYLES
 from ..tutorials import SHOWS
 
 __all__ = ["TourController"]
@@ -27,6 +28,13 @@ POLL_MS = 150
 GIVE_UP_S = 120.0
 #: The morph the tutorials play: curved to flattened, both in a lipid bilayer.
 MORPH = ("7WLT", "7WLU")
+
+
+#: How much room to leave around a close-up, as a multiple of the selection's
+#: own size. 1.06 — the camera's default — fills the viewport with the atoms
+#: asked for and shows nothing of what they sit in, which reads as texture
+#: rather than a site.
+CLOSE_UP_MARGIN = 2.4
 
 
 class TourController:
@@ -58,6 +66,13 @@ class TourController:
         elif step.highlight_group:
             self._highlight_group(step.highlight_group)
 
+        if step.ligand_style:
+            self.win.structure_panel.ligand_style_combo.setCurrentIndex(
+                next(i for i, (key, _) in enumerate(LIGAND_STYLES)
+                     if key == step.ligand_style))
+        self._label_pairs(step)
+        self._isolate(step)
+        self._close_up(step)
         if step.run:
             self._trigger(step.run)
         if self._waiting(step):
@@ -71,7 +86,16 @@ class TourController:
         wanted = step.model_file or step.structure
         shown = self._opened if win.record is None else (
             win.record.pdb if win.structure is not None else "")
-        if not wanted or wanted == shown:
+        # Completeness is part of what the step asks for, and it is set for
+        # every step, not only the ones that want prediction: a step after an
+        # AlphaFold step must get deposited coordinates back, or it would
+        # measure a part-predicted model and say nothing about it.
+        refill = False
+        if wanted and not step.model_file:
+            fill = step.fill or "none"
+            refill = win.structure_panel.current_fill() != fill
+            win.structure_panel.set_fill(fill)
+        if not wanted or (wanted == shown and not refill):
             win._reset_camera()
             return
         # Before loading, so the new structure is drawn once, not redrawn.
@@ -85,7 +109,7 @@ class TourController:
             self._opened = step.model_file
             return
         win.structure_panel.select(step.structure)
-        if win.record is None or win.record.pdb != step.structure:
+        if refill or win.record is None or win.record.pdb != step.structure:
             # Opening a file leaves the selector naming the entry before it,
             # and selecting what is already selected does nothing.
             win.load_structure(step.structure)
@@ -132,7 +156,108 @@ class TourController:
             action.setChecked(True)
             self._shown.append(key)
 
+    def _atom_index(self, spec: str):
+        """``residue:ATOM`` or ``CHAIN/residue:ATOM`` to an atom index."""
+        import numpy as np
+
+        st = self.win.structure
+        if st is None:
+            return None
+        chain, _, rest = spec.rpartition("/")
+        number, _, name = rest.partition(":")
+        where = (st.res_seq == int(number)) & (st.atom_name == name)
+        if chain:
+            where = where & (st.chain == chain)
+        hits = np.flatnonzero(where)
+        return int(hits[0]) if len(hits) else None
+
+    def _label_pairs(self, step) -> None:
+        """Label each asked-for distance where it is, in Angstrom."""
+        import numpy as np
+
+        if not step.pairs:
+            return
+        st = self.win.structure
+        labels = []
+        for first, second in step.pairs:
+            a, b = self._atom_index(first), self._atom_index(second)
+            if a is None or b is None:
+                continue
+            xa, xb = st.xyz[a].astype(float), st.xyz[b].astype(float)
+            labels.append(((xa + xb) / 2.0,
+                           f"{np.linalg.norm(xa - xb):.1f} Å",
+                           (255, 214, 61)))
+        self._labelled = bool(labels)
+        if labels:
+            self.win.viewport.set_overlay_labels(labels)
+
+    def _isolate(self, step) -> None:
+        """Hide what the step is not about, and ghost what surrounds it."""
+        win = self.win
+        win.focus_view.clear()
+        if not step.isolate:
+            return
+        residues = list(win.selected_residues) + self._pair_residues(step)
+        if not residues:
+            return
+        if win.focus_view.focus(sorted(set(residues)), step.isolate):
+            # In an isolated view the site is the only solid thing drawn, so
+            # the marker spheres would only hide the side chains they mark.
+            win.viewport.scene.remove(f"{win.view.name}:selection")
+
+    @staticmethod
+    def _pair_residues(step) -> list:
+        return [int(spec.rpartition("/")[2].partition(":")[0])
+                for pair in step.pairs for spec in pair]
+
+    def _close_up(self, step) -> None:
+        """Frame the camera on the selection, whatever the user's preference.
+
+        A step asking for a close-up has already said what it wants looked at,
+        so this does not consult ``focus_mode``: that preference governs what
+        happens when *the user* clicks something.
+        """
+        import numpy as np
+
+        win = self.win
+        if not step.zoom or win.structure is None or win.viewport.scene is None:
+            return
+        if step.pairs:
+            # The residues the labelled atoms belong to, in their own chains:
+            # one copy of the site rather than the three a residue number
+            # matches across a homotrimer, and wide enough that a 2.6 Å bond
+            # is not framed as two spheres filling the screen.
+            mask = np.zeros(win.structure.n_atoms, bool)
+            for pair in step.pairs:
+                for spec in pair:
+                    index = self._atom_index(spec)
+                    if index is None:
+                        continue
+                    mask |= ((win.structure.res_seq
+                              == win.structure.res_seq[index])
+                             & (win.structure.chain
+                                == win.structure.chain[index]))
+            if mask.any():
+                win.viewport.scene.camera.frame(win.structure.xyz[mask],
+                                                margin=CLOSE_UP_MARGIN)
+                win.viewport.update()
+                return
+        residues = list(win.selected_residues)
+        if not residues:
+            return
+        mask = np.isin(win.structure.res_seq, np.asarray(residues, np.int32))
+        if mask.any():
+            # Generous margin: a close-up with no surroundings is a texture.
+            win.viewport.scene.camera.frame(win.structure.xyz[mask],
+                                            margin=CLOSE_UP_MARGIN)
+            win.viewport.update()
+
     def _take_down(self) -> None:
+        self.win.focus_view.clear()
+        if getattr(self, "_labelled", False):
+            self.win.viewport.set_overlay_labels(
+                self.win.measure_panel.overlay_labels())
+            self._labelled = False
         for key in self._shown:
             if key == "morph":
                 self.win.morph_controller.show_frame(0.0)
@@ -192,6 +317,8 @@ class TourController:
                 self._own["footprint"] = self._footprint(self._own["dome"])
         elif what == "pore" and win.analysis.pore is None:
             win.analysis.compute_pore()
+        elif what == "pockets" and not win.analysis.pockets:
+            win.analysis.compute_pockets(10)
         elif what == "modes" and win.modes is None:
             win.physics.compute_modes(
                 {"cutoff": 15.0, "spring": "inverse_square", "n_modes": 20})
@@ -213,6 +340,7 @@ class TourController:
 
     def _waiting(self, step) -> bool:
         return ((step.run == "pore" and self.win.analysis.pore is None)
+                or (step.run == "pockets" and not self.win.analysis.pockets)
                 or (step.run == "modes" and self.win.modes is None))
 
     def _poll(self, step, started: float) -> None:
@@ -235,7 +363,8 @@ class TourController:
             QTimer.singleShot(POLL_MS, lambda: self._poll(step, started))
 
     def _busy(self, what: str) -> bool:
-        owner = self.win.analysis if what == "pore" else self.win.physics
+        owner = (self.win.analysis if what in ("pore", "pockets")
+                 else self.win.physics)
         return owner._thread is not None
 
     # ------------------------------------------------------------- reporting
@@ -250,5 +379,9 @@ class TourController:
         self._forget_other_structures()
         win = self.win
         live = {"modes": win.modes, "pore": win.analysis.pore,
-                "hydration": win.analysis.hydration, "fusion": win.fusion.model}
+                "hydration": win.analysis.hydration, "fusion": win.fusion.model,
+                # What is on screen, which a step reporting on the model
+                # itself — how much of it is predicted — has to read.
+                "structure": win.structure, "full_length": win.full_length,
+                "record": win.record, "pockets": win.analysis.pockets}
         return {**self._own, **{k: v for k, v in live.items() if v is not None}}

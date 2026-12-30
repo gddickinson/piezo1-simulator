@@ -291,8 +291,29 @@ def _view_menu(win, bar) -> None:
     menu.addSeparator()
     _action(menu, "Reset &camera", win._reset_camera, "",
             "Reframe the model to fill the viewport")
-    _action(menu, "&Clear highlight", lambda: win._highlight([], ""), "",
-            "Remove the current residue selection")
+    _action(menu, "&Isolate the selection", lambda: _isolate(win), "Ctrl+I",
+            "Draw the highlighted residues alone, their neighbours within "
+            "12 Å as faint grey, and nothing else. Press again to restore.")
+    _action(menu, "&Clear highlight", lambda: _clear_highlight(win), "",
+            "Remove the current residue selection and any isolation")
+
+
+def _isolate(win) -> None:
+    """Toggle the close-up: the selection alone, in its surroundings."""
+    if win.focus_view.active:
+        win.focus_view.clear()
+        win._set_status("the whole model is back")
+        return
+    if not win.selected_residues:
+        win._set_status("highlight some residues first — click one, or pick "
+                        "a group in the Annotation panel")
+        return
+    win.focus_view.focus(win.selected_residues)
+
+
+def _clear_highlight(win) -> None:
+    win.focus_view.clear()
+    win._highlight([], "")
 
 
 def _analysis_menu(win, bar) -> None:
@@ -427,6 +448,9 @@ def _analysis_menu(win, bar) -> None:
             "to the pore exit and clearance. Draw it with View > HaloTag fusion.")
 
     menu.addSeparator()
+    _action(menu, "&Read a paper in 3-D…", win._show_papers, "Ctrl+Shift+P",
+            "Every figure of a catalogued paper, with what this project can "
+            "rebuild from the coordinates and what it cannot.")
     _action(menu, "&Topology diagram…", win._show_topology, "Ctrl+Shift+T",
             "One protomer's membrane topology, after Guo & MacKinnon 2017\n"
             "Figure 3: 38 transmembrane helices in nine 4-TM units, the cap,\n"
