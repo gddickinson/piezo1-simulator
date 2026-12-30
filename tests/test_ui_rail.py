@@ -248,3 +248,17 @@ def test_every_menu_action_is_indexed_by_the_text_the_user_reads(window):
     # The accelerator marks come off, but a real ampersand in a name stays.
     assert "Pore &surface" not in index
     assert "Guo & MacKinnon 2017 figures…" in index
+
+
+def test_bringing_the_tutorials_forward_selects_the_learn_group(window):
+    """What the first-run prompt and the demo scripts both call.
+
+    It used to raise the tutorials dock; with one dock and a rail, the way to
+    bring a feature forward is to select its group. Done wrong this fails
+    silently — the old code looked up a dock that no longer exists and
+    returned — so the panel would simply never appear.
+    """
+    window.rail.select("Measure")
+    window._show_tour_dock()
+    assert window.rail.current() == "Learn"
+    assert window.group_panels["Learn"].is_open("Tutorials")

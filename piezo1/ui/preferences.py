@@ -356,16 +356,19 @@ class PreferencesMixin:
         self.tour_panel.start()
 
     def _show_tour_dock(self) -> None:
-        """Bring the tutorials forward, with enough height to read them.
+        """Bring the tutorials forward: select Learn, and open its section.
 
-        They share the left column with the Model panel, and at an even split
-        the measurement under each step was below the fold.
+        Before Round 95 this raised a dock that shared the left column with the
+        Model panel and had to be given four fifths of the height, or the
+        measurement under each step fell below the fold. With one dock and a
+        rail, bringing a feature forward *is* selecting its group. The section
+        is opened explicitly: a collapsed accordion section would leave a
+        first-time user looking at a heading and nothing else.
         """
-        dock = self.docks.docks.get("tour")
-        if dock is None:
+        rail = getattr(self, "rail", None)
+        if rail is None:
             return
-        dock.show()
-        dock.raise_()
-        model = self.docks.docks["model"]
-        if not dock.isFloating() and model.isVisible():
-            self.resizeDocks([model, dock], [1, 4], Qt.Orientation.Vertical)
+        rail.select("Learn")
+        self.group_panels["Learn"].set_open("Tutorials", True)
+        if self.panel_dock.isHidden():
+            self.panel_dock.show()
