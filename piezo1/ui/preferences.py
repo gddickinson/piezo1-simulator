@@ -116,6 +116,16 @@ class PreferencesMixin:
 
     # ------------------------------------------------------- menu handlers
 
+    def show_amino_acids(self):
+        """Open the amino-acid reference, reusing the window if it is up."""
+        from .amino_acid_dialog import AminoAcidDialog
+
+        if getattr(self, "_amino_acids", None) is None:
+            self._amino_acids = AminoAcidDialog(self)
+        self._amino_acids.show()
+        self._amino_acids.raise_()
+        return self._amino_acids
+
     def show_annotation_section(self, title: str) -> None:
         """Bring one of Annotate's sections forward: select, then open.
 

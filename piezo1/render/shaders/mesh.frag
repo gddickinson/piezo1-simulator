@@ -13,6 +13,9 @@ uniform float u_fog_strength;
 uniform float u_ambient;
 uniform float u_shininess;
 uniform int u_two_sided;
+// Per-batch opacity, multiplied with the per-vertex alpha so that a sheet
+// built translucent stays translucent when the batch is faded.
+uniform float u_alpha;
 
 out vec4 f_color;
 
@@ -42,5 +45,5 @@ void main()
                       0.0, 1.0) * u_fog_strength;
     color = mix(color, u_fog_color, fog);
 
-    f_color = vec4(color, v_alpha);
+    f_color = vec4(color, v_alpha * u_alpha);
 }

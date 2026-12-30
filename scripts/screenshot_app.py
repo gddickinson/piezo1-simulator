@@ -300,6 +300,65 @@ def main() -> int:
         panel.remove_all()
         panel.set_rest_opacity(100)
 
+    def step_ghost_renders() -> None:
+        """Ghosting must change the picture, not just an attribute.
+
+        The first version set batch.alpha on five names and was 'verified' by
+        asserting that attribute. The mesh shader had no u_alpha, so the
+        protein ribbon rendered solid and only the ligands faded. This reads
+        the pixels instead.
+        """
+        from PyQt6.QtCore import QBuffer, QIODevice
+
+        def frame() -> bytes:
+            win.viewport.update()
+            app.processEvents()
+            image = win.viewport.grab().toImage()
+            buf = QBuffer()
+            buf.open(QIODevice.OpenModeFlag.WriteOnly)
+            image.save(buf, "PNG")
+            return bytes(buf.data())
+
+        def pixels(image):
+            import numpy as np
+            image = image.convertToFormat(image.Format.Format_RGB888)
+            ptr = image.constBits()
+            ptr.setsize(image.sizeInBytes())
+            return np.frombuffer(bytes(ptr), np.uint8).astype(np.int16)
+
+        win.selection_groups.set_rest_opacity(1.0)
+        win.viewport.update(); app.processEvents()
+        solid = pixels(win.viewport.grab().toImage())
+        win.selection_groups.set_rest_opacity(0.25)
+        win.viewport.update(); app.processEvents()
+        ghosted = pixels(win.viewport.grab().toImage())
+
+        import numpy as np
+        if solid.shape != ghosted.shape:
+            failures.append("ghosting changed the frame size")
+            return
+        changed = float(np.mean(np.abs(solid - ghosted) > 8))
+        ok = changed > 0.05
+        print(f"ghosting changed {changed:.1%} of the viewport pixels: {ok}")
+        if not ok:
+            failures.append(
+                f"ghosting barely changed the picture ({changed:.1%} of "
+                f"pixels) — the model is still drawn solid")
+        # A derived feature must survive the ghosting it was ghosted for.
+        scene = win.viewport.scene
+        batch = scene.spheres("pore_surface:probe")
+        win.selection_groups.set_rest_opacity(0.25)
+        kept = getattr(batch, "alpha", None)
+        model = scene.get(f"{win.view.name}:ribbon")
+        print(f"pore surface stays at {kept} while the model is at "
+              f"{getattr(model, 'alpha', None)}")
+        if kept != 1.0:
+            failures.append("a derived feature was ghosted with the model")
+        scene.remove("pore_surface:probe")
+
+        shot("ghosted")
+        win.selection_groups.set_rest_opacity(1.0)
+
     def step_view_key() -> None:
         """The colour key over the view, on a scheme with real data behind it."""
         from piezo1.render.representations import ColorBy
@@ -353,7 +412,7 @@ def main() -> int:
     if args.analysis:
         steps += [step_pore, None, None, None, None, None, step_shot_pore,
                   step_focus_mode, step_layout, step_selection_groups,
-                  step_view_key,
+                  step_ghost_renders, step_view_key,
                   step_tour, step_session]
     if args.modes:
         steps += [step_modes, None, None, None, step_shot_modes]

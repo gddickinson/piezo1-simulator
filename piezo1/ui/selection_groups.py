@@ -139,6 +139,50 @@ class SelectionGroups:
         return frozenset(covered)
 
 
+#: Namespaces of things the viewer *derives* — a pore surface, pockets, an
+#: ion stream, a docked site, a contact network. Ghosting leaves these solid,
+#: because they are what the user ghosted the protein to see: fading them
+#: along with everything else hides the very thing being looked for. The
+#: structure itself, including a second structure loaded to compare, is not
+#: in this list and fades. `test_mesh_ghosting` fails if a controller adds a
+#: namespace that is missing here.
+FEATURE_PREFIXES: frozenset[str] = frozenset({
+    "allosteric_path",
+    "component",
+    "drug_site",
+    "halotag",
+    "hybrid",
+    "interactions",
+    "ion_flux",
+    "nanodomain",
+    "pockets",
+    "pore_surface",
+})
+
+
+#: Namespaces that are deliberately *not* features, and so fade with the
+#: rest: an enclosing surface is part of what the user is trying to see
+#: past, and a second structure is structure. Listed rather than assumed, so
+#: that every namespace in the application is classified one way or the
+#: other and a new one cannot slip through unclassified.
+GHOSTED_PREFIXES: frozenset[str] = frozenset({
+    "micelle_envelope",   # the detergent belt encloses the protein
+    "overlay",            # a second structure, superposed to compare
+})
+
+
+def _is_feature(name: str) -> bool:
+    """Whether this batch is a derived feature, and so stays solid."""
+    return name.split(":", 1)[0] in FEATURE_PREFIXES
+
+
+def _is_selection(name: str) -> bool:
+    """Whether this batch is the selection itself, and so stays solid."""
+    return (name.startswith(f"{GROUP_PREFIX}:")
+            or name.endswith(":selection")
+            or ":selection:" in name)
+
+
 class SelectionGroupsController:
     """Draws the groups, and ghosts the model behind them."""
 
@@ -209,9 +253,27 @@ class SelectionGroupsController:
         self.win.viewport.update()
 
     def _apply_rest_opacity(self) -> None:
-        view = getattr(self.win, "view", None)
-        if view is not None and hasattr(view, "set_opacity"):
-            view.set_opacity(self.rest_opacity)
+        """Fade everything in the scene except what is selected.
+
+        Every batch, not the model's five: a dye tag, a density envelope, a
+        second structure and the membrane are each their own batch, and
+        "everything apart from the selected items" means all of them. Asking
+        the view to fade itself left all of those solid, and the user still
+        could not see in.
+
+        Two things stay solid: the selection, and anything the viewer
+        derived (`FEATURE_PREFIXES`) — a pore surface, a pocket, an ion
+        stream. Those are what someone ghosts the protein in order to see.
+        """
+        scene = getattr(getattr(self.win, "viewport", None), "scene", None)
+        batches = getattr(scene, "batches", None)
+        if not batches:
+            return
+        for name, batch in batches.items():
+            if _is_selection(name) or _is_feature(name):
+                batch.alpha = 1.0
+            elif hasattr(batch, "alpha"):
+                batch.alpha = self.rest_opacity
 
     def refresh(self) -> None:
         """Redraw after a reload: residue numbers outlive the entry."""

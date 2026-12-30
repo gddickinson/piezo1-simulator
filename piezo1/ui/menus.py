@@ -173,6 +173,9 @@ def _help_menu(win, bar) -> None:
     _action(menu, "&Keyboard and mouse…",
             lambda: win._show_help("shortcuts"), "",
             "Every shortcut in one table")
+    _action(menu, "The twenty &amino acids…", win.show_amino_acids, "",
+            "Their one- and three-letter codes, side-chain class, "
+            "hydropathy and the colour the model draws each one in")
     menu.addSeparator()
 
     docs = menu.addMenu("&Documents")

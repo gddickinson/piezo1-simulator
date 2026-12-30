@@ -255,14 +255,30 @@ class MeshBatch(Batch):
     DTYPE = np.dtype([("position", "f4", 3), ("normal", "f4", 3),
                       ("color", "f4", 3), ("alpha", "f4")])
 
+    #: Per-batch opacity, 0-1, exactly as on the sphere and cylinder
+    #: batches. Below 1 the mesh also reports itself `transparent`, so
+    #: `Scene.render` moves it into the blended pass with depth writes off.
+    alpha: float = 1.0
+
     def __init__(self, ctx, library: ShaderLibrary, name: str = "mesh",
                  two_sided: bool = True, transparent: bool = False) -> None:
         super().__init__(name=name, ctx=ctx)
         self.program = library.get("mesh")
         self.two_sided = two_sided
-        self.transparent = transparent
+        #: Transparent by construction — a membrane sheet, say — as opposed
+        #: to faded by `alpha`. Either one makes the batch blend.
+        self._transparent = transparent
+        self.alpha = 1.0
         self.ibo = None
         self._n_index = 0
+
+    @property
+    def transparent(self) -> bool:
+        return self._transparent or self.alpha < 1.0
+
+    @transparent.setter
+    def transparent(self, value: bool) -> None:
+        self._transparent = bool(value)
 
     def upload(self, positions: np.ndarray, normals: np.ndarray,
                colors: np.ndarray, indices: np.ndarray,
@@ -304,4 +320,7 @@ class MeshBatch(Batch):
     def render(self) -> None:
         if self.visible and self._n_index and self.vao is not None:
             self.program["u_two_sided"].value = 1 if self.two_sided else 0
+            member = self.program.get("u_alpha", None)
+            if member is not None:
+                member.value = float(self.alpha)
             self.vao.render(moderngl.TRIANGLES)
