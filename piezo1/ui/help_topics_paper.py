@@ -103,7 +103,7 @@ of those guards. Figure 1 is a drawing.</p>
 <p>Each is listed with its reason. A tool that quietly covered the tractable
 parts of a paper would leave a reader assuming the rest.</p>
 
-<h3>The three Figure 4 views — View menu</h3>
+<h3>The three Figure 4 views — Structure menu</h3>
 
 <p><b>Micelle density (modelled).</b> Figure 4b is the unsharpened cryo-EM map
 at 6 sigma, and what it shows around the protein is <i>detergent</i>. This
@@ -132,7 +132,7 @@ neutral protein in full red and blue and make it incomparable with a published
 surface. Atoms with no accessible surface have no potential and are painted the
 same neutral white as a measured zero; the status line says how many.</p>
 
-<h3>The topology diagram — Analysis &rarr; Topology diagram (Ctrl+Shift+T)</h3>
+<h3>The topology diagram — Annotate &rarr; Topology diagram (Ctrl+Shift+T)</h3>
 <p>Figure 3a as a live diagram of whichever entry is loaded: 38 transmembrane
 helices in a membrane band, grouped into the nine 4-TM units, with the cap
 above and the beam and cuff below. Two things it does that the published figure

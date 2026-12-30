@@ -202,7 +202,7 @@ class AnalysisController:
         if self.win.modes is None or not self.win._mode_blocks:
             self.win._set_status(
                 "the allosteric path needs normal modes — compute them in "
-                "Physics first")
+                "[[Measure ▸ Dome and modes]] first")
             return
         self._start("path", {"modes": self.win.modes,
                              "blocks": self.win._mode_blocks,
@@ -212,7 +212,8 @@ class AnalysisController:
     def compute_allostery(self) -> None:
         if self.win.modes is None:
             self.win._set_status(
-                "allostery needs normal modes — compute them in Physics first")
+                "allostery needs normal modes — compute them in "
+                "[[Measure ▸ Dome and modes]] first")
             return
         self._start("allostery", {"modes": self.win.modes,
                                   "residues": self.win._mode_residues})

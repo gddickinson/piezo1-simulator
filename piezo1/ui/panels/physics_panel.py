@@ -148,7 +148,7 @@ class PhysicsPanel(QWidget):
             'Colour each residue by the elastic network\'s predicted\n'
             'mean-square fluctuation, summed over every computed mode.\n'
             'This is the prediction validated against the deposited\n'
-            'B-factors in Analysis -> Fluctuation vs B-factor.')
+            'B-factors in [[Measure ▸ Fluctuation]].')
         self.fluctuation_button.setCheckable(True)
         self.fluctuation_button.setEnabled(False)
         self.fluctuation_button.toggled.connect(

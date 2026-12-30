@@ -250,11 +250,12 @@ class BoundAction:
             target.trigger()
         return ("drawn. The status line under the 3-D view carries what this "
                 "overlay must be read with; switch it off the same way you "
-                "would from the View menu.")
+                "would from [[Structure ▸ Model]].")
 
     def _run_component(self) -> str:
         if self.action is None:
-            return "no component entry of that name in the View menu"
+            return ("no component entry of that name in "
+                    "[[Structure ▸ Show component]]")
         if self.action.isChecked():
             return "already showing that part — see the 3-D view."
         self.action.setChecked(True)

@@ -311,7 +311,7 @@ class PhysicsController:
                 f"modes (sum |v|^2/lambda) · the scale is ARBITRARY: this "
                 f"network has no fitted spring constant, so only the ordering "
                 f"means anything · whether the ordering is right is measured "
-                f"in Analysis -> Fluctuation vs B-factor, where the network's "
+                f"in [[Measure ▸ Fluctuation]], where the network's "
                 f"median Spearman is 0.74 against a burial-only control's "
                 f"0.32 — but on Pearson 0.48 against 0.39")
 

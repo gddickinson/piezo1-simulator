@@ -262,3 +262,52 @@ def test_bringing_the_tutorials_forward_selects_the_learn_group(window):
     window._show_tour_dock()
     assert window.rail.current() == "Learn"
     assert window.group_panels["Learn"].is_open("Tutorials")
+
+
+def test_an_open_section_shows_its_body_even_after_it_was_a_tab_page(qapp):
+    """The reported bug, in the new arrangement.
+
+    `setVisible()` before `insertWidget()` reparents leaves
+    WA_WState_ExplicitShowHide set on a widget that was a QTabWidget page, so
+    showChildren skips it forever: the header reads "Domains" with an open
+    arrow and nothing under it until the user clicks twice. Every page a group
+    panel consumes came from a tab widget, so this is not a corner case.
+    """
+    from piezo1.ui.main_window import MainWindow
+
+    window = MainWindow()
+    try:
+        blank = []
+        for group, panel in window.group_panels.items():
+            for title in panel.section_titles():
+                if panel.is_open(title) and panel.section_for(title).isHidden():
+                    blank.append(f"{group} ▸ {title}")
+        assert not blank, f"sections open but showing nothing: {blank}"
+    finally:
+        window.close()
+
+
+def test_the_annotation_explanation_reaches_the_annotate_panel(qapp):
+    """Taking the tabs' pages left behind what sat beside them.
+
+    Every domain, site and variant writes its description, source, confidence
+    and PMID into AnnotationPanel.info, which lived under the tab widget and
+    not in it. Consuming only `pages` orphaned it: the text was still written
+    and no longer shown anywhere, so clicking a variant highlighted residues
+    and explained nothing.
+    """
+    from piezo1.ui.main_window import MainWindow
+
+    window = MainWindow()
+    try:
+        info = window.annotation_panel.info
+        panel = window.group_panels["Annotate"]
+        parents, node = [], info
+        while node is not None:
+            parents.append(node)
+            node = node.parent()
+        assert panel in parents, (
+            "the explanation label is not inside the Annotate panel; "
+            f"its ancestors are {[type(p).__name__ for p in parents]}")
+    finally:
+        window.close()

@@ -125,6 +125,10 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
                        "Variants": "Variants"}
     for key, page in win.annotation_panel.pages.items():
         annotate.add_section(annotate_titles[key], page, open=key == "Domains")
+    # The explanation every section writes into. It sat beside the tab widget
+    # rather than in it, so consuming the pages alone would have dropped every
+    # description, source, confidence and PMID the panel reports.
+    annotate.add_footer(win.annotation_panel.info)
     annotate.add_launcher(
         "Sequences",
         "The entry's sequence, with human and mouse numbering side by side.",

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QImage, QPainter
+from .markers import render_text
 from PyQt6.QtWidgets import (QCheckBox, QFileDialog, QGroupBox, QHBoxLayout,
                              QLabel, QMainWindow, QPushButton, QScrollArea,
                              QVBoxLayout, QWidget)
@@ -169,8 +170,9 @@ class TopologyWindow(QMainWindow):
     def _update_caption(self) -> None:
         topology = self.view.topology
         if topology is None:
-            self.caption.setText(
-                "Load a structure from [[Structure ▸ Model]]; the diagram follows it.")
+            self.caption.setText(render_text(
+                "Load a structure from [[Structure ▸ Model]]; "
+                "the diagram follows it."))
             return
         unresolved = topology.unresolved_helices
         self.caption.setText(

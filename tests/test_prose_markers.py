@@ -30,12 +30,32 @@ PROSE_FILES = ("tutorials_basics.py", "tutorials_sites.py",
 
 #: A direction in bare words, in the interface sense. Each pattern names
 #: something a user is told to operate, not a figure panel.
+#: Names of panels and menus the redesign removed. A direction naming one of
+#: these sends the reader somewhere that does not exist.
+GONE = r"Model|Annotation|Physics|Analysis|Overlay|Sites|View|Help"
+
 BARE_DIRECTIONS = (
-    re.compile(r"\b(?:the\s+)?(Model|Annotation|Physics|Analysis|Measure|"
-               r"Overlay|Sites|Structure)\s+panel\b"),
+    re.compile(rf"\b(?:the\s+)?(?:{GONE}|Measure|Structure)\s+panel\b"),
     re.compile(r"\btab on the right\b"),
-    re.compile(r"\b(?:View|Analysis|Physics|Annotation)\s*(?:→|>)\s*[A-Z]"),
+    # Every arrow the prose uses: Unicode, HTML entity and ASCII.
+    re.compile(rf"\b(?:{GONE})\s*(?:→|->|&rarr;|>)\s*[A-Z]"),
+    # A bare menu or panel name with no arrow at all: "in Physics, press…",
+    # "under the Analysis menu". These were the commonest survivors, because
+    # the arrow patterns above never see them.
+    re.compile(rf"\b(?:in|under|from|return to|back to)\s+(?:the\s+)?"
+               rf"(?:{GONE})\b(?!\s*▸)"),
+    re.compile(rf"\b(?:{GONE})\s+menu\b"),
 )
+
+
+def _strip_markup(text: str) -> str:
+    """HTML is markup to Qt and invisible to a regex.
+
+    "the <b>Model</b> panel" reads to the user exactly like "the Model panel",
+    so the guard has to see it that way too.
+    """
+    without_tags = re.sub(r"<[^>]+>", "", text)
+    return without_tags.replace("&rarr;", "→").replace("&nbsp;", " ")
 
 
 def _steps():
@@ -120,6 +140,7 @@ def test_no_tooltip_or_status_message_names_a_panel_or_menu_in_bare_words():
         if path.name in EXEMPT_MODULES:
             continue
         for number, text in _user_strings(path):
+            text = _strip_markup(text)
             for pattern in BARE_DIRECTIONS:
                 match = pattern.search(text)
                 if match:
@@ -128,3 +149,43 @@ def test_no_tooltip_or_status_message_names_a_panel_or_menu_in_bare_words():
     assert not stale, (
         f"{len(stale)} user-facing directions this guard cannot check; write "
         f"them as [[Group ▸ Control]] markers: {stale[:12]}")
+
+
+def test_every_surface_that_carries_a_marker_renders_it():
+    """A marker the reader can see is worse than the bare direction it replaced.
+
+    Rendering lives at the surface, not at the source, so each new surface has
+    to opt in. These are the ones that carry markers today; a module that
+    starts showing marker-bearing text and does not render it fails here.
+    """
+    import re
+
+    renderers = {
+        "piezo1/ui/help_dialog.py": "the feature guide (F1)",
+        "piezo1/ui/paper_window.py": "Read a paper in 3-D",
+        "piezo1/ui/tour_panel.py": "the tutorial panel",
+        "piezo1/ui/main_window.py": "the status bar",
+        "piezo1/ui/menus.py": "menu tooltips and status tips",
+        "piezo1/ui/topology_window.py": "the topology caption",
+        "piezo1/ui/session_controller.py": "the session message box",
+        "piezo1/ui/tabular_analyses.py": "the result dialog's caveat",
+        "piezo1/ui/panels/analysis_panel.py": "the analysis panel's tooltips",
+        "piezo1/assistant/briefing.py": "what is sent to Claude",
+    }
+    import importlib
+
+    missing = []
+    for path, surface in renderers.items():
+        source = (Path(__file__).resolve().parents[1] / path).read_text()
+        if not re.search(r"render_(html|text)\s*\(", source):
+            missing.append(f"{path} ({surface}): never calls a renderer")
+            continue
+        # Calling it is not enough: the name has to resolve at module scope,
+        # or the call raises NameError the first time a user reaches that
+        # surface — which importing the module does not reveal.
+        module = importlib.import_module(
+            path.replace("/", ".").removesuffix(".py"))
+        if not any(hasattr(module, name)
+                   for name in ("render_text", "render_html")):
+            missing.append(f"{path} ({surface}): renderer not imported")
+    assert not missing, f"surfaces that show markers unrendered: {missing}"

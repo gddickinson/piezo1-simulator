@@ -57,6 +57,7 @@ class Accordion(QScrollArea):
         self._headers: dict[str, QToolButton] = {}
         self._sections: dict[str, QWidget] = {}
         self._order: list[str] = []
+        self._footers: list[QWidget] = []
 
     # ------------------------------------------------------------- building
 
@@ -76,11 +77,17 @@ class Accordion(QScrollArea):
         header.toggled.connect(
             lambda on, key=title: self._on_toggled(key, on))
 
-        widget.setVisible(open)
         # Before the stretch, so the sections stay at the top.
         index = self._layout.count() - 1
         self._layout.insertWidget(index, header)
         self._layout.insertWidget(index + 1, widget)
+        # setVisible AFTER the reparent, never before. A widget that was a
+        # QTabWidget page carries WA_WState_ExplicitShowHide; hiding it before
+        # insertWidget reparents it leaves that flag set, showChildren skips
+        # it, and the section shows a heading with nothing under it until the
+        # user collapses and expands by hand. Every page these panels consume
+        # came from a tab widget, so this was not a corner case.
+        widget.setVisible(open)
 
         self._headers[title] = header
         self._sections[title] = widget
@@ -102,6 +109,20 @@ class Accordion(QScrollArea):
     def is_open(self, title: str) -> bool:
         header = self._headers.get(title)
         return bool(header and header.isChecked())
+
+    def add_footer(self, widget: QWidget) -> None:
+        """Pin a widget below every section, always visible.
+
+        For what a panel carried beside its sections rather than in one — the
+        annotation explanation, which all three sections write into. It is not
+        a section: it has no header and never collapses, because a reader who
+        collapsed it would stop being told what they just clicked.
+        """
+        self._layout.addWidget(widget)
+        self._footers.append(widget)
+
+    def footers(self) -> tuple[QWidget, ...]:
+        return tuple(self._footers)
 
     # -------------------------------------------------------------- opening
 

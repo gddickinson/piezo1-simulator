@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QListWidget,
                              QVBoxLayout, QWidget)
 
 from ..config import PROJECT_ROOT
+from .markers import render_html
 from .help_content import DOC_LINKS, SHORTCUTS, TOPICS, topic_html
 
 __all__ = ["HelpDialog", "open_document"]
@@ -96,7 +97,7 @@ class HelpDialog(QDialog):
     def _show_topic(self, row: int) -> None:
         if 0 <= row < len(TOPICS):
             title, body = TOPICS[row]
-            self.body.setHtml(topic_html(title, body))
+            self.body.setHtml(render_html(topic_html(title, body)))
 
     # ------------------------------------------------------------- shortcuts
 

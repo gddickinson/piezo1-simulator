@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 from PyQt6.QtCore import Qt, pyqtSignal
+from ..markers import render_html
 from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox,
                              QFormLayout, QGroupBox, QHBoxLayout, QLabel,
                              QPushButton, QSpinBox, QTableWidget,
@@ -236,8 +237,9 @@ class AnalysisPanel(QWidget):
         allostery = QGroupBox("Allostery (perturbation response)")
         inner = QVBoxLayout(allostery)
         self.allostery_button = QPushButton("Scan coupling to the gate")
-        self.allostery_button.setToolTip(
-            "Needs normal modes — compute them in [[Measure ▸ Dome and modes]] first.")
+        self.allostery_button.setToolTip(render_html(
+            "Needs normal modes — compute them in "
+            "[[Measure ▸ Dome and modes]] first."))
         self.allostery_button.clicked.connect(self.allostery_requested.emit)
         inner.addWidget(self.allostery_button)
         self.allostery_label = QLabel("not computed")

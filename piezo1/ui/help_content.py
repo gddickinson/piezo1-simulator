@@ -310,7 +310,7 @@ plausibility. Anything interpolated for visual purposes says so.</p>
 _GETTING_STARTED = """
 <h2>Getting started</h2>
 <ol>
-<li>Pick a structure in the <b>Model</b> panel. <b>8YEZ</b> is the closed human
+<li>Pick a structure in [[Structure ▸ Model]]. <b>8YEZ</b> is the closed human
 channel; <b>11ZC</b> is flattened and possibly open.</li>
 <li>Drag to rotate. Press <b>R</b> to reframe, <b>space</b> to spin.</li>
 <li>Click any atom to identify it.</li>
@@ -318,7 +318,7 @@ channel; <b>11ZC</b> is flattened and possibly open.</li>
 for a curved structure.</li>
 <li>In <b>[[Measure ▸ Pore profile]]</b>, press <i>Compute pore profile</i>. On 8YEZ the
 bottleneck is 0.95 Å and the verdict is non-conductive.</li>
-<li>Compute normal modes in <b>Physics</b>, then return to <b>Analysis</b> to
+<li>Compute normal modes in <b>Measure</b>, then stay there to
 scan coupling to the gate.</li>
 </ol>
 
@@ -339,7 +339,7 @@ bundled. Run <tt>python -m piezo1.io.fetch</tt> once. Analyses degrade to
 _FRAMING = """
 <h2>Where structures sit, and showing more than one</h2>
 
-<h3>Structure alignment — View &rarr; Structure alignment</h3>
+<h3>Structure alignment — Compare &rarr; Structure alignment</h3>
 <p>Nothing about a PDB coordinate frame is canonical: across the twenty
 downloaded entries, pairs sit <b>29–147 Å</b> apart before any alignment, which
 is why loading one after another used to look like the molecule jumping.</p>
@@ -355,7 +355,7 @@ structure loaded. Needs a shared residue numbering, so it falls back to
 canonical across species rather than aligning non-equivalent residues.</li>
 </ul>
 
-<h3>Showing several structures — View &rarr; Show multiple structures</h3>
+<h3>Showing several structures — Compare &rarr; Show multiple structures</h3>
 <p><b>Off by default</b>, because two entries in the same frame sit on top of
 each other and one left behind reads as extra density. With it on, loading keeps
 the previous structure as a companion in its own colour, and [[Structure ▸ Model]]
@@ -377,7 +377,7 @@ correspondence from the two C-alpha traces, and the result is reported with a
 TM-score as well as an RMSD, because an RMSD alone does not say how much of
 each chain was aligned — 7WLT against PIEZO2's 6KG7 gives <b>905 residues at
 1.91 Å, TM 0.65</b>. The superposition is CE's rather than TM-align's own, so
-the TM-score is a lower bound. Analysis &rarr; PIEZO2 comparison answers the
+the TM-score is a lower bound. Compare &rarr; PIEZO2 comparison answers the
 same question in tabular form.</p>
 """
 
