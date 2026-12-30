@@ -14,9 +14,9 @@ registry that is merely *a* list would let prose be certified against a fiction.
 
 **Families** are the entries built at runtime — the lab's own tutorial packs,
 the shipped documents, the loaded structure's components. Their members cannot
-be listed here without the list being wrong on somebody's machine: George has a
-git-ignored SNAP-tag pack installed, so a test asserting a fixed set of tutorial
-entries would fail for him and pass in CI. A family names what its members are
+be listed here without the list being wrong on somebody's machine: a lab with a
+git-ignored pack of its own installed would fail a test that asserts a fixed set
+of tutorial entries, while CI passed. A family names what its members are
 drawn from instead, and the reverse check asks only that an entry belongs to
 one.
 
