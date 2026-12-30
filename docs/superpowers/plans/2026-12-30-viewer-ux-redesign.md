@@ -340,7 +340,7 @@ def test_every_menu_action_is_in_a_row_or_a_family():
 
 def test_the_reverse_check_passes_with_a_local_pack_installed(tmp_path):
     # It must not fail on George's machine and pass in CI.
-    with local_pack(tmp_path, titles=["SNAP-tag siting"]):
+    with local_pack(tmp_path, titles=["a topic of our own"]):
         window = MainWindow()
         for action in walk(window.menuBar()):
             assert in_a_row(...) or in_a_family(action) or ... , action.text()

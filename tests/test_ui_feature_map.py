@@ -203,7 +203,7 @@ def test_the_reverse_check_passes_with_a_local_tutorial_pack_installed(qapp):
     folder = Path(tempfile.mkdtemp(prefix="piezo1_pack_"))
     (folder / "siting").mkdir()
     (folder / "siting" / "tutorial.json").write_text(
-        '{"key": "siting", "title": "SNAP-tag siting", '
+        '{"key": "siting", "title": "a topic of our own", '
         '"summary": "A pack that only exists on this machine.", '
         '"steps": [{"key": "one", "title": "One", "body": "<p>Hello</p>", '
         '"structure": "8YEZ"}]}')
@@ -213,7 +213,7 @@ def test_the_reverse_check_passes_with_a_local_tutorial_pack_installed(qapp):
         win = MainWindow()
         try:
             titles = {t.title for t in win.tour_panel.tutorials}
-            assert "SNAP-tag siting" in titles, (
+            assert "a topic of our own" in titles, (
                 "the pack did not load, so this proves nothing")
             assert not _unregistered(win)
         finally:
