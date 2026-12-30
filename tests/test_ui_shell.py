@@ -114,15 +114,27 @@ def test_float_and_dock_all(window, qapp):
 
 
 def test_menus_exist_with_their_actions(window):
-    menus = {a.text().replace("&", ""): a.menu()
+    # plain() rather than a bare replace: "Tags && ligands" is how Qt is told
+    # to draw one ampersand, and stripping both leaves "Tags  ligands".
+    from piezo1.ui.menu_index import plain
+
+    menus = {plain(a.text()): a.menu()
              for a in window.menuBar().actions() if a.menu()}
-    assert set(menus) == {"File", "View", "Analysis", "Options", "Help"}
-    labels = {name: [x.text().replace("&", "") for x in menu.actions()]
+    # Ten since Round 95: the six task menus carry the same names as the rail,
+    # so there is exactly one "Measure" in the interface rather than one under
+    # View and another under a thirty-entry Analysis menu.
+    assert set(menus) == {"File", "View", "Structure", "Annotate", "Measure",
+                          "Compare", "Tags & ligands", "Learn", "Options",
+                          "Help"}
+    labels = {name: [plain(x.text()) for x in menu.actions()]
               for name, menu in menus.items()}
     assert "Reset layout" in labels["View"]
     assert "Export analysis report…" in labels["File"]
     assert any("not do" in x for x in labels["Help"])
     assert "Panels" in labels["View"]
+    assert "Find anything…" in labels["View"]
+    assert "Pore profile" in labels["Measure"]
+    assert "HaloTag geometry…" in labels["Tags & ligands"]
 
 
 def test_view_menu_has_one_toggle_per_panel(window):

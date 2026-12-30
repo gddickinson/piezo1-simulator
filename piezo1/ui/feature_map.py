@@ -79,17 +79,10 @@ def _f(key, label, group, where, summary, shortcut="", menu_label=""):
 # --------------------------------------------------------------- Structure
 
 _STRUCTURE = (
-    _f("structure.choose", "Choose a structure", "Structure", "panel",
-       "Pick the deposited entry to draw, by PDB code or from disk."),
-    _f("structure.completeness", "Completeness", "Structure", "panel",
-       "Whether the gaps are left empty or filled from the AlphaFold model, "
-       "and the sentence that must accompany a measurement taken on either."),
-    _f("structure.style", "Style and colour", "Structure", "panel",
-       "How the protein is drawn — ribbon, surface, spheres — and what the "
-       "colours stand for."),
-    _f("structure.components", "Show a component", "Structure", "menu",
-       "Draw one named part of the channel on its own, its curated residues "
-       "picked out in gold.", menu_label="Show component"),
+    _f("structure.model", "Model", "Structure", "panel",
+       "Which deposited entry is drawn, its completeness — gaps left empty or "
+       "filled from the AlphaFold model — and the style and colouring it is "
+       "drawn in."),
     _f("structure.ion_flux", "Ion flux animation", "Structure", "menu",
        "Ions crossing the pore at the rate the computed current sets. A closed "
        "structure draws none, and says why.", menu_label="Ion flux animation"),
@@ -172,9 +165,6 @@ _ANNOTATE = (
     _f("annotate.variant_structures", "Variant structures", "Annotate", "menu",
        "Which variants have a deposited structure of their own, and what the "
        "rest are modelled from.", menu_label="Variant structures…"),
-    _f("annotate.census_marks", "Mark census positions", "Annotate", "menu",
-       "Puts the imported census's pathogenic positions on the model.",
-       menu_label="Mark census positions"),
 )
 
 # ----------------------------------------------------------------- Measure
@@ -183,12 +173,13 @@ _MEASURE = (
     _f("measure.picks", "Distances and angles", "Measure", "panel",
        "Click atoms to measure between them — distance, angle, dihedral — "
        "with the picked atoms named."),
-    _f("measure.dome", "Dome", "Measure", "panel",
-       "The dome's radius, height and footprint, and the excess membrane area "
-       "they imply.", menu_label="Measure dome"),
-    _f("measure.modes", "Normal modes", "Measure", "panel",
-       "The elastic network's low-frequency modes, and the morph between two "
-       "states they describe."),
+    _f("measure.dome_and_modes", "Dome and modes", "Measure", "panel",
+       "The dome's radius, height and footprint with the excess membrane area "
+       "they imply, the elastic network's low-frequency modes, and the morph "
+       "between two states."),
+    _f("measure.dome_action", "Measure dome", "Measure", "menu",
+       "Fits a sphere to the transmembrane surface and reports its radius.",
+       menu_label="Measure dome"),
     _f("measure.pore", "Pore profile", "Measure", "panel",
        "The radius along the conduction pathway, and where its narrowest "
        "point sits.", menu_label="Pore profile"),
@@ -253,9 +244,6 @@ _TAGS = (
     _f("tags.sites_panel", "Candidate drug sites", "Tags & ligands", "panel",
        "Ranked candidate sites with every control the detector takes, and the "
        "benchmark setting it was calibrated at.", menu_label="Candidate drug sites…"),
-    _f("tags.fusion", "HaloTag fusion", "Tags & ligands", "menu",
-       "The modelled tag on the channel — as a radius sphere or its real 6U32 "
-       "fold, with linker seams and bound dyes.", menu_label="HaloTag fusion"),
     _f("tags.geometry", "HaloTag geometry", "Tags & ligands", "menu",
        "Where the modelled tag sits relative to the pore exit and the "
        "membrane, and how much of it is buried.",
@@ -326,6 +314,16 @@ FAMILIES: tuple[Family, ...] = (
            "One entry per set of census positions that can be marked."),
     Family("family.tag_display", "Tags & ligands", "fusion_controller.displays",
            "The parts of the modelled fusion that can be drawn separately."),
+    Family("family.styles", "Structure", "controller.STYLES",
+           "How a drawn component, tag or extra structure is rendered — one "
+           "entry per style the renderer offers."),
+    Family("family.flux_pathway", "Structure", "conduction_path.PATHWAYS",
+           "Which route the ion animation is a picture of. The choice changes "
+           "the answer, so it is stated rather than assumed."),
+    Family("family.flux_voltage", "Structure", "menus_flux.voltage_choices",
+           "The transmembrane voltage the animated current is computed at."),
+    Family("family.pore_opacity", "Structure", "menus_flux.OPACITIES",
+           "How transparent the drawn pore surface is."),
 )
 
 #: Menu labels inside the six group menus that are not features: true

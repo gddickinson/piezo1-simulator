@@ -118,8 +118,12 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
 
     # ------------------------------------------------------------- Annotate
     annotate = panels["Annotate"]
-    for title, page in win.annotation_panel.pages.items():
-        annotate.add_section(title, page, open=title == "Domains")
+    # Titled as the registry names them: "Sites" alone would be ambiguous
+    # beside the candidate drug sites in another group.
+    annotate_titles = {"Domains": "Domains", "Sites": "Functional sites",
+                       "Variants": "Variants"}
+    for key, page in win.annotation_panel.pages.items():
+        annotate.add_section(annotate_titles[key], page, open=key == "Domains")
     annotate.add_launcher(
         "Sequences",
         "The entry's sequence, with human and mouse numbering side by side.",
@@ -132,8 +136,10 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
     # -------------------------------------------------------------- Measure
     measure = panels["Measure"]
     measure.add_section("Distances and angles", win.measure_panel, open=True)
-    for title, page in win.analysis_panel.pages.items():
-        measure.add_section(title, page)
+    measure_titles = {"Pore": "Pore profile", "Pockets": "Pockets",
+                      "Residue maps": "Residue maps"}
+    for key, page in win.analysis_panel.pages.items():
+        measure.add_section(measure_titles[key], page)
     measure.add_section("Dome and modes", win.physics_panel)
 
     # -------------------------------------------------------------- Compare

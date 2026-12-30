@@ -193,6 +193,8 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_ui_topology.py",
             "test_ui_assistant.py",
             "test_ui_tutorial_prose.py",
+            "test_ui_rail.py",
+            "test_ui_feature_map.py",
         ),
     ),
     "render": (

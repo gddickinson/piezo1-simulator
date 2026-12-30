@@ -267,7 +267,11 @@ def test_the_panel_is_a_dock_and_the_menu_entry_exists(main_window):
     """Reachable, and the entry says it is not the Pockets overlay."""
     from piezo1.ui.model_actions import find_menu_action
 
-    assert "sites" in main_window.docks.docks
+    # Since Round 95 the panel is a section of the Tags & ligands group
+    # rather than one of eight docks — the lab's own tag and ligand work kept
+    # together instead of scattered through a flat Analysis menu.
+    assert "Candidate drug sites" in (
+        main_window.group_panels["Tags & ligands"].section_titles())
     action = find_menu_action(main_window, "Candidate drug sites")
     assert action is not None
     tip = action.toolTip()
