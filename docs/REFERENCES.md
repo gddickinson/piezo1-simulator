@@ -9,7 +9,7 @@ Open-access full texts are downloaded to `ref/papers/` with
 git-ignored: the papers are other people's copyright, and the
 bibliography here is enough to retrieve them.
 
-**87 references.** 42 are open access.
+**89 references.** 42 are open access.
 
 ## Structure
 
@@ -142,12 +142,16 @@ bibliography here is enough to retrieve them.
   <sub>Used for: HOLE pore-radius algorithm</sub>
 - **`labesse1997`** — Labesse G, Colloc'h N, Pothier J, Mornon JP. *P-SEA: a new efficient assignment of secondary structure from C alpha trace of proteins.* Computer applications in the biosciences : CABIOS 1997;13:291-295. [PMID 9183534](https://pubmed.ncbi.nlm.nih.gov/9183534/) · [doi:10.1093/bioinformatics/13.3.291](https://doi.org/10.1093/bioinformatics/13.3.291)  
   <sub>Used for: P-SEA: secondary structure from CA geometry</sub>
+- **`shindyalov1998`** — Shindyalov IN, Bourne PE. *Protein structure alignment by incremental combinatorial extension (CE) of the optimal path.* Protein engineering 1998;11:739-747. [PMID 9796821](https://pubmed.ncbi.nlm.nih.gov/9796821/) · [doi:10.1093/protein/11.9.739](https://doi.org/10.1093/protein/11.9.739)  
+  <sub>Used for: Combinatorial extension (CE): the sequence-independent structural aligner this project calls through Biopython</sub>
 - **`atilgan2001`** — Atilgan AR, Durell SR, Jernigan RL, Demirel MC, Keskin O, Bahar I. *Anisotropy of fluctuation dynamics of proteins with an elastic network model.* Biophysical journal 2001;80:505-515. [PMID 11159421](https://pubmed.ncbi.nlm.nih.gov/11159421/) · [doi:10.1016/s0006-3495(01)76033-x](https://doi.org/10.1016/s0006-3495(01)76033-x)  
   <sub>Used for: Anisotropic network model</sub>
 - **`beckstein2003`** — Beckstein O, Sansom MS. *Liquid-vapor oscillations of water in hydrophobic nanopores.* Proceedings of the National Academy of Sciences of the United States of America 2003;100:7063-7068. [PMID 12740433](https://pubmed.ncbi.nlm.nih.gov/12740433/) · [doi:10.1073/pnas.1136844100](https://doi.org/10.1073/pnas.1136844100)  
   <sub>Used for: Liquid-vapour oscillations of water in hydrophobic nanopores</sub>
 - **`dolinsky2004`** — Dolinsky TJ, Nielsen JE, McCammon JA, Baker NA. *PDB2PQR: an automated pipeline for the setup of Poisson-Boltzmann electrostatics calculations.* Nucleic acids research 2004;32:W665-7. [PMID 15215472](https://pubmed.ncbi.nlm.nih.gov/15215472/) · [doi:10.1093/nar/gkh381](https://doi.org/10.1093/nar/gkh381)  
   <sub>Used for: APBS/PDB2PQR, the Poisson-Boltzmann route Figure 4c was computed with and the one our screened-Coulomb surface deliberately is not</sub>
+- **`zhang2004`** — Zhang Y, Skolnick J. *Scoring function for automated assessment of protein structure template quality.* Proteins 2004;57:702-710. [PMID 15476259](https://pubmed.ncbi.nlm.nih.gov/15476259/) · [doi:10.1002/prot.20264](https://doi.org/10.1002/prot.20264)  
+  <sub>Used for: TM-score: the size-independent similarity score, and the d0 scale that makes it comparable between proteins of different length</sub>
 - **`schymkowitz2005foldx`** — Schymkowitz J, Borg J, Stricher F, Nys R, Rousseau F, Serrano L. *The FoldX web server: an online force field.* Nucleic acids research 2005;33:W382-8. [PMID 15980494](https://pubmed.ncbi.nlm.nih.gov/15980494/) · [doi:10.1093/nar/gki387](https://doi.org/10.1093/nar/gki387) · **OA**  
   <sub>Used for: FoldX force field - source of the precomputed ddG</sub>
 - **`leguilloux2009`** — Le Guilloux V, Schmidtke P, Tuffery P. *Fpocket: an open source platform for ligand pocket detection.* BMC bioinformatics 2009;10:168. [PMID 19486540](https://pubmed.ncbi.nlm.nih.gov/19486540/) · [doi:10.1186/1471-2105-10-168](https://doi.org/10.1186/1471-2105-10-168) · **OA**  

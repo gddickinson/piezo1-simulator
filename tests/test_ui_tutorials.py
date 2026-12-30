@@ -178,10 +178,19 @@ def test_the_alphafold_tutorial_reports_measured_against_predicted(window):  # n
 
 
 def _settled(window, step, seconds=60.0):
-    """Apply a step and let its threaded analysis land before reading it."""
+    """Apply a step and let its threaded analysis land before reading it.
+
+    Two waits, not one. The analysis landing is not the measurement being
+    written: the controller notices on its next poll tick, so a test that
+    stopped at the first wait could read the *previous* step's text and pass
+    or fail depending on what ran before it in the same process — which is
+    exactly how `test_the_pocket_step_waits_for_the_pockets` failed only when
+    the paper suite ran ahead of it.
+    """
     import time
 
     from PyQt6.QtWidgets import QApplication
+    before = window.tour_panel.measurement.text()
     window.tour.apply(step)
     deadline = time.monotonic() + seconds
     while window.tour._waiting(step) and time.monotonic() < deadline:
@@ -189,6 +198,14 @@ def _settled(window, step, seconds=60.0):
         time.sleep(0.02)
     QApplication.processEvents()
     assert not window.tour._waiting(step), f"{step.key} never finished"
+    # Then the reporting: bounded separately, because a step whose text
+    # happens to repeat the last one's would otherwise spin out the deadline.
+    written = time.monotonic() + 5.0
+    while (window.tour_panel.measurement.text() == before
+           and time.monotonic() < written):
+        QApplication.processEvents()
+        time.sleep(0.02)
+    QApplication.processEvents()
 
 
 def test_reading_a_structure_reports_a_live_number_at_every_step(window):  # noqa: F811

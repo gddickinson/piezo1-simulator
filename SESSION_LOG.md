@@ -4,6 +4,71 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Claude in the viewer, by two routes, and a structural aligner (2026-12-29)
+
+**Both routes to Claude are built, and the user picks.** The question was
+whether the viewer's Claude panel should shell out to the `claude` CLI the user
+already has or call the API with a pasted key. They are different products, not
+two spellings of one, so both are offered with what each one is written under
+the chooser: the CLI route runs in this checkout and can change the project's
+files, which is what makes "add a tutorial for my paper" a request it can carry
+out; the key route works for anyone who downloads the repository, costs them
+per call and sees only the text the panel shows them. The logic lives in
+`piezo1/assistant/` with no Qt, no network and no subprocess in `base.py`, so
+`tests/test_assistant.py` exercises both routes with neither installed.
+
+Three things the panel refuses to do quietly, each with a test: send anything
+the user has not seen (**What will be sent** prints the whole briefing, and the
+briefing is read at the moment of asking, not when the panel opened); store a
+pasted key unless **Remember on this machine** is ticked; and show a key back —
+it is masked to its last four characters everywhere, including in failures,
+which quote the API's own message. The answer is fetched on a worker thread and
+closing waits for a question in flight rather than killing a `claude` that may
+be part-way through writing a module.
+
+**The structural aligner the project did not have.** Round 93's Figure 2d step
+had to report sequence identity because superposing the Piezo repeats by
+residue index gives 15-18 Å — a number about an alignment that does not exist.
+`piezo1/structure/align.py` adds combinatorial extension (Shindyalov & Bourne
+1998, doi:10.1093/protein/11.9.739) through Biopython, which was already a
+declared dependency, scored as a TM-score (Zhang & Skolnick 2004,
+doi:10.1002/prot.20264). The three repeats nearest the pore now superpose at
+**3.4, 4.9 and 3.6 Å over 60, 47 and 86 residues (TM 0.35, 0.26, 0.52)**, and
+the step says what that means: a recurring core of 47-86 residues, only B-C
+reaching the conventional 0.5 fold boundary, against 21-22 % sequence identity
+over the same spans.
+
+The aligner is a measuring instrument, so it is calibrated before it is
+believed (`tests/test_align.py`): a span against itself (RMSD 0, TM 1.00),
+against a rotated copy of itself (unchanged, because the score is of a shape),
+against a **random walk** at C-alpha spacing (TM < 0.3 — the case that can
+fail, and the reason noise cannot be reported as a fold), and a ten-residue
+span, which is refused rather than given an RMSD. Three limits are in what it
+returns rather than in a footnote: the superposition is CE's and not
+TM-align's, so every TM-score is a lower bound; CE gives no residue pairs, so
+they are recovered as mutual nearest neighbours within 5 Å; and fewer than 20
+pairs is a refusal.
+
+**What it buys.** The overlay has a fourth mode, *Fit by shape alone*, which
+uses no residue numbers anywhere — so the pair the numbering guard has always
+had to refuse becomes a measurement: mouse PIEZO1 7WLT against mouse PIEZO2
+6KG7, **905 residues at 1.91 Å, TM 0.65, 50 % identity over those pairs**,
+where matching by residue number gives a confident 47.9 Å. The refusal stays
+exactly as it was; `tests/test_hazards.py` now watches it refuse and then
+watches the same pair go through by shape.
+
+
+**One test fixed on the way past, and it was not ours.**
+`test_the_pocket_step_waits_for_the_pockets` failed in the render tier but
+passed when run alone — and it failed on the committed tree too, with
+everything from this round stashed, so it was order-dependent rather than new.
+The cause: `_settled` waited for the threaded analysis to land but not for the
+controller's next poll tick, which is when the measurement is actually written,
+so the test could read the *previous* step's text. The helper now waits for
+both, with the two deadlines bounded separately.
+
+---
+
 ## The paper interpreter, and three tutorials of close-ups (2026-12-29)
 
 **A paper is now something you read with the model in front of you.**

@@ -1,6 +1,6 @@
 {
  "note": "Bibliography for the PIEZO1 simulator. Metadata resolved from Europe PMC, not hand-typed. Regenerate with scripts/build_references.py.",
- "n_references": 87,
+ "n_references": 89,
  "unresolved": [],
  "references": [
   {
@@ -1161,6 +1161,23 @@
    "section": "Lipids and pharmacology"
   },
   {
+   "key": "shindyalov1998",
+   "topic": "Combinatorial extension (CE): the sequence-independent structural aligner this project calls through Biopython",
+   "title": "Protein structure alignment by incremental combinatorial extension (CE) of the optimal path",
+   "authors": "Shindyalov IN, Bourne PE.",
+   "journal": "Protein engineering",
+   "year": "1998",
+   "volume": "11",
+   "pages": "739-747",
+   "pmid": "9796821",
+   "pmcid": null,
+   "doi": "10.1093/protein/11.9.739",
+   "is_open_access": false,
+   "has_pdf": false,
+   "url": "https://doi.org/10.1093/protein/11.9.739",
+   "section": "Methods"
+  },
+  {
    "key": "shrake1973",
    "topic": "Shrake-Rupley numerical SASA; source of the 1.4 A water probe",
    "title": "Environment and exposure to solvent of protein atoms. Lysozyme and insulin",
@@ -1448,6 +1465,23 @@
    "has_pdf": false,
    "url": "https://doi.org/10.1182/blood-2012-04-422253",
    "section": "Genetics and disease"
+  },
+  {
+   "key": "zhang2004",
+   "topic": "TM-score: the size-independent similarity score, and the d0 scale that makes it comparable between proteins of different length",
+   "title": "Scoring function for automated assessment of protein structure template quality",
+   "authors": "Zhang Y, Skolnick J.",
+   "journal": "Proteins",
+   "year": "2004",
+   "volume": "57",
+   "pages": "702-710",
+   "pmid": "15476259",
+   "pmcid": null,
+   "doi": "10.1002/prot.20264",
+   "is_open_access": false,
+   "has_pdf": false,
+   "url": "https://doi.org/10.1002/prot.20264",
+   "section": "Methods"
   },
   {
    "key": "zhao2018",

@@ -3134,3 +3134,29 @@ request.
   census positions, so an imported result is reachable from the main GUI and an
   exhibit can press the entry rather than calling the highlight itself. An
   entry whose numbering cannot carry them is refused with the reason.
+
+### Added on request, 2026-12-29
+
+- [x] **96. A Claude session inside the viewer, by both routes.** The choice
+      between shelling out to the user's own `claude` and calling the API with
+      a pasted key was put to the user and answered *build both*: they are
+      different products, so both are offered with what each one is under the
+      chooser, and the choice is remembered. `piezo1/assistant/` holds the
+      logic with no Qt, network or subprocess in `base.py`, so both routes are
+      tested with neither installed. Nothing is sent that **What will be sent**
+      has not printed; the briefing is read at the moment of asking; a pasted
+      key is stored only if asked for and is masked to four characters
+      everywhere, failures included. The answer is fetched on a worker thread
+      and closing waits for a question in flight, because the CLI route may be
+      part-way through writing a module.
+- [x] **97. The structural aligner the project did not have.** Combinatorial
+      extension (Shindyalov & Bourne 1998) through Biopython — already a
+      declared dependency — scored as a TM-score (Zhang & Skolnick 2004).
+      Calibrated on four knowns before anything is believed, including a
+      random walk at C-alpha spacing, which is the case that can fail. The
+      three Piezo repeats superpose at 3.4, 4.9 and 3.6 Å over 60, 47 and 86
+      residues (TM 0.35, 0.26, 0.52), replacing the sequence identity the
+      Saotome Figure 2d step had to report instead; and the overlay's new
+      *Fit by shape alone* mode measures the pair the numbering guard has
+      always refused — PIEZO1 7WLT on PIEZO2 6KG7, **905 residues at 1.91 Å,
+      TM 0.65**, against a confident 47.9 Å by residue number.

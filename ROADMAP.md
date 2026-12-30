@@ -393,4 +393,3 @@ runs); 91 was "research improvements", answered by auditing the new seams;
 - [ ] **Decide whether to change the registry `cluster_distance` default (2.0).** It fails the pocket benchmark (1.5 and 1.75 recover it) but feeds every earlier pocket result and the claims registry; the drug-site modules pass settings explicitly. A separate decision, deliberately not made in the drug-site work.
 - [ ] **Run `sites` off the Qt main thread.** `show_sites` blocks the window for about two minutes on a cold run, like the other registry analyses (homology, a minute); `AnalysisWorker` is the pattern.
 - [ ] **A bound-modulator structure is the only thing that would give the method a positive control.** None exists in the PDB for any PIEZO; revisit when one is deposited.
-

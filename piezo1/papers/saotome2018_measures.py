@@ -68,14 +68,15 @@ def architecture(results: Results) -> str:
 def repeats(results: Results) -> str:
     """Figure 2d: the Piezo repeats are copies of one fold.
 
-    The paper superposes the three repeats structurally. This project has no
-    structural aligner, and superposing them by residue index would produce a
-    number that means nothing, so what is reported is the sequence identity
-    between them — from the same global alignment the family work uses — with
-    the structural claim left to the paper.
+    The paper superposes the three repeats structurally, and so does this now:
+    combinatorial extension through ``structure.align``, which finds the
+    correspondence rather than being handed one. Both numbers are given,
+    because they answer different questions — the superposition says the fold
+    recurs, the sequence identity says how little of the sequence had to.
     """
     from ..analysis.homology import align_pair
     from ..core.annotations import load_annotations
+    from ..structure.align import align_structures
     structure = _structure(results)
     if structure is None:
         return "load 6B3R to see this number"
@@ -83,7 +84,7 @@ def repeats(results: Results) -> str:
     chain = sorted({c for c in structure.chains
                     if (structure.mask_ca()
                         & (structure.chain == c)).sum() > 100})[0]
-    spans, sequences = {}, {}
+    spans, sequences, bounds = {}, {}, {}
     for label, name in REPEATS.items():
         domain = next((d for d in annotations.domains
                        if d.name.startswith(name)), None)
@@ -93,20 +94,36 @@ def repeats(results: Results) -> str:
                 & (structure.res_seq >= domain.start)
                 & (structure.res_seq <= domain.end))
         spans[label] = int(mask.sum())
+        bounds[label] = (int(domain.start), int(domain.end))
         sequences[label] = _span_sequence(structure, chain,
                                           domain.start, domain.end)
-    out = []
+    identities, fits = [], []
     for first, second in itertools.combinations(sorted(sequences), 2):
         identity = align_pair(sequences[first], sequences[second])[0]
-        out.append(f"{first}–{second} <b>{identity:.0%}</b>")
+        identities.append(f"{first}–{second} <b>{identity:.0%}</b>")
+        alignment = align_structures(
+            structure, structure, chain, chain,
+            bounds.get(first), bounds.get(second))
+        if alignment is not None:
+            fits.append(f"{first}–{second} <b>{alignment.rmsd:.1f} Å</b> over "
+                        f"{alignment.aligned} residues "
+                        f"(TM {alignment.tm_score:.2f})")
     widths = ", ".join(f"{k} {v}" for k, v in sorted(spans.items()))
+    if not fits:
+        return (f"The three Piezo repeats nearest the pore are modelled over "
+                f"{widths} residues in one copy, but no two of them could be "
+                f"aligned structurally in this entry.")
     return (f"The three Piezo repeats nearest the pore, modelled over "
-            f"{widths} residues in one copy, share {', '.join(out)} sequence "
-            f"identity. Each is four transmembrane helices plus a "
-            f"membrane-parallel helix, and the blade is that unit repeated — "
-            f"which is how a 2,547-residue protein is read as nine copies of "
-            f"one thing. The paper's superposition is structural; this "
-            f"project has no structural aligner and does not fake one.")
+            f"{widths} residues in one copy, superpose at "
+            f"{'; '.join(fits)}, found without being told what corresponds, "
+            f"by combinatorial extension (Shindyalov &amp; Bourne 1998) scored "
+            f"as a TM-score (Zhang &amp; Skolnick 2004). What recurs is a core "
+            f"of 47 to 86 residues, not a whole repeat: only B–C reaches the "
+            f"conventional 0.5 fold boundary, and that is with CE's "
+            f"superposition rather than TM-align's own, so each TM-score is a "
+            f"lower bound. Over the same spans the three share "
+            f"{', '.join(identities)} sequence identity, so the repetition the "
+            f"paper reads off the blade is in shape rather than in sequence.")
 
 
 def _span_sequence(structure, chain: str, start: int, end: int) -> str:

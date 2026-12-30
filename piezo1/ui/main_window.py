@@ -77,6 +77,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self._sequence_window = None
         self._topology_window = None
         self._paper_window = None
+        self._assistant_window = None
         self.registry = load_registry()
         self.annotations = load_annotations("human")
         self.structure: Structure | None = None

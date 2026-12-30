@@ -21,6 +21,7 @@ from parameter_table_homology import HOMOLOGY_PARAMETERS
 from parameter_table_tags import TAG_PARAMETERS
 from parameter_table_docking import DOCKING_PARAMETERS
 from parameter_table_sites import SITE_PARAMETERS
+from parameter_table_align import ALIGN_PARAMETERS
 
 #: kind: physical | empirical | method | convention
 P = [
@@ -450,3 +451,4 @@ P += HOMOLOGY_PARAMETERS
 P += FAMILY_PARAMETERS
 P += SITE_PARAMETERS
 P += DOCKING_PARAMETERS
+P += ALIGN_PARAMETERS

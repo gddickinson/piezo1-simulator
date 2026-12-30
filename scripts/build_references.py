@@ -231,6 +231,7 @@ SECTION_OF = {
     "klesse2019chap": "Methods", "beckstein2003": "Methods",
     "aryal2015": "Methods", "labesse1997": "Methods", "kabsch1976": "Methods",
     "jumper2021": "Methods", "varadi2024": "Methods",
+    "shindyalov1998": "Methods", "zhang2004": "Methods",
     "stephenson2024protvar": "Methods", "cheng2023alphamissense": "Methods",
     "frazer2021eve": "Methods", "brandes2023esm1b": "Methods",
     "schymkowitz2005foldx": "Methods",

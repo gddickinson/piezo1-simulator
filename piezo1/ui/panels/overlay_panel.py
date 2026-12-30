@@ -25,6 +25,11 @@ SUPERPOSITION_MODES = [
     # other and asks where the blades land, which is the comparison the family
     # results are made of and the only one that works across paralogues.
     ("Fit on the pore module only", "core"),
+    # Round 93b. The first mode that is told nothing: no residue numbers, no
+    # sequence alignment, just the two C-alpha traces. It is how two entries
+    # that number differently — species, paralogue, isoform — can be compared
+    # without either being made to agree with the other's numbering first.
+    ("Fit by shape alone (no residue numbers)", "structural"),
 ]
 
 
@@ -63,7 +68,13 @@ class OverlayPanel(QWidget):
             "also the only mode that works across paralogues, because it\n"
             "corresponds residues through a real alignment instead of by\n"
             "residue number — 7WLT on PIEZO2's 6KG7 gives a 3.7 Å core with\n"
-            "4.7 Å blades, where matching by number gives a confident 47.9 Å.")
+            "4.7 Å blades, where matching by number gives a confident 47.9 Å.\n\n"
+            "SHAPE ALONE uses no residue numbers and no sequence: combinatorial\n"
+            "extension finds the correspondence from the C-alpha traces of\n"
+            "chain A against chain A, and the fit is reported with a TM-score\n"
+            "as well as an RMSD, because an RMSD alone does not say how much\n"
+            "of each chain was aligned. The superposition is CE's rather than\n"
+            "TM-align's, so the TM-score is a lower bound.")
         form.addRow("Superposition", self.mode_combo)
         box.addWidget(chooser)
 
@@ -143,6 +154,20 @@ class OverlayPanel(QWidget):
                          + str(result.meta.get("correspondence", "")) +
                          "</span>")
             self.result_label.setText(text)
+            return
+        if result.meta.get("mode") == "structural":
+            # An RMSD over a correspondence the aligner chose says nothing on
+            # its own: 3 Å over 40 of 400 residues is not a fit of anything.
+            identity = result.meta.get("identity")
+            self.result_label.setText(
+                f"<b>RMSD {result.rmsd:.2f} Å</b> over {result.n_common} "
+                f"aligned residues<br>"
+                f"<b>TM {result.meta.get('tm_score', 0.0):.2f}</b> of "
+                f"{result.meta.get('target_length', 0)} in this entry"
+                + (f" · identity {identity:.0%}" if identity is not None
+                   else "")
+                + "<br><span style='color:#7f8798'>correspondence found by "
+                  "shape; no residue numbers used</span>")
             return
         text = (f"<b>RMSD {result.rmsd:.2f} Å</b> over {result.n_common} "
                 f"common C-alphas<br>max deviation "

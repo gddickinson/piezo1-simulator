@@ -244,6 +244,22 @@ class PreferencesMixin:
         self._paper_window.raise_()
         self._paper_window.activateWindow()
 
+    def _show_assistant(self) -> None:
+        """Open the Claude panel, creating it on first use.
+
+        The state is read at the moment a question is asked, not now: a user
+        opens this, loads a different structure and then types, and the
+        briefing has to describe what is on screen then.
+        """
+        from .assistant_state import viewer_state
+        from .assistant_window import AssistantWindow
+        if getattr(self, "_assistant_window", None) is None:
+            self._assistant_window = AssistantWindow(
+                self, state_provider=lambda: viewer_state(self))
+        self._assistant_window.show()
+        self._assistant_window.raise_()
+        self._assistant_window.activateWindow()
+
     def _show_paper_figure(self, paper_key: str, figure_key: str) -> None:
         """Set one catalogued figure up, as that paper's walk-through step.
 

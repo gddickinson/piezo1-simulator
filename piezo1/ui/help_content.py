@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from .help_topics_physics import PHYSICS
 from .help_topics_tags import TAGS_AND_CURRENT
+from .help_topics_assistant import ASSISTANT
 from .help_topics_paper import PAPER
 from .help_topics_family import FAMILY
 from .help_topics_explore import EXPLORE
@@ -70,6 +71,8 @@ SHORTCUTS = [
     ("Ctrl+S / Ctrl+L", "Save / load a session"),
     ("Ctrl+E", "Export an analysis report"),
     ("Ctrl+Shift+S", "Sequence window"),
+    ("Ctrl+Shift+K", "Ask Claude — through Claude Code on this machine or "
+                     "the Anthropic API with your own key"),
     ("Ctrl+Shift+P", "Read a paper in 3-D — a paper's figures, rebuilt"),
     ("Ctrl+Shift+T", "Topology diagram — Figure 3 for this entry"),
     ("Ctrl+I", "Isolate the highlighted residues — the site alone, its "
@@ -362,11 +365,20 @@ nominated structure and reports an RMSD; this simply draws several. Every
 analysis runs on the primary structure, whatever else is on screen.</p>
 <p><b>This is how to see PIEZO1 and PIEZO2 together.</b> The shared frame is
 each structure's own three-fold symmetry, so it needs no correspondence between
-them and works across the paralogue. The measuring <i>overlay</i> does not and
-refuses the pair: it joins on residue number, and mouse Piezo1 residue 1500 is
-not mouse Piezo2 residue 1500. For a measured comparison of the two, use
-Analysis &rarr; PIEZO2 comparison, which matches them through a real
-alignment.</p>
+them and works across the paralogue.</p>
+<p><b>For a measured comparison of two entries that number differently</b>,
+the overlay has two modes that do not join on residue number — the modes that
+do refuse the pair, and rightly: mouse Piezo1 residue 1500 is not mouse Piezo2
+residue 1500, and matching by number gives a confident 47.9 Å.
+<i>Fit on the pore module only</i> corresponds them through a sequence
+alignment and then measures the blades. <i>Fit by shape alone</i> uses no
+numbers and no sequence at all: combinatorial extension finds the
+correspondence from the two C-alpha traces, and the result is reported with a
+TM-score as well as an RMSD, because an RMSD alone does not say how much of
+each chain was aligned — 7WLT against PIEZO2's 6KG7 gives <b>905 residues at
+1.91 Å, TM 0.65</b>. The superposition is CE's rather than TM-align's own, so
+the TM-score is a lower bound. Analysis &rarr; PIEZO2 comparison answers the
+same question in tabular form.</p>
 """
 
 
@@ -404,6 +416,7 @@ TOPICS: list[tuple[str, str]] = [
     ("HaloTag and ion current", TAGS_AND_CURRENT),
     ("The PIEZO family census", FAMILY),
     ("Reproducing Guo & MacKinnon 2017", PAPER),
+    ("Asking Claude", ASSISTANT),
     ("Framing and multiple structures", _FRAMING),
     ("Limits and honesty", _HONESTY),
     ("Wrong numbers, and what stops them", _hazards_topic()),

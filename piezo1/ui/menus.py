@@ -448,6 +448,11 @@ def _analysis_menu(win, bar) -> None:
             "to the pore exit and clearance. Draw it with View > HaloTag fusion.")
 
     menu.addSeparator()
+    _action(menu, "As&k Claude…", win._show_assistant, "Ctrl+Shift+K",
+            "Ask Claude about PIEZO1, about what is on screen, or about this\n"
+            "viewer — through Claude Code on this machine, which can also add\n"
+            "features to the project, or through the Anthropic API with your\n"
+            "own key. You choose which, and see what is sent.")
     _action(menu, "&Read a paper in 3-D…", win._show_papers, "Ctrl+Shift+P",
             "Every figure of a catalogued paper, with what this project can "
             "rebuild from the coordinates and what it cannot.")

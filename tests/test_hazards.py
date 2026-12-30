@@ -216,6 +216,37 @@ def test_the_overlay_refuses_a_pair_that_shares_no_numbering():
     assert controller._numbering_refusal("7WLU", load("7WLU")) == ""
 
 
+def test_the_pair_the_numbering_refuses_can_still_be_compared_by_shape():
+    """The refusal above costs a real comparison. This is what buys it back.
+
+    7WLT (mouse PIEZO1) against 6KG7 (mouse PIEZO2) is refused by every mode
+    that joins on residue number, and correctly so — matching by number gives
+    a confident 47.9 Å. Fitted by shape alone, with no numbers used anywhere,
+    it is a measurement: the two paralogues' chain-A traces superpose over
+    hundreds of residues, and the TM-score says how much of each that was.
+    """
+    from piezo1.config import STRUCTURE_DIR
+    from piezo1.core import Structure
+    from piezo1.ui.overlay_controller import OverlayWorker
+
+    paths = {pdb: STRUCTURE_DIR / f"{pdb}.cif" for pdb in ("7WLT", "6KG7")}
+    missing = [pdb for pdb, path in paths.items() if not path.exists()]
+    if missing:
+        pytest.skip(f"{missing} not downloaded — run python -m piezo1.io.fetch")
+    reference = Structure.from_file(paths["7WLT"])
+    mobile = Structure.from_file(paths["6KG7"])
+
+    result = OverlayWorker(reference, mobile, "structural")._superpose()
+    assert result.meta["mode"] == "structural"
+    assert result.n_common >= 100, (
+        f"only {result.n_common} residues aligned between two PIEZO "
+        f"paralogues; that is not a comparison")
+    assert result.rmsd < 8.0, f"RMSD {result.rmsd:.1f} Å is not a fit"
+    assert 0.0 < result.meta["tm_score"] <= 1.0
+    assert result.meta["identity"] is None or 0.0 <= result.meta["identity"] <= 1.0
+    assert result.per_residue, "nothing to colour the reference by"
+
+
 def test_no_constant_offset_exists_between_the_two_numbering_systems():
     """The reason the overlay must refuse, measured rather than asserted."""
     from piezo1.core.sequence import human_to_mouse

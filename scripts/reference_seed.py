@@ -95,6 +95,13 @@ SEED = [
     ("shrake1973", "PMID:4760134",
      "Shrake-Rupley numerical SASA; source of the 1.4 A water probe", "solvent"),
     ("kabsch1976", "DOI:10.1107/S0567739476001873", "Optimal rotation superposition", "rotation"),
+    # --- structural alignment, Round 93 ------------------------------------
+    ("shindyalov1998", "PMID:9796821",
+     "Combinatorial extension (CE): the sequence-independent structural "
+     "aligner this project calls through Biopython", "combinatorial extension"),
+    ("zhang2004", "PMID:15476259",
+     "TM-score: the size-independent similarity score, and the d0 scale "
+     "that makes it comparable between proteins of different length", "TM-score"),
     ("jumper2021", "PMID:34265844", "AlphaFold", "protein structure prediction"),
     ("varadi2024", "PMID:37933859", "AlphaFold DB", "alphafold"),
     # --- sequence homology, Round 89 ---------------------------------------

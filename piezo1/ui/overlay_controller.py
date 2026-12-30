@@ -127,6 +127,8 @@ class OverlayWorker(QObject):
 
         if self.mode == "core":
             return self._core_only()
+        if self.mode == "structural":
+            return self._structural()
 
         order = (0, 1, 2)
         by_label = float("nan")
@@ -167,6 +169,68 @@ class OverlayWorker(QObject):
                   "reference": self.reference.name,
                   "max_deviation": max(deviation.values()) if deviation else 0.0})
 
+
+    def _structural(self) -> OverlayResult:
+        """Fit by shape alone, with no residue numbers used anywhere.
+
+        The other modes join the two entries on residue number, which is why
+        a cross-species or cross-paralogue pair is refused before it reaches
+        them, and the core mode joins them through a sequence alignment. This
+        one is told nothing: combinatorial extension finds the correspondence
+        from the C-alpha trace (Shindyalov & Bourne 1998), and it is reported
+        with a TM-score (Zhang & Skolnick 2004) because an RMSD alone says
+        nothing about how much of each chain was aligned.
+
+        Chain A against chain A, deliberately: aligning a trimer against a
+        trimer returns one correspondence spanning three copies, which reads
+        as a protein-wide fit and is nothing of the kind.
+        """
+        from ..structure.align import align_structures
+
+        alignment = align_structures(
+            self.mobile, self.reference,
+            mobile_chain=str(self.mobile.chains[0]),
+            target_chain=str(self.reference.chains[0]))
+        if alignment is None:
+            raise ValueError(
+                "no structural alignment: combinatorial extension found no "
+                "path between these two C-alpha traces, or it aligned too "
+                "few residues to report")
+        fitted = ((self.mobile.xyz - alignment.centroid)
+                  @ alignment.rotation.T + alignment.translation)
+        reference_at = {}
+        mask = self.reference.mask_ca() & (
+            self.reference.chain == self.reference.chains[0])
+        for res, xyz in zip(self.reference.res_seq[mask],
+                            self.reference.xyz[mask], strict=True):
+            reference_at[int(res)] = xyz
+        mobile_at = {}
+        mobile_mask = self.mobile.mask_ca() & (
+            self.mobile.chain == self.mobile.chains[0])
+        for res, xyz in zip(self.mobile.res_seq[mobile_mask],
+                            fitted[mobile_mask], strict=True):
+            mobile_at[int(res)] = xyz
+        deviation = {}
+        for mob, tgt in zip(alignment.mobile_residues,
+                            alignment.target_residues, strict=True):
+            if mob in mobile_at and tgt in reference_at:
+                deviation[tgt] = float(
+                    np.linalg.norm(mobile_at[mob] - reference_at[tgt]))
+        return OverlayResult(
+            structure=self.mobile, rotation=alignment.rotation,
+            translation=alignment.translation, centroid=alignment.centroid,
+            rmsd=alignment.fit_rmsd, rmsd_by_label=alignment.rmsd,
+            n_common=alignment.aligned,
+            per_residue=deviation,
+            meta={"mode": "structural", "reference": self.reference.name,
+                  "tm_score": alignment.tm_score,
+                  "coverage": alignment.coverage,
+                  "identity": alignment.identity,
+                  "ce_rmsd": alignment.rmsd,
+                  "mobile_length": alignment.mobile_length,
+                  "target_length": alignment.target_length,
+                  "max_deviation": (max(deviation.values())
+                                    if deviation else 0.0)})
 
     def _core_only(self) -> OverlayResult:
         """Fit on the pore module alone, and let the blades fall where they may.
@@ -242,12 +306,13 @@ class OverlayController:
 
         mobile = Structure.from_file(path)
         # The numbering refusal exists because residue numbers are the join key
-        # for the other two modes. A core fit does not use them as one: it
-        # establishes correspondence through a global alignment, which is what
-        # makes a PIEZO1-against-PIEZO2 superposition a measurement rather than
-        # a picture — and refusing it here would refuse the one comparison the
-        # mode was added for.
-        if mode != "core":
+        # for the other two modes. Two modes do not use them as one: a core fit
+        # establishes correspondence through a global alignment, and a
+        # structural fit through combinatorial extension on the C-alpha trace
+        # alone. That is what makes a PIEZO1-against-PIEZO2 superposition a
+        # measurement rather than a picture — and refusing those here would
+        # refuse the comparisons they were added for.
+        if mode not in ("core", "structural"):
             refusal = self._numbering_refusal(pdb, mobile)
             if refusal:
                 self.win._set_status(refusal)

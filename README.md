@@ -568,6 +568,51 @@ pore bottleneck reads 3.27 Å deposited and 1.94 Å filled. **Colour by →
 Measured or predicted** shows the split: grey measured, orange the outer blade,
 teal the internal gaps.
 
+### Superpose two structures that number differently
+
+The overlay's fourth mode, **Fit by shape alone (no residue numbers)**, aligns
+two C-alpha traces with no join key at all: combinatorial extension (Shindyalov
+& Bourne 1998) finds the correspondence, and the fit is reported with a
+TM-score (Zhang & Skolnick 2004) as well as an RMSD, because an RMSD says
+nothing about how much of each chain was aligned.
+
+This is what the other modes cannot do. Mouse PIEZO1 (7WLT) against mouse
+PIEZO2 (6KG7) is refused by every mode that joins on residue number, and
+rightly — matching by number gives a confident 47.9 Å. By shape, chain A
+against chain A, it is a measurement: **905 residues aligned at 1.91 Å, TM
+0.65, 50 % identical over those pairs.**
+
+Two limits the panel states rather than hides: the superposition is CE's and
+not TM-align's own, so every TM-score here is a lower bound; and CE returns no
+residue pairs, so they are recovered as mutual nearest neighbours within 5 Å.
+An alignment of fewer than 20 pairs is refused instead of reported.
+
+### Ask Claude, by whichever route you have
+
+**Analysis → Ask Claude…** (Ctrl+Shift+K) asks about PIEZO1, about what is on
+screen, or about this viewer. Two routes are offered and you choose; they are
+different things, and the panel says which is which rather than picking for
+you.
+
+| | Claude Code on this machine | Anthropic API with your own key |
+|---|---|---|
+| Needs | `claude` installed and signed in | an API key from console.anthropic.com |
+| Costs | nothing beyond your Claude account | one billed call per question |
+| Can see | this project's files, and can change them | only the text the panel shows you |
+| Good for | "add a tutorial for the paper I am reading" | asking anything without installing Claude Code |
+
+Either way, **What will be sent** prints the whole briefing before anything
+leaves the machine: which entry is loaded, how it is drawn, what is selected,
+which tutorial step is open, and the viewer's tutorial and paper registries. No
+file contents and no identity go with it. A pasted key is kept only for the
+session unless you tick **Remember on this machine**, which stores it in the
+viewer's settings file in plain text.
+
+The answer comes back on a worker thread, so a question that takes two minutes
+does not freeze the model on screen, and closing the panel waits for a question
+in flight rather than killing a `claude` that may be part-way through writing a
+module.
+
 **Your own tutorials.** Put a folder holding a `tutorial.json` and its model
 files into `local_tutorials/`. Git ignores that folder, so an unpublished
 construct stays private. The format is at the top of
@@ -917,7 +962,7 @@ functional papers below rather than this software. They did the hard part.
 
 ## References
 
-The full bibliography — 73 references, each verified against Europe PMC
+The full bibliography — 89 references, each verified against Europe PMC
 metadata, with a note on what it is used for — is in
 [`docs/REFERENCES.md`](docs/REFERENCES.md). The papers behind the numbers
 quoted above are:
@@ -1012,3 +1057,10 @@ quoted above are:
     technology for cell imaging and protein analysis. *ACS Chemical Biology*
     2008;3:373–382.
     [doi:10.1021/cb800025k](https://doi.org/10.1021/cb800025k)
+23. Shindyalov IN, Bourne PE. Protein structure alignment by incremental
+    combinatorial extension (CE) of the optimal path. *Protein Engineering*
+    1998;11:739–747.
+    [doi:10.1093/protein/11.9.739](https://doi.org/10.1093/protein/11.9.739)
+24. Zhang Y, Skolnick J. Scoring function for automated assessment of protein
+    structure template quality. *Proteins* 2004;57:702–710.
+    [doi:10.1002/prot.20264](https://doi.org/10.1002/prot.20264)
