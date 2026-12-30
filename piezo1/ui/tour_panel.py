@@ -13,12 +13,20 @@ from __future__ import annotations
 from html import escape
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel,
-                             QListWidget, QPushButton, QTextBrowser,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QPushButton,
+    QTextBrowser,
+    QVBoxLayout,
+    QWidget,
+)
 
-from ..parameters import PARAMETERS
 from ..local_tutorials import all_tutorials
+from ..parameters import PARAMETERS
 from .markers import render_html, unresolved
 
 __all__ = ["TourPanel"]

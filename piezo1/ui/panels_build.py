@@ -21,10 +21,8 @@ Order matters in one place and is commented there: the Sites dock needs
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
-
 from .analysis_controller import AnalysisController
-from .docks import DockManager, DockSpec
+from .docks import DockManager
 from .morph_controller import MorphController
 from .overlay_controller import OverlayController
 from .panels.analysis_panel import AnalysisPanel

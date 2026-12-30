@@ -12,54 +12,60 @@ import time
 
 import numpy as np
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QAction, QKeySequence
-from PyQt6.QtWidgets import (QApplication, QDockWidget, QLabel, QMainWindow,
-                             QMessageBox, QStackedWidget, QStatusBar)
+from PyQt6.QtGui import QAction
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDockWidget,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QStackedWidget,
+    QStatusBar,
+)
 
 from ..config import SETTINGS
 from ..core.annotations import annotation_gap, load_annotations
 from ..core.structure import Structure
 from ..io.registry import load_registry
-from ..render.representations import ColorBy, MolecularView, Style
+from ..render.representations import MolecularView
 from ..structure.frame import ALIGNMENT_MODES
-from .gl_widget import ViewportWidget
+from ..structure.protomers import modelled_residues, protomer_blocks
+from . import status_bar
+from .alignment import AlignmentMixin
+from .appearance import AppearanceMixin
+from .companions import CompanionMixin
+from .completeness import CompletenessMixin
+from .component_controller import ComponentController
+from .constraint_controller import ConstraintColourController
+from .context_menu import ContextMenuMixin
 from .docks import ALL_AREAS, FULL_FEATURES
+from .dome_controller import DomeController
 from .feature_map import GROUPS
+from .focus_controller import FocusController
+from .fusion_controller import FusionController
+from .gl_widget import ViewportWidget
+from .hybrid_controller import HybridController
+from .interaction_controller import InteractionController
+from .ion_flux_controller import IonFluxController
 from .markers import render_text
 from .menu_index import index_actions
 from .menus import build_menus, make_settings
-from .panels.groups import build_group_panels
-from .task_rail import TaskRail
-from .alignment import AlignmentMixin
-from .companions import CompanionMixin
-from .panels_build import PanelsMixin
-from .completeness import CompletenessMixin
-from .tabular_analyses import TabularAnalysisMixin
-from .fusion_controller import FusionController
-from .dome_controller import DomeController
-from .hybrid_controller import HybridController
-from .interaction_controller import InteractionController
-from .component_controller import ComponentController
-from .ion_flux_controller import IonFluxController
 from .micelle_controller import MicelleController
 from .nanodomain_controller import NanodomainController
+from .panels.groups import build_group_panels
+from .panels_build import PanelsMixin
 from .path_controller import AllostericPathController
-from .pocket_controller import PocketController
-from .site_controller import DrugSiteController
 from .planar_membrane_controller import PlanarMembraneController
-from .constraint_controller import ConstraintColourController
-from .potential_controller import ElectrostaticColourController
-from .focus_controller import FocusController
+from .pocket_controller import PocketController
 from .pore_controller import PoreSurfaceController
-from .appearance import AppearanceMixin
+from .potential_controller import ElectrostaticColourController
 from .preferences import PreferencesMixin
 from .presentation import PresentationController
-from .context_menu import ContextMenuMixin
 from .selection import PICK_HINTS, SelectionMixin
-from ..structure.protomers import modelled_residues, protomer_blocks
-from . import status_bar
 from .session_controller import SessionController
-from .panels.annotation_panel import AnnotationPanel
+from .site_controller import DrugSiteController
+from .tabular_analyses import TabularAnalysisMixin
+from .task_rail import TaskRail
 
 __all__ = ["MainWindow", "PICK_HINTS"]
 

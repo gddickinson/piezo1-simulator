@@ -1,12 +1,14 @@
 """Dock management: creation, layout persistence and reset.
 
-Every panel is a full dock — movable to any edge, floatable into its own
-window, closable, and tabbable with its neighbours. Qt gives all of that for
-free once the features and allowed areas are set, but *only* if they are set;
-the defaults leave a dock stuck in the two areas it was created for.
+Since Round 95 there is one panel dock, holding whichever of the six task
+groups the rail has selected, plus a second dock when one group is opened
+beside it. It is movable to any edge, floatable into its own window and
+closable. Qt gives all of that for free once the features and allowed areas
+are set, but *only* if they are set; the defaults leave a dock stuck in the
+two areas it was created for.
 
-The part Qt does not give free is getting back. A user who floats four panels
-and closes two has no route to the original arrangement, so the default layout
+The part Qt does not give free is getting back. A user who floats the panel dock and
+closes it has no route back, so the default layout
 is captured once at startup — before the window is shown, while it is still
 pristine — and **Reset layout** restores exactly that.
 """

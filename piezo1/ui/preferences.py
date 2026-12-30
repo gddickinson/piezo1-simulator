@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 
-from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QTabWidget
 
 from .help_dialog import HelpDialog, open_document

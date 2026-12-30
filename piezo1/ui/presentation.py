@@ -13,9 +13,19 @@ what belongs on screen when showing a pore differs from a mode animation.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
-                             QDoubleSpinBox, QFormLayout, QGroupBox, QLabel,
-                             QListWidget, QListWidgetItem, QVBoxLayout)
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QGroupBox,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QVBoxLayout,
+)
 
 __all__ = ["PresentationController", "DisplayOptionsDialog", "READOUTS"]
 
