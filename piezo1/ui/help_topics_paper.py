@@ -20,7 +20,7 @@ for Piezo mechanosensitivity</i>, eLife 2017;6:e33660, PDB <b>6B3R</b>. The
 10.2&nbsp;nm radius, the 120&nbsp;nm² of released area, the two-state
 energetics: all of it is that paper's Figure 7.</p>
 
-<p><b>Analysis → Guo &amp; MacKinnon 2017 figures…</b> replicates it panel by
+<p><b>[[Learn ▸ Guo & MacKinnon 2017 figures]]</b> replicates it panel by
 panel and reports what it cannot. Of its 31 panels, 16 reproduce from deposited
 coordinates, 3 have an <i>analogue</i> that is a different quantity, and 12 need
 experimental data this project does not hold.</p>
@@ -58,7 +58,7 @@ paper does not say which it used.</p>
 <p><b>Figure 3 and its supplements</b> — the topology and the hydropathy behind
 it. The 4-TM repeat the authors infer is supported against a shuffled control
 in both mammalian PIEZOs and is <i>not</i> in <i>C.&nbsp;elegans</i> PEZO-1 or
-<i>Drosophila</i> PIEZO. See <b>Analysis → Topology diagram</b> for the figure
+<i>Drosophila</i> PIEZO. See <b>[[Annotate ▸ Topology diagram]]</b> for the figure
 itself.</p>
 
 <h3>Where the numbers differ, and why</h3>

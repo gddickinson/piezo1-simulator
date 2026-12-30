@@ -25,6 +25,7 @@ from ..structure.frame import ALIGNMENT_MODES
 from .gl_widget import ViewportWidget
 from .docks import ALL_AREAS, FULL_FEATURES
 from .feature_map import GROUPS
+from .markers import render_text
 from .menu_index import index_actions
 from .menus import build_menus, make_settings
 from .panels.groups import build_group_panels
@@ -309,7 +310,14 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
             self.load_structure(self.record.pdb)
 
     def _set_status(self, text: str) -> None:
-        self.status_label.setText(text)
+        """Say it in the status bar, with any control named as the user sees it.
+
+        The status bar is a plain-text label, so a marker is rendered to the
+        control's name without markup. Every controller's status message
+        reaches the window through here, which is why this is the only place
+        that needs to know.
+        """
+        self.status_label.setText(render_text(text))
 
     # ---------------------------------------------------------------- loading
 

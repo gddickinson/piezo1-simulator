@@ -18,6 +18,7 @@ and the arrow paths of the menus that were regrouped.
 
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 
@@ -79,3 +80,51 @@ def test_a_local_pack_naming_an_unknown_control_is_reported_not_refused():
     from piezo1.tour import TourStep
     step = TourStep(key="x", title="x", body="Open [[Measure ▸ No such thing]]")
     assert unresolved(step.body) == ("Measure ▸ No such thing",)
+
+
+# ----------------------------------------------- directions outside tutorials
+
+#: Modules whose own subject is the map, so naming a path in them is the point.
+EXEMPT_MODULES = {"markers.py", "feature_map.py", "menu_index.py"}
+
+
+def _user_strings(path: Path):
+    """Every string literal in a module that is not a docstring.
+
+    A docstring explains the code to whoever reads it next and no user ever
+    sees it; a tooltip, a status message or a step's prose is read by the
+    person using the viewer. Only the second kind can send somebody to a
+    control that is not there, so only the second kind is checked. The
+    docstrings are kept accurate by review, not by this.
+    """
+    tree = ast.parse(path.read_text())
+    docstrings = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef,
+                             ast.AsyncFunctionDef)):
+            first = node.body[0] if node.body else None
+            if (isinstance(first, ast.Expr)
+                    and isinstance(first.value, ast.Constant)
+                    and isinstance(first.value.value, str)):
+                docstrings.add(id(first.value))
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Constant) and isinstance(node.value, str)
+                and id(node) not in docstrings):
+            yield node.lineno, node.value
+
+
+def test_no_tooltip_or_status_message_names_a_panel_or_menu_in_bare_words():
+    """The Sequence-tab defect, arriving through a tooltip instead of a step."""
+    stale = []
+    for path in sorted(Path("piezo1").rglob("*.py")):
+        if path.name in EXEMPT_MODULES:
+            continue
+        for number, text in _user_strings(path):
+            for pattern in BARE_DIRECTIONS:
+                match = pattern.search(text)
+                if match:
+                    stale.append(f"{path}:{number}: {match.group()!r}")
+                    break
+    assert not stale, (
+        f"{len(stale)} user-facing directions this guard cannot check; write "
+        f"them as [[Group ▸ Control]] markers: {stale[:12]}")

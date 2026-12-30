@@ -170,7 +170,7 @@ class TopologyWindow(QMainWindow):
         topology = self.view.topology
         if topology is None:
             self.caption.setText(
-                "Load a structure from the Model panel; the diagram follows it.")
+                "Load a structure from [[Structure ▸ Model]]; the diagram follows it.")
             return
         unresolved = topology.unresolved_helices
         self.caption.setText(

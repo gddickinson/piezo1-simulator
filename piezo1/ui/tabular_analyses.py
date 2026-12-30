@@ -198,8 +198,8 @@ class TabularAnalysisMixin:
                       f"{model.n_predicted_residues} residues here are "
                       f"AlphaFold, not experiment "
                       f"({model.confident_fraction:.0%} above pLDDT 70). "
-                      f"Switch Completeness to 'Deposited only' in the Model "
-                      f"panel for experiment alone.\n\n") + caveat
+                      f"Switch Completeness to 'Deposited only' in "
+                      f"[[Structure ▸ Model]] for experiment alone.\n\n") + caveat
         exhibits = exhibits_for(key)
         dialog = ResultDialog(
             title, data, caveat, self, structure_name=name, species=species,

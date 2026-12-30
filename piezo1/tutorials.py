@@ -161,7 +161,7 @@ each atom came from: <b>grey</b> measured, <b>orange</b> the outer blade,
 <p>The two filled kinds are not equally safe. A gap has measured structure on
 both sides holding it in place. The blade is attached at one end only, so it is
 a guess that grows worse towards the tip.</p>
-<p>You can do this yourself: <b>Completeness</b>, in the Structure panel.</p>"""),
+<p>You can do this yourself: <b>Completeness</b>, in [[Structure ▸ Model]].</p>"""),
     TourStep(
         key="confidence", title="3 · How much to trust the prediction",
         structure="8YEZ", style="cartoon", color_by="plddt", fill="full",
@@ -275,7 +275,7 @@ a structure that everyone agrees is fully open.</p>"""),
         key="variant", title="8 · Where a disease mutation sits",
         structure="8YEZ", style="cartoon", color_by="domain", fill="full",
         highlight=(2456,), measure=_variant,
-        try_this="Open the Variants tab on the right and pick another one.",
+        try_this="Open [[Annotate ▸ Variants]] and pick another one.",
         body="""
 <p>The gold atoms are <b>R2456</b>, close to the pore. Changing it to histidine
 (R2456H) makes the channel slow to switch off, and causes a red blood cell
@@ -310,7 +310,7 @@ pore.</p>
         key="tags", title="2 · Three tags under the channel",
         structure="8YEZ", style="cartoon", color_by="domain",
         measure=_tag_distance, show=("halotag",),
-        try_this="Use View → HaloTag fusion → Show accessible volume to see "
+        try_this="Use [[Tags & ligands ▸ HaloTag fusion]] → Show accessible volume to see "
                  "everywhere the tag could reach.",
         body="""
 <p>Each orange sphere stands for one HaloTag, at a position worked out from the
@@ -321,7 +321,7 @@ the pore exit and falls off quickly further away.</p>"""),
         key="fold", title="3 · The tag at its real size",
         structure="7WLT", style="cartoon", color_by="domain",
         measure=_tag_distance, show=("halotag_fold", "halotag"),
-        try_this="Use View → HaloTag fusion → Turn tag orientation. The tag "
+        try_this="Use [[Tags & ligands ▸ HaloTag fusion]] → Turn tag orientation. The tag "
                  "turns and nothing else moves.",
         body="""
 <p>Now the tag's own crystal structure, on a curved mouse channel. Atoms drawn
@@ -335,7 +335,7 @@ VARIANT = [
         key="find", title="1 · Find a variant",
         structure="8YEZ", style="cartoon", color_by="domain",
         highlight=(2456,),
-        try_this="On the right, open Annotation → Variants, type 2456 in the "
+        try_this="On the right, open [[Annotate ▸ Variants]], type 2456 in the "
                  "search box and click a row.",
         body="""
 <p>The Variants tab lists published PIEZO1 variants. Clicking one marks it in
@@ -358,12 +358,12 @@ active.</p>
         key="numbers", title="3 · Human and mouse numbers differ",
         structure="7WLT", style="cartoon", color_by="domain",
         highlight=(2482,), measure=_numbering,
-        try_this="Use Analysis → Sequences to look up a residue you work on.",
+        try_this="Use [[Annotate ▸ Sequences]] to look up a residue you work on.",
         body="""
 <p>The same arginine, in <b>mouse</b> Piezo1. Most lab work is written in mouse
 numbers and most patient variants in human numbers, which is an easy way to
 mutate the wrong residue.</p>
-<p>The Model panel says which numbering the structure on screen uses.</p>"""),
+<p>[[Structure ▸ Model]] says which numbering the structure on screen uses.</p>"""),
 ]
 
 TUTORIALS = [

@@ -140,7 +140,7 @@ def pore_profile(results: Results) -> str:
     """Figure 3c: the pore radius along the axis."""
     profile = results.get("pore")
     if profile is None:
-        return "run Analysis → Pore profile to see these numbers"
+        return "run [[Measure ▸ Pore profile]] to see these numbers"
     return (f"The narrowest point of the conduction path is "
             f"<b>{profile.bottleneck_radius:.2f} Å</b> in radius. The paper "
             f"plots the same quantity — van der Waals radius against distance "
@@ -272,7 +272,7 @@ def gating_schematic(results: Results) -> str:
     """Figure 5b-d: the arrows, replaced by two measured structures."""
     dome = results.get("dome")
     if dome is None:
-        return "run Analysis → Dome fit to see these numbers"
+        return "run [[Measure ▸ Measure dome]] to see these numbers"
     return (f"The curvature the paper draws arrows on is measurable here on a "
             f"later entry: radius of curvature <b>"
             f"{dome.radius_of_curvature / 10.0:.1f} nm</b>, dome depth "

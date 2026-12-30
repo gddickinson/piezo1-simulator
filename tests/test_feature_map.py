@@ -51,7 +51,7 @@ def test_every_feature_says_what_it_is_for():
 
 def test_every_feature_knows_where_it_lives():
     for feature in FEATURES:
-        assert feature.where in ("panel", "menu", "window"), feature.key
+        assert feature.where in ("panel", "menu", "submenu", "window"), feature.key
 
 
 def test_the_registry_imports_no_qt():

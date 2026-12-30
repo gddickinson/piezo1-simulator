@@ -109,7 +109,7 @@ is a mechanical story rather than a pore-blocking one.</p>"""),
               "what the structures actually show.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="domain",
                     highlight_group="Yoda1", zoom=True, isolate=14.0,
-                    try_this="View → Candidate drug sites marks the cavities "
+                    try_this="[[Structure ▸ Candidate drug sites]] marks the cavities "
                              "this project scored, each with its evidence."),
         measure=W.pharmacology,
         body="""

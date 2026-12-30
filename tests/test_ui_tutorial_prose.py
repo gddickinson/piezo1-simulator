@@ -29,3 +29,33 @@ def test_a_pack_marker_that_names_nothing_is_listed_as_a_problem(qapp):
     panel = TourPanel()
     step = TourStep(key="k", title="t", body="<p>[[Measure ▸ No such thing]]</p>")
     assert panel.marker_problems(step) == ("Measure ▸ No such thing",)
+
+
+def test_no_tooltip_shows_a_user_the_raw_brackets(qapp):
+    """A marker is for the test to resolve; the reader sees a control's name."""
+    from piezo1.ui.main_window import MainWindow
+    from piezo1.ui.menu_index import index_actions
+
+    window = MainWindow()
+    try:
+        raw = []
+        for label, action in index_actions(window).items():
+            for text in (action.toolTip(), action.statusTip()):
+                if "[[" in text:
+                    raw.append(label)
+        assert not raw, f"menu entries showing raw markers: {raw}"
+    finally:
+        window.close()
+
+
+def test_a_status_message_renders_its_marker_as_plain_text(qapp):
+    from piezo1.ui.main_window import MainWindow
+
+    window = MainWindow()
+    try:
+        window._set_status("Pick a row in [[Tags & ligands ▸ Candidate drug sites]]")
+        shown = window.status_label.text()
+        assert "[[" not in shown
+        assert "Candidate drug sites" in shown
+    finally:
+        window.close()

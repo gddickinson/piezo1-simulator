@@ -17,11 +17,11 @@ __all__ = ["viewer_state", "FEATURES"]
 #: Written out rather than scraped from the menu bar, because what a reader
 #: needs is what the entry *does*, which the menu's label does not say.
 FEATURES: tuple[str, ...] = (
-    "Analysis > Read a paper in 3-D… (Ctrl+Shift+P) — a catalogued paper's "
+    "[[Learn ▸ Read a paper in 3-D]] (Ctrl+Shift+P) — a catalogued paper's "
     "figures, each rebuilt from the coordinates or refused with its reason",
-    "Analysis > Topology diagram… (Ctrl+Shift+T) — one protomer's membrane "
+    "[[Annotate ▸ Topology diagram]] (Ctrl+Shift+T) — one protomer's membrane "
     "topology after Guo & MacKinnon 2017 Figure 3",
-    "View > Isolate the highlighted residues (Ctrl+I) — a site alone, its "
+    "View ▸ Isolate the selection (Ctrl+I) — a site alone, its "
     "neighbours within 12 Å as a faint translucent backbone",
     "Help > the tutorial menu, and F2 to start the chosen one",
     "Options > Parameters… (Ctrl+P) — every registered number with its unit, "

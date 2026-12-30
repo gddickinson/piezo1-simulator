@@ -50,7 +50,7 @@ class SessionController:
         if structure is None or not key or key not in analysis.scalars:
             QMessageBox.information(
                 self.win, "Nothing to export",
-                "Colour the model by a computed value first — Analysis panel, "
+                "Colour the model by a computed value first — [[Measure ▸ Pore profile]], "
                 "then pore, pockets, conservation or the response scan. The "
                 "export writes that scalar into the B-factor column.")
             return

@@ -140,7 +140,7 @@ PAPER = [
         key="states", title="1 · Four states of one channel, all deposited",
         structure="7WLT", style="cartoon", color_by="chain",
         measure=_states,
-        try_this="Open [[Structure ▸ Choose a structure]] and its state filter: curved, "
+        try_this="Open [[Structure ▸ Model]] and its state filter: curved, "
                  "intermediate and flattened entries are listed separately.",
         body="""
 <p>Liu et al. 2025 asked how PIEZO1 gets from curved to open, and answered it

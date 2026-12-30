@@ -363,7 +363,7 @@ This matters more than it sounds: membrane tension is isotropic, so it can only
 drive motions that respect the symmetry. The calculation finds that the lowest
 symmetric mode overlaps the experimentally observed curved-to-flat transition at
 0.70, while the degenerate modes contribute essentially nothing.</p>
-<p>Try <i>Colour by displacement</i> in [[Measure ▸ Normal modes]] to see which parts of
+<p>Try <i>Colour by displacement</i> in [[Measure ▸ Dome and modes]] to see which parts of
 the protein a mode actually moves.</p>"""),
 
     TourStep(

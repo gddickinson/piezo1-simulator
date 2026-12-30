@@ -176,7 +176,7 @@ class FusionController:
         elif self.visible:
             self.win._set_status(
                 "fold style stored — it applies once the tag structure is "
-                "shown (View → HaloTag fusion → Show tag structure)")
+                "shown ([[Tags & ligands ▸ HaloTag fusion]] → Show tag structure)")
 
     def rotate_tags(self) -> None:
         """Turn the tag about the seam by one sampling step.
@@ -332,7 +332,8 @@ class FusionController:
             f"{np.degrees(pose.spin):.0f}°, {pose.body_contacts} atoms inside "
             f"the channel (red). {clear} of {pose.meta['spins_sampled']} "
             f"orientations clear it. THE SPIN IS UNDETERMINED — this is one "
-            f"draw; turn it with View → HaloTag fusion → Turn tag orientation.")
+            f"draw; turn it with [[Tags & ligands ▸ HaloTag fusion]] → Turn tag "
+                f"orientation.")
 
     def _register_picking(self, centres: np.ndarray) -> None:
         """Let clicks identify the drawn tag, saying what it is.

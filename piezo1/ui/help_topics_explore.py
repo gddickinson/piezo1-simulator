@@ -55,7 +55,7 @@ own, the residues a finding is made of, a recolouring, or the gating motion.</p>
 <p>Three of those are worth knowing about directly, because they are useful
 outside the result windows too:</p>
 <ul>
-<li><b>Fit on the pore module only</b> (Overlay panel). Puts two channels'
+<li><b>Fit on the pore module only</b> ([[Compare ▸ Superpose a structure]]). Puts two channels'
 pore modules on top of each other and then <i>measures</i> where the blades
 land. It is the only superposition mode that works across paralogues — by
 residue number PIEZO1 and PIEZO2 do not correspond at all, and that fit is

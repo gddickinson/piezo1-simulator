@@ -52,7 +52,7 @@ assembly and says why. A confident selection of the wrong helices looks exactly
 like a right one.</p>
 
 <h3>Colour by hydrophobicity, and how solid the pore is</h3>
-<p><b>Hydrophobicity (Kyte–Doolittle)</b> in the Model panel colours blue for
+<p><b>Hydrophobicity (Kyte–Doolittle)</b> in [[Structure ▸ Model]] colours blue for
 polar through to orange for apolar, on a <b>fixed</b> −4.5 to +4.5 scale. Fixed,
 not auto-ranged, for the same reason the electrostatic colouring is: an
 auto-ranged hydropathy map paints a uniformly polar loop in full orange and
@@ -106,7 +106,7 @@ cannot contribute one at all.</p>
 <p>The pore radius has been a two-axis plot since Round 12, and a plot answers
 <i>how narrow</i> without ever answering <i>where</i>. This draws the profile as
 the probe spheres it was measured with: at each height, the largest sphere that
-fits without overlapping an atom. Same profile the Analysis panel plots — it is
+fits without overlapping an atom. Same profile [[Measure ▸ Pore profile]] plots — it is
 read, not recomputed, so the picture and the plot cannot be of different runs.
 </p>
 <p>Three colours, from two registered numbers. <b>Red</b> is narrower than
@@ -140,7 +140,7 @@ top of one that is also on screen.</p>
 <p>This is the picture of the project's central mechanical claim: force on the
 blade reaching the pore. The tube is the cheapest route through a contact graph
 whose edges cost <tt>−log|DCC|</tt>, so a pair that moves together is cheap to
-cross. It needs normal modes first, from the Physics panel. The tube is coloured
+cross. It needs normal modes first, from [[Measure ▸ Dome and modes]]. The tube is coloured
 by each step's own correlation, so the weakest link in the chain is visible
 rather than averaged away.</p>
 <p>The search starts at <b>the most distal blade unit the entry actually
@@ -178,7 +178,7 @@ result, that no deposited human PIEZO1 entry conducts.</p>
 solution, screened by a uniform buffer. The shells pass straight through the
 channel and the membrane because the equation they come from does too.</p>
 
-<h3>Predicted fluctuation — Physics panel &rarr; Colour by fluctuation</h3>
+<h3>Predicted fluctuation — Measure &rarr; Colour by fluctuation</h3>
 <p>Beside <b>Colour by displacement</b>, and deliberately one click from it. That
 button shows how far <i>one</i> mode moves each residue; this one shows the
 whole mode set's mean-square fluctuation, Σ|v|²/λ — the quantity Round 82
@@ -190,6 +190,5 @@ measured under <b>Analysis &rarr; Fluctuation vs B-factor</b>, and the answer is
 split: across the catalogue the network's median Spearman is <b>0.74</b> against
 a burial-only control's <b>0.32</b> — but on Pearson it is <b>0.48</b> against
 <b>0.39</b>. It orders residues by mobility much better than burial does and
-predicts how far they move barely better. Colour by B-factor from the Model
-panel to see the observation next to the prediction.</p>
+predicts how far they move barely better. Colour by B-factor from [[Structure ▸ Model]] to see the observation next to the prediction.</p>
 """

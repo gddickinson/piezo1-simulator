@@ -440,7 +440,7 @@ STRUCTURAL: tuple[Exhibit, ...] = (
        "The paralogue entry, which resolves all 38 transmembrane helices "
        "where a PIEZO1 entry resolves 22-26.", "measured",
        "Its numbering is PIEZO2's. This project has no curated annotation for "
-       "it, so the Annotation panel comes up empty and says why."),
+       "it, so [[Annotate ▸ Domains]] comes up empty and says why."),
     _e("constraint", "allosteric_path",
        "Draw the route the mechanical result is about",
        "The cheapest blade-to-gate path through the correlation graph — the "

@@ -237,7 +237,7 @@ class AnalysisPanel(QWidget):
         inner = QVBoxLayout(allostery)
         self.allostery_button = QPushButton("Scan coupling to the gate")
         self.allostery_button.setToolTip(
-            "Needs normal modes — compute them in the Physics panel first.")
+            "Needs normal modes — compute them in [[Measure ▸ Dome and modes]] first.")
         self.allostery_button.clicked.connect(self.allostery_requested.emit)
         inner.addWidget(self.allostery_button)
         self.allostery_label = QLabel("not computed")

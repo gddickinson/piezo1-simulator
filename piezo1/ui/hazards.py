@@ -246,7 +246,7 @@ HAZARDS: tuple = (
               "never measured in, and nothing on screen contradicts it.",
         guard="Each run is stamped with the structure object it was launched "
               "for, and a result whose stamp no longer matches is discarded "
-              "with a note on the Analysis panel — not on the status line, "
+              "with a note on [[Measure ▸ Pore profile]] — not on the status line, "
               "which belongs to the load that invalidated it. `reset()` "
               "cleared the stored result but never the run in flight. Found "
               "in Round 88 by a timing change, which is the only reason it "
@@ -257,7 +257,7 @@ HAZARDS: tuple = (
     Hazard(
         key="annotation_read_in_the_wrong_numbering",
         scenario="Load a mouse entry — which is most of the catalogue — open "
-                 "the Annotation panel, and click a domain, a site or a "
+                 "[[Annotate ▸ Domains]], and click a domain, a site or a "
                  "variant to see it on the structure.",
         wrong="Curated annotation drawn at human residue numbers on mouse "
               "coordinates. The offset is not constant and reaches 26 "

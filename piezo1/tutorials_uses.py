@@ -179,7 +179,7 @@ you asked.</p>"""),
         key="ligand", title="2 · What a bound molecule touches",
         structure="7WLT", style="cartoon", color_by="domain",
         show=("contacts",), measure=_ligand,
-        try_this="Change the ligand style in [[Structure ▸ Style and colour]] between "
+        try_this="Change the ligand style in [[Structure ▸ Model]] between "
                  "spheres and sticks to see the lipid's shape.",
         body="""
 <p>7WLT has lipids resolved in the map, and the viewer detects their contacts
@@ -192,7 +192,7 @@ after.</p>"""),
         key="shape", title="3 · How much the protein moved",
         structure="7WLT", style="cartoon", color_by="domain",
         measure=_shape,
-        try_this="[[Measure ▸ Dome]] on this entry, then load 7WLU and "
+        try_this="[[Measure ▸ Dome and modes]] on this entry, then load 7WLU and "
                  "do it again. The two numbers are the shape change.",
         body="""
 <p>Two states of the same protein, superposed, give one number for how far it

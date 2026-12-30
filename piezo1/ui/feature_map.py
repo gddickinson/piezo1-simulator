@@ -48,7 +48,8 @@ class Feature:
     label: str
     group: str
     #: ``panel`` — a section of its group's panel; ``menu`` — an entry in its
-    #: group's menu; ``window`` — opens a window of its own.
+    #: group's menu; ``submenu`` — a named submenu holding a set of related
+    #: entries; ``window`` — opens a window of its own.
     where: str
     summary: str
     shortcut: str = ""
@@ -83,6 +84,9 @@ _STRUCTURE = (
        "Which deposited entry is drawn, its completeness — gaps left empty or "
        "filled from the AlphaFold model — and the style and colouring it is "
        "drawn in."),
+    _f("structure.components", "Show component", "Structure", "submenu",
+       "Draw one named part of the channel on its own, its curated residues "
+       "picked out in gold.", menu_label="Show component"),
     _f("structure.ion_flux", "Ion flux animation", "Structure", "menu",
        "Ions crossing the pore at the rate the computed current sets. A closed "
        "structure draws none, and says why.", menu_label="Ion flux animation"),
@@ -155,6 +159,10 @@ _ANNOTATE = (
        "One protomer's membrane topology after Guo & MacKinnon 2017, as a flat "
        "diagram the 3-D view cannot show.",
        shortcut="Ctrl+Shift+T", menu_label="Topology diagram…"),
+    _f("annotate.census_marks", "Mark census positions", "Annotate", "submenu",
+       "Puts the imported census's pathogenic positions on the model — "
+       "somebody else's measurements, marked as theirs.",
+       menu_label="Mark census positions"),
     _f("annotate.prediction_record", "Variant prediction record", "Annotate",
        "menu", "The frozen record of what was predicted for each variant "
        "before any of it was checked.",
@@ -244,6 +252,10 @@ _TAGS = (
     _f("tags.sites_panel", "Candidate drug sites", "Tags & ligands", "panel",
        "Ranked candidate sites with every control the detector takes, and the "
        "benchmark setting it was calibrated at.", menu_label="Candidate drug sites…"),
+    _f("tags.fusion", "HaloTag fusion", "Tags & ligands", "submenu",
+       "The modelled tag drawn on the channel — as a radius sphere or its "
+       "real 6U32 fold, with linker seams, accessible volume and bound dyes.",
+       menu_label="HaloTag fusion"),
     _f("tags.geometry", "HaloTag geometry", "Tags & ligands", "menu",
        "Where the modelled tag sits relative to the pore exit and the "
        "membrane, and how much of it is buried.",

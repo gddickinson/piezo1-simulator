@@ -12,6 +12,7 @@ import os
 from PyQt6.QtCore import QSettings
 from PyQt6.QtGui import QAction, QKeySequence
 
+from .markers import render_html, render_text
 from .menus_groups import build_group_menus
 
 __all__ = ["build_menus", "SETTINGS_ORG", "SETTINGS_APP"]
@@ -26,8 +27,11 @@ def _action(parent, label: str, callback, shortcut: str = "",
     if shortcut:
         action.setShortcut(QKeySequence(shortcut))
     if tip:
-        action.setToolTip(tip)
-        action.setStatusTip(tip)
+        # Markers are for the guard to resolve; the reader sees the control's
+        # name. The tooltip is rich text and the status tip is not, so each
+        # gets the rendering its surface can show.
+        action.setToolTip(render_html(tip))
+        action.setStatusTip(render_text(tip))
     action.setCheckable(checkable)
     if checkable:
         action.setChecked(checked)
@@ -129,7 +133,7 @@ def _isolate(win) -> None:
         return
     if not win.selected_residues:
         win._set_status("highlight some residues first — click one, or pick "
-                        "a group in the Annotation panel")
+                        "a group in [[Annotate ▸ Domains]]")
         return
     win.focus_view.focus(win.selected_residues)
 

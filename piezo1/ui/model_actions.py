@@ -273,7 +273,7 @@ class BoundAction:
                     f"python -m piezo1.io.fetch")
         return (f"loaded {self.spec.target}. Every analysis now runs on it, "
                 f"and results computed on the previous entry are stale — the "
-                f"Analysis panel says so where one is.")
+                f"[[Measure ▸ Pore profile]] says so where one is.")
 
     def _run_companion(self) -> str:
         add = getattr(self.window, "add_companion", None)
@@ -312,7 +312,7 @@ class BoundAction:
         for index in range(combo.count()):
             if combo.itemText(index) == self.spec.target:
                 combo.setCurrentIndex(index)
-                return (f"coloured by {self.spec.target}. The Model panel's "
+                return (f"coloured by {self.spec.target}. The [[Structure ▸ Model]]'s "
                         f"own selector moved with it.")
         return f"this build has no '{self.spec.target}' colouring"
 
@@ -342,7 +342,7 @@ class BoundAction:
             if item.data(Qt.ItemDataRole.UserRole) == group_id:
                 panel.tabs.setCurrentIndex(1)
                 listing.setCurrentRow(row)
-                return self._marked("The Annotation panel's Sites tab moved "
+                return self._marked("[[Annotate ▸ Functional sites]] moved "
                                     "with it, which is where the group and its "
                                     "evidence are.")
         return ("no curated group of that name in this entry's numbering — "
@@ -381,4 +381,5 @@ class BoundAction:
         self.button.click()
         return ("building the interpolation between the curved and flattened "
                 "endpoints. It is an INTERPOLATION, not a simulated "
-                "trajectory; scrub it with the slider in the Physics panel.")
+                "trajectory; scrub it with the slider in\n"
+                "[[Measure ▸ Dome and modes]].")

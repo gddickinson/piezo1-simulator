@@ -60,7 +60,7 @@ SHORTCUTS = [
     ("Click an atom", "Identify it and mark it in gold — chain, residue, "
                       "domain, any annotation. Dragging to rotate never picks, "
                       "however the drag ends. Press Start picking in the "
-                      "Measure panel to measure between clicks instead"),
+                      "[[Measure ▸ Distances and angles]] to measure between clicks instead"),
     # Keys — the viewport, which must have focus (click it once)
     ("R", "Reset the camera to frame the model"),
     ("O", "Switch between perspective and orthographic projection"),
@@ -87,7 +87,7 @@ SHORTCUTS = [
 ]
 
 _MODEL = """
-<h2>Model panel</h2>
+<h2>Structure</h2>
 <p>Chooses which structure is loaded and how it is drawn.</p>
 
 <h3>Structure</h3>
@@ -145,12 +145,12 @@ check that would have caught it.</p>
 <li><b>Chain</b> — the three protomers.</li>
 <li><b>Secondary structure</b>, <b>B-factor</b>, <b>pLDDT</b> (AlphaFold
 confidence), <b>element</b>.</li>
-<li><b>Computed value</b> — whatever the Analysis panel last produced.</li>
+<li><b>Computed value</b> — whatever [[Measure ▸ Pore profile]] last produced.</li>
 </ul>
 """
 
 _ANNOTATION = """
-<h2>Annotation panel</h2>
+<h2>Annotate</h2>
 <p>Curated knowledge mapped onto the structure. Selecting anything highlights it
 in the viewport and explains it, with the PMID.</p>
 
@@ -176,7 +176,7 @@ nothing.</p>
 """
 
 _ANALYSIS = """
-<h2>Analysis panel</h2>
+<h2>Measure</h2>
 
 <h3>Pore</h3>
 <p>The radius of the largest sphere that fits at each height along the
@@ -241,14 +241,13 @@ you</i>, so this is the short way in); to centre the view on it; and to copy its
 label. Any variant reported at that residue is named. On empty background the
 residue entries are simply absent.</p>
 <p>Either way the menu carries <b>Representation</b>, <b>Colour by</b>, and the
-view toggles — reset, spin, orthographic projection. Those drive the Model
-panel's own controls rather than a second copy of them, so the panel and the
+view toggles — reset, spin, orthographic projection. Those drive [[Structure ▸ Model]]'s own controls rather than a second copy of them, so the panel and the
 menu can never disagree about what is on screen.</p>
 <p>Opening the menu selects nothing. It identifies the residue so the entries
 can name it, and dismissing it leaves the model exactly as it was. Right-<i>drag</i>
 still zooms and never opens the menu.</p>
 
-<h3>Measuring — Measure panel</h3>
+<h3>Measuring — Measure ▸ Distances and angles</h3>
 <p>Measuring needs picking to be <b>armed</b>, because clicks already mean
 "tell me about this residue" and a measurement tool that silently consumed
 them would break inspection. So:</p>
@@ -316,7 +315,7 @@ channel; <b>11ZC</b> is flattened and possibly open.</li>
 <li>Click any atom to identify it.</li>
 <li>In <b>Physics</b>, press <i>Measure dome</i> — you should get about 9.7 nm
 for a curved structure.</li>
-<li>In <b>Analysis → Pore</b>, press <i>Compute pore profile</i>. On 8YEZ the
+<li>In <b>[[Measure ▸ Pore profile]]</b>, press <i>Compute pore profile</i>. On 8YEZ the
 bottleneck is 0.95 Å and the verdict is non-conductive.</li>
 <li>Compute normal modes in <b>Physics</b>, then return to <b>Analysis</b> to
 scan coupling to the gate.</li>
@@ -325,7 +324,7 @@ scan coupling to the gate.</li>
 <h3>Panels</h3>
 <p>Every panel is a dock. Drag its title bar to move it to any edge, drag it out
 of the window to float it as an independent window, or close it and bring it
-back from <b>View → Panels</b>. <b>View → Reset layout</b> (Ctrl+R) restores the
+back from <b>View ▸ Panels</b>. <b>View ▸ Reset layout</b> (Ctrl+R) restores the
 arrangement the application ships with.</p>
 
 <h3>If something is missing</h3>
@@ -358,7 +357,7 @@ canonical across species rather than aligning non-equivalent residues.</li>
 <h3>Showing several structures — View &rarr; Show multiple structures</h3>
 <p><b>Off by default</b>, because two entries in the same frame sit on top of
 each other and one left behind reads as extra density. With it on, loading keeps
-the previous structure as a companion in its own colour, and the Model panel
+the previous structure as a companion in its own colour, and [[Structure ▸ Model]]
 lists what is drawn. Turning it off drops the extras.</p>
 <p>This is <i>display</i>, not measurement. The overlay feature superposes one
 nominated structure and reports an RMSD; this simply draws several. Every
@@ -406,18 +405,20 @@ def _hazards_topic() -> str:
 
 TOPICS: list[tuple[str, str]] = [
     ("Getting started", _GETTING_STARTED),
-    ("Model panel", _MODEL),
-    ("Annotation panel", _ANNOTATION),
-    ("Physics panel", PHYSICS),
-    ("Analysis panel", _ANALYSIS),
-    ("Measure panel — selecting atoms", _MEASURE),
+    # Named for the six task groups, which is what the rail, the menus and
+    # the markers all use. They were named after panels that no longer exist.
+    ("Structure", _MODEL),
+    ("Annotate", _ANNOTATION),
+    ("Measure — dome and modes", PHYSICS),
+    ("Measure — pore, pockets and maps", _ANALYSIS),
+    ("Measure — selecting atoms", _MEASURE),
+    ("Compare", _FRAMING),
+    ("Tags & ligands", TAGS_AND_CURRENT),
+    ("Learn", EXPLORE),
     ("Drawing what was measured", VIEWS),
-    ("Explore these findings", EXPLORE),
-    ("HaloTag and ion current", TAGS_AND_CURRENT),
     ("The PIEZO family census", FAMILY),
     ("Reproducing Guo & MacKinnon 2017", PAPER),
     ("Asking Claude", ASSISTANT),
-    ("Framing and multiple structures", _FRAMING),
     ("Limits and honesty", _HONESTY),
     ("Wrong numbers, and what stops them", _hazards_topic()),
 ]

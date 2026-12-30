@@ -123,7 +123,7 @@ def _structure_menu(win, menu, _action) -> None:
                 "rather than the lines.")
     _action(menu, "&Dome surface", win.dome_surface.show, "",
             checkable=True, checked=False,
-            tip="Draw the membrane dome that the Physics panel measures.\n"
+            tip="Draw the membrane dome that [[Measure ▸ Dome and modes]] measures.\n"
                 "TWO surfaces, in two colours. The BLUE cap is a sphere fitted\n"
                 "to the transmembrane helices on screen — a measurement, and\n"
                 "the one thing that shows whether it was fitted to the right\n"
@@ -135,7 +135,7 @@ def _structure_menu(win, menu, _action) -> None:
             checkable=True, checked=False,
             tip="Draw the pore as the probe spheres it was measured with: at\n"
                 "each height, the largest sphere that fits without touching\n"
-                "an atom. Same profile the Analysis panel plots — read, not\n"
+                "an atom. Same profile [[Measure ▸ Pore profile]] plots — read,\n"
                 "recomputed, so the picture and the plot cannot be of\n"
                 "different runs. Red is narrower than a bare ion, amber\n"
                 "clears that but not the hydrated cut, blue clears both, and\n"
@@ -161,7 +161,7 @@ def _structure_menu(win, menu, _action) -> None:
                 "setting that FAILED the detector benchmark — and shows the\n"
                 "top 30 of the 560 it finds, so its pocket 3 is a different\n"
                 "object from row 3.\n"
-                "Pick a row in the Sites panel first.\n"
+                "Pick a row in [[Tags & ligands ▸ Candidate drug sites]] first.\n"
                 "GEOMETRIC EVIDENCE ONLY. No deposited PIEZO structure holds\n"
                 "a bound small-molecule modulator, so no site here is\n"
                 "observed; the shape score did not recover the one proposed\n"
@@ -206,7 +206,7 @@ def _structure_menu(win, menu, _action) -> None:
             "How much of the full-length model is predicted rather than\n"
             "measured: the grafted range, the fraction clearing pLDDT 70, and\n"
             "the 75 A by which the two models disagree away from the seam.\n"
-            "Draw it with View > Full-length model.")
+            "Draw it with [[Structure ▸ Full-length model]].")
 
 
 def _annotate_menu(win, menu, _action) -> None:
@@ -376,7 +376,8 @@ def _tags_menu(win, menu, _action) -> None:
 
     _action(menu, "HaloTag &geometry…", win.show_fusion_numbers, "",
             "Where a C-terminal HaloTag would sit: accessible volume, distance\n"
-            "to the pore exit and clearance. Draw it with View > HaloTag fusion.")
+            "to the pore exit and clearance. Draw it with\n"
+            "[[Tags & ligands ▸ HaloTag fusion]].")
     menu.addSeparator()
     from .menus_styles import build_halotag_menu
     build_halotag_menu(win, menu, _action)

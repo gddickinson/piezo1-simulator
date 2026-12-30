@@ -132,8 +132,15 @@ def test_the_menu_bar_carries_the_six_groups_in_order(window):
 
 def test_every_registered_feature_resolves_to_something_real(window):
     unresolved = []
+    submenus = {group: {plain(a.text()) for a in menu.actions()
+                        if a.menu() is not None}
+                for group, menu in _group_menus(window).items()}
     for feature in FEATURES:
-        if feature.menu_label:
+        if feature.where == "submenu":
+            if feature.menu_label not in submenus.get(feature.group, set()):
+                unresolved.append(
+                    f"{feature.key} -> no submenu {feature.menu_label!r}")
+        elif feature.menu_label:
             if feature.menu_label not in window.actions_by_label:
                 unresolved.append(f"{feature.key} -> {feature.menu_label!r}")
         else:
