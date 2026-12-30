@@ -207,7 +207,10 @@ def test_a_paralogue_entry_is_refused_rather_than_approximated():
 
 def test_without_modes_it_says_where_to_get_them():
     controller = AllostericPathController(_FakeWindow(modes=None))
-    assert "Physics" in controller.refusal()
+    # Names the control through a marker, which the status bar renders to
+    # "Measure ▸ Dome and modes" — the group that now holds the modes.
+    from piezo1.ui.markers import render_text
+    assert "Measure ▸ Dome and modes" in render_text(controller.refusal())
 
 
 def test_a_piezo1_entry_with_modes_is_not_refused():
