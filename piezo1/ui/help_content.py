@@ -80,6 +80,7 @@ SHORTCUTS = [
     ("Ctrl+D", "Display options — what the overlay shows"),
     ("Ctrl+P", "Parameters — every registered number, with its source"),
     ("Ctrl+R", "Reset the panel layout"),
+    ("Ctrl+F", "Find anything: every feature by name, with where it lives"),
     ("F11", "Presentation mode (full screen)"),
     ("F1", "This help"),
     ("F2", "Start the chosen tutorial"),

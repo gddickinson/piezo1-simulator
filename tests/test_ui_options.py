@@ -156,10 +156,13 @@ def test_the_two_deliberate_exceptions_stay_by_their_features(window):
     """The flux pathway and voltage change what is COMPUTED — each moves the
     physics of the number on the status line — so they stay beside the
     animation they parameterise, exactly as `menus_flux.py` argues. If this
-    fails because they moved, move the reasoning too, not just the menu."""
+    fails because they moved, move the reasoning too, not just the menu.
+
+    Since Round 95 the animation they parameterise lives in Structure, with
+    everything else that draws on the protein, so they moved with it."""
     menus = menu_titles(window)
-    assert "Ion flux pathway" in menus["View"]
-    assert "Ion flux voltage" in menus["View"]
+    assert "Ion flux pathway" in menus["Structure"]
+    assert "Ion flux voltage" in menus["Structure"]
     assert "Ion flux pathway" not in menus["Options"]
 
 

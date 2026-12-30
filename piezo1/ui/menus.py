@@ -158,10 +158,10 @@ def _options_menu(win, bar) -> None:
 def _help_menu(win, bar) -> None:
     menu = bar.addMenu("&Help")
     menu.setToolTipsVisible(True)
-    from .menus_styles import build_tutorial_menu
-    build_tutorial_menu(win, menu, _action)
+    # The tutorials moved to Learn in Round 95. Building them here as well left
+    # two menu entries claiming F2 — which is what test_ui_controls caught.
     _action(menu, "&Feature guide…", win._show_help, "F1",
-            "What every panel does, and what the numbers mean")
+            "What each group of the viewer does, and what the numbers mean")
     _action(menu, "&Keyboard and mouse…",
             lambda: win._show_help("shortcuts"), "",
             "Every shortcut in one table")
