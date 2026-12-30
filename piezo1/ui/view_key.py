@@ -41,8 +41,9 @@ class ViewKey:
 
 
 def _viridis_ramp(low: str, high: str, note: str = "") -> ViewKey:
-    from ..render.colormaps import _viridis
     import numpy as np
+
+    from ..render.colormaps import _viridis
 
     stops = _viridis(np.linspace(0.0, 1.0, 9))
     colours = tuple(tuple(float(c) for c in row) for row in stops)
@@ -71,7 +72,10 @@ def view_key(mode, view=None, structure=None) -> ViewKey:
         return ViewKey(
             "AlphaFold pLDDT: confidence, 0–100",
             tuple(KeyEntry(tuple(colour), word)
-                  for (_cut, colour), word in zip(PLDDT_BANDS, words)),
+                  # strict: a band added to the renderer without a word here
+                  # should fail loudly, not drop silently off the key.
+                  for (_cut, colour), word in zip(PLDDT_BANDS, words,
+                                                  strict=True)),
             note="pLDDT grades confidence, not correctness.")
 
     if mode is ColorBy.PROVENANCE:

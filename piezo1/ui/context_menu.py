@@ -22,7 +22,6 @@ sometimes does not appear reads as a broken control.
 
 from __future__ import annotations
 
-import numpy as np
 from PyQt6.QtGui import QAction, QActionGroup
 from PyQt6.QtWidgets import QMenu
 
