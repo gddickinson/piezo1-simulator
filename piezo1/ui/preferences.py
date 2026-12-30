@@ -117,6 +117,22 @@ class PreferencesMixin:
 
     # ------------------------------------------------------- menu handlers
 
+    def show_annotation_section(self, title: str) -> None:
+        """Bring one of Annotate's sections forward: select, then open.
+
+        What the site and variant actions need. They used to set the current
+        index of the annotation panel's tab widget, whose pages now live in
+        this accordion, so the call did nothing while the action told the user
+        the list had moved with the selection.
+        """
+        rail = getattr(self, "rail", None)
+        if rail is None:
+            return
+        rail.select("Annotate")
+        self.group_panels["Annotate"].set_open(title, True)
+        if self.panel_dock.isHidden():
+            self.panel_dock.show()
+
     def _reset_layout(self) -> None:
         """Put every panel back where it started, including closed ones."""
         self.docks.reset()

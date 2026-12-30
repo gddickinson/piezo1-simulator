@@ -237,14 +237,22 @@ def main() -> int:
             failures.append("focus centre did not move the camera")
 
     def step_layout() -> None:
-        docks = win.docks.docks
-        docks["measure"].hide()
-        docks["model"].setFloating(True)
+        """Reset layout, on the one dock and the rail that replaced eight docks.
+
+        Round 95 left this step naming "measure" and "model", which no longer
+        exist; the KeyError was swallowed by the per-step guard and reported as
+        a failure, so the only on-screen check of Reset layout was dead.
+        """
+        dock = win.docks.docks["panels"]
+        dock.hide()
+        dock.setFloating(True)
+        win.rail.hide()
         win._reset_layout()
-        ok = docks["measure"].isVisible() and not docks["model"].isFloating()
-        print(f"layout reset restored hidden and floating panels: {ok}")
+        ok = (not dock.isHidden() and not dock.isFloating()
+              and not win.rail.isHidden())
+        print(f"layout reset restored the panel dock and the rail: {ok}")
         if not ok:
-            failures.append("reset layout did not restore the docks")
+            failures.append("reset layout did not restore the dock and rail")
 
     def step_tour() -> None:
         """Walk the tour, checking each step actually measures something."""

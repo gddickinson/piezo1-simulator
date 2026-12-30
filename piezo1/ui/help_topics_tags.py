@@ -13,7 +13,7 @@ from __future__ import annotations
 __all__ = ["TAGS_AND_CURRENT"]
 
 TAGS_AND_CURRENT = """
-<h2>HaloTag fusion, labelling and ion current</h2>
+<h2>Tags and ligands: HaloTag fusion, labelling and ion current</h2>
 
 <h3>Seeing the tags — Tags &amp; ligands &rarr; HaloTag fusion</h3>
 <p>PIEZO1 imaging constructs fuse <b>HaloTag</b> to the cytosolic C-terminus,

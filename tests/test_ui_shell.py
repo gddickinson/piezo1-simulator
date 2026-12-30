@@ -201,6 +201,17 @@ def test_help_dialog_covers_every_group():
         assert any(group in t for t in titles), f"no help topic for {group}"
     assert not any("panel" in t.lower() for t in titles), (
         f"a topic is still named after a panel: {titles}")
+    # A right name over the wrong article is worse than no topic: the reader
+    # opens "Learn" and is told about the result-window explorer.
+    import re
+    for group in GROUPS:
+        for title, body in TOPICS:
+            if title == group:
+                heading = re.search(r"<h2>(.*?)</h2>", body)
+                assert heading, f"the {group} topic has no heading"
+                assert group.split()[0].lower() in heading.group(1).lower(), (
+                    f"the topic titled {group!r} is headed "
+                    f"{heading.group(1)!r}, which is about something else")
     assert any("Limits" in t for t in titles)
     assert len(SHORTCUTS) > 8
     assert all(len(entry) == 3 for entry in DOC_LINKS)

@@ -89,9 +89,10 @@ def _view_menu(win, bar) -> None:
 
     panels = menu.addMenu("&Panels")
     panels.setToolTipsVisible(True)
-    for _key, action in win.docks.view_actions():
-        panels.addAction(action)
-    panels.addSeparator()
+    # The groups are inserted by MainWindow._fill_panels_menu, which runs after
+    # the rail and the dock exist. Asking docks.view_actions() here listed
+    # nothing, because no dock had been registered yet.
+    win.panels_menu = panels
     _action(panels, "Show all panels", win.docks.show_all, "",
             "Bring every panel back into view")
     _action(panels, "Hide all panels", win.docks.hide_all, "",

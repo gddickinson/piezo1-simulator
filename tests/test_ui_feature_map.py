@@ -139,6 +139,18 @@ def test_every_registered_feature_resolves_to_something_real(window):
             if feature.menu_label not in submenus.get(feature.group, set()):
                 unresolved.append(
                     f"{feature.key} -> no submenu {feature.menu_label!r}")
+        elif feature.menu_label and feature.where == "menu":
+            # In its own group's menu, not merely somewhere in the menu bar:
+            # a row that claims Learn and lives in Help sends Find anything's
+            # reader to a menu that does not contain it.
+            # Recursively: an entry inside the group's own submenu (Learn's
+            # Tutorials, Structure's Show component) is in that group.
+            labels = {plain(a.text()) for a in
+                      walk_menu(_group_menus(window)[feature.group])}
+            if feature.menu_label not in labels:
+                unresolved.append(
+                    f"{feature.key} -> {feature.menu_label!r} is not in the "
+                    f"{feature.group} menu")
         elif feature.menu_label:
             if feature.menu_label not in window.actions_by_label:
                 unresolved.append(f"{feature.key} -> {feature.menu_label!r}")

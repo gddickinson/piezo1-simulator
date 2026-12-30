@@ -91,13 +91,23 @@ class FindAnything(QDialog):
             self.activate(feature)
 
     def activate(self, feature: Feature) -> None:
-        """Show the feature: its group's panel, and its own control if it has one."""
-        self._window.rail.select(feature.group)
-        if feature.menu_label:
-            action = self._window.actions_by_label.get(feature.menu_label)
+        """Take the reader to the feature. Never run it.
+
+        This answers "where did it go?", so it selects the group, opens the
+        section and stops. It used to trigger the feature's menu action, which
+        for three rows is a computation — "Candidate drug sites" warns in its
+        own tooltip that the first run takes about two minutes. Only a window
+        or a dialog is opened, because for those the feature *is* the window.
+        """
+        window = self._window
+        window.rail.select(feature.group)
+        panel = window.group_panels[feature.group]
+        for title in (feature.label, feature.menu_label):
+            if title and title in panel.section_titles():
+                panel.set_open(title, True)
+                break
+        if feature.where == "window" and feature.menu_label:
+            action = window.actions_by_label.get(feature.menu_label)
             if action is not None and not action.isCheckable():
                 action.trigger()
-        panel = self._window.group_panels[feature.group]
-        if feature.label in panel.section_titles():
-            panel.set_open(feature.label, True)
         self.accept()

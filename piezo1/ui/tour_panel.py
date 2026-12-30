@@ -167,7 +167,16 @@ class TourPanel(QWidget):
             for label in (self.try_this, self.measurement, self.sources):
                 label.hide()
             return
-        self.body.setHtml(_style(render_html(step.body_html()), self.text_px))
+        # A name the pack got wrong is said plainly under the step: the pack
+        # still loads and the prose still reads, but its author is told which
+        # control does not exist. Only a local pack can reach this — every
+        # shipped marker is checked by test_prose_markers.
+        wrong = self.marker_problems(step)
+        notice = "".join(
+            f"<p><i>“{escape(name)}” names nothing in this viewer.</i></p>"
+            for name in wrong)
+        self.body.setHtml(_style(
+            render_html(step.body_html()) + notice, self.text_px))
         self.try_this.setText(
             f"<b>Try this:</b> {render_html(step.try_this)}")
         self.try_this.setVisible(bool(step.try_this))
@@ -200,7 +209,8 @@ class TourPanel(QWidget):
     # --------------------------------------------------------------- results
 
     def set_measurement(self, text: str) -> None:
-        self.measurement.setText(text or "")
+        # Measurement lines name controls too, so they render like the step.
+        self.measurement.setText(render_html(text) if text else "")
         self.measurement.setVisible(bool(text))
 
     def current_step(self):

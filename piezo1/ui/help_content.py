@@ -337,7 +337,7 @@ bundled. Run <tt>python -m piezo1.io.fetch</tt> once. Analyses degrade to
 #: Ordered so the list reads as a tour rather than an index.
 
 _FRAMING = """
-<h2>Where structures sit, and showing more than one</h2>
+<h2>Compare: where a structure sits, and showing more than one</h2>
 
 <h3>Structure alignment — Compare &rarr; Structure alignment</h3>
 <p>Nothing about a PDB coordinate frame is canonical: across the twenty
@@ -404,6 +404,37 @@ def _hazards_topic() -> str:
             + "\n".join(rows) + "\n</ul>\n")
 
 
+_LEARN = """
+<h2>Learn: five tutorials, two replicated papers and an assistant</h2>
+
+<p>Everything that teaches rather than measures is in one menu. Each entry
+below opens with what it is for, because they overlap: all five tutorials and
+both paper walk-throughs move the same camera and run the same analyses.</p>
+
+<h3>Tutorials — Learn &rarr; Tutorials (F2 starts the chosen one)</h3>
+<p>Step-by-step packs, each a sequence of camera positions and measurements
+with the number printed under the step. They are data, not code: a pack is a
+<b>tutorial.json</b> folder under the tutorials directory, so a lab can write
+its own and it appears in this menu beside the shipped ones. A pack that names
+a control the viewer does not have still reads as prose, and the panel says
+which name was wrong.</p>
+
+<h3>Read a paper in 3-D — Learn &rarr; Read a paper in 3-D (Ctrl+Shift+P)</h3>
+<p>A catalogued paper's figures, each with what it shows, whether this
+application can rebuild it from deposited coordinates, and the reason where it
+cannot. Of Saotome 2018's 24 catalogued panels, 10 are rebuilt and 8 need the
+cryo-EM map this application does not read.</p>
+
+<h3>The two figure replications — Learn &rarr; Liu 2025 / Guo &amp; MacKinnon 2017</h3>
+<p>The same thing run to completion for one paper each, with the count of
+panels reproduced printed in the menu tooltip rather than claimed here.</p>
+
+<h3>Ask Claude — Learn &rarr; Ask Claude</h3>
+<p>An assistant with the loaded structure, the computed numbers and the list of
+what the viewer can do in front of it. It is told what is on screen; it is not
+given the ability to change it. What is sent is shown before it is sent.</p>
+"""
+
 TOPICS: list[tuple[str, str]] = [
     ("Getting started", _GETTING_STARTED),
     # Named for the six task groups, which is what the rail, the menus and
@@ -415,7 +446,8 @@ TOPICS: list[tuple[str, str]] = [
     ("Measure — selecting atoms", _MEASURE),
     ("Compare", _FRAMING),
     ("Tags & ligands", TAGS_AND_CURRENT),
-    ("Learn", EXPLORE),
+    ("Learn", _LEARN),
+    ("Explore these findings", EXPLORE),
     ("Drawing what was measured", VIEWS),
     ("The PIEZO family census", FAMILY),
     ("Reproducing Guo & MacKinnon 2017", PAPER),

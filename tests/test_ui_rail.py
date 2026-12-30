@@ -311,3 +311,147 @@ def test_the_annotation_explanation_reaches_the_annotate_panel(qapp):
             f"its ancestors are {[type(p).__name__ for p in parents]}")
     finally:
         window.close()
+
+
+def test_presentation_mode_hides_the_rail_too(qapp):
+    """F11 promises the 3-D view fills the screen.
+
+    It saves and hides the docks, the menu bar and the status bar, and knew
+    nothing about tool bars — so a six-button labelled strip stayed down the
+    right edge for the whole talk, and came back doubled if it had been
+    restored by hand.
+    """
+    from piezo1.ui.main_window import MainWindow
+
+    window = MainWindow()
+    try:
+        window.presentation.enter()
+        assert window.rail.isHidden(), "the rail stays visible in presentation mode"
+        window.presentation.leave()
+        assert not window.rail.isHidden(), "the rail does not come back"
+    finally:
+        window.close()
+
+
+def test_bringing_an_annotation_group_forward_selects_it_and_opens_it(qapp):
+    """What the site and variant actions need, and claimed to do.
+
+    They set the current index of a QTabWidget whose pages had been reparented
+    into the accordion — count() is 0, so it was a no-op — and then told the
+    user the sites list had moved with the selection.
+    """
+    from piezo1.ui.main_window import MainWindow
+
+    window = MainWindow()
+    try:
+        window.rail.select("Measure")
+        window.show_annotation_section("Functional sites")
+        assert window.rail.current() == "Annotate"
+        assert window.group_panels["Annotate"].is_open("Functional sites")
+    finally:
+        window.close()
+
+
+def test_no_action_still_steers_a_tab_widget_that_has_no_pages(qapp):
+    """annotation_panel.tabs and analysis_panel.tabs are empty now.
+
+    The help dialog has tabs of its own and keeps them: this looks only for
+    the two panels whose pages the group panels consumed.
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "piezo1" / "ui"
+    offenders = []
+    for path in sorted(root.rglob("*.py")):
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if ("panel.tabs.setCurrentIndex" in line
+                    or "_panel.tabs.setCurrentIndex" in line):
+                offenders.append(f"{path.name}:{number}")
+    assert not offenders, f"steering an emptied tab widget: {offenders}"
+
+
+def test_find_anything_navigates_and_never_starts_a_computation(qapp):
+    """It is a way to find where something went, not a way to run it.
+
+    Three rows live in a panel section and also carry a compute action: typing
+    "pore" and pressing Enter to find the pore profile started the computation,
+    and "Candidate drug sites" warns in its own tooltip that the first run
+    takes about two minutes. A navigation box must not do that.
+    """
+    from piezo1.ui.feature_map import FEATURES
+    from piezo1.ui.find_anything import FindAnything
+    from piezo1.ui.main_window import MainWindow
+
+    window = MainWindow()
+    try:
+        triggered = []
+        for action in window.actions_by_label.values():
+            action.triggered.connect(
+                lambda _checked=False, a=action: triggered.append(a.text()))
+        dialog = FindAnything(window)
+        for feature in FEATURES:
+            if feature.where == "panel":
+                dialog.activate(feature)
+                assert window.rail.current() == feature.group, feature.key
+        assert not triggered, (
+            f"finding a feature started these actions: {triggered}")
+    finally:
+        window.close()
+
+
+def test_the_panels_menu_lists_every_group(qapp):
+    """It was built before the dock existed, so it listed nothing.
+
+    `_view_menu` asked `docks.view_actions()` while DockManager.docks was still
+    empty — the panel dock is registered later, in `_build_task_rail` — so the
+    submenu opened with a stray separator and four bulk commands.
+    """
+    from piezo1.ui.feature_map import GROUPS
+    from piezo1.ui.main_window import MainWindow
+    from piezo1.ui.menu_index import plain
+
+    window = MainWindow()
+    try:
+        panels = None
+        for top in window.menuBar().actions():
+            if plain(top.text()) == "View":
+                for entry in top.menu().actions():
+                    if entry.menu() and plain(entry.text()) == "Panels":
+                        panels = entry.menu()
+        assert panels is not None, "no View ▸ Panels submenu"
+        entries = [plain(a.text()) for a in panels.actions()
+                   if not a.isSeparator()]
+        for group in GROUPS:
+            assert group in entries, f"{group} is not in View ▸ Panels: {entries}"
+        assert not panels.actions()[0].isSeparator(), (
+            "the submenu opens with a separator")
+    finally:
+        window.close()
+
+
+def test_a_second_panel_can_be_opened_beside_the_first(qapp):
+    """The design's own anti-goal: one panel at a time must not make two-panel
+    work impossible.
+
+    Reading an annotation while taking a measurement is real use. The rail
+    shows one group at a time; this is how the other one is kept on screen.
+    """
+    from piezo1.ui.main_window import MainWindow
+
+    window = MainWindow()
+    try:
+        window.rail.select("Measure")
+        window.open_second_panel("Annotate")
+        second = window.second_dock
+        assert second is not None and not second.isHidden()
+        assert "Annotate" in second.windowTitle()
+        # Both on screen: the rail still drives the first.
+        assert window.rail.current() == "Measure"
+        assert not window.group_panels["Measure"].isHidden()
+        assert not window.group_panels["Annotate"].isHidden()
+        # And it goes back where it came from.
+        window.close_second_panel()
+        window.rail.select("Annotate")
+        assert not window.group_panels["Annotate"].isHidden()
+    finally:
+        window.close()

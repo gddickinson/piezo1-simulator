@@ -341,7 +341,7 @@ class BoundAction:
         for row in range(listing.count()):
             item = listing.item(row)
             if item.data(Qt.ItemDataRole.UserRole) == group_id:
-                panel.tabs.setCurrentIndex(1)
+                self.window.show_annotation_section("Functional sites")
                 listing.setCurrentRow(row)
                 return self._marked("[[Annotate ▸ Functional sites]] moved "
                                     "with it, which is where the group and its "
@@ -359,7 +359,7 @@ class BoundAction:
         rows = getattr(panel, "_variant_rows", [])
         for row, variant in enumerate(rows):
             if variant.label == label:
-                panel.tabs.setCurrentIndex(2)
+                self.window.show_annotation_section("Variants")
                 table.selectRow(row)
                 return self._marked(
                     f"{label} keeps its published name and is marked at its "

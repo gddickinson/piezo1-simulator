@@ -406,6 +406,16 @@ def _learn_menu(win, menu, _action) -> None:
             "features to the project, or through the Anthropic API with your\n"
             "own key. You choose which, and see what is sent.")
 
+    menu.addSeparator()
+    # The same honesty note the Help menu carries. It is listed here because
+    # the registry files it under Learn and this is the teaching menu: a
+    # reader who has worked through a tutorial should meet what the
+    # application cannot do in the same place they learned what it can.
+    _action(menu, "What this application will &not do…",
+            lambda: win._show_help("Limits"), "",
+            "The blind test that failed, what it rules out, and the numbers "
+            "behind both")
+
     _action(menu, "&Read a paper in 3-D…", win._show_papers, "Ctrl+Shift+P",
             "Every figure of a catalogued paper, with what this project can "
             "rebuild from the coordinates and what it cannot.")
