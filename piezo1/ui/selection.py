@@ -26,6 +26,22 @@ __all__ = ["SelectionMixin", "PICK_HINTS"]
 PICK_HINTS = 3
 
 
+def _adds_to_selection(modifiers) -> bool:
+    """Whether this click adds to the selection instead of replacing it.
+
+    Ctrl, Shift and Meta all count. On macOS Qt reports the Command key as
+    ControlModifier and the physical Control key as MetaModifier, so honouring
+    only one of them would ignore the key the user was actually told to hold.
+    """
+    from PyQt6.QtCore import Qt
+
+    if modifiers is None:
+        return False
+    return bool(modifiers & (Qt.KeyboardModifier.ControlModifier
+                             | Qt.KeyboardModifier.ShiftModifier
+                             | Qt.KeyboardModifier.MetaModifier))
+
+
 class SelectionMixin:
     """Highlighting, camera focus and the pick-to-measure path."""
 
@@ -43,6 +59,14 @@ class SelectionMixin:
             return
         self.selected_residues = [int(r) for r in (residues or [])]
         self.selection_label = label
+        #: The protomers this selection covers, or None for all of them.
+        #: Kept so that keeping the selection as a group preserves it: a click
+        #: means one copy of a residue, and a group made from that click must
+        #: not quietly spread to the other two.
+        self.selection_chains = tuple(chains) if chains else None
+        panel = getattr(self, "selection_panel", None)
+        if panel is not None:
+            panel.refresh_live()
         st = self.structure
         if not residues:
             self.view.highlight = None
@@ -69,6 +93,31 @@ class SelectionMixin:
                 self._set_status(f"{label}: no atoms — residues not modelled "
                                  f"in {self.record.pdb if self.record else '?'}")
         self.viewport.update()
+
+    def _extend_selection(self, residue: int, chain: str) -> None:
+        """Add this residue to the selection, or take it out if it is in it.
+
+        Toggling rather than only adding, because the same gesture has to
+        undo a mistake: a user who ctrl-clicks one residue too many should be
+        able to ctrl-click it again rather than start the selection over.
+
+        A multi-residue selection keeps the chains of every click, so two
+        clicks on two protomers select both copies and nothing else.
+        """
+        residues = list(getattr(self, "selected_residues", []) or [])
+        chains = list(getattr(self, "selection_chains", None) or [])
+        if residue in residues:
+            residues.remove(residue)
+        else:
+            residues.append(residue)
+            if chain not in chains:
+                chains.append(chain)
+        if not residues:
+            self._highlight([], "")
+            return
+        label = (f"{len(residues)} residues"
+                 if len(residues) > 1 else f"residue {residues[0]}")
+        self._highlight(residues, label, chains=chains or None)
 
     def _paint_selection(self, mask) -> None:
         """Draw the live selection in the style and colour currently chosen.
@@ -167,7 +216,7 @@ class SelectionMixin:
                              np.ones(len(idx), np.float32))
         self.viewport.update()
 
-    def _on_pick(self, index: int) -> None:
+    def _on_pick(self, index: int, modifiers=None) -> None:
         if index < 0 or self.structure is None:
             self._set_status("nothing under the cursor")
             return
@@ -201,8 +250,11 @@ class SelectionMixin:
         # Mark it on the model. Without this a click changed only the status
         # bar, so there was no way to tell which atom had been hit — or that
         # the click had registered at all.
-        self._highlight([res], f"{st.res_name[index]}{res}{chain}",
-                        chains=[chain])
+        if _adds_to_selection(modifiers):
+            self._extend_selection(res, chain)
+        else:
+            self._highlight([res], f"{st.res_name[index]}{res}{chain}",
+                            chains=[chain])
         self._pick_hints += 1
         if not self.measure_panel.armed and self._pick_hints <= PICK_HINTS:
             bits.append("to measure, press Start picking in [[Measure ▸ Distances and angles]]")

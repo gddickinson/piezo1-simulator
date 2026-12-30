@@ -263,6 +263,21 @@ def main() -> int:
         GL context.
         """
         panel = win.selection_panel
+        # A click selects one protomer; keeping it must not spread it.
+        import numpy as np
+        st = win.structure
+        chain = str(st.chains[0])
+        hit = int(np.flatnonzero((st.res_seq == 2483) & (st.chain == chain)
+                                 & st.mask_ca())[0])
+        win._on_pick(hit)
+        panel.keep_current()
+        kept = next(iter(win.selection_groups.groups))
+        one_chain = set(st.chain[kept.mask(st)]) == {chain}
+        print(f"a click kept as a group covers {kept.chains}: {one_chain}")
+        if not one_chain:
+            failures.append("keeping a one-chain click spread it to all three")
+        panel.remove_all()
+
         win.selected_residues, win.selection_label = [2483, 2485], "gate"
         panel.keep_current()
         win.selected_residues, win.selection_label = [1974, 1977], "site"

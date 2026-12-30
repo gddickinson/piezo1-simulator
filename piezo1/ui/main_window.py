@@ -125,7 +125,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.setCentralWidget(self.viewport)
         self.viewport.scene_ready.connect(self._on_scene_ready)
         self.viewport.status.connect(self._set_status)
-        self.viewport.atom_picked.connect(self._on_pick)
+        self.viewport.atom_picked.connect(
+            lambda index: self._on_pick(
+                index, self.viewport.last_pick_modifiers))
         self.viewport.feature_picked.connect(self._on_feature_pick)
         self.viewport.context_requested.connect(self._show_context_menu)
 

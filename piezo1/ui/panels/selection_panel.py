@@ -54,12 +54,25 @@ class SelectionPanel(QWidget):
         hint.setStyleSheet("color:#8a919e; font-size:10px;")
         layout.addWidget(hint)
 
-        self.keep_button = QPushButton("Keep the current selection")
+        self.keep_button = QPushButton("Keep as a named group")
         self.keep_button.setToolTip(
-            "Store what is selected as a named group. It stays drawn, in its "
-            "own style and colour, while you go on to select something else.")
+            "Store what is selected under a name, so it stays drawn — in its "
+            "own style and colour — while you go on to select something "
+            "else. Without this the selection is replaced by your next "
+            "click. A group keeps the chains you clicked: a click on one "
+            "protomer stays on that protomer.")
+        self.keep_button.setEnabled(False)
         self.keep_button.clicked.connect(self.keep_current)
         layout.addWidget(self.keep_button)
+
+        # What is selected right now, before anyone keeps it. Shown without
+        # being asked: a panel that stays empty until a button is pressed
+        # gives no sign that clicking in the 3-D view did anything.
+        self.live = QLabel()
+        self.live.setWordWrap(True)
+        self.live.setStyleSheet(
+            "color:#f2d479; font-size:10px; padding:2px 0;")
+        layout.addWidget(self.live)
 
         self.list = QListWidget()
         self.list.setMinimumHeight(84)
@@ -129,8 +142,33 @@ class SelectionPanel(QWidget):
         layout.addLayout(ghost)
 
         self.refresh()
+        self.refresh_live()
 
     # ------------------------------------------------------------- keeping
+
+    def live_row_text(self) -> str:
+        """What the live selection says, empty when nothing is selected."""
+        return self.live.text()
+
+    def refresh_live(self) -> None:
+        """Follow the selection as residues are clicked in and out of it."""
+        residues = list(getattr(self.win, "selected_residues", []) or [])
+        if not residues:
+            self.live.setText("")
+            self.keep_button.setEnabled(False)
+            return
+        chains = getattr(self.win, "selection_chains", None)
+        where = (f"chain{'s' if len(chains) > 1 else ''} "
+                 f"{', '.join(str(c) for c in chains)}"
+                 if chains else "all chains")
+        shown = ", ".join(str(r) for r in sorted(residues)[:8])
+        if len(residues) > 8:
+            shown += f", +{len(residues) - 8} more"
+        word = "residue" if len(residues) == 1 else "residues"
+        self.live.setText(
+            f"Selected now: {len(residues)} {word} ({shown}) on {where}. "
+            f"Ctrl-click to add or remove.")
+        self.keep_button.setEnabled(True)
 
     def keep_current(self) -> None:
         """Store what is selected now, with the look it already has."""
@@ -145,7 +183,9 @@ class SelectionPanel(QWidget):
                             or "selection")
         controller.groups.add(name, residues,
                               style=controller.current_style,
-                              colour=controller.current_colour)
+                              colour=controller.current_colour,
+                              chains=getattr(self.win, "selection_chains",
+                                             None))
         controller.reset_current_look()
         controller.redraw()
         self.refresh(select=name)

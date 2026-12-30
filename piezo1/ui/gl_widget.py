@@ -103,6 +103,9 @@ class ViewportWidget(QOpenGLWidget):
     scene_ready = pyqtSignal(object)
     #: Emitted with an atom index (or -1) when the user clicks.
     atom_picked = pyqtSignal(int)
+    #: The modifier keys held during the click that caused the last pick.
+    #: Read by the selection code to tell "replace" from "add to".
+    last_pick_modifiers = Qt.KeyboardModifier.NoModifier
     #: Emitted with a feature name and atom index when the click lands on a
     #: registered feature — a modelled tag, an extra structure — instead of
     #: the primary model.
@@ -246,6 +249,10 @@ class ViewportWidget(QOpenGLWidget):
         still = (self._press_pos is not None
                  and (pos - self._press_pos).manhattanLength() < CLICK_SLOP)
         if still and event.button() == Qt.MouseButton.LeftButton:
+            # Carried alongside the signal rather than in it: atom_picked is
+            # connected in several places that do not care which keys were
+            # held, and widening the signal would change all of them.
+            self.last_pick_modifiers = event.modifiers()
             self._pick_at(pos)
         elif still and event.button() == Qt.MouseButton.RightButton:
             # Right-drag zooms, so the menu is on the *click* — the same
