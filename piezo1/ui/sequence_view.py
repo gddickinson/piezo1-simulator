@@ -22,11 +22,18 @@ from PyQt6.QtWidgets import QSizePolicy, QWidget
 __all__ = ["SequenceView", "ResidueStyle"]
 
 #: Fallback residue colouring, by broad chemistry.
+#:
+#: The hues match the 3-D view's "Residue type" scheme, and hydrophobic is
+#: warm because the viewport's hydropathy ramp runs blue polar to orange
+#: apolar (`render.colormaps.hydrophobicity_colors`). Hydrophobic was blue
+#: and basic orange here, which is that scheme reversed: the same protein
+#: told a reader opposite things in two windows, and a hydrophobic patch in
+#: the sequence read as a charged one in the model.
 CHEMISTRY = {
-    **{a: "#6fb1ff" for a in "AVLIMFWPC"},      # hydrophobic
+    **{a: "#f2a65a" for a in "AVLIMFWPC"},      # hydrophobic (warm, apolar)
     **{a: "#7ed67e" for a in "STNQGY"},          # polar
     **{a: "#f26d6d" for a in "DE"},              # acidic
-    **{a: "#f2a65a" for a in "KRH"},             # basic
+    **{a: "#6fb1ff" for a in "KRH"},             # basic (cool, charged)
 }
 
 

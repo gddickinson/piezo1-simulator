@@ -57,11 +57,13 @@ class SequenceKeyDialog(QDialog):
             self._layout.addWidget(label)
             self._rows.append(label)
         for entry in entries:
+            # bgcolor on the cell, not a sized <div>: Qt's rich text ignores
+            # width and height on a div, which drew every swatch as a sliver.
             label = QLabel(
-                f'<table><tr>'
-                f'<td><div style="background:{entry.colour}; width:18px; '
-                f'height:12px; border:1px solid #262c3a;"></div></td>'
-                f'<td style="padding-left:8px;"><b>{entry.label}</b>'
+                f'<table cellspacing="0" cellpadding="0"><tr>'
+                f'<td bgcolor="{entry.colour}">&nbsp;&nbsp;&nbsp;&nbsp;</td>'
+                f'<td>&nbsp;&nbsp;</td>'
+                f'<td><b>{entry.label}</b>'
                 + (f'<br><span style="color:#8a919e;">{entry.detail}</span>'
                    if entry.detail else "")
                 + '</td></tr></table>')
@@ -70,6 +72,14 @@ class SequenceKeyDialog(QDialog):
             self._layout.addWidget(label)
             self._rows.append(label)
         self._layout.addStretch(1)
+        self._fit()
+
+    def _fit(self) -> None:
+        """Size to the content, up to a height that still fits beside the
+        sequence: four chemistry classes should not open a half-empty panel,
+        and twenty-one domains should scroll rather than fill the screen."""
+        wanted = self._body.sizeHint().height() + self.note.sizeHint().height()
+        self.resize(self.width(), max(140, min(wanted + 40, 520)))
 
     def body_text(self) -> str:
         """Everything the dialog says, for tests and for a quick read."""
