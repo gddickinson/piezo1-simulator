@@ -197,3 +197,25 @@ def test_the_conductance_disagreement_is_not_presented_as_agreement(text):
     assert "16–92 pS" in flowed or "16-92 pS" in flowed, (
         "the README quotes a conductance without the range its unmeasured "
         "inputs span")
+
+
+def test_the_readme_names_menus_that_exist():
+    """A README that sends a reader to View → Analysis is a stale README.
+
+    The six task groups replaced the View/Analysis split in Round 95. This
+    reads the group names from the registry rather than repeating them, so a
+    seventh group would be covered without touching this test.
+    """
+    import re
+
+    from piezo1.ui.feature_map import GROUPS
+
+    text = Path(__file__).resolve().parent.parent.joinpath("README.md").read_text()
+    stale = set(re.findall(r"(?:Analysis|Physics|Annotation) → [A-Z][A-Za-z ]{0,30}",
+                           text))
+    assert not stale, f"README names menus that no longer exist: {sorted(stale)}"
+
+    named = set(re.findall(r"\*\*([A-Za-z &]+) ▸ ", text))
+    assert named, "the README gives no menu paths at all, which cannot be right"
+    assert named <= set(GROUPS), (
+        f"README names groups the registry does not have: {named - set(GROUPS)}")

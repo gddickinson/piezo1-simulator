@@ -126,7 +126,7 @@ one way:
    over the measured pore, with access resistance, reporting every blocking
    mechanism rather than the first one it finds.
 
-**View → Ion flux animation** then draws ions crossing at the rate the computed
+**Structure ▸ Ion flux animation** then draws ions crossing at the rate the computed
 current sets. A channel passes about 10⁷ ions per second, so any watchable
 stream runs roughly a millionfold slow — and the display says so, rather than
 implying you are watching real time. A structure the wetting model calls shut
@@ -176,8 +176,8 @@ lateral portals, because the cap is shut above R2295 and the cytoplasmic
 constriction neck stays closed.
 
 That is why this project's axial conduction model refuses almost every
-structure. **View → Ion flux pathway** makes the route a choice — axial stays
-the default — and **View → Ion flux voltage** sweeps their four potentials:
+structure. **Structure ▸ Ion flux pathway** makes the route a choice — axial stays
+the default — and **Structure ▸ Ion flux voltage** sweeps their four potentials:
 
 ```bash
 python -m piezo1.cli liu2025 --coverage           # panel by panel
@@ -229,21 +229,21 @@ full text and a scrollable history of everything the session has reported.
 
 Three views in the main window, each labelled with what it is not:
 
-- **View → Micelle density (modelled)** — the detergent envelope of Figure 4b.
+- **Structure ▸ Micelle density (modelled)** — the detergent envelope of Figure 4b.
   Built as the surface a fixed distance outside the hydrophobic belt, because
   this project holds no cryo-EM map. The shell thickness is a parameter and
   carries no information; the **curvature** is a fit to the belt itself and
   comes out at 9.8 nm against the paper's 10.2 nm idealisation.
-- **View → Colour by electrostatics** — Figure 4c's surface potential on the
+- **Structure ▸ Colour by electrostatics** — Figure 4c's surface potential on the
   same fixed ±5 k_BT/e scale. Not APBS: screened Coulomb through a uniform
   dielectric, which gets the sign and pattern right and under-estimates the
   magnitude.
-- **View → Planar membrane** — Figure 4a's two grey rules across one protomer,
+- **Structure ▸ Planar membrane** — Figure 4a's two grey rules across one protomer,
   with the trimer fit available as the control that makes it a claim.
 
 ### See a monomer's topology in the membrane
 
-**Analysis → Topology diagram** (Ctrl+Shift+T) draws Figure 3a for whichever
+**Annotate ▸ Topology diagram** (Ctrl+Shift+T) draws Figure 3a for whichever
 entry is loaded: 38 transmembrane helices in a membrane band, grouped into the
 nine 4-TM units, with the cap above and the beam and cuff below. Tick a unit to
 box it as Figure 3b does — the box is a *selection*, so the same residues light
@@ -256,7 +256,7 @@ coordinates.
 
 ### Compare PIEZO1 with the rest of its family
 
-**Analysis → PIEZO family comparison** compares the loaded entry with every
+**Compare ▸ PIEZO family comparison** compares the loaded entry with every
 other PIEZO in the catalogue; `python -m piezo1.cli homology` works on the
 family itself.
 
@@ -308,7 +308,7 @@ A sibling project, `piezo_genes`, ran a 194-genome census of the PIEZO family:
 its true range, a **third** vertebrate PIEZO gene the databases largely missed,
 and which parts of the protein evolution has refused to change. It is a sequence
 project with no coordinates. This one is a physics project with no evolutionary
-depth. **Analysis → The PIEZO family census** and the four entries below it are
+depth. **Compare ▸ The PIEZO family census** and the four entries below it are
 the join; `docs/FAMILY.md` is the full account.
 
 Thirteen imported statements sit in a committed resource, each with the numbers
@@ -355,7 +355,7 @@ circular-shift null — a permutation null is measured to be three times too
 narrow, because both series are autocorrelated along the chain. Five of eight
 mechanical features survive. Modest, and that is its honest size.
 
-**View → Colour by evolutionary constraint** paints it on the model, on a fixed
+**Structure ▸ Colour by evolutionary constraint** paints it on the model, on a fixed
 0–1 scale so two entries stay comparable, with unscored residues in grey rather
 than dark: the blade tips are where coverage is worst and where low constraint is
 exactly the claim being made.
@@ -524,7 +524,7 @@ regenerates all of it.
 
 ### Start here: the tutorials
 
-Press **F2**, or choose **Help → Tutorials**. The Tutorials panel opens by
+Press **F2**, or choose **Learn ▸ Tutorials**. The Tutorials section opens by
 itself the first time you run the viewer.
 
 | Tutorial | What it covers | Steps |
@@ -543,7 +543,7 @@ itself the first time you run the viewer.
 
 ### Read a paper in 3-D
 
-**Analysis → Read a paper in 3-D** (Ctrl+Shift+P) lists a catalogued paper's
+**Learn ▸ Read a paper in 3-D** (Ctrl+Shift+P) lists a catalogued paper's
 figures, each with one of four statuses: rebuilt from the deposited
 coordinates, shown as an analogue of a different quantity, added here to
 explain a mechanism the text describes, or needing data this project does not
@@ -589,7 +589,7 @@ An alignment of fewer than 20 pairs is refused instead of reported.
 
 ### Ask Claude, by whichever route you have
 
-**Analysis → Ask Claude…** (Ctrl+Shift+K) asks about PIEZO1, about what is on
+**Learn ▸ Ask Claude…** (Ctrl+Shift+K) asks about PIEZO1, about what is on
 screen, or about this viewer. Two routes are offered and you choose; they are
 different things, and the panel says which is which rather than picking for
 you.

@@ -190,11 +190,17 @@ def test_focus_mode_controls_whether_the_camera_moves(window, qapp):
     window._set_focus_mode("none")
 
 
-def test_help_dialog_covers_every_panel():
+def test_help_dialog_covers_every_group():
+    """A guide whose topics are named after panels that no longer exist is a
+    guide that misdescribes the application. Read from the registry so the
+    names cannot drift apart."""
+    from piezo1.ui.feature_map import GROUPS
     from piezo1.ui.help_content import DOC_LINKS, SHORTCUTS, TOPICS
     titles = [t for t, _ in TOPICS]
-    for panel in ("Model", "Annotation", "Physics", "Analysis", "Measure"):
-        assert any(panel in t for t in titles), f"no help topic for {panel}"
+    for group in GROUPS:
+        assert any(group in t for t in titles), f"no help topic for {group}"
+    assert not any("panel" in t.lower() for t in titles), (
+        f"a topic is still named after a panel: {titles}")
     assert any("Limits" in t for t in titles)
     assert len(SHORTCUTS) > 8
     assert all(len(entry) == 3 for entry in DOC_LINKS)
