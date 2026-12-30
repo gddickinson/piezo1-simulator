@@ -10,8 +10,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PyQt6")
 
-from piezo1.ui.sequence_key import key_entries                   # noqa: E402
-from piezo1.ui.sequence_window import COLOUR_MODES               # noqa: E402
+from piezo1.ui.sequence_key import key_entries  # noqa: E402
+from piezo1.ui.sequence_window import COLOUR_MODES  # noqa: E402
 
 
 def test_every_colour_mode_has_a_key(qapp):

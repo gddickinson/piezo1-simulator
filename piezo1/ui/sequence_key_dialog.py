@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QDialog, QLabel, QScrollArea, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtWidgets import QDialog, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from .sequence_key import key_entries, mode_note
 
