@@ -105,7 +105,9 @@ def test_an_unarmed_click_marks_the_residue_on_the_model(win, structure, atoms):
 
     assert win.view.highlight is not None, "clicking highlighted nothing"
     assert win.view.highlight.sum() > 0
-    assert "8YEZ:selection" in win.viewport.scene.batches, \
+    # The selection is painted by the shared residue painter, which writes
+    # "<name>:atoms" (and ":bonds" for a stick style).
+    assert "8YEZ:selection:atoms" in win.viewport.scene.batches, \
         "the selection is not drawn, so it cannot be seen"
 
 

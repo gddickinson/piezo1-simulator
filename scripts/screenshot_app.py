@@ -285,6 +285,21 @@ def main() -> int:
         panel.remove_all()
         panel.set_rest_opacity(100)
 
+    def step_view_key() -> None:
+        """The colour key over the view, on a scheme with real data behind it."""
+        from piezo1.render.representations import ColorBy
+
+        win.toggle_view_key(True)
+        win._set_color(ColorBy.SECONDARY)
+        said = win.view_key.body_text().lower()
+        ok = (not win.view_key.isHidden() and "helix" in said
+              and "strand" in said)
+        print(f"view key shows {win.view_key.body_text()[:48]!r}: {ok}")
+        if not ok:
+            failures.append("the view key did not follow the colour mode")
+        shot("view_key")
+        win.toggle_view_key(False)
+
     def step_tour() -> None:
         """Walk the tour, checking each step actually measures something."""
         win._start_tour("mechanism")
@@ -323,6 +338,7 @@ def main() -> int:
     if args.analysis:
         steps += [step_pore, None, None, None, None, None, step_shot_pore,
                   step_focus_mode, step_layout, step_selection_groups,
+                  step_view_key,
                   step_tour, step_session]
     if args.modes:
         steps += [step_modes, None, None, None, step_shot_modes]

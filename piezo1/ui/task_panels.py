@@ -29,6 +29,19 @@ __all__ = ["TaskPanelsMixin"]
 class TaskPanelsMixin:
     """Builds the rail and the panel dock, and manages a second panel."""
 
+    def toggle_view_key(self, on: bool) -> None:
+        """Show or hide the colour key over the 3-D view."""
+        self.view_key.setVisible(bool(on))
+        if on:
+            self.refresh_view_key()
+
+    def refresh_view_key(self) -> None:
+        """Put the key on the scheme the model is actually drawn with."""
+        key = getattr(self, "view_key", None)
+        if key is None or key.isHidden() or self.view is None:
+            return
+        key.show_mode(self.view.color_by, self.view, self.structure)
+
     def _build_task_rail(self) -> None:
         """One dock, one group panel at a time, chosen from the rail."""
         self.group_panels = build_group_panels(self)

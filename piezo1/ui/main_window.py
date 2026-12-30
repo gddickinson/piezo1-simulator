@@ -61,6 +61,7 @@ from .session_controller import SessionController
 from .site_controller import DrugSiteController
 from .tabular_analyses import TabularAnalysisMixin
 from .task_panels import TaskPanelsMixin
+from .view_key_overlay import ViewKeyOverlay
 
 __all__ = ["MainWindow", "PICK_HINTS"]
 
@@ -141,6 +142,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # Named selection groups, each drawn as the user chose, plus the
         # ghosting of everything outside them.
         self.selection_groups = SelectionGroupsController(self)
+        #: Off until asked for: the model is what the window is for.
+        self.view_key = ViewKeyOverlay(self.viewport)
+        self.viewport.installEventFilter(self.view_key)
         # Each of these draws something an analysis already measured, and each
         # reads that analysis's own result object rather than recomputing —
         # so a picture and the panel beside it can never be of different runs.

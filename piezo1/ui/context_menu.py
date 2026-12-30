@@ -48,9 +48,15 @@ def build_context_menu(win, index: int) -> QMenu:
     if structure is not None and 0 <= index < structure.n_atoms:
         _residue_entries(win, menu, index)
 
-    _selection_entries(win, menu)
-    _appearance_entries(win, menu)
-    _view_entries(win, menu)
+    # Grouped rather than listed. A flat menu of a dozen entries makes the
+    # reader scan all of them to find the one they want; three named groups
+    # let them skip two thirds of it. What was clicked stays at the top,
+    # unnested, because that is what the click was about.
+    _selection_entries(win, menu.addMenu("Selection"))
+    model = menu.addMenu("Whole model")
+    _appearance_entries(win, model)
+    _ghost_entries(win, model)
+    _view_entries(win, menu.addMenu("View"))
     return menu
 
 
@@ -146,11 +152,85 @@ def _copy(win, text: str) -> None:
 # ------------------------------------------------------------- the selection
 
 def _selection_entries(win, menu: QMenu) -> None:
+    """What can be done with whatever is selected right now."""
+    from .residue_paint import STYLES
+
+    menu.setToolTipsVisible(True)
+    has = bool(getattr(win, "selected_residues", None))
+    groups = getattr(win, "selection_groups", None)
+
+    drawn = menu.addMenu("Drawn as")
+    drawn.setToolTipsVisible(True)
+    drawn.setEnabled(has and groups is not None)
+    style_group = QActionGroup(drawn)
+    style_group.setExclusive(True)
+    for key, spec in STYLES.items():
+        act = drawn.addAction(spec.label)
+        act.setCheckable(True)
+        act.setChecked(groups is not None and groups.current_style == key)
+        act.setToolTip(f"Draw the selected residues as {spec.label.lower()}")
+        act.triggered.connect(
+            lambda _checked=False, k=key: groups.set_current_style(k))
+        style_group.addAction(act)
+
+    act = menu.addAction("Colour…")
+    act.setEnabled(has and groups is not None)
+    act.setToolTip("Choose the colour of the selected residues")
+    act.triggered.connect(lambda: _pick_selection_colour(win))
+
+    menu.addSeparator()
+    act = menu.addAction("Keep as a group")
+    act.setEnabled(has)
+    act.setToolTip("Store this selection under its name, so it stays drawn "
+                   "while you select something else")
+    act.triggered.connect(win.selection_panel.keep_current)
+
     act = menu.addAction("Clear selection")
-    act.setEnabled(bool(getattr(win, "selected_residues", None)))
+    act.setEnabled(has)
     act.setToolTip("Unmark whatever is currently highlighted")
     act.triggered.connect(lambda: win._highlight([], ""))
-    menu.addSeparator()
+
+
+def _pick_selection_colour(win) -> None:
+    from PyQt6.QtGui import QColor
+    from PyQt6.QtWidgets import QColorDialog
+
+    groups = win.selection_groups
+    chosen = QColorDialog.getColor(QColor.fromRgbF(*groups.current_colour),
+                                   win, "Colour for the selection")
+    if chosen.isValid():
+        groups.set_current_colour(
+            (chosen.redF(), chosen.greenF(), chosen.blueF()))
+
+
+def _ghost_entries(win, menu: QMenu) -> None:
+    """Fade everything outside the selection groups."""
+    from .menus_flux import OPACITIES
+
+    groups = getattr(win, "selection_groups", None)
+    ghost = menu.addMenu("Ghost the rest")
+    ghost.setToolTipsVisible(True)
+    ghost.setEnabled(groups is not None)
+    bucket = QActionGroup(ghost)
+    bucket.setExclusive(True)
+    for label, value in OPACITIES:
+        act = ghost.addAction(label)
+        act.setCheckable(True)
+        act.setChecked(groups is not None
+                       and abs(groups.rest_opacity - value) < 1e-6)
+        act.setToolTip("How solid everything outside your selection groups "
+                       "is drawn. Below 100% you can see through it to a "
+                       "site inside the pore.")
+        act.triggered.connect(
+            lambda _checked=False, v=value: _set_ghost(win, v))
+        bucket.addAction(act)
+
+
+def _set_ghost(win, value: float) -> None:
+    win.selection_groups.set_rest_opacity(value)
+    panel = getattr(win, "selection_panel", None)
+    if panel is not None:
+        panel.ghost_slider.setValue(int(round(value * 100)))
 
 
 # ------------------------------------------------------------- how it looks

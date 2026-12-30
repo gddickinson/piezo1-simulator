@@ -147,7 +147,35 @@ class SelectionGroupsController:
         self.groups = SelectionGroups()
         #: How solid the unselected structure is. 1.0 is untouched.
         self.rest_opacity = 1.0
+        #: How the *live* selection is drawn, before anyone keeps it. It
+        #: starts gold spheres, as every highlight was before groups existed,
+        #: and goes back to that once a selection has been kept — otherwise
+        #: the next thing you click silently inherits the last one's look.
+        self.current_style = "spheres"
+        self.current_colour = SelectionGroup.DEFAULT_COLOUR
         self._drawn = 0
+
+    # ------------------------------------------------- the live selection
+
+    def set_current_style(self, style: str) -> None:
+        if style not in STYLES:
+            raise ValueError(f"unknown residue style: {style!r}")
+        self.current_style = style
+        self.redraw_current()
+
+    def set_current_colour(self, colour) -> None:
+        self.current_colour = tuple(colour)
+        self.redraw_current()
+
+    def reset_current_look(self) -> None:
+        self.current_style = "spheres"
+        self.current_colour = SelectionGroup.DEFAULT_COLOUR
+
+    def redraw_current(self) -> None:
+        """Repaint whatever is selected now, in the chosen style and colour."""
+        redraw = getattr(self.win, "_redraw_selection", None)
+        if callable(redraw):
+            redraw()
 
     # -------------------------------------------------------------- drawing
 

@@ -1,70 +1,107 @@
 """The Selections section: keep a selection, style it, ghost the rest.
 
-A selection used to be one at a time and always gold spheres. This is where a
-user keeps one under a name, chooses how it looks, and fades the rest of the
-structure so an interior site can be seen at all. The groups themselves are in
-`ui.selection_groups`; this is only the controls over them.
+A list of groups with **one editor below it**, rather than controls embedded in
+every row. The first version put a combo box in each table row and rebuilt the
+table whenever one changed, which destroyed the very widget whose signal was
+running: in the running application, choosing a style did nothing. One editor,
+built once, cannot do that — and a reader only has to understand one set of
+controls, not one per row.
+
+The groups themselves are in `ui.selection_groups`; this is the controls.
 """
 
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import (QAbstractItemView, QColorDialog, QComboBox,
-                             QHBoxLayout, QHeaderView, QLabel, QPushButton,
-                             QSlider, QTableWidget, QTableWidgetItem,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QFormLayout,
+                             QHBoxLayout, QLabel, QLineEdit, QListWidget,
+                             QPushButton, QSlider, QVBoxLayout, QWidget)
 
 from ..residue_paint import STYLES
 
 __all__ = ["SelectionPanel"]
 
-#: Columns of the group table.
-_NAME, _COUNT, _STYLE, _COLOUR, _SHOWN = range(5)
+_STYLE_KEYS = tuple(STYLES)
 
 
 class SelectionPanel(QWidget):
-    """Controls over the window's selection groups."""
+    """Keep selections as named groups and choose how each one looks."""
 
     def __init__(self, window) -> None:
         super().__init__()
         self.win = window
+        self._loading = False
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 6, 6, 6)
         layout.setSpacing(6)
 
+        hint = QLabel("Select residues — click one in the 3-D view, or pick a "
+                      "domain, site or variant — then keep them here.")
+        hint.setWordWrap(True)
+        hint.setStyleSheet("color:#8a919e; font-size:10px;")
+        layout.addWidget(hint)
+
         self.keep_button = QPushButton("Keep the current selection")
         self.keep_button.setToolTip(
-            "Store what is selected as a named group, so it stays drawn while "
-            "you select something else. Click a residue in the 3-D view, or "
-            "pick a domain, site or variant, then keep it.")
+            "Store what is selected as a named group. It stays drawn, in its "
+            "own style and colour, while you go on to select something else.")
         self.keep_button.clicked.connect(self.keep_current)
         layout.addWidget(self.keep_button)
 
-        self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(
-            ["Group", "Residues", "Drawn as", "Colour", "Shown"])
-        self.table.verticalHeader().setVisible(False)
-        self.table.setSelectionBehavior(
-            QAbstractItemView.SelectionBehavior.SelectRows)
-        self.table.setEditTriggers(
-            QAbstractItemView.EditTrigger.DoubleClicked)
-        header = self.table.horizontalHeader()
-        header.setSectionResizeMode(_NAME, QHeaderView.ResizeMode.Stretch)
-        self.table.setMinimumHeight(110)
-        self.table.itemChanged.connect(self._on_item_changed)
-        layout.addWidget(self.table)
+        self.list = QListWidget()
+        self.list.setMinimumHeight(84)
+        self.list.setToolTip("Your groups. Pick one to change how it looks.")
+        self.list.currentRowChanged.connect(lambda _row: self._load_editor())
+        layout.addWidget(self.list)
 
-        row = QHBoxLayout()
+        # ------------------------------------------------ the one editor
+        form = QFormLayout()
+        form.setContentsMargins(0, 0, 0, 0)
+        form.setSpacing(4)
+
+        self.name_edit = QLineEdit()
+        self.name_edit.setPlaceholderText("Group name")
+        self.name_edit.editingFinished.connect(self.rename_current)
+        form.addRow("Name", self.name_edit)
+
+        self.style_combo = QComboBox()
+        for key in _STYLE_KEYS:
+            self.style_combo.addItem(STYLES[key].label, key)
+        self.style_combo.setToolTip(
+            "How this group's residues are drawn, on top of the model.")
+        self.style_combo.currentIndexChanged.connect(self._on_style_changed)
+        form.addRow("Drawn as", self.style_combo)
+
+        colour_row = QHBoxLayout()
+        self.colour_button = QPushButton("Choose…")
+        self.colour_button.setToolTip("This group's colour")
+        self.colour_button.clicked.connect(self.pick_colour)
+        colour_row.addWidget(self.colour_button, 1)
+        self.colour_swatch = QLabel()
+        self.colour_swatch.setFixedSize(26, 16)
+        colour_row.addWidget(self.colour_swatch)
+        holder = QWidget()
+        holder.setLayout(colour_row)
+        form.addRow("Colour", holder)
+
+        self.shown_check = QCheckBox("Shown")
+        self.shown_check.setChecked(True)
+        self.shown_check.toggled.connect(self.set_shown)
+        form.addRow("", self.shown_check)
+        layout.addLayout(form)
+
+        buttons = QHBoxLayout()
         self.remove_button = QPushButton("Remove")
-        self.remove_button.setToolTip("Forget the selected group")
-        self.remove_button.clicked.connect(self.remove_selected)
-        row.addWidget(self.remove_button)
+        self.remove_button.clicked.connect(self.remove_current)
+        buttons.addWidget(self.remove_button)
         self.clear_button = QPushButton("Remove all")
         self.clear_button.clicked.connect(self.remove_all)
-        row.addWidget(self.clear_button)
-        layout.addLayout(row)
+        buttons.addWidget(self.clear_button)
+        layout.addLayout(buttons)
 
+        # ------------------------------------------------------- ghosting
         ghost = QHBoxLayout()
         ghost.addWidget(QLabel("Rest of the structure"))
         self.ghost_slider = QSlider(Qt.Orientation.Horizontal)
@@ -80,23 +117,27 @@ class SelectionPanel(QWidget):
         ghost.addWidget(self.ghost_value)
         layout.addLayout(ghost)
 
-        self._loading = False
+        self.refresh()
 
     # ------------------------------------------------------------- keeping
 
     def keep_current(self) -> None:
-        """Store what is selected now, under the selection's own name."""
+        """Store what is selected now, with the look it already has."""
+        controller = self.win.selection_groups
         residues = list(getattr(self.win, "selected_residues", []) or [])
         if not residues:
             self.win._set_status(
-                "nothing to keep — select a residue in the 3-D view, or pick a "
-                "domain, site or variant, first")
+                "nothing to keep — select a residue in the 3-D view, or pick "
+                "a domain, site or variant, first")
             return
         name = self._unique(getattr(self.win, "selection_label", "")
                             or "selection")
-        self.win.selection_groups.groups.add(name, residues)
-        self.win.selection_groups.redraw()
-        self.refresh()
+        controller.groups.add(name, residues,
+                              style=controller.current_style,
+                              colour=controller.current_colour)
+        controller.reset_current_look()
+        controller.redraw()
+        self.refresh(select=name)
         self.win._set_status(
             f"kept {len(residues)} residues as “{name}” — it stays drawn while "
             f"you select something else")
@@ -112,13 +153,69 @@ class SelectionPanel(QWidget):
 
     # ------------------------------------------------------------- editing
 
+    def current_name(self) -> str:
+        item = self.list.currentItem()
+        return item.data(Qt.ItemDataRole.UserRole) if item else ""
+
+    def _on_style_changed(self, index: int) -> None:
+        if self._loading:
+            return
+        name = self.current_name()
+        if name:
+            self.set_style_of(name, _STYLE_KEYS[index])
+
     def set_style_of(self, name: str, style: str) -> None:
         self.win.selection_groups.groups.restyle(name, style)
         self.win.selection_groups.redraw()
-        self.refresh()
+        self._refresh_list_text()
 
     def set_colour_of(self, name: str, colour) -> None:
         self.win.selection_groups.groups.recolour(name, colour)
+        self.win.selection_groups.redraw()
+        self._show_swatch(colour)
+
+    def set_colour(self, colour) -> None:
+        name = self.current_name()
+        if name:
+            self.set_colour_of(name, colour)
+
+    def pick_colour(self) -> None:
+        name = self.current_name()
+        if not name:
+            return
+        group = self.win.selection_groups.groups[name]
+        chosen = QColorDialog.getColor(QColor.fromRgbF(*group.colour), self,
+                                       f"Colour for “{name}”")
+        if chosen.isValid():
+            self.set_colour(
+                (chosen.redF(), chosen.greenF(), chosen.blueF()))
+
+    def set_shown(self, shown: bool) -> None:
+        if self._loading:
+            return
+        name = self.current_name()
+        if name:
+            self.win.selection_groups.groups.set_visible(name, bool(shown))
+            self.win.selection_groups.redraw()
+            self._refresh_list_text()
+
+    def rename_current(self) -> None:
+        name, new = self.current_name(), self.name_edit.text().strip()
+        if not name or not new or new == name or new in \
+                self.win.selection_groups.groups:
+            return
+        self.win.selection_groups.groups.rename(name, new)
+        self.refresh(select=new)
+
+    def remove_current(self) -> None:
+        name = self.current_name()
+        if name:
+            self.win.selection_groups.groups.remove(name)
+            self.win.selection_groups.redraw()
+            self.refresh()
+
+    def remove_all(self) -> None:
+        self.win.selection_groups.groups.clear()
         self.win.selection_groups.redraw()
         self.refresh()
 
@@ -126,83 +223,59 @@ class SelectionPanel(QWidget):
         self.ghost_value.setText(f"{int(percent)}%")
         self.win.selection_groups.set_rest_opacity(int(percent) / 100.0)
 
-    def remove_selected(self) -> None:
-        for name in self._selected_names():
-            self.win.selection_groups.groups.remove(name)
-        self.win.selection_groups.redraw()
-        self.refresh()
-
-    def remove_all(self) -> None:
-        self.win.selection_groups.groups.clear()
-        self.win.selection_groups.redraw()
-        self.refresh()
-
-    def _selected_names(self) -> list[str]:
-        rows = {index.row() for index in self.table.selectedIndexes()}
-        return [self.table.item(row, _NAME).text() for row in sorted(rows)
-                if self.table.item(row, _NAME) is not None]
-
-    def _pick_colour(self, name: str) -> None:
-        group = self.win.selection_groups.groups[name]
-        start = QColor.fromRgbF(*group.colour)
-        chosen = QColorDialog.getColor(start, self, f"Colour for “{name}”")
-        if chosen.isValid():
-            self.set_colour_of(name, (chosen.redF(), chosen.greenF(),
-                                      chosen.blueF()))
-
     # -------------------------------------------------------------- display
 
-    def refresh(self) -> None:
-        """Rebuild the table from the groups."""
+    def refresh(self, select: str = "") -> None:
+        """Rebuild the list, then load the editor from whichever row is current."""
         groups = list(self.win.selection_groups.groups)
         self._loading = True
-        self.table.setRowCount(len(groups))
-        for row, group in enumerate(groups):
-            name = QTableWidgetItem(group.name)
-            name.setToolTip("Double-click to rename")
-            self.table.setItem(row, _NAME, name)
-
-            count = QTableWidgetItem(str(len(group.residues)))
-            count.setFlags(count.flags() & ~Qt.ItemFlag.ItemIsEditable)
-            self.table.setItem(row, _COUNT, count)
-
-            combo = QComboBox()
-            for key, spec in STYLES.items():
-                combo.addItem(spec.label, key)
-            combo.setCurrentIndex(list(STYLES).index(group.style))
-            combo.currentIndexChanged.connect(
-                lambda _i, n=group.name, c=combo:
-                self.set_style_of(n, c.currentData()))
-            self.table.setCellWidget(row, _STYLE, combo)
-
-            swatch = QPushButton()
-            r, g, b = (int(round(v * 255)) for v in group.colour)
-            swatch.setStyleSheet(
-                f"background:rgb({r},{g},{b}); border:1px solid #262c3a;")
-            swatch.setToolTip("Choose this group's colour")
-            swatch.clicked.connect(lambda _c=False, n=group.name:
-                                   self._pick_colour(n))
-            self.table.setCellWidget(row, _COLOUR, swatch)
-
-            shown = QTableWidgetItem()
-            shown.setFlags(shown.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            shown.setCheckState(Qt.CheckState.Checked if group.visible
-                                else Qt.CheckState.Unchecked)
-            self.table.setItem(row, _SHOWN, shown)
+        self.list.clear()
+        for group in groups:
+            self.list.addItem(self._row_text(group))
+            item = self.list.item(self.list.count() - 1)
+            item.setData(Qt.ItemDataRole.UserRole, group.name)
         self._loading = False
+        if groups:
+            names = [g.name for g in groups]
+            row = names.index(select) if select in names else len(names) - 1
+            self.list.setCurrentRow(row)
+        else:
+            self._load_editor()
 
-    def _on_item_changed(self, item: QTableWidgetItem) -> None:
-        if self._loading:
-            return
-        groups = self.win.selection_groups.groups
-        names = [g.name for g in groups]
-        if item.row() >= len(names):
-            return
-        name = names[item.row()]
-        if item.column() == _SHOWN:
-            groups.set_visible(
-                name, item.checkState() == Qt.CheckState.Checked)
-            self.win.selection_groups.redraw()
-        elif item.column() == _NAME and item.text() and item.text() != name:
-            groups.rename(name, item.text())
-            self.refresh()
+    @staticmethod
+    def _row_text(group) -> str:
+        shown = "" if group.visible else "  (hidden)"
+        return (f"{group.name} — {len(group.residues)} residues, "
+                f"{STYLES[group.style].label.lower()}{shown}")
+
+    def _refresh_list_text(self) -> None:
+        for row in range(self.list.count()):
+            item = self.list.item(row)
+            name = item.data(Qt.ItemDataRole.UserRole)
+            if name in self.win.selection_groups.groups:
+                item.setText(
+                    self._row_text(self.win.selection_groups.groups[name]))
+
+    def _show_swatch(self, colour) -> None:
+        r, g, b = (int(round(v * 255)) for v in colour)
+        self.colour_swatch.setStyleSheet(
+            f"background:rgb({r},{g},{b}); border:1px solid #262c3a;")
+
+    def _load_editor(self) -> None:
+        """Put the selected group into the editor, or disable it."""
+        name = self.current_name()
+        has = bool(name) and name in self.win.selection_groups.groups
+        for widget in (self.name_edit, self.style_combo, self.colour_button,
+                       self.shown_check, self.remove_button):
+            widget.setEnabled(has)
+        self._loading = True
+        if has:
+            group = self.win.selection_groups.groups[name]
+            self.name_edit.setText(group.name)
+            self.style_combo.setCurrentIndex(_STYLE_KEYS.index(group.style))
+            self.shown_check.setChecked(group.visible)
+            self._show_swatch(group.colour)
+        else:
+            self.name_edit.clear()
+            self.colour_swatch.setStyleSheet("")
+        self._loading = False

@@ -75,13 +75,34 @@ def atom(window):
 
 
 def labels(menu) -> list[str]:
-    return [a.text() for a in menu.actions() if not a.isSeparator()]
+    """Every entry in the menu, submenus included.
+
+    The menu is grouped — Selection, Whole model, View — so an entry a reader
+    reaches in two clicks is still an entry the menu offers. These tests ask
+    what is reachable, not what sits at the top level; where nesting itself
+    matters, the test names the submenu (see test_ui_context_menu_groups).
+    """
+    out = []
+    for action in menu.actions():
+        if action.isSeparator():
+            continue
+        out.append(action.text())
+        if action.menu() is not None:
+            out.extend(labels(action.menu()))
+    return out
 
 
 def find(menu, fragment):
     for action in menu.actions():
+        if action.isSeparator():
+            continue
         if fragment in action.text():
             return action
+        if action.menu() is not None:
+            try:
+                return find(action.menu(), fragment)
+            except AssertionError:
+                pass
     raise AssertionError(f"no entry containing {fragment!r} in {labels(menu)}")
 
 
@@ -102,7 +123,10 @@ def test_clicking_empty_space_still_gives_a_usable_menu(window):
     assert labels(menu), "right-clicking the background gave an empty menu"
     find(menu, "Representation")
     find(menu, "Reset the view")
-    assert not any("Select" in t for t in labels(menu)), \
+    # "Select <residue>" and "Select the whole of chain …" are the residue
+    # entries; the Selection submenu and Clear selection are not, and both
+    # belong on a background click.
+    assert not any(t.startswith("Select ") for t in labels(menu)), \
         "residue entries appeared with no residue under the cursor"
 
 

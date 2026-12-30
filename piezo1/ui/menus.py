@@ -93,6 +93,13 @@ def _view_menu(win, bar) -> None:
     # the rail and the dock exist. Asking docks.view_actions() here listed
     # nothing, because no dock had been registered yet.
     win.panels_menu = panels
+
+    act = menu.addAction("Colour &key over the view")
+    act.setCheckable(True)
+    act.setToolTip("A quick reference, in the corner of the 3-D view, for "
+                   "what the current colouring scheme means")
+    act.toggled.connect(win.toggle_view_key)
+    win.view_key_action = act
     _action(panels, "Show all panels", win.docks.show_all, "",
             "Bring every panel back into view")
     _action(panels, "Hide all panels", win.docks.hide_all, "",

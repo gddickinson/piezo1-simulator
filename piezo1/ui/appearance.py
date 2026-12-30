@@ -52,6 +52,7 @@ class AppearanceMixin:
             return
         self.view.color_by = color
         self.view.rebuild()
+        self.refresh_view_key()
         self.viewport.update()
 
     def _set_entities(self, visible) -> None:

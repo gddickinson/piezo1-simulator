@@ -51,9 +51,11 @@ class SelectionMixin:
                 st.res_seq, np.asarray(list(residues), dtype=np.int32))
             if chains is not None:
                 self.view.highlight &= np.isin(st.chain, list(chains))
-        # Highlight is drawn by the sphere shader, so show the selected atoms
-        # as spheres on top of whatever representation is active.
-        self.viewport.scene.remove(f"{self.view.name}:selection")
+        # The selection is drawn on top of whatever representation is active,
+        # by the same painter that draws a kept group — which writes two
+        # batches, so both go when the selection does.
+        for suffix in ("atoms", "bonds"):
+            self.viewport.scene.remove(f"{self.view.name}:selection:{suffix}")
         # One current selection at a time: marking a residue on the primary
         # structure replaces any marked feature atom, and vice versa.
         self.viewport.scene.remove("feature:selection")
@@ -61,14 +63,38 @@ class SelectionMixin:
             mask = self.view.highlight
             n = int(mask.sum())
             if n:
-                batch = self.viewport.scene.spheres(f"{self.view.name}:selection")
-                batch.upload(st.xyz[mask], st.vdw_radii()[mask] * 1.05,
-                             np.tile(np.array([1.0, 0.83, 0.2], np.float32), (n, 1)),
-                             np.ones(n, np.float32))
+                self._paint_selection(mask)
                 self._set_status(f"{label}: {n} atoms highlighted")
             else:
                 self._set_status(f"{label}: no atoms — residues not modelled "
                                  f"in {self.record.pdb if self.record else '?'}")
+        self.viewport.update()
+
+    def _paint_selection(self, mask) -> None:
+        """Draw the live selection in the style and colour currently chosen.
+
+        Gold spheres until somebody changes it — the colour that said
+        "annotation, not structure" before selections could be styled at all.
+        It goes through the same painter as a kept group, so a selection looks
+        the same before and after it is given a name.
+        """
+        from .residue_paint import paint_residues
+
+        groups = getattr(self, "selection_groups", None)
+        style = groups.current_style if groups else "spheres"
+        colour = groups.current_colour if groups else (1.0, 0.83, 0.2)
+        paint_residues(self.viewport.scene, self.structure, mask,
+                       name=f"{self.view.name}:selection",
+                       style=style, colour=colour)
+
+    def _redraw_selection(self) -> None:
+        """Repaint the live selection after its style or colour changed."""
+        if self.view is None or self.structure is None:
+            return
+        mask = getattr(self.view, "highlight", None)
+        if mask is None or not mask.any():
+            return
+        self._paint_selection(mask)
         self.viewport.update()
 
     def mark_imported_positions(self, source: str) -> None:
