@@ -43,6 +43,18 @@ STYLE_LABELS = [
     ("Ball and stick", Style.BALL_AND_STICK),
 ]
 
+#: What a mode's colours mean, where the colours alone do not say. Shown on
+#: the entry itself: twenty residue colours need a key, and the five classes
+#: are that key.
+COLOR_NOTES = {
+    "Residue type": (
+        "Amino-acid identity. Hue gives the side-chain class — orange "
+        "hydrophobic, green polar, red acidic, blue basic, purple glycine "
+        "and proline — and the shade says which member of the class. "
+        "Selenomethionine takes methionine's colour; anything that is not an "
+        "amino acid is grey."),
+}
+
 COLOR_LABELS = [
     ("Domain", ColorBy.DOMAIN),
     ("Chain / protomer", ColorBy.CHAIN),
@@ -51,6 +63,7 @@ COLOR_LABELS = [
     ("AlphaFold pLDDT", ColorBy.PLDDT),
     ("Measured or predicted", ColorBy.PROVENANCE),
     ("Hydrophobicity (Kyte-Doolittle)", ColorBy.HYDROPHOBICITY),
+    ("Residue type", ColorBy.RESIDUE),
     ("Element", ColorBy.ELEMENT),
     ("Computed value", ColorBy.VALUE),
     ("Uniform", ColorBy.UNIFORM),
@@ -153,6 +166,11 @@ class StructurePanel(QWidget):
         self.color_combo = QComboBox()
         for label, _ in COLOR_LABELS:
             self.color_combo.addItem(label)
+            note = COLOR_NOTES.get(label)
+            if note:
+                self.color_combo.setItemData(
+                    self.color_combo.count() - 1, note,
+                    Qt.ItemDataRole.ToolTipRole)
         self.color_combo.currentIndexChanged.connect(
             lambda i: self.color_changed.emit(COLOR_LABELS[i][1]))
         form.addRow("Colour by", self.color_combo)

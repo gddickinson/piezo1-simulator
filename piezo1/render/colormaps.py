@@ -370,3 +370,79 @@ def hydrophobicity_colors(structure) -> np.ndarray:
     out[:] = middle * (1.0 - t) + towards * t
     out[~known] = unknown
     return out
+
+
+# ------------------------------------------------------- colour by residue
+
+#: The twenty standard residues grouped by side-chain chemistry. The grouping
+#: is the conventional one (Taylor 1986's Venn diagram of amino-acid
+#: properties, as every textbook draws it); glycine and proline are held apart
+#: because what matters about them is backbone behaviour, not side-chain
+#: chemistry — glycine has no side chain to classify and proline's ring fixes
+#: the backbone angle.
+RESIDUE_CLASSES: dict[str, tuple[str, ...]] = {
+    "hydrophobic": ("ALA", "VAL", "LEU", "ILE", "MET", "PHE", "TRP"),
+    "polar": ("SER", "THR", "ASN", "GLN", "TYR", "CYS"),
+    "acidic": ("ASP", "GLU"),
+    "basic": ("LYS", "ARG", "HIS"),
+    "special": ("GLY", "PRO"),
+}
+
+#: One hue per class, so a legend of twenty colours reads as five families.
+#: Chosen to carry the same meanings the rest of the application uses: orange
+#: apolar and blue polar, as in `hydrophobicity_colors`, with acidic red and
+#: basic blue the convention every structure viewer shares.
+_CLASS_HUES = {"hydrophobic": 0.09, "polar": 0.33, "acidic": 0.00,
+               "basic": 0.60, "special": 0.78}
+
+
+def _residue_palette() -> dict[str, tuple[float, float, float]]:
+    """Twenty distinct colours, derived rather than listed.
+
+    Within a class the hue is held exactly and the saturation and value are
+    spread, so every member is distinguishable while the class still reads as
+    one family. Deriving them means the two cannot drift apart as residues are
+    regrouped.
+    """
+    import colorsys
+
+    out: dict[str, tuple[float, float, float]] = {}
+    for name, members in RESIDUE_CLASSES.items():
+        hue = _CLASS_HUES[name]
+        count = max(len(members), 1)
+        for index, residue in enumerate(members):
+            fraction = index / count
+            saturation = 0.95 - 0.45 * fraction
+            value = 0.95 - 0.35 * fraction
+            out[residue] = colorsys.hsv_to_rgb(hue, saturation, value)
+    return out
+
+
+RESIDUE_COLORS = _residue_palette()
+
+#: Modified residues that ARE one of the twenty, and take its colour. A
+#: crystal structure phased with selenomethionine is full of MSE; leaving it
+#: grey would paint every methionine as "not an amino acid". UNK is left out
+#: deliberately: it is genuinely unknown, and grey is the honest answer.
+RESIDUE_SYNONYMS = {"MSE": "MET", "SEC": "CYS", "PYL": "LYS"}
+for _modified, _parent in RESIDUE_SYNONYMS.items():
+    RESIDUE_COLORS[_modified] = RESIDUE_COLORS[_parent]
+
+#: What a residue colour must never be mistaken for. Same mid-grey the
+#: hydrophobicity map uses, for the same reason.
+_NOT_A_RESIDUE = (0.55, 0.55, 0.55)
+
+
+def residue_colors(structure) -> np.ndarray:
+    """Per-atom colour by amino-acid identity, by class and then by member.
+
+    Residue-level: every atom of a residue takes its residue's colour, which is
+    what makes a glycine hinge or a charged cluster legible as a patch rather
+    than as speckle. A ligand, a water or a modified residue comes out mid-grey,
+    so "not an amino acid" cannot be read as one.
+    """
+    out = np.tile(np.array(_NOT_A_RESIDUE, dtype=np.float32),
+                  (structure.n_atoms, 1))
+    for three, rgb in RESIDUE_COLORS.items():
+        out[structure.res_name == three] = np.array(rgb, dtype=np.float32)
+    return out

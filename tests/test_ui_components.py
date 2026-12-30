@@ -279,3 +279,117 @@ def test_hydrophobicity_is_offered_in_the_gui():
     from piezo1.ui.panels.structure_panel import COLOR_LABELS
 
     assert ColorBy.HYDROPHOBICITY in {value for _label, value in COLOR_LABELS}
+
+
+def test_residue_colours_give_each_amino_acid_its_own_colour(structure):
+    """Colour by residue type: twenty amino acids, twenty distinct colours."""
+    from piezo1.render.colormaps import RESIDUE_COLORS, residue_colors
+
+    colors = residue_colors(structure)
+    assert colors.shape == (structure.n_atoms, 3)
+    from piezo1.render.colormaps import RESIDUE_SYNONYMS
+    seen = {}
+    for three in set(structure.res_name) & set(RESIDUE_COLORS):
+        if three in RESIDUE_SYNONYMS:       # deliberately its parent's colour
+            continue
+        seen[three] = tuple(colors[structure.res_name == three][0])
+    assert len(set(seen.values())) == len(seen), (
+        f"two residue types share a colour: {seen}")
+
+
+def test_residue_colours_group_by_chemistry(structure):
+    """A legend of twenty colours is unreadable unless the classes read as
+    families, so the hue says the chemistry and the shade says which member."""
+    from piezo1.render.colormaps import RESIDUE_CLASSES, RESIDUE_COLORS
+
+    import colorsys
+    hues = {}
+    for name, members in RESIDUE_CLASSES.items():
+        for residue in members:
+            r, g, b = RESIDUE_COLORS[residue]
+            hues.setdefault(name, []).append(colorsys.rgb_to_hsv(r, g, b)[0])
+    for name, values in hues.items():
+        if name == "special":          # glycine and proline stand alone
+            continue
+        spread = max(values) - min(values)
+        assert spread < 0.12, (
+            f"the {name} class spans {spread:.2f} in hue, so it does not read "
+            f"as one family")
+
+
+def test_every_residue_colour_is_a_residue_and_every_class_is_covered():
+    from piezo1.core.structure import AA3TO1
+    from piezo1.render.colormaps import RESIDUE_CLASSES, RESIDUE_COLORS
+
+    classed = [r for members in RESIDUE_CLASSES.values() for r in members]
+    assert len(classed) == 20, "the twenty standard residues, once each"
+    assert sorted(set(classed)) == sorted(classed), "a residue is in two classes"
+
+    from piezo1.render.colormaps import RESIDUE_SYNONYMS
+    # Everything the structure reader can name is either coloured or UNK.
+    uncoloured = set(AA3TO1) - set(RESIDUE_COLORS)
+    assert uncoloured == {"UNK"}, (
+        f"these residues get no colour and are not UNK: {uncoloured}")
+    for modified, parent in RESIDUE_SYNONYMS.items():
+        assert RESIDUE_COLORS[modified] == RESIDUE_COLORS[parent], (
+            f"{modified} should look like the {parent} it is")
+
+
+def test_anything_not_an_amino_acid_is_grey_not_a_residue_colour(structure):
+    """The hydrophobicity rule: "not scored" must not read as a value."""
+    from piezo1.render.colormaps import residue_colors
+
+    colors = residue_colors(structure)
+    other = ~np.isin(structure.res_name, list(
+        __import__("piezo1.render.colormaps", fromlist=["x"]).RESIDUE_COLORS))
+    if not other.any():
+        pytest.skip("this entry is protein only")
+    greys = colors[other]
+    assert np.allclose(greys[:, 0], greys[:, 1]) and np.allclose(
+        greys[:, 1], greys[:, 2]), "a non-residue was given a residue's colour"
+
+
+def test_colour_by_residue_is_offered_and_reaches_the_renderer(structure):
+    """The mode has to be in the enum, the dispatch and the panel's list, or
+    it is a palette nobody can select."""
+    from piezo1.render.colormaps import residue_colors
+    from piezo1.render.representations import ColorBy
+    from piezo1.ui.panels.structure_panel import COLOR_LABELS
+
+    assert ColorBy.RESIDUE.value == "residue"
+    labels = [label for label, mode in COLOR_LABELS]
+    assert any(mode is ColorBy.RESIDUE for _label, mode in COLOR_LABELS), (
+        f"not offered in the Structure panel: {labels}")
+
+    # MolecularView needs a GL scene, and colours do not: call the dispatch
+    # with just the fields it reads, so the branch is exercised without one.
+    import types
+
+    import numpy as np
+    from piezo1.render.representations import MolecularView
+    view = types.SimpleNamespace(
+        color_by=ColorBy.RESIDUE, structure=structure, traces=(),
+        values=None, visible_residues=None, uniform_color=(1.0, 1.0, 1.0),
+        color_override=None, _palette=None, _species="human")
+    produced = MolecularView.atom_colors(view)
+    assert np.allclose(produced, residue_colors(structure)), (
+        "the renderer does not dispatch RESIDUE to the residue palette")
+
+
+def test_the_residue_mode_says_what_its_hues_mean(qapp):
+    """Twenty colours with no key is a picture, not a measurement.
+
+    The classes are the key, so the entry carries them: a reader who sees a
+    green patch should be able to find out it is polar without guessing.
+    """
+    from PyQt6.QtCore import Qt as _Qt
+
+    from piezo1.render.representations import ColorBy
+    from piezo1.ui.panels.structure_panel import COLOR_LABELS, StructurePanel
+
+    panel = StructurePanel()
+    index = [i for i, (_l, m) in enumerate(COLOR_LABELS)
+             if m is ColorBy.RESIDUE][0]
+    tip = panel.color_combo.itemData(index, _Qt.ItemDataRole.ToolTipRole) or ""
+    for word in ("hydrophobic", "polar", "acidic", "basic"):
+        assert word in tip.lower(), f"the key does not mention {word}: {tip!r}"

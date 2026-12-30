@@ -65,6 +65,11 @@ class ColorBy(str, Enum):
     #: AlphaFold is, and this says which atoms are AlphaFold's at all.
     PROVENANCE = "provenance"
     ELEMENT = "element"
+    #: Amino-acid identity: hue by side-chain class, shade by which member.
+    #: Separate from HYDROPHOBICITY, which grades one property on a ramp —
+    #: this says which residue, so a glycine hinge or a charged cluster can be
+    #: picked out by name rather than by score.
+    RESIDUE = "residue"
     UNIFORM = "uniform"
     VALUE = "value"
     #: Kyte-Doolittle hydropathy on a *fixed* -4.5..+4.5 scale, for the same
@@ -182,6 +187,8 @@ class MolecularView:
             return colormaps.hydrophobicity_colors(st)
         if self.color_by is ColorBy.ELEMENT:
             return st.element_colors()
+        if self.color_by is ColorBy.RESIDUE:
+            return colormaps.residue_colors(st)
         if self.color_by is ColorBy.POTENTIAL and self.values is not None:
             return colormaps.potential_colors(self.values)
         if self.color_by is ColorBy.CONSTRAINT and self.values is not None:
