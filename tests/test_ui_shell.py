@@ -63,9 +63,10 @@ def test_every_panel_is_a_full_dock(window):
     from PyQt6.QtCore import Qt
     from PyQt6.QtWidgets import QDockWidget
 
-    assert set(window.docks.docks) == {"model", "physics", "annotation",
-                                       "analysis", "measure", "overlay",
-                                       "sites", "tour"}
+    # One dock since the redesign of Round 95: it holds whichever group panel
+    # the rail has selected. Eight docks, five of them tabified onto each
+    # other, were how four panels out of five came to be invisible.
+    assert set(window.docks.docks) == {"panels"}
     for key, dock in window.docks.docks.items():
         features = dock.features()
         for wanted in (QDockWidget.DockWidgetFeature.DockWidgetMovable,
@@ -81,17 +82,25 @@ def test_every_panel_is_a_full_dock(window):
 
 
 def test_reset_layout_undoes_hiding_and_floating(window, qapp):
-    docks = window.docks.docks
-    docks["measure"].hide()
-    docks["model"].setFloating(True)
+    dock = window.docks.docks["panels"]
+    dock.hide()
+    dock.setFloating(True)
     qapp.processEvents()
-    assert not docks["measure"].isVisible()
-    assert docks["model"].isFloating()
+    assert dock.isHidden()
+    assert dock.isFloating()
 
     window._reset_layout()
     qapp.processEvents()
-    assert docks["measure"].isVisible(), "reset did not restore a closed panel"
-    assert not docks["model"].isFloating(), "reset did not re-dock a panel"
+    assert not dock.isHidden(), "reset did not restore a closed panel"
+    assert not dock.isFloating(), "reset did not re-dock a panel"
+
+
+def test_the_rail_survives_a_reset_and_cannot_be_closed(window, qapp):
+    """The control that makes everything findable must not be losable."""
+    window._reset_layout()
+    qapp.processEvents()
+    assert not window.rail.isHidden()
+    assert not window.rail.isMovable() and not window.rail.isFloatable()
 
 
 def test_float_and_dock_all(window, qapp):
@@ -105,15 +114,27 @@ def test_float_and_dock_all(window, qapp):
 
 
 def test_menus_exist_with_their_actions(window):
-    menus = {a.text().replace("&", ""): a.menu()
+    # plain() rather than a bare replace: "Tags && ligands" is how Qt is told
+    # to draw one ampersand, and stripping both leaves "Tags  ligands".
+    from piezo1.ui.menu_index import plain
+
+    menus = {plain(a.text()): a.menu()
              for a in window.menuBar().actions() if a.menu()}
-    assert set(menus) == {"File", "View", "Analysis", "Options", "Help"}
-    labels = {name: [x.text().replace("&", "") for x in menu.actions()]
+    # Ten since Round 95: the six task menus carry the same names as the rail,
+    # so there is exactly one "Measure" in the interface rather than one under
+    # View and another under a thirty-entry Analysis menu.
+    assert set(menus) == {"File", "View", "Structure", "Annotate", "Measure",
+                          "Compare", "Tags & ligands", "Learn", "Options",
+                          "Help"}
+    labels = {name: [plain(x.text()) for x in menu.actions()]
               for name, menu in menus.items()}
     assert "Reset layout" in labels["View"]
     assert "Export analysis report…" in labels["File"]
     assert any("not do" in x for x in labels["Help"])
     assert "Panels" in labels["View"]
+    assert "Find anything…" in labels["View"]
+    assert "Pore profile" in labels["Measure"]
+    assert "HaloTag geometry…" in labels["Tags & ligands"]
 
 
 def test_view_menu_has_one_toggle_per_panel(window):
@@ -169,11 +190,28 @@ def test_focus_mode_controls_whether_the_camera_moves(window, qapp):
     window._set_focus_mode("none")
 
 
-def test_help_dialog_covers_every_panel():
+def test_help_dialog_covers_every_group():
+    """A guide whose topics are named after panels that no longer exist is a
+    guide that misdescribes the application. Read from the registry so the
+    names cannot drift apart."""
+    from piezo1.ui.feature_map import GROUPS
     from piezo1.ui.help_content import DOC_LINKS, SHORTCUTS, TOPICS
     titles = [t for t, _ in TOPICS]
-    for panel in ("Model", "Annotation", "Physics", "Analysis", "Measure"):
-        assert any(panel in t for t in titles), f"no help topic for {panel}"
+    for group in GROUPS:
+        assert any(group in t for t in titles), f"no help topic for {group}"
+    assert not any("panel" in t.lower() for t in titles), (
+        f"a topic is still named after a panel: {titles}")
+    # A right name over the wrong article is worse than no topic: the reader
+    # opens "Learn" and is told about the result-window explorer.
+    import re
+    for group in GROUPS:
+        for title, body in TOPICS:
+            if title == group:
+                heading = re.search(r"<h2>(.*?)</h2>", body)
+                assert heading, f"the {group} topic has no heading"
+                assert group.split()[0].lower() in heading.group(1).lower(), (
+                    f"the topic titled {group!r} is headed "
+                    f"{heading.group(1)!r}, which is about something else")
     assert any("Limits" in t for t in titles)
     assert len(SHORTCUTS) > 8
     assert all(len(entry) == 3 for entry in DOC_LINKS)

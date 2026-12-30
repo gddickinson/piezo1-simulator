@@ -326,7 +326,7 @@ class MorphController:
         # is undetermined. So the statement comes along rather than being lost.
         if self.win.fusion.show_atoms:
             note += (". THE SPIN IS UNDETERMINED — the fold is one draw; turn "
-                     "it with View → HaloTag fusion → Turn tag orientation")
+                     "it with [[Tags & ligands ▸ HaloTag fusion]] → Turn tag orientation")
         return note
 
     def show_frame(self, fraction: float) -> None:

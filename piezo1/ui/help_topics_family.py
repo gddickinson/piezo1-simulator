@@ -20,7 +20,7 @@ which parts of the protein half a billion years of evolution has refused to
 change. It is a <i>sequence</i> project: no coordinates, no physics, and no way
 to ask <i>why</i> a residue is conserved.</p>
 
-<p>This application is the mirror image. <b>Analysis &rarr; The PIEZO family
+<p>This application is the mirror image. <b>Compare &rarr; The PIEZO family
 census</b> shows the thirteen statements that were imported; the four entries
 below it are the ones that measure something here. The full account is in
 <code>docs/FAMILY.md</code>.</p>
@@ -37,7 +37,7 @@ else in the application would notice.</p>
 
 <h3>Evolutionary constraint</h3>
 
-<p><b>Analysis &rarr; Evolutionary constraint</b>, and <b>View &rarr; Colour by
+<p><b>Compare &rarr; Evolutionary constraint</b>, and <b>Compare &rarr; Colour by
 evolutionary constraint</b> for the picture. The per-residue values are the
 census's — Jensen-Shannon divergence over 174 genome-backed PIEZO1 orthologues —
 and the partition is ours. On our own domain boundaries the conserved core is
@@ -64,7 +64,7 @@ is the opposite gradient.</p>
 
 <h3>Where human disease sits</h3>
 
-<p><b>Analysis &rarr; Where disease sits</b>. The census found pathogenic
+<p><b>Compare &rarr; Where disease sits</b>. The census found pathogenic
 missense leaning into the pore module: odds ratio 3.9, P = 0.0014 as first
 imported, and 2.3, P = 0.061 for the pore module alone since it corrected its
 anchor boundary (census b8a738d). This
@@ -84,7 +84,7 @@ does not reach significance on either partition.</p>
 
 <h3>Core and periphery</h3>
 
-<p><b>Analysis &rarr; Core and periphery</b> superposes a partner on the loaded
+<p><b>Compare &rarr; Core and periphery</b> superposes a partner on the loaded
 entry <b>by the pore module alone</b> and then measures where the blades land.
 A fit on everything shared spreads the error and makes a pair with a rigid
 common core look the same as a pair with no common core at all; a core-only fit

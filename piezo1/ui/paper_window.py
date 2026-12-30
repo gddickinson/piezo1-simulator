@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
 )
 
 from ..papers import PAPERS, STATUSES, status_counts, walk_through
+from .markers import render_html
 
 __all__ = ["PaperWindow"]
 
@@ -174,7 +175,7 @@ class PaperWindow(QMainWindow):
                             if scene.color_by else "") + ".</p>")
             if scene.try_this:
                 parts.append(f"<p><b>Try this:</b> {scene.try_this}</p>")
-        self.detail.setHtml("".join(parts))
+        self.detail.setHtml(render_html("".join(parts)))
         self.show_button.setEnabled(figure.scene is not None)
 
     # -------------------------------------------------------------- actions

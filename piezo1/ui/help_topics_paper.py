@@ -20,7 +20,7 @@ for Piezo mechanosensitivity</i>, eLife 2017;6:e33660, PDB <b>6B3R</b>. The
 10.2&nbsp;nm radius, the 120&nbsp;nm² of released area, the two-state
 energetics: all of it is that paper's Figure 7.</p>
 
-<p><b>Analysis → Guo &amp; MacKinnon 2017 figures…</b> replicates it panel by
+<p><b>[[Learn ▸ Guo & MacKinnon 2017 figures]]</b> replicates it panel by
 panel and reports what it cannot. Of its 31 panels, 16 reproduce from deposited
 coordinates, 3 have an <i>analogue</i> that is a different quantity, and 12 need
 experimental data this project does not hold.</p>
@@ -58,7 +58,7 @@ paper does not say which it used.</p>
 <p><b>Figure 3 and its supplements</b> — the topology and the hydropathy behind
 it. The 4-TM repeat the authors infer is supported against a shuffled control
 in both mammalian PIEZOs and is <i>not</i> in <i>C.&nbsp;elegans</i> PEZO-1 or
-<i>Drosophila</i> PIEZO. See <b>Analysis → Topology diagram</b> for the figure
+<i>Drosophila</i> PIEZO. See <b>[[Annotate ▸ Topology diagram]]</b> for the figure
 itself.</p>
 
 <h3>Where the numbers differ, and why</h3>
@@ -103,7 +103,7 @@ of those guards. Figure 1 is a drawing.</p>
 <p>Each is listed with its reason. A tool that quietly covered the tractable
 parts of a paper would leave a reader assuming the rest.</p>
 
-<h3>The three Figure 4 views — View menu</h3>
+<h3>The three Figure 4 views — Structure menu</h3>
 
 <p><b>Micelle density (modelled).</b> Figure 4b is the unsharpened cryo-EM map
 at 6 sigma, and what it shows around the protein is <i>detergent</i>. This
@@ -132,7 +132,7 @@ neutral protein in full red and blue and make it incomparable with a published
 surface. Atoms with no accessible surface have no potential and are painted the
 same neutral white as a measured zero; the status line says how many.</p>
 
-<h3>The topology diagram — Analysis &rarr; Topology diagram (Ctrl+Shift+T)</h3>
+<h3>The topology diagram — Annotate &rarr; Topology diagram (Ctrl+Shift+T)</h3>
 <p>Figure 3a as a live diagram of whichever entry is loaded: 38 transmembrane
 helices in a membrane band, grouped into the nine 4-TM units, with the cap
 above and the beam and cuff below. Two things it does that the published figure

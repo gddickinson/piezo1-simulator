@@ -179,7 +179,7 @@ class SelectionMixin:
                         chains=[chain])
         self._pick_hints += 1
         if not self.measure_panel.armed and self._pick_hints <= PICK_HINTS:
-            bits.append("to measure, press Start picking in the Measure panel")
+            bits.append("to measure, press Start picking in [[Measure ▸ Distances and angles]]")
         self._set_status("   ·   ".join(bits))
 
     # -------------------------------------------------------- feature picks

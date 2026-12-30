@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 
-from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QTabWidget
 
 from .help_dialog import HelpDialog, open_document
@@ -117,6 +116,22 @@ class PreferencesMixin:
 
     # ------------------------------------------------------- menu handlers
 
+    def show_annotation_section(self, title: str) -> None:
+        """Bring one of Annotate's sections forward: select, then open.
+
+        What the site and variant actions need. They used to set the current
+        index of the annotation panel's tab widget, whose pages now live in
+        this accordion, so the call did nothing while the action told the user
+        the list had moved with the selection.
+        """
+        rail = getattr(self, "rail", None)
+        if rail is None:
+            return
+        rail.select("Annotate")
+        self.group_panels["Annotate"].set_open(title, True)
+        if self.panel_dock.isHidden():
+            self.panel_dock.show()
+
     def _reset_layout(self) -> None:
         """Put every panel back where it started, including closed ones."""
         self.docks.reset()
@@ -199,6 +214,16 @@ class PreferencesMixin:
             # A settings file written by an older build should not stop the
             # application starting; fall back to defaults silently.
             pass
+
+    def _show_find(self) -> None:
+        """Open Find anything, reusing the one window if it is already up."""
+        from .find_anything import FindAnything
+        if getattr(self, "_find_window", None) is None:
+            self._find_window = FindAnything(self)
+        self._find_window.show()
+        self._find_window.raise_()
+        self._find_window.query.setFocus()
+        self._find_window.query.selectAll()
 
     def _show_sequences(self) -> None:
         """Open the sequence window, creating it on first use."""
@@ -346,16 +371,19 @@ class PreferencesMixin:
         self.tour_panel.start()
 
     def _show_tour_dock(self) -> None:
-        """Bring the tutorials forward, with enough height to read them.
+        """Bring the tutorials forward: select Learn, and open its section.
 
-        They share the left column with the Model panel, and at an even split
-        the measurement under each step was below the fold.
+        Before Round 95 this raised a dock that shared the left column with the
+        Model panel and had to be given four fifths of the height, or the
+        measurement under each step fell below the fold. With one dock and a
+        rail, bringing a feature forward *is* selecting its group. The section
+        is opened explicitly: a collapsed accordion section would leave a
+        first-time user looking at a heading and nothing else.
         """
-        dock = self.docks.docks.get("tour")
-        if dock is None:
+        rail = getattr(self, "rail", None)
+        if rail is None:
             return
-        dock.show()
-        dock.raise_()
-        model = self.docks.docks["model"]
-        if not dock.isFloating() and model.isVisible():
-            self.resizeDocks([model, dock], [1, 4], Qt.Orientation.Vertical)
+        rail.select("Learn")
+        self.group_panels["Learn"].set_open("Tutorials", True)
+        if self.panel_dock.isHidden():
+            self.panel_dock.show()

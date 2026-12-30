@@ -18,6 +18,7 @@ can be built and tested with no Qt and no structure loaded.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from piezo1.ui.markers import render_text
 
 __all__ = ["ViewerState", "SYSTEM_PROMPT", "STARTERS", "CLI_STARTERS",
            "build_briefing"]
@@ -119,5 +120,7 @@ def build_briefing(state: ViewerState) -> str:
         lines += [f"- {entry}" for entry in state.papers]
     if state.features:
         lines += ["", "# Things the viewer can do, by menu entry", ""]
-        lines += [f"- {entry}" for entry in state.features]
+        # The viewer's own prose names controls with markers; what is sent to
+        # Claude says the control's name, like every other surface.
+        lines += [f"- {render_text(entry)}" for entry in state.features]
     return "\n".join(lines) + "\n"

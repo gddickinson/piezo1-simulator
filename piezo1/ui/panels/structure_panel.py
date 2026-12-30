@@ -186,7 +186,7 @@ class StructurePanel(QWidget):
         self.displayed_label.setToolTip(
             "Structures currently drawn. The first is the primary one; every\n"
             "analysis runs on it, whatever else is displayed. Turn extra\n"
-            "structures on and off under View.")
+            "structures on and off under [[Structure ▸ Model]].")
         self.displayed_label.setVisible(False)
         form.addRow(self.displayed_label)
 

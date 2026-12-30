@@ -13,9 +13,9 @@ from __future__ import annotations
 __all__ = ["TAGS_AND_CURRENT"]
 
 TAGS_AND_CURRENT = """
-<h2>HaloTag fusion, labelling and ion current</h2>
+<h2>Tags and ligands: HaloTag fusion, labelling and ion current</h2>
 
-<h3>Seeing the tags — View &rarr; HaloTag fusion</h3>
+<h3>Seeing the tags — Tags &amp; ligands &rarr; HaloTag fusion</h3>
 <p>PIEZO1 imaging constructs fuse <b>HaloTag</b> to the cytosolic C-terminus,
 one per protomer. <b>There is no structure of the fusion</b>, so everything
 drawn here is a model: the linker is a straight seam rather than a
@@ -75,7 +75,7 @@ side chains and unshared residues, and the pore exit is set by whichever atom
 reaches furthest down the axis. The status line states both and says which to
 use.</p>
 
-<h3>Labelling — Analysis &rarr; HaloTag labelling</h3>
+<h3>Labelling — Tags &amp; ligands &rarr; HaloTag labelling</h3>
 <p>The kinetics are <b>imported</b> from the companion
 <tt>halotag_binding_sim</tt> project and reproduced to machine precision, so any
 divergence would mean the import is wrong rather than that anything was
@@ -90,7 +90,7 @@ concentration there is <i>no</i> kinetic dye mixture. A mixture at a saturating
 protocol argues instead for <b>chemically unreactive tags</b>, whose ceiling is
 the reactive fraction cubed and which no incubation removes.</p>
 
-<h3>Ion current — Analysis &rarr; Ion permeation</h3>
+<h3>Ion current — Measure &rarr; Ion permeation</h3>
 <p>Drift-diffusion for each ion species along the measured pore, with the
 spreading resistance of the pore mouths in series, and <b>gated by the wetting
 verdict</b>: a pore wide enough for an ion still carries no current if it has
@@ -131,7 +131,7 @@ the lumen</b> on the open structure — E2117 sits 12.9 Å past the wall. That
 agrees with the paper that identified it, which concluded from function alone
 that the residue probably modulates the pore rather than lining it.</p>
 
-<h3>Why almost nothing animates — View &rarr; Ion flux animation</h3>
+<h3>Why almost nothing animates — Structure &rarr; Ion flux animation</h3>
 <p>The stream is gated by the same wetting verdict, so <b>17 of the 19
 deposited PIEZO1 entries show no ions at all</b>. That is the honest outcome
 and not a fault — but the reason matters, and until Round 84c the status line
@@ -163,7 +163,7 @@ overestimate 11ZC gives. Both numbers carry that comparison on the HUD. The
 animation is a picture of a rate, and on these two entries the rate is a
 picture of the resolution.</p>
 
-<h3>Choosing the route — View &rarr; Ion flux pathway</h3>
+<h3>Choosing the route — Structure &rarr; Ion flux pathway</h3>
 <p>Round 84d made the conduction pathway a <b>choice</b> instead of an
 assumption, because the assumption was wrong for this channel.</p>
 <p><b>Axial</b> is the default and is what every number this project has
@@ -193,7 +193,7 @@ nothing in it is narrow &mdash; a coverage artefact rather than a state.</p>
 <p>The portal is still <b>not modelled</b> &mdash; the truncated end slice
 becomes the mouth and its radius is the pore's, not the portal's &mdash; so a
 lateral current is an <b>upper bound</b>.</p>
-<p><b>View &rarr; Ion flux voltage</b> sweeps the four transmembrane potentials
+<p><b>Structure &rarr; Ion flux voltage</b> sweeps the four transmembrane potentials
 of their Figure 5A. At 0 V the current is zero and nothing animates, which is
 the correct picture rather than a failure. Across the four, the slope on 8IXO
 is <b>40.1 pS against their 20 pS</b> — twice, which is the same overestimate
@@ -205,7 +205,7 @@ analogue here at all</b> and the panel registry says so: a one-dimensional
 steady state carries one flux through every slice by construction, and their
 count includes ions that entered and turned back.</p>
 
-<h3>What the variant structures can support — Analysis &rarr; Variant structures</h3>
+<h3>What the variant structures can support — Annotate &rarr; Variant structures</h3>
 <p>A null result, shipped rather than worked around. Of the four deposited
 variant entries, <b>one</b> (8YFG, R2456H) actually resolves its own mutation;
 A1988 and E756 are unmodelled in the entries named for them. <b>8ZU3, 8YFC and

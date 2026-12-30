@@ -202,13 +202,13 @@ settle a gating argument.</p>"""),
         key="acidic", title="2 · A ring of negative charge picks the ion",
         structure="8YEZ", style="sticks", color_by="element",
         highlight=(2117, 2461, 2469, 2470), zoom=True, isolate=12.0, measure=_acidic,
-        try_this="View → Colour by electrostatics, then look at the "
+        try_this="[[Structure ▸ Colour by electrostatics]], then look at the "
                  "vestibule: the whole path is red.",
         body="""
 <p>Selectivity for cations is electrostatic, not a filter: glutamates line
 the vestibule and the path an ion takes is negative all the way down.</p>
 <p>These four positions are curated from three papers, each named in the
-Annotation panel.</p>"""),
+[[Annotate ▸ Functional sites]].</p>"""),
     TourStep(
         key="bridge", title="3 · A disease residue holding two subunits together",
         structure="8YEZ", style="sticks", color_by="element",
@@ -239,7 +239,7 @@ that spot, which is the difference between a site and a hypothesis.</p>"""),
         ligand_style="ball_and_stick",
         highlight=(2035,), zoom=True, isolate=12.0,
         pairs=(("A/2035:NH2", "A/2606:O2P"),), measure=_lipid,
-        try_this="View → Interactions draws every contact in the entry at "
+        try_this="[[Structure ▸ Contacts]] draws every contact in the entry at "
                  "once; turn it on to see how many there are.",
         body="""
 <p>7WLT resolves lipids, so their contacts are measurable rather than

@@ -13,12 +13,21 @@ from __future__ import annotations
 from html import escape
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel,
-                             QListWidget, QPushButton, QTextBrowser,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QPushButton,
+    QTextBrowser,
+    QVBoxLayout,
+    QWidget,
+)
 
-from ..parameters import PARAMETERS
 from ..local_tutorials import all_tutorials
+from ..parameters import PARAMETERS
+from .markers import render_html, unresolved
 
 __all__ = ["TourPanel"]
 
@@ -166,10 +175,31 @@ class TourPanel(QWidget):
             for label in (self.try_this, self.measurement, self.sources):
                 label.hide()
             return
-        self.body.setHtml(_style(step.body_html(), self.text_px))
-        self.try_this.setText(f"<b>Try this:</b> {step.try_this}")
+        # A name the pack got wrong is said plainly under the step: the pack
+        # still loads and the prose still reads, but its author is told which
+        # control does not exist. Only a local pack can reach this — every
+        # shipped marker is checked by test_prose_markers.
+        wrong = self.marker_problems(step)
+        notice = "".join(
+            f"<p><i>“{escape(name)}” names nothing in this viewer.</i></p>"
+            for name in wrong)
+        self.body.setHtml(_style(
+            render_html(step.body_html()) + notice, self.text_px))
+        self.try_this.setText(
+            f"<b>Try this:</b> {render_html(step.try_this)}")
         self.try_this.setVisible(bool(step.try_this))
         self._show_sources(step)
+
+    def marker_problems(self, step) -> tuple[str, ...]:
+        """Control names this step gives that no feature answers to.
+
+        A lab's own tutorial pack is user data no test can see, so a marker it
+        gets wrong must not crash the panel or cause the pack to be refused:
+        it renders literally and is reported here, beside the pack's other
+        problems.
+        """
+        return tuple(dict.fromkeys(
+            unresolved(step.body) + unresolved(step.try_this)))
 
     def _show_sources(self, step) -> None:
         parts = []
@@ -187,7 +217,8 @@ class TourPanel(QWidget):
     # --------------------------------------------------------------- results
 
     def set_measurement(self, text: str) -> None:
-        self.measurement.setText(text or "")
+        # Measurement lines name controls too, so they render like the step.
+        self.measurement.setText(render_html(text) if text else "")
         self.measurement.setVisible(bool(text))
 
     def current_step(self):

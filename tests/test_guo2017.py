@@ -274,7 +274,8 @@ def test_every_surface_quoting_the_coverage_agrees_with_the_registry():
     spelled = {28: "twenty-eight", 31: "thirty-one", 32: "thirty-two"}
     sources = {
         "module docstring": registry.__doc__,
-        "menu tooltip": (root / "piezo1/ui/menus.py").read_text(),
+        # The entry moved to the Learn menu in Round 95; its tooltip moved with it.
+        "menu tooltip": (root / "piezo1/ui/menus_groups.py").read_text(),
         "help topic": (root / "piezo1/ui/help_topics_paper.py").read_text(),
         "README": (root / "README.md").read_text(),
         "SCIENCE.md": (root / "docs/SCIENCE.md").read_text(),

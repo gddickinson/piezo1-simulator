@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .markers import render_text
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
 from ..config import PROJECT_ROOT
@@ -50,9 +51,11 @@ class SessionController:
         if structure is None or not key or key not in analysis.scalars:
             QMessageBox.information(
                 self.win, "Nothing to export",
-                "Colour the model by a computed value first — Analysis panel, "
-                "then pore, pockets, conservation or the response scan. The "
-                "export writes that scalar into the B-factor column.")
+                render_text(
+                    "Colour the model by a computed value first — "
+                    "[[Measure ▸ Pore profile]], then pore, pockets, "
+                    "conservation or the response scan. The export writes "
+                    "that scalar into the B-factor column."))
             return
 
         path, _ = QFileDialog.getSaveFileName(

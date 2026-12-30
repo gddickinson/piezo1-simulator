@@ -13,9 +13,19 @@ what belongs on screen when showing a pore differs from a mode animation.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
-                             QDoubleSpinBox, QFormLayout, QGroupBox, QLabel,
-                             QListWidget, QListWidgetItem, QVBoxLayout)
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QGroupBox,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QVBoxLayout,
+)
 
 __all__ = ["PresentationController", "DisplayOptionsDialog", "READOUTS"]
 
@@ -58,11 +68,16 @@ class PresentationController:
             "docks": {k: d.isVisible() for k, d in win.docks.docks.items()},
             "menu": win.menuBar().isVisible(),
             "status": win.statusBar().isVisible(),
+            # The task rail is a tool bar, not a dock, so hiding the docks
+            # left it down the right edge for the whole talk.
+            "rail": not win.rail.isHidden() if hasattr(win, "rail") else True,
         }
         for dock in win.docks.docks.values():
             dock.hide()
         win.menuBar().setVisible(False)
         win.statusBar().setVisible(False)
+        if hasattr(win, "rail"):
+            win.rail.hide()
         win.showFullScreen()
         win.viewport.setFocus()
         self.refresh()
@@ -78,6 +93,8 @@ class PresentationController:
         # Restore each panel's *previous* visibility rather than showing them
         # all: a user who had closed a panel before presenting should not find
         # it reopened afterwards.
+        if hasattr(win, "rail"):
+            win.rail.setVisible(self._restore.get("rail", True))
         for key, was_visible in self._restore.get("docks", {}).items():
             dock = win.docks.docks.get(key)
             if dock is not None:

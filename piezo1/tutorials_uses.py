@@ -121,7 +121,7 @@ def _residue(results: Results) -> str:
     return (f"Residue {position} sits in {where}, <b>{away:.1f} nm</b> from "
             f"the gate, and "
             f"carries <b>{len(variants)}</b> curated substitutions. Type any "
-            f"number into the Annotation panel for the same four answers "
+            f"number into [[Annotate ▸ Variants]] for the same four answers "
             f"about a position you care about.")
 
 
@@ -167,7 +167,7 @@ USES = [
         key="measure", title="1 · Measure anything you can click",
         structure="8YEZ", style="cartoon", color_by="domain",
         highlight_group=GATE_GROUP, measure=_distance,
-        try_this="Open the Measure panel, press Distance, and click two "
+        try_this="Open [[Measure ▸ Distances and angles]], press Distance, and click two "
                  "atoms. Then press it again and pick two more.",
         body="""
 <p>Click-to-measure gives distances and angles between any two atoms, keeps
@@ -179,7 +179,7 @@ you asked.</p>"""),
         key="ligand", title="2 · What a bound molecule touches",
         structure="7WLT", style="cartoon", color_by="domain",
         show=("contacts",), measure=_ligand,
-        try_this="Change the ligand style in the Structure panel between "
+        try_this="Change the ligand style in [[Structure ▸ Model]] between "
                  "spheres and sticks to see the lipid's shape.",
         body="""
 <p>7WLT has lipids resolved in the map, and the viewer detects their contacts
@@ -192,7 +192,7 @@ after.</p>"""),
         key="shape", title="3 · How much the protein moved",
         structure="7WLT", style="cartoon", color_by="domain",
         measure=_shape,
-        try_this="Physics → Measure dome on this entry, then load 7WLU and "
+        try_this="[[Measure ▸ Dome and modes]] on this entry, then load 7WLU and "
                  "do it again. The two numbers are the shape change.",
         body="""
 <p>Two states of the same protein, superposed, give one number for how far it
@@ -216,7 +216,7 @@ the viewer reports those nulls rather than a score.</p>"""),
         key="figure", title="5 · A figure that carries its own provenance",
         structure="8YEZ", style="cartoon", color_by="domain",
         measure=_figure,
-        try_this="Press Ctrl+Shift+T for the topology diagram, which exports "
+        try_this="Press [[Annotate ▸ Topology diagram]], which exports "
                  "a PNG at twice the screen size.",
         body="""
 <p>Everything on screen is meant to be a figure panel: the scale bar, the

@@ -82,7 +82,7 @@ Completeness selector decides whether AlphaFold fills them.</p>"""),
               "the blade is built from one recurring fold.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="domain",
                     highlight_group="THU9", zoom=True, isolate=16.0,
-                    try_this="Open the Annotation panel's Domains tab and "
+                    try_this="Open [[Annotate ▸ Domains]] and "
                              "click THU7, THU8 and THU9 in turn."),
         measure=M.repeats,
         body="""
@@ -134,7 +134,7 @@ coordinates.</p>"""),
               "pore axis.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="domain",
                     run="pore", show=("pore_surface",),
-                    try_this="Open the Analysis panel to see the profile as "
+                    try_this="Open [[Measure ▸ Pore profile]] to see the profile as "
                              "a plot, with the bottleneck marked."),
         measure=M.pore_profile,
         body="""
@@ -269,7 +269,7 @@ before the curvature can be measured.</p>"""),
               "this project's calibration verdict on what a score there means.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="domain",
                     run="pockets", show=("pockets",),
-                    try_this="Analysis → Candidate drug sites lists the "
+                    try_this="[[Tags & ligands ▸ Candidate drug sites]] lists the "
                              "cavities this project scored, each with its "
                              "own caveats."),
         measure=M.docking_attempt,

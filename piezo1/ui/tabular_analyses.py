@@ -18,6 +18,7 @@ so the picture and the table are always of one run.
 from __future__ import annotations
 
 from .exhibits import exhibits_for
+from .markers import render_text
 from .result_dialog import ResultDialog
 
 __all__ = ["TabularAnalysisMixin"]
@@ -198,8 +199,11 @@ class TabularAnalysisMixin:
                       f"{model.n_predicted_residues} residues here are "
                       f"AlphaFold, not experiment "
                       f"({model.confident_fraction:.0%} above pLDDT 70). "
-                      f"Switch Completeness to 'Deposited only' in the Model "
-                      f"panel for experiment alone.\n\n") + caveat
+                      f"Switch Completeness to 'Deposited only' in "
+                      f"[[Structure ▸ Model]] for experiment alone.\n\n") + caveat
+        # The dialog shows it as plain text, so the marker renders to the
+        # control's name without markup.
+        caveat = render_text(caveat)
         exhibits = exhibits_for(key)
         dialog = ResultDialog(
             title, data, caveat, self, structure_name=name, species=species,

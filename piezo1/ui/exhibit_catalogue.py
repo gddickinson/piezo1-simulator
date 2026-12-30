@@ -256,7 +256,7 @@ MEASURED: tuple[Exhibit, ...] = (
     Exhibit(
         analysis="sites", kind="model",
         title="Draw the detector's default-setting cavities on the structure",
-        what="View -> Pockets runs the detector at the parameter registry's "
+        what="[[Structure ▸ Pockets]] runs the detector at the parameter registry's "
              "defaults (cluster_distance 2.0) and draws the top 30 of the 560 "
              "it finds, which is a DIFFERENT run from the registry rows "
              "(stored benchmark-chosen settings, cluster_distance 1.75, 566 "

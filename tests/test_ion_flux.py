@@ -125,10 +125,13 @@ def test_the_controller_uses_the_shared_gated_computation():
         "the controller must use the shared gated computation, not its own")
 
 
-def test_the_controller_is_reachable_from_the_view_menu():
+def test_the_controller_is_reachable_from_the_structure_menu():
+    """Round 95 moved it from View to Structure, with everything else that
+    puts something on the protein."""
     from pathlib import Path
 
-    menus = Path(__file__).resolve().parents[1] / "piezo1" / "ui" / "menus.py"
+    menus = (Path(__file__).resolve().parents[1] / "piezo1" / "ui"
+             / "menus_groups.py")
     text = menus.read_text()
     assert "ion_flux.show" in text
     assert "MILLIONFOLD" in text.upper(), (

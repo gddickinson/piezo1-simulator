@@ -17,7 +17,7 @@ from __future__ import annotations
 __all__ = ["PHYSICS"]
 
 PHYSICS = """
-<h2>Physics panel</h2>
+<h2>Measure — the dome and the modes</h2>
 
 <h3>Dome geometry</h3>
 <p>Fits a sphere to the transmembrane surface and reports the radius of
@@ -40,7 +40,7 @@ out of the calculation rather than being imposed.</p>
 <b>Animate</b> drives the structure along it. The amplitude is a visualisation
 choice and is not a physical prediction of how far the protein travels.</p>
 
-<h3>Full-length models — Model panel &rarr; Completeness</h3>
+<h3>Full-length models — Structure &rarr; Completeness</h3>
 <p><b>This is the one that changes what everything else measures.</b> The
 Completeness selector sits with the structure chooser because it decides what
 is <i>loaded</i>, not how it is drawn — so the dome, the pore, the normal
@@ -71,7 +71,7 @@ three-fold related they come out is a <i>measurement</i> — 0.0 Å on 7WLT, and
 3.6 Å on the low-resolution 11ZC, which is the model telling you it is less
 reliable there.</p>
 
-<h3>The full-length model — View &rarr; Full-length model</h3>
+<h3>The full-length model — Structure &rarr; Full-length model</h3>
 <p>Cryo-EM resolves roughly residues <b>570–2521</b>; the distal blade has
 never been resolved in any PIEZO1 structure. This grafts AlphaFold's prediction
 of those <b>569 residues</b> onto the experimental core and keeps the join
@@ -79,7 +79,7 @@ visible: the measured part is flat grey, the predicted part is coloured by
 AlphaFold's own <b>pLDDT</b> confidence bands, and the seam is marked.</p>
 <p>It is a toggle, so it draws on top of whatever else is on screen. The
 numbers behind it — the fraction of the graft clearing pLDDT 70, and how far
-the two models disagree away from the seam — are under <b>Analysis &rarr;
+the two models disagree away from the seam — are under <b>Structure &rarr;
 Full-length model numbers</b>, and the status line carries them whenever the
 graft is drawn.</p>
 <p><b>Two populations, not one structure.</b> Only about <b>48%</b> of the
@@ -96,14 +96,14 @@ place in the wrong sequence.</p>
 <h3>Seeing all of this</h3>
 <p>The dome, the contacts, the pore, the pockets, the blade-to-gate route and
 the calcium field can each be drawn on top of the structure from the
-<b>View</b> menu. They have a topic of their own — <b>Drawing what was
+<b>Structure</b> menu. They have a topic of their own — <b>Drawing what was
 measured</b> — because they share a failure mode: a drawn surface is more
 persuasive than the number it came from.</p>
 
-<h3>Is any of this PIEZO1? — Analysis &rarr; PIEZO2 comparison</h3>
+<h3>Is any of this PIEZO1? — Compare &rarr; PIEZO2 comparison</h3>
 <p><b>The catalogue now holds four PIEZOs.</b> PIEZO1 (human and mouse),
 PIEZO2 (<b>human</b> and mouse), <i>C. elegans</i> PEZO-1 and <i>Drosophila</i>
-PIEZO. Filter the entry list by <b>Protein</b> in the Model panel to reach
+PIEZO. Filter the entry list by <b>Protein</b> in [[Structure ▸ Model]] to reach
 them. The invertebrates are neither PIEZO1 nor PIEZO2 — that duplication is
 vertebrate — and they do not even share the 38-helix architecture, with 36 and
 40 respectively.</p>
@@ -134,7 +134,7 @@ Nothing in this mechanism distinguishes two proteins whose inactivation
 kinetics and tissue roles differ. With one PIEZO2 structure it says the fold
 <i>admits</i> the mechanism, not that every PIEZO uses it.</p>
 
-<h3>Does the network describe this molecule? — Analysis &rarr; Fluctuation vs B-factor</h3>
+<h3>Does the network describe this molecule? — Measure &rarr; Fluctuation vs B-factor</h3>
 <p>The standard check on any elastic network, and one this project had never
 run until Round 82: does the predicted mean-square fluctuation track the
 <b>B-factor the entry was deposited with</b>?</p>

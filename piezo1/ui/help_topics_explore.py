@@ -14,7 +14,7 @@ __all__ = ["EXPLORE"]
 EXPLORE = """
 <h2>Explore these findings</h2>
 
-<p>Every analysis under the <b>Analysis</b> menu opens a window of numbers, and
+<p>Every analysis under [[Measure ▸ Pore profile]] and its neighbours opens a window of numbers, and
 every one of those windows has an <b>Explore these findings…</b> button. A
 number is where a piece of reasoning ends; the button is the rest of it — the
 figure it is drawn in, the model it came out of, and the same result on the
@@ -36,7 +36,7 @@ parameter it says so and starts at the registry's own default, marked on the
 plot. Moving it is a <b>sensitivity</b>, not a measurement.</li>
 <li><b>On the model.</b> A button that turns on the matching overlay in the 3-D
 view. It presses the same menu entry or panel button you would press yourself,
-so the View menu can never disagree with what is drawn.</li>
+so the Structure menu can never disagree with what is drawn.</li>
 </ul>
 
 <h3>What a slider cannot do</h3>
@@ -55,16 +55,16 @@ own, the residues a finding is made of, a recolouring, or the gating motion.</p>
 <p>Three of those are worth knowing about directly, because they are useful
 outside the result windows too:</p>
 <ul>
-<li><b>Fit on the pore module only</b> (Overlay panel). Puts two channels'
+<li><b>Fit on the pore module only</b> ([[Compare ▸ Superpose a structure]]). Puts two channels'
 pore modules on top of each other and then <i>measures</i> where the blades
 land. It is the only superposition mode that works across paralogues — by
 residue number PIEZO1 and PIEZO2 do not correspond at all, and that fit is
 refused — and the status line reports the core, the blades and the ratio
 between them together. PIEZO1's own curved-to-flat pair gives 19×.</li>
-<li><b>Show component</b> (View menu). One named part of the assembly, up
+<li><b>Show component</b> (Structure menu). One named part of the assembly, up
 close. It <i>hides</i> rather than subsets: every analysis still runs on the
 whole trimer, which is what the status line says on each switch.</li>
-<li><b>Mark census positions</b> (View menu). The pathogenic pore positions and
+<li><b>Mark census positions</b> (Structure menu). The pathogenic pore positions and
 the two positions equivalent to a PIEZO2 disease residue, converted into the
 loaded entry's own numbering. These are the piezo_genes census's positions, not
 this project's measurements, and an entry whose numbering they cannot be

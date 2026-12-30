@@ -250,11 +250,12 @@ class BoundAction:
             target.trigger()
         return ("drawn. The status line under the 3-D view carries what this "
                 "overlay must be read with; switch it off the same way you "
-                "would from the View menu.")
+                "would from [[Structure ▸ Model]].")
 
     def _run_component(self) -> str:
         if self.action is None:
-            return "no component entry of that name in the View menu"
+            return ("no component entry of that name in "
+                    "[[Structure ▸ Show component]]")
         if self.action.isChecked():
             return "already showing that part — see the 3-D view."
         self.action.setChecked(True)
@@ -273,7 +274,7 @@ class BoundAction:
                     f"python -m piezo1.io.fetch")
         return (f"loaded {self.spec.target}. Every analysis now runs on it, "
                 f"and results computed on the previous entry are stale — the "
-                f"Analysis panel says so where one is.")
+                f"[[Measure ▸ Pore profile]] says so where one is.")
 
     def _run_companion(self) -> str:
         add = getattr(self.window, "add_companion", None)
@@ -312,7 +313,7 @@ class BoundAction:
         for index in range(combo.count()):
             if combo.itemText(index) == self.spec.target:
                 combo.setCurrentIndex(index)
-                return (f"coloured by {self.spec.target}. The Model panel's "
+                return (f"coloured by {self.spec.target}. The [[Structure ▸ Model]]'s "
                         f"own selector moved with it.")
         return f"this build has no '{self.spec.target}' colouring"
 
@@ -340,9 +341,9 @@ class BoundAction:
         for row in range(listing.count()):
             item = listing.item(row)
             if item.data(Qt.ItemDataRole.UserRole) == group_id:
-                panel.tabs.setCurrentIndex(1)
+                self.window.show_annotation_section("Functional sites")
                 listing.setCurrentRow(row)
-                return self._marked("The Annotation panel's Sites tab moved "
+                return self._marked("[[Annotate ▸ Functional sites]] moved "
                                     "with it, which is where the group and its "
                                     "evidence are.")
         return ("no curated group of that name in this entry's numbering — "
@@ -358,7 +359,7 @@ class BoundAction:
         rows = getattr(panel, "_variant_rows", [])
         for row, variant in enumerate(rows):
             if variant.label == label:
-                panel.tabs.setCurrentIndex(2)
+                self.window.show_annotation_section("Variants")
                 table.selectRow(row)
                 return self._marked(
                     f"{label} keeps its published name and is marked at its "
@@ -381,4 +382,5 @@ class BoundAction:
         self.button.click()
         return ("building the interpolation between the curved and flattened "
                 "endpoints. It is an INTERPOLATION, not a simulated "
-                "trajectory; scrub it with the slider in the Physics panel.")
+                "trajectory; scrub it with the slider in\n"
+                "[[Measure ▸ Dome and modes]].")

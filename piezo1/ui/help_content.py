@@ -60,7 +60,7 @@ SHORTCUTS = [
     ("Click an atom", "Identify it and mark it in gold — chain, residue, "
                       "domain, any annotation. Dragging to rotate never picks, "
                       "however the drag ends. Press Start picking in the "
-                      "Measure panel to measure between clicks instead"),
+                      "[[Measure ▸ Distances and angles]] to measure between clicks instead"),
     # Keys — the viewport, which must have focus (click it once)
     ("R", "Reset the camera to frame the model"),
     ("O", "Switch between perspective and orthographic projection"),
@@ -80,6 +80,7 @@ SHORTCUTS = [
     ("Ctrl+D", "Display options — what the overlay shows"),
     ("Ctrl+P", "Parameters — every registered number, with its source"),
     ("Ctrl+R", "Reset the panel layout"),
+    ("Ctrl+F", "Find anything: every feature by name, with where it lives"),
     ("F11", "Presentation mode (full screen)"),
     ("F1", "This help"),
     ("F2", "Start the chosen tutorial"),
@@ -87,7 +88,7 @@ SHORTCUTS = [
 ]
 
 _MODEL = """
-<h2>Model panel</h2>
+<h2>Structure</h2>
 <p>Chooses which structure is loaded and how it is drawn.</p>
 
 <h3>Structure</h3>
@@ -145,12 +146,12 @@ check that would have caught it.</p>
 <li><b>Chain</b> — the three protomers.</li>
 <li><b>Secondary structure</b>, <b>B-factor</b>, <b>pLDDT</b> (AlphaFold
 confidence), <b>element</b>.</li>
-<li><b>Computed value</b> — whatever the Analysis panel last produced.</li>
+<li><b>Computed value</b> — whatever [[Measure ▸ Pore profile]] last produced.</li>
 </ul>
 """
 
 _ANNOTATION = """
-<h2>Annotation panel</h2>
+<h2>Annotate</h2>
 <p>Curated knowledge mapped onto the structure. Selecting anything highlights it
 in the viewport and explains it, with the PMID.</p>
 
@@ -176,7 +177,7 @@ nothing.</p>
 """
 
 _ANALYSIS = """
-<h2>Analysis panel</h2>
+<h2>Measure</h2>
 
 <h3>Pore</h3>
 <p>The radius of the largest sphere that fits at each height along the
@@ -241,14 +242,13 @@ you</i>, so this is the short way in); to centre the view on it; and to copy its
 label. Any variant reported at that residue is named. On empty background the
 residue entries are simply absent.</p>
 <p>Either way the menu carries <b>Representation</b>, <b>Colour by</b>, and the
-view toggles — reset, spin, orthographic projection. Those drive the Model
-panel's own controls rather than a second copy of them, so the panel and the
+view toggles — reset, spin, orthographic projection. Those drive [[Structure ▸ Model]]'s own controls rather than a second copy of them, so the panel and the
 menu can never disagree about what is on screen.</p>
 <p>Opening the menu selects nothing. It identifies the residue so the entries
 can name it, and dismissing it leaves the model exactly as it was. Right-<i>drag</i>
 still zooms and never opens the menu.</p>
 
-<h3>Measuring — Measure panel</h3>
+<h3>Measuring — Measure ▸ Distances and angles</h3>
 <p>Measuring needs picking to be <b>armed</b>, because clicks already mean
 "tell me about this residue" and a measurement tool that silently consumed
 them would break inspection. So:</p>
@@ -310,22 +310,22 @@ plausibility. Anything interpolated for visual purposes says so.</p>
 _GETTING_STARTED = """
 <h2>Getting started</h2>
 <ol>
-<li>Pick a structure in the <b>Model</b> panel. <b>8YEZ</b> is the closed human
+<li>Pick a structure in [[Structure ▸ Model]]. <b>8YEZ</b> is the closed human
 channel; <b>11ZC</b> is flattened and possibly open.</li>
 <li>Drag to rotate. Press <b>R</b> to reframe, <b>space</b> to spin.</li>
 <li>Click any atom to identify it.</li>
 <li>In <b>Physics</b>, press <i>Measure dome</i> — you should get about 9.7 nm
 for a curved structure.</li>
-<li>In <b>Analysis → Pore</b>, press <i>Compute pore profile</i>. On 8YEZ the
+<li>In <b>[[Measure ▸ Pore profile]]</b>, press <i>Compute pore profile</i>. On 8YEZ the
 bottleneck is 0.95 Å and the verdict is non-conductive.</li>
-<li>Compute normal modes in <b>Physics</b>, then return to <b>Analysis</b> to
+<li>Compute normal modes in <b>Measure</b>, then stay there to
 scan coupling to the gate.</li>
 </ol>
 
 <h3>Panels</h3>
 <p>Every panel is a dock. Drag its title bar to move it to any edge, drag it out
 of the window to float it as an independent window, or close it and bring it
-back from <b>View → Panels</b>. <b>View → Reset layout</b> (Ctrl+R) restores the
+back from <b>View ▸ Panels</b>. <b>View ▸ Reset layout</b> (Ctrl+R) restores the
 arrangement the application ships with.</p>
 
 <h3>If something is missing</h3>
@@ -337,9 +337,9 @@ bundled. Run <tt>python -m piezo1.io.fetch</tt> once. Analyses degrade to
 #: Ordered so the list reads as a tour rather than an index.
 
 _FRAMING = """
-<h2>Where structures sit, and showing more than one</h2>
+<h2>Compare: where a structure sits, and showing more than one</h2>
 
-<h3>Structure alignment — View &rarr; Structure alignment</h3>
+<h3>Structure alignment — Compare &rarr; Structure alignment</h3>
 <p>Nothing about a PDB coordinate frame is canonical: across the twenty
 downloaded entries, pairs sit <b>29–147 Å</b> apart before any alignment, which
 is why loading one after another used to look like the molecule jumping.</p>
@@ -355,10 +355,10 @@ structure loaded. Needs a shared residue numbering, so it falls back to
 canonical across species rather than aligning non-equivalent residues.</li>
 </ul>
 
-<h3>Showing several structures — View &rarr; Show multiple structures</h3>
+<h3>Showing several structures — Compare &rarr; Show multiple structures</h3>
 <p><b>Off by default</b>, because two entries in the same frame sit on top of
 each other and one left behind reads as extra density. With it on, loading keeps
-the previous structure as a companion in its own colour, and the Model panel
+the previous structure as a companion in its own colour, and [[Structure ▸ Model]]
 lists what is drawn. Turning it off drops the extras.</p>
 <p>This is <i>display</i>, not measurement. The overlay feature superposes one
 nominated structure and reports an RMSD; this simply draws several. Every
@@ -377,7 +377,7 @@ correspondence from the two C-alpha traces, and the result is reported with a
 TM-score as well as an RMSD, because an RMSD alone does not say how much of
 each chain was aligned — 7WLT against PIEZO2's 6KG7 gives <b>905 residues at
 1.91 Å, TM 0.65</b>. The superposition is CE's rather than TM-align's own, so
-the TM-score is a lower bound. Analysis &rarr; PIEZO2 comparison answers the
+the TM-score is a lower bound. Compare &rarr; PIEZO2 comparison answers the
 same question in tabular form.</p>
 """
 
@@ -404,20 +404,54 @@ def _hazards_topic() -> str:
             + "\n".join(rows) + "\n</ul>\n")
 
 
+_LEARN = """
+<h2>Learn: five tutorials, two replicated papers and an assistant</h2>
+
+<p>Everything that teaches rather than measures is in one menu. Each entry
+below opens with what it is for, because they overlap: all five tutorials and
+both paper walk-throughs move the same camera and run the same analyses.</p>
+
+<h3>Tutorials — Learn &rarr; Tutorials (F2 starts the chosen one)</h3>
+<p>Step-by-step packs, each a sequence of camera positions and measurements
+with the number printed under the step. They are data, not code: a pack is a
+<b>tutorial.json</b> folder under the tutorials directory, so a lab can write
+its own and it appears in this menu beside the shipped ones. A pack that names
+a control the viewer does not have still reads as prose, and the panel says
+which name was wrong.</p>
+
+<h3>Read a paper in 3-D — Learn &rarr; Read a paper in 3-D (Ctrl+Shift+P)</h3>
+<p>A catalogued paper's figures, each with what it shows, whether this
+application can rebuild it from deposited coordinates, and the reason where it
+cannot. Of Saotome 2018's 24 catalogued panels, 10 are rebuilt and 8 need the
+cryo-EM map this application does not read.</p>
+
+<h3>The two figure replications — Learn &rarr; Liu 2025 / Guo &amp; MacKinnon 2017</h3>
+<p>The same thing run to completion for one paper each, with the count of
+panels reproduced printed in the menu tooltip rather than claimed here.</p>
+
+<h3>Ask Claude — Learn &rarr; Ask Claude</h3>
+<p>An assistant with the loaded structure, the computed numbers and the list of
+what the viewer can do in front of it. It is told what is on screen; it is not
+given the ability to change it. What is sent is shown before it is sent.</p>
+"""
+
 TOPICS: list[tuple[str, str]] = [
     ("Getting started", _GETTING_STARTED),
-    ("Model panel", _MODEL),
-    ("Annotation panel", _ANNOTATION),
-    ("Physics panel", PHYSICS),
-    ("Analysis panel", _ANALYSIS),
-    ("Measure panel — selecting atoms", _MEASURE),
-    ("Drawing what was measured", VIEWS),
+    # Named for the six task groups, which is what the rail, the menus and
+    # the markers all use. They were named after panels that no longer exist.
+    ("Structure", _MODEL),
+    ("Annotate", _ANNOTATION),
+    ("Measure — dome and modes", PHYSICS),
+    ("Measure — pore, pockets and maps", _ANALYSIS),
+    ("Measure — selecting atoms", _MEASURE),
+    ("Compare", _FRAMING),
+    ("Tags & ligands", TAGS_AND_CURRENT),
+    ("Learn", _LEARN),
     ("Explore these findings", EXPLORE),
-    ("HaloTag and ion current", TAGS_AND_CURRENT),
+    ("Drawing what was measured", VIEWS),
     ("The PIEZO family census", FAMILY),
     ("Reproducing Guo & MacKinnon 2017", PAPER),
     ("Asking Claude", ASSISTANT),
-    ("Framing and multiple structures", _FRAMING),
     ("Limits and honesty", _HONESTY),
     ("Wrong numbers, and what stops them", _hazards_topic()),
 ]

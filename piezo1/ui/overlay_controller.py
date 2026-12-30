@@ -362,7 +362,7 @@ class OverlayController:
 
         paralogue = moving.is_piezo2 != reference.is_piezo2
         why = ("different proteins" if paralogue else "different species")
-        hint = (" — use Analysis → PIEZO2 comparison, which matches the two "
+        hint = (" — use [[Compare ▸ PIEZO2 comparison]], which matches the two "
                 "through a real alignment" if paralogue else "")
         return (f"{pdb} is {moving.reference} and {name} is "
                 f"{reference.reference}: {why}, so residue numbers do not "

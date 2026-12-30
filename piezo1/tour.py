@@ -363,7 +363,7 @@ This matters more than it sounds: membrane tension is isotropic, so it can only
 drive motions that respect the symmetry. The calculation finds that the lowest
 symmetric mode overlaps the experimentally observed curved-to-flat transition at
 0.70, while the degenerate modes contribute essentially nothing.</p>
-<p>Try <i>Colour by displacement</i> in the Physics panel to see which parts of
+<p>Try <i>Colour by displacement</i> in [[Measure ▸ Dome and modes]] to see which parts of
 the protein a mode actually moves.</p>"""),
 
     TourStep(
@@ -441,7 +441,7 @@ one.</p>"""),
         measure=_limits, cites=("stats.alpha", "stats.target_power"),
         body="""
 <p>Two last things, so that nothing here is read as more certain than it is.</p>
-<p>The whole of it is on one page in <b>docs/CONCLUSION.md</b>, with every number traceable to the code that produced it — Help &rarr; <i>What was established</i> opens it.</p>
+<p>The whole of it is on one page in <b>docs/CONCLUSION.md</b>, with every number traceable to the code that produced it — the feature guide (<b>F1</b>) opens it under <i>What was established</i>.</p>
 <p><b>The measurements that worked still carry model uncertainty.</b> The dome
 radius quoted in step 3 has a bootstrap interval of about ±0.9 nm — but fit an
 oblate spheroid to the same surface points instead of a sphere and the radius of

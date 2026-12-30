@@ -190,7 +190,7 @@ class AllostericPathController:
                     f"different residues")
         if self.win.modes is None:
             return ("allosteric path needs normal modes — compute them in the "
-                    "Physics panel first")
+                    "[[Measure ▸ Dome and modes]] first")
         return ""
 
     def clear(self) -> None:

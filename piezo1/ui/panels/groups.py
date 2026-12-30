@@ -1,0 +1,177 @@
+"""**The six group panels** — what each task's panel is made of.
+
+One panel per group in :data:`piezo1.ui.feature_map.GROUPS`, each an accordion
+of named sections. The sections are the panels that already existed: this file
+rearranges the interface, it does not reimplement any of it. Where a panel
+carried inner tabs, its *pages* become sections, so nothing is two tab strips
+deep; the panel object itself stays exactly what it was, the hub the window
+wires its signals to.
+
+Two rules this file exists to keep:
+
+**The drawing toggles are the menu actions themselves.** A checkbox wired
+alongside a menu entry gives two answers to what is being drawn, and the one on
+screen can disagree with the one in the menu. Each toggle here is a
+``QToolButton`` with the real ``QAction`` as its default action, so there is one
+piece of state with two views of it.
+
+**A window too wide for a column stays a window.** Sequences is 1100 px wide
+and the topology diagram 1180; reflowing either into a 350 px panel would cost
+days and produce something unusable on the laptops this is for. Those features
+appear as a labelled button that opens the window they always opened.
+"""
+
+from __future__ import annotations
+
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QPushButton, QToolButton, QVBoxLayout, QWidget
+
+from ..accordion import Accordion
+from ..feature_map import GROUPS, features_in
+
+__all__ = ["GroupPanel", "build_group_panels"]
+
+
+class GroupPanel(Accordion):
+    """One task group's panel: its sections, its launchers, its toggles."""
+
+    def __init__(self, group: str, parent=None) -> None:
+        super().__init__(parent)
+        self.group = group
+        self._launchers: dict[str, QPushButton] = {}
+        self._controls: dict[str, QToolButton] = {}
+
+    # ------------------------------------------------------------ building
+
+    def add_launcher(self, label: str, summary: str, callback,
+                     shortcut: str = "") -> QPushButton:
+        """A section whose content is a button that opens a window."""
+        button = QPushButton(f"Open {label}…")
+        button.setToolTip(f"{summary}\n\nOpens its own window"
+                          + (f" ({shortcut})" if shortcut else ""))
+        button.clicked.connect(lambda _=False: callback())
+        holder = QWidget()
+        box = QVBoxLayout(holder)
+        box.setContentsMargins(8, 4, 8, 8)
+        box.addWidget(button)
+        self.add_section(label, holder)
+        self._launchers[label] = button
+        return button
+
+    def add_toggles(self, title: str, actions: dict[str, object], *,
+                    open: bool = False) -> None:
+        """A section of toggles, each driving a real menu action."""
+        holder = QWidget()
+        box = QVBoxLayout(holder)
+        box.setContentsMargins(8, 4, 8, 8)
+        box.setSpacing(2)
+        for label, action in actions.items():
+            button = QToolButton()
+            button.setDefaultAction(action)      # one action, two views
+            button.setToolButtonStyle(
+                Qt.ToolButtonStyle.ToolButtonTextOnly)
+            button.setCheckable(action.isCheckable())
+            box.addWidget(button)
+            self._controls[label] = button
+        self.add_section(title, holder, open=open)
+
+    # ------------------------------------------------------------- reading
+
+    def launcher(self, label: str) -> QPushButton | None:
+        return self._launchers.get(label)
+
+    def control_for(self, label: str) -> QToolButton | None:
+        return self._controls.get(label)
+
+
+def _toggles(win, labels: tuple[str, ...]) -> dict[str, object]:
+    """The real actions behind a set of menu labels, those that exist."""
+    found = {}
+    for label in labels:
+        action = win.actions_by_label.get(label)
+        if action is not None:
+            found[label] = action
+    return found
+
+
+#: Which drawing toggles belong to the Structure panel, in menu order.
+DRAWN_ON_THE_STRUCTURE = (
+    "Ion flux animation", "Contacts", "Colour by evolutionary constraint",
+    "Colour by electrostatics", "Micelle density (modelled)",
+    "Planar membrane (one protomer)", "Dome surface", "Pore surface",
+    "Pockets", "Candidate drug sites", "Allosteric path",
+    "Calcium nanodomain", "Full-length model")
+
+
+def build_group_panels(win) -> dict[str, GroupPanel]:
+    """Assemble one panel per group from the panels the window already has.
+
+    Expects the window's panels, controllers and menus to exist: the toggles
+    are the menu's own actions, so the menu bar is built first.
+    """
+    panels = {group: GroupPanel(group) for group in GROUPS}
+
+    # ------------------------------------------------------------ Structure
+    structure = panels["Structure"]
+    structure.add_section("Model", win.structure_panel, open=True)
+    structure.add_toggles("Draw on the structure",
+                          _toggles(win, DRAWN_ON_THE_STRUCTURE))
+
+    # ------------------------------------------------------------- Annotate
+    annotate = panels["Annotate"]
+    # Titled as the registry names them: "Sites" alone would be ambiguous
+    # beside the candidate drug sites in another group.
+    annotate_titles = {"Domains": "Domains", "Sites": "Functional sites",
+                       "Variants": "Variants"}
+    for key, page in win.annotation_panel.pages.items():
+        annotate.add_section(annotate_titles[key], page, open=key == "Domains")
+    # The explanation every section writes into. It sat beside the tab widget
+    # rather than in it, so consuming the pages alone would have dropped every
+    # description, source, confidence and PMID the panel reports.
+    annotate.add_footer(win.annotation_panel.info)
+    annotate.add_launcher(
+        "Sequences",
+        "The entry's sequence, with human and mouse numbering side by side.",
+        win._show_sequences, "Ctrl+Shift+S")
+    annotate.add_launcher(
+        "Topology diagram",
+        "One protomer's membrane topology, after Guo & MacKinnon 2017.",
+        win._show_topology, "Ctrl+Shift+T")
+
+    # -------------------------------------------------------------- Measure
+    measure = panels["Measure"]
+    measure.add_section("Distances and angles", win.measure_panel, open=True)
+    measure_titles = {"Pore": "Pore profile", "Pockets": "Pockets",
+                      "Residue maps": "Residue maps"}
+    for key, page in win.analysis_panel.pages.items():
+        measure.add_section(measure_titles[key], page)
+    measure.add_section("Dome and modes", win.physics_panel)
+
+    # -------------------------------------------------------------- Compare
+    panels["Compare"].add_section("Superpose a structure", win.overlay_panel,
+                                 open=True)
+
+    # ------------------------------------------------------- Tags & ligands
+    panels["Tags & ligands"].add_section("Candidate drug sites",
+                                         win.site_panel, open=True)
+
+    # ---------------------------------------------------------------- Learn
+    learn = panels["Learn"]
+    learn.add_section("Tutorials", win.tour_panel, open=True)
+    learn.add_launcher(
+        "Read a paper in 3-D",
+        "A published paper's figures rebuilt here, each marked with what this "
+        "project can and cannot do with it.", win._show_papers, "Ctrl+Shift+P")
+    learn.add_launcher(
+        "Ask Claude",
+        "A Claude session inside the viewer, by whichever route you have.",
+        win._show_assistant, "Ctrl+Shift+K")
+    learn.add_launcher(
+        "Feature guide",
+        "What each part of the viewer is for, and what its results must not "
+        "be read as.", win._show_help, "F1")
+
+    for group in GROUPS:
+        assert panels[group].section_titles(), group
+        assert features_in(group), group
+    return panels
