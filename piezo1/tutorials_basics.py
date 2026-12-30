@@ -120,7 +120,7 @@ def _pockets(results: Results) -> str:
     """What the cavity detector found, and what a cavity is not."""
     pockets = results.get("pockets")
     if not pockets:
-        return "run Analysis → Find pockets to see these numbers"
+        return "run [[Measure ▸ Pockets]] to see these numbers"
     top = pockets[0]
     return (f"<b>{len(pockets)}</b> cavities found, the largest "
             f"<b>{top.volume:,.0f} Å<sup>3</sup></b> and lined by "
@@ -171,8 +171,8 @@ BASICS = [
         key="sequence", title="1 · A chain of amino acids, numbered",
         structure="8YEZ", style="cartoon", color_by="chain", fill="full",
         measure=_sequence,
-        try_this="Open the Sequence tab on the right and drag across it: the "
-                 "matching part of the model highlights as you go.",
+        try_this="Open [[Annotate ▸ Sequences]] and drag across the sequence: "
+                 "the matching part of the model highlights as you go.",
         body="""
 <p>A gene gives a chain of amino acids; the chain folds; the fold is what the
 viewer draws. Everything downstream hangs on the <b>numbering</b>, because a
@@ -233,7 +233,7 @@ greasy one.</p>"""),
         key="sites", title="6 · The residues that do the work",
         structure="8YEZ", style="cartoon", color_by="domain",
         highlight_group="pore-lining", measure=_sites,
-        try_this="Open Annotation → Groups and click through them. Each says "
+        try_this="Open [[Annotate ▸ Domains]] and click through them. Each says "
                  "where it came from.",
         body="""
 <p>A handful of residues carry most of the function: the ones lining the
@@ -258,7 +258,7 @@ state of the same protein.</p>"""),
         key="binding", title="8 · Binding sites, and what the evidence is",
         structure="8YEZ", style="cartoon", color_by="domain",
         highlight_group="Yoda1", measure=_yoda,
-        try_this="Use View → Candidate drug sites to see the cavities this "
+        try_this="Use [[Structure ▸ Candidate drug sites]] to see the cavities this "
                  "project scored, each with its own caveats.",
         body="""
 <p>Gold is where Yoda1 is proposed to act. \"Proposed\" is the point: every

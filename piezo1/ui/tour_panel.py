@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel,
 
 from ..parameters import PARAMETERS
 from ..local_tutorials import all_tutorials
+from .markers import render_html, unresolved
 
 __all__ = ["TourPanel"]
 
@@ -166,10 +167,22 @@ class TourPanel(QWidget):
             for label in (self.try_this, self.measurement, self.sources):
                 label.hide()
             return
-        self.body.setHtml(_style(step.body_html(), self.text_px))
-        self.try_this.setText(f"<b>Try this:</b> {step.try_this}")
+        self.body.setHtml(_style(render_html(step.body_html()), self.text_px))
+        self.try_this.setText(
+            f"<b>Try this:</b> {render_html(step.try_this)}")
         self.try_this.setVisible(bool(step.try_this))
         self._show_sources(step)
+
+    def marker_problems(self, step) -> tuple[str, ...]:
+        """Control names this step gives that no feature answers to.
+
+        A lab's own tutorial pack is user data no test can see, so a marker it
+        gets wrong must not crash the panel or cause the pack to be refused:
+        it renders literally and is reported here, beside the pack's other
+        problems.
+        """
+        return tuple(dict.fromkeys(
+            unresolved(step.body) + unresolved(step.try_this)))
 
     def _show_sources(self, step) -> None:
         parts = []

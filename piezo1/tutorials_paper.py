@@ -140,14 +140,14 @@ PAPER = [
         key="states", title="1 · Four states of one channel, all deposited",
         structure="7WLT", style="cartoon", color_by="chain",
         measure=_states,
-        try_this="Open the Structure panel's state filter: curved, "
+        try_this="Open [[Structure ▸ Choose a structure]] and its state filter: curved, "
                  "intermediate and flattened entries are listed separately.",
         body="""
 <p>Liu et al. 2025 asked how PIEZO1 gets from curved to open, and answered it
 with a mutant, S2472E, that holds the channel in an intermediate state long
 enough to be solved.</p>
 <p>Reading the paper next to the coordinates turns each figure into something
-you can rotate and re-measure. <b>Analysis → Liu 2025 figures</b> lists every
+you can rotate and re-measure. [[Learn ▸ Liu 2025 figures]] lists every
 panel with what this project can and cannot do with it.</p>"""),
     TourStep(
         key="axis", title="2 · Figure 2b: opening shortens the channel 13 Å",
