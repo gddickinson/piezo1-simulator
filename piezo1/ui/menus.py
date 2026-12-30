@@ -101,6 +101,10 @@ def _view_menu(win, bar) -> None:
             "Return every floating panel into the main window")
 
     menu.addSeparator()
+    _action(menu, "&Find anything…", win._show_find, "Ctrl+F",
+            "Every feature by name, with where it lives — the short way to "
+            "something you know the name of but not the group.")
+    menu.addSeparator()
     _action(menu, "&Reset layout", win._reset_layout, "Ctrl+R",
             "Restore the panel arrangement the application ships with")
     _action(menu, "Reset &window size", win._size_to_screen, "",

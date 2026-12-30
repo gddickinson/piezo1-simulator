@@ -50,7 +50,13 @@ class DockManager:
     window: object
     docks: dict[str, QDockWidget] = field(default_factory=dict)
     _default_state: QByteArray | None = None
-    _settings_key: str = "layout/state"
+    #: Versioned. The redesign of Round 95 replaced eight named docks with one,
+    #: so a layout saved before it names docks that no longer exist: Qt would
+    #: apply the half of it that still resolves and leave the window looking
+    #: like a corrupt settings file. The old key is left in place and unread
+    #: rather than migrated, because there is nothing in it worth keeping — the
+    #: arrangement it describes no longer exists.
+    _settings_key: str = "layout/state_v2"
 
     # ----------------------------------------------------------------- build
 

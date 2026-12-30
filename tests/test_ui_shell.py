@@ -63,9 +63,10 @@ def test_every_panel_is_a_full_dock(window):
     from PyQt6.QtCore import Qt
     from PyQt6.QtWidgets import QDockWidget
 
-    assert set(window.docks.docks) == {"model", "physics", "annotation",
-                                       "analysis", "measure", "overlay",
-                                       "sites", "tour"}
+    # One dock since the redesign of Round 95: it holds whichever group panel
+    # the rail has selected. Eight docks, five of them tabified onto each
+    # other, were how four panels out of five came to be invisible.
+    assert set(window.docks.docks) == {"panels"}
     for key, dock in window.docks.docks.items():
         features = dock.features()
         for wanted in (QDockWidget.DockWidgetFeature.DockWidgetMovable,
@@ -81,17 +82,25 @@ def test_every_panel_is_a_full_dock(window):
 
 
 def test_reset_layout_undoes_hiding_and_floating(window, qapp):
-    docks = window.docks.docks
-    docks["measure"].hide()
-    docks["model"].setFloating(True)
+    dock = window.docks.docks["panels"]
+    dock.hide()
+    dock.setFloating(True)
     qapp.processEvents()
-    assert not docks["measure"].isVisible()
-    assert docks["model"].isFloating()
+    assert dock.isHidden()
+    assert dock.isFloating()
 
     window._reset_layout()
     qapp.processEvents()
-    assert docks["measure"].isVisible(), "reset did not restore a closed panel"
-    assert not docks["model"].isFloating(), "reset did not re-dock a panel"
+    assert not dock.isHidden(), "reset did not restore a closed panel"
+    assert not dock.isFloating(), "reset did not re-dock a panel"
+
+
+def test_the_rail_survives_a_reset_and_cannot_be_closed(window, qapp):
+    """The control that makes everything findable must not be losable."""
+    window._reset_layout()
+    qapp.processEvents()
+    assert not window.rail.isHidden()
+    assert not window.rail.isMovable() and not window.rail.isFloatable()
 
 
 def test_float_and_dock_all(window, qapp):

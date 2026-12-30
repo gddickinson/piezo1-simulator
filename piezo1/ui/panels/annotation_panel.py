@@ -49,9 +49,14 @@ class AnnotationPanel(QWidget):
         self.tabs = QTabWidget()
         layout.addWidget(self.tabs)
 
-        self.tabs.addTab(self._build_domains(), "Domains")
-        self.tabs.addTab(self._build_sites(), "Sites")
-        self.tabs.addTab(self._build_variants(), "Variants")
+        # The pages, by name. The accordion the group panels are built from
+        # takes these directly, so a feature is never two tab strips deep;
+        # the tab widget stays for anything that still asks for it.
+        self.pages = {"Domains": self._build_domains(),
+                      "Sites": self._build_sites(),
+                      "Variants": self._build_variants()}
+        for title, page in self.pages.items():
+            self.tabs.addTab(page, title)
 
         self.info = QLabel("Select an item to highlight it on the structure.")
         self.info.setWordWrap(True)

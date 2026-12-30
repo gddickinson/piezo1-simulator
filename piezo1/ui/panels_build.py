@@ -118,48 +118,10 @@ class PanelsMixin:
         self.tour = TourController(self)
         self.tour_panel.step_requested.connect(self.tour.run_step)
 
+        # The panels themselves are built above and stay exactly what they
+        # were — the hubs this window wires its signals to. What changed in the
+        # redesign is where they are shown: one dock, one group panel at a
+        # time, chosen from the rail. The rail and the group panels need the
+        # menu's own actions for the drawing toggles, so they are built after
+        # the menu bar, in ``_build_task_rail``.
         self.docks = DockManager(self)
-        for spec in (
-            DockSpec("model", "Model", self.structure_panel,
-                     Qt.DockWidgetArea.LeftDockWidgetArea,
-                     "Choose a structure and how it is drawn"),
-            DockSpec("physics", "Physics", self.physics_panel,
-                     Qt.DockWidgetArea.LeftDockWidgetArea,
-                     "Dome geometry, normal modes and morphing"),
-            DockSpec("annotation", "Annotation", self.annotation_panel,
-                     Qt.DockWidgetArea.RightDockWidgetArea,
-                     "Domains, functional sites and curated variants"),
-            DockSpec("analysis", "Analysis", self.analysis_panel,
-                     Qt.DockWidgetArea.RightDockWidgetArea,
-                     "Pore, pockets, conservation and allostery",
-                     tabify_with="annotation"),
-            DockSpec("measure", "Measure", self.measure_panel,
-                     Qt.DockWidgetArea.RightDockWidgetArea,
-                     "Click-to-measure distances, angles and dihedrals",
-                     tabify_with="annotation"),
-            DockSpec("overlay", "Overlay", self.overlay_panel,
-                     Qt.DockWidgetArea.RightDockWidgetArea,
-                     "Superpose a second structure and compare them",
-                     tabify_with="annotation"),
-            DockSpec("sites", "Candidate sites", self.site_panel,
-                     Qt.DockWidgetArea.RightDockWidgetArea,
-                     "Ranked candidate drug sites, with every control",
-                     tabify_with="annotation"),
-            DockSpec("tour", "Tutorials", self.tour_panel,
-                     Qt.DockWidgetArea.LeftDockWidgetArea,
-                     "Short tutorials and the full guided tour",
-                     tabify_with="physics"),
-        ):
-            self.docks.add(spec)
-        self.docks.docks["annotation"].raise_()
-
-        # Proportional, not absolute: a fixed 420+520 split needs a 940 px
-        # column, which a laptop does not have once menu and status bars are
-        # taken.
-        usable = max(self.height() - 120, 320)
-        self.resizeDocks([self.docks.docks["model"], self.docks.docks["physics"]],
-                         [int(usable * 0.45), int(usable * 0.55)],
-                         Qt.Orientation.Vertical)
-        self.resizeDocks([self.docks.docks["annotation"]],
-                         [min(400, max(self.width() // 4, 280))],
-                         Qt.Orientation.Horizontal)

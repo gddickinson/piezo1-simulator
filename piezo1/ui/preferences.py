@@ -200,6 +200,16 @@ class PreferencesMixin:
             # application starting; fall back to defaults silently.
             pass
 
+    def _show_find(self) -> None:
+        """Open Find anything, reusing the one window if it is already up."""
+        from .find_anything import FindAnything
+        if getattr(self, "_find_window", None) is None:
+            self._find_window = FindAnything(self)
+        self._find_window.show()
+        self._find_window.raise_()
+        self._find_window.query.setFocus()
+        self._find_window.query.selectAll()
+
     def _show_sequences(self) -> None:
         """Open the sequence window, creating it on first use."""
         from .sequence_window import SequenceWindow

@@ -13,8 +13,8 @@ import time
 import numpy as np
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QAction, QKeySequence
-from PyQt6.QtWidgets import (QApplication, QLabel, QMainWindow, QMessageBox,
-                             QStatusBar)
+from PyQt6.QtWidgets import (QApplication, QDockWidget, QLabel, QMainWindow,
+                             QMessageBox, QStackedWidget, QStatusBar)
 
 from ..config import SETTINGS
 from ..core.annotations import annotation_gap, load_annotations
@@ -23,7 +23,12 @@ from ..io.registry import load_registry
 from ..render.representations import ColorBy, MolecularView, Style
 from ..structure.frame import ALIGNMENT_MODES
 from .gl_widget import ViewportWidget
+from .docks import ALL_AREAS, FULL_FEATURES
+from .feature_map import GROUPS
+from .menu_index import index_actions
 from .menus import build_menus, make_settings
+from .panels.groups import build_group_panels
+from .task_rail import TaskRail
 from .alignment import AlignmentMixin
 from .companions import CompanionMixin
 from .panels_build import PanelsMixin
@@ -202,6 +207,45 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
 
     def _build_menu(self) -> None:
         build_menus(self)
+        # Indexed once the whole bar exists: the group panels put drawing
+        # toggles on screen by reusing these very actions, so that what the
+        # menu says is drawn and what the panel says is drawn cannot disagree.
+        self.actions_by_label = index_actions(self)
+        self._build_task_rail()
+
+    def _build_task_rail(self) -> None:
+        """One dock, one group panel at a time, chosen from the rail."""
+        self.group_panels = build_group_panels(self)
+
+        self.panel_stack = QStackedWidget()
+        for group in GROUPS:
+            self.panel_stack.addWidget(self.group_panels[group])
+
+        self.panel_dock = QDockWidget("Structure", self)
+        self.panel_dock.setObjectName("dock_panels")
+        self.panel_dock.setAllowedAreas(ALL_AREAS)
+        self.panel_dock.setFeatures(FULL_FEATURES)
+        self.panel_dock.setWidget(self.panel_stack)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea,
+                           self.panel_dock)
+        self.docks.docks["panels"] = self.panel_dock
+
+        self.rail = TaskRail(self)
+        self.addToolBar(Qt.ToolBarArea.RightToolBarArea, self.rail)
+        self.rail.group_selected.connect(self._on_group_selected)
+        self.rail.select(GROUPS[0])
+
+        self.resizeDocks([self.panel_dock],
+                         [min(400, max(self.width() // 4, 280))],
+                         Qt.Orientation.Horizontal)
+
+    def _on_group_selected(self, group: str) -> None:
+        """Show that group's panel, and say so in the dock's title."""
+        panel = self.group_panels[group]
+        self.panel_stack.setCurrentWidget(panel)
+        self.panel_dock.setWindowTitle(group)
+        if not self.panel_dock.isVisible():
+            self.panel_dock.show()
 
 
     # ------------------------------------------------------------- lifecycle
