@@ -272,6 +272,16 @@ class SelectionMixin:
         self._paper_view_dialog.show()
         self._paper_view_dialog.raise_()
 
+    def _show_panel_compare(self) -> None:
+        """Open the side-by-side comparison, keeping one instance."""
+        from .panel_compare import PanelCompareDialog
+
+        if getattr(self, "_panel_compare_window", None) is None:
+            self._panel_compare_window = PanelCompareDialog(self)
+        self._panel_compare_window.show()
+        self._panel_compare_window.raise_()
+        self._panel_compare_window.refresh_live()
+
     def _save_view_image(self) -> None:
         """Ask where to put it, then write it at twice screen resolution."""
         from PyQt6.QtWidgets import QFileDialog

@@ -1,0 +1,147 @@
+"""Setting the viewer up for a published panel, and putting it back.
+
+The comparison window shows the reader's own copy of a panel beside the
+viewer's picture of the same thing. These tests cover the half that is
+code: the recipe reaches the entry, the camera, the colours and the
+labels; the panel's aspect decides the crop; and every control is where
+it was afterwards, because the comparison is a starting point for
+looking and not a mode the viewer gets stuck in.
+"""
+
+from __future__ import annotations
+
+import os
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+pytest.importorskip("PyQt6")
+
+from PyQt6.QtGui import QImage  # noqa: E402
+from PyQt6.QtWidgets import QApplication  # noqa: E402
+
+from piezo1.papers.panels import panel_by_key  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    app = QApplication.instance()
+    if app is None:
+        try:
+            app = QApplication([])
+        except Exception as exc:                       # pragma: no cover
+            pytest.skip(f"no Qt platform available: {exc}")
+    return app
+
+
+@pytest.fixture
+def window(qapp, human_structure):
+    from piezo1.ui.main_window import MainWindow
+    win = MainWindow()
+    win.structure = human_structure
+    yield win
+    win.close()
+
+
+# ------------------------------------------------------------ the pictures
+
+def test_a_crop_keeps_the_middle_at_the_panel_s_own_shape():
+    from piezo1.ui.panel_compare import crop_to_aspect
+    wide = QImage(400, 200, QImage.Format.Format_RGB32)
+    cut = crop_to_aspect(wide, 1.0)
+    assert cut.width() == cut.height() == 200
+    tall = crop_to_aspect(wide, 4.0)
+    assert tall.width() == 400 and tall.height() == 100
+
+
+def test_the_pair_is_one_image_as_tall_as_it_was_asked_for():
+    from piezo1.ui.panel_compare import side_by_side
+    left = QImage(300, 200, QImage.Format.Format_RGB32)
+    right = QImage(100, 200, QImage.Format.Format_RGB32)
+    pair = side_by_side(left, right, height=100)
+    assert pair.height() == 100
+    # 150 px for the 3:2 panel, 50 for the 1:2 one, plus the gap.
+    assert 200 <= pair.width() <= 230
+
+
+# ------------------------------------------------------- setting up a panel
+
+def test_a_panel_loads_its_own_entry_rather_than_the_one_on_screen(window):
+    panel = panel_by_key("saotome2018.1d")
+    window.panel_setup.apply(panel)
+    record = getattr(window, "record", None)
+    if record is None:
+        pytest.skip("the entry is not downloaded on this machine")
+    assert record.pdb == panel.recipe.entry
+
+
+def test_the_camera_is_framed_at_the_panel_s_aspect_not_the_window_s(window):
+    from piezo1.ui.panel_geometry import _crop_frustum
+    # A pane narrower than the 1.60 viewport is cut from its width and
+    # keeps the whole 30 degrees of height.
+    aspect, kept = _crop_frustum(1.60, 30.0, 0.80)
+    assert aspect == pytest.approx(0.80)
+    assert kept == pytest.approx(30.0)
+    # A pane wider than the viewport can only be cut from its height, so
+    # the model has to be framed in less of it: 30 degrees at 1.60 leaves
+    # 12.2 at 4.00.
+    _aspect, narrowed = _crop_frustum(1.60, 30.0, 4.00)
+    assert narrowed == pytest.approx(12.24, abs=0.01)
+
+
+def test_the_panel_s_residue_labels_are_placed_and_named(window):
+    panel = panel_by_key("saotome2018.3d")
+    window.panel_setup.apply(panel)
+    from piezo1.ui.panels_marks import PANEL_LABEL_SET
+    labels = window.label_store.get(PANEL_LABEL_SET).labels
+    assert labels, "no residue labels placed"
+    # The entry decides the numbering: the recipe lists mouse residues and
+    # a human entry gets the converted ones, so the test asks for the pore
+    # region rather than one number.
+    numbers = [int("".join(c for c in label.text if c.isdigit()))
+               for label in labels]
+    assert all(2400 < n < 2600 for n in numbers), numbers
+    assert all(label.size >= 14 for label in labels)
+
+
+def test_a_figure_4_close_up_colours_its_side_chains_over_a_grey_ribbon(
+        window):
+    panel = panel_by_key("saotome2018.4b")
+    window.panel_setup.apply(panel)
+    view = window.view
+    if view is None:
+        pytest.skip("no view offscreen")
+    assert view.sidechain_residues, "no side chains drawn"
+    # The ribbon is ghosted everywhere except at those side chains.
+    assert view.ghost_residues is not None
+    assert set(view.ghost_residues) == set(view.sidechain_residues)
+
+
+def test_restore_puts_the_entry_background_and_camera_back(window):
+    before = getattr(window, "record", None)
+    before_entry = None if before is None else before.pdb
+    before_background = window.viewport.settings.background
+    window.panel_setup.apply(panel_by_key("saotome2018.1d"))
+    window.panel_setup.restore()
+    after = getattr(window, "record", None)
+    assert (None if after is None else after.pdb) == before_entry
+    assert window.viewport.settings.background == before_background
+    assert window.panel_setup.current is None
+
+
+def test_restore_takes_down_what_the_panel_put_up(window):
+    window.panel_setup.apply(panel_by_key("saotome2018.3a"))
+    window.panel_setup.restore()
+    assert window.pore_surface.figure_colour is None
+    assert window.panel_setup._shown == []
+
+
+# --------------------------------------------------------- reading the PDF
+
+def test_extraction_reports_a_missing_pdf_rather_than_writing_nothing(
+        qapp, tmp_path):
+    from piezo1.ui.panel_extract import ExtractionError, extract_panels
+    with pytest.raises(ExtractionError):
+        extract_panels(tmp_path / "not_here.pdf", "saotome2018",
+                       out_dir=tmp_path)

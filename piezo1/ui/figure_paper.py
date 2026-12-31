@@ -154,15 +154,25 @@ class PaperFigureMixin:
         """What the paper palette is and is not, for the status line."""
         return SAOTOME_SOURCE
 
-    def _paper_colours(self) -> None:
-        """Colour the domains the way the paper's own panels colour them."""
+    def _paper_colours(self, whole_helices: bool = False) -> None:
+        """Colour the domains the way the paper's own panels colour them.
+
+        With `whole_helices`, a domain grows to the ends of the helices its
+        residues sit in — what Figure 1d shows for the inner and outer
+        helices, which it draws right across the membrane.
+        """
         if self.view is None or self.structure is None:
             return
         colours = np.array(self.view.atom_colors(), dtype=np.float32)
         painted = 0
         named: list[str] = []
+        grown = {}
+        if whole_helices:
+            from .panel_geometry import extended_domains
+            grown = extended_domains(self, tuple(SAOTOME_COLOURS))
         for domain_id, rgb in SAOTOME_COLOURS.items():
-            residues = self.domain_residues(domain_id)
+            residues = sorted(grown.get(domain_id,
+                                        self.domain_residues(domain_id)))
             if not residues:
                 continue
             mask = np.isin(self.structure.res_seq,

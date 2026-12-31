@@ -29,7 +29,7 @@ from __future__ import annotations
 import numpy as np
 
 __all__ = ["CANONICAL_VIEWS", "axis_view", "quat_from_matrix",
-           "view_rotation"]
+           "view_rotation", "turned_view"]
 
 #: Each view as the rows of its view rotation: right, up, and the
 #: direction from the pivot towards the camera. ``view_matrix`` uses
@@ -129,3 +129,35 @@ def axis_view(view: str, distance: float | None = 400.0,
         spec["pivot"] = [0.0, 0.0, 0.0]
         spec["pan"] = [0.0, 0.0, 0.0]
     return spec
+
+
+def turned_view(view: str, yaw: float = 0.0, pitch: float = 0.0,
+                roll: float = 0.0) -> np.ndarray:
+    """A canonical view, then turned — the quaternion, in that order.
+
+    The turns are about the **camera's** own axes, not the molecule's, and
+    they compose in the order a person would say them: yaw swings the model
+    left or right about the up axis of the picture, pitch tips it towards or
+    away from the reader, roll spins the picture in its frame. That is what
+    makes a panel's view writable as three numbers a reader can check against
+    the printed picture, instead of a quaternion nobody can read.
+
+    Matching a published panel needs this. A paper's "side view" is rarely
+    exactly perpendicular to the symmetry axis, and the free roll of an axial
+    view decides which blade points where.
+    """
+    right, up, back = (np.asarray(v, dtype=float)
+                       for v in CANONICAL_VIEWS[view])
+    base = np.vstack([right, up, back])
+
+    def _about(axis: int, degrees: float) -> np.ndarray:
+        angle = np.radians(float(degrees))
+        cos, sin = np.cos(angle), np.sin(angle)
+        m = np.eye(3)
+        i, j = [(1, 2), (2, 0), (0, 1)][axis]
+        m[i, i] = m[j, j] = cos
+        m[i, j], m[j, i] = -sin, sin
+        return m
+
+    turned = _about(2, roll) @ _about(0, pitch) @ _about(1, yaw) @ base
+    return quat_from_matrix(turned)

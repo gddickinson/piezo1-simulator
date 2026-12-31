@@ -6,11 +6,10 @@ menu bar now teaches the same six-group map the rail does, so a user who learns
 one has learned the other. There is exactly one "Measure" in the interface
 rather than one under View and another under Analysis.
 
-Nothing here is new. Every entry keeps the text, the tooltip and the shortcut it
-had when it lived in a thirty-entry Analysis menu or a twenty-six-entry View
-menu; what changed is which menu it hangs from. The tooltips are the long ones
-on purpose — each says what its analysis computes and what the result must not
-be read as, and they were the only part of the old menus that worked.
+Every entry keeps the text, the tooltip and the shortcut it had in the
+thirty-entry Analysis menu or the twenty-six-entry View menu; what changed is
+which menu it hangs from. The tooltips are the long ones on purpose: each says
+what its analysis computes and what the result must not be read as.
 
 ``View`` keeps what belongs to no group and is not remembered between sessions
 — camera, layout, presentation mode, isolate, clear highlight — which preserves
@@ -470,6 +469,14 @@ def _learn_menu(win, menu, _action) -> None:
     _action(menu, "&Read a figure in 3-D\u2026", win._show_paper_view, "",
             "Set the viewer up for one published panel, then explore it with\n"
             "every normal control. Each figure says how close it is.")
+
+    _action(menu, "&Compare with the published panel\u2026",
+            win._show_panel_compare, "",
+            "The paper's own panel beside this viewer's picture of the same\n"
+            "coordinates, at the same height. Setting a panel up points the\n"
+            "camera down its view, frames it on the residues it is about,\n"
+            "and adds its colours, sticks and labels. Panel images are cut\n"
+            "from your own PDF and stay on this machine.")
 
     _action(menu, "&Save the view as an image\u2026", win._save_view_image, "",
             "Write the viewport to a PNG — labels, scale bar and colour key\n"

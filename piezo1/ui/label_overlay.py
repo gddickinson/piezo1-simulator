@@ -121,10 +121,13 @@ class LabelOverlay(QWidget):
 
     def _draw_annotations(self, painter: QPainter, labels) -> None:
         """Anchored text with a leader line back to what it names."""
-        painter.setFont(QFont("Helvetica", 12))
-        metrics = painter.fontMetrics()
         placed: list = []
         for label in labels:
+            # Each label carries its own point size: a figure beside a
+            # printed panel needs larger text than the screen default,
+            # and the panel next to it is what decides how much larger.
+            painter.setFont(QFont("Helvetica", int(getattr(label, "size", 12))))
+            metrics = painter.fontMetrics()
             ends = self.leader_for(label)
             if ends is None:
                 continue

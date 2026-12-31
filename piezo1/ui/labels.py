@@ -61,6 +61,10 @@ class Label:
     offset: tuple[float, float] = DEFAULT_OFFSET
     style: str = "plain"
     colour: tuple[int, int, int] = (235, 240, 248)
+    #: Point size of the text. A figure rebuilt beside a printed panel
+    #: needs it larger than the screen default, because the published
+    #: panel sets its residue names at about a fifth of the panel height.
+    size: int = 12
     key: str = ""
 
     def __post_init__(self) -> None:
@@ -89,6 +93,9 @@ class DrawnLabel(NamedTuple):
     colour: tuple[int, int, int]
     offset: tuple[float, float]
     style: str
+    #: Point size, carried from the stored label so a figure's larger
+    #: text survives the trip to the painter.
+    size: int = 12
 
 
 def resolve(anchor, structure) -> np.ndarray | None:
@@ -172,5 +179,6 @@ class LabelStore:
                 if xyz is None:
                     continue
                 out.append(DrawnLabel(xyz, label.text, label.colour,
-                                      label.offset, label.style))
+                                      label.offset, label.style,
+                                      getattr(label, "size", 12)))
         return out

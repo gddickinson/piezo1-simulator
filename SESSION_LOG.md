@@ -4,6 +4,65 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Your copy of the panel, beside our picture of it: 17 of 24 built (2026-12-31)
+
+"The paper figures you are creating still do not match the figures in the papers." They
+did not, and inspecting them one at a time beside the print is what made each reason
+visible. **Learn ▸ Compare with the published panel…** now shows the two pictures at the
+same height, the reader's own crop on the left and the viewer's on the right, with one
+fidelity sentence underneath.
+
+What the comparison caught, in the order it caught it:
+
+- **The wrong protein.** Figure 1d was being answered on 8YEZ, the human entry the viewer
+  opens on, not the mouse 6B3R the panel was built from — a different conformation and a
+  numbering that differs by 0 to 26 residues. A recipe now carries its entry and loads it.
+- **The wrong shape.** The crop boxes are page fractions and the page is 595.276 x 782.362
+  pt, so a box half the page each way is 0.761 : 1. Framing the viewer at 1 : 1 beside it
+  showed a different slice. `CropBox.aspect` carries the page aspect, and `_crop_frustum`
+  shrinks the vertical field so a crop never promises width the window does not have.
+- **Ghosts that were not ghosts.** `colours="paper_domains"` kept every residue the scheme
+  names, so a whole distal blade stayed blue. Only the panel's own named domains keep
+  colour now, and a close-up listing side chains keeps only those: Figure 4b draws nine
+  coloured side chains on a grey ribbon, which is what the paper draws.
+- **Leftovers.** Displays are sticky by design, so Figure 4b was being shown through
+  Figure 1a's detergent micelle and Figure 3a's pore surface. The controller remembers
+  what it switched on and switches it off before the next panel.
+- **A pore no panel would print.** The drawn pore is coloured by radius and marks its
+  bottleneck, which says more than the paper's pale tube and looks nothing like it, and
+  its end spheres balloon to tens of Angstrom where the probe escapes. For a figure it is
+  one colour, the markers are off and the pathway stops at 7.5 Å. The profile is untouched.
+- **Labels in a column.** Twelve pore-lining residues projected into one stack of names
+  down the middle of the pore. Each is now set out to the side it is on, at 16 pt, with a
+  leader line — and `Label` carries its own point size, because a figure beside a printed
+  panel needs larger text than the screen default.
+- **Context drawn as wireframe.** The window's focus view hides the far side and draws
+  neighbours as a faint backbone, which is right for finding a site and wrong here. A
+  panel's `isolate` radius keeps everything within 13-16 Å in the representation the panel
+  asks for, so Figure 4b's side chains sit among solid grey helices.
+
+17 of the 24 panels carry a recipe. The other 7 — the micelle densities of 1a/1b, the
+2-D class averages, the patch-clamp traces — say what is missing instead of showing an
+approximation; `Panel.__post_init__` refuses a recipe with no fidelity sentence and a
+refusal with no reason, so neither can be left out quietly.
+
+**The published images stay out of the repository.** Panels are cut from the reader's own
+PDF with QtPdf (each page rendered once at 2400 px, shared between its panels) into the
+gitignored `ref/papers/figures/`. What is committed is the numbers: the crop boxes and
+the recipes.
+
+Differences that remain, and are said rather than hidden: domain boundaries are this
+project's curated annotation, not the paper's, so residues the paper calls inner helix
+can come out in a neighbouring domain's colour; the clasp has no modelled residues in
+that annotation and is coloured nowhere; and the grey context of a close-up is a distance
+cut-off rather than the authors' choice of what to keep.
+
+`panel_setup.py` reached 690 lines and was split at the seam where state stops: the
+arithmetic — frame specs, helix growth, crop frustum, screen directions — is
+`panel_geometry.py`, and nothing in it touches the window.
+
+---
+
 ## Any background colour, two clicks from the model (2026-12-31)
 
 The background was five named steps chosen from a menu two levels into Options. It is now

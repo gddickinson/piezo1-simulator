@@ -146,6 +146,11 @@ def drawn_slice_mask(radius, leash: float | None = None) -> np.ndarray:
     return mask
 
 
+#: Widest probe sphere a figure draws, in Angstrom. Above this the probe
+#: has left the pore; see `_draw`.
+FIGURE_MAX_RADIUS = 7.5
+
+
 class PoreSurfaceController:
     """Owns the drawn pore under View -> Pore surface."""
 
@@ -155,6 +160,13 @@ class PoreSurfaceController:
         #: the lining residues that define it — which are what anyone looking
         #: at a pore is looking for.
         self.opacity = 1.0
+        #: An RGB triple, or None. Set for a figure that reproduces a
+        #: published panel: those draw the conduction pathway as one pale
+        #: surface, while this viewer's own default colours each probe
+        #: sphere by its radius, which says more and looks nothing like
+        #: the printed panel. The bottleneck markers go with it, for the
+        #: same reason.
+        self.figure_colour = None
         self.win = window
         self._names: list[str] = []
         #: Set while waiting for the Analysis panel's pore run to land, so the
@@ -227,15 +239,27 @@ class PoreSurfaceController:
         profile = self.profile
         scene = self.win.viewport.scene
         keep = self.drawn_mask()
+        if self.figure_colour is not None:
+            # Where the probe escapes the pore into the vestibules it
+            # balloons to tens of Angstrom and the drawn pathway ends in two
+            # spheres wider than the protein. The published panels show the
+            # pathway itself, so the figure colour comes with a cap; the
+            # profile and every number read off it are untouched.
+            keep = keep & (np.asarray(profile.radius) <= FIGURE_MAX_RADIUS)
         centers = np.asarray(profile.centers, dtype=np.float32)[keep]
         radii = np.asarray(profile.radius, dtype=np.float32)[keep]
 
         batch = scene.spheres(f"{NAME}:probe")
         batch.alpha = float(self.opacity)
-        batch.upload(centers, radii, radius_colors(radii).astype(np.float32))
+        colours = (np.tile(np.asarray(self.figure_colour, np.float32),
+                           (len(centers), 1))
+                   if self.figure_colour is not None
+                   else radius_colors(radii).astype(np.float32))
+        batch.upload(centers, radii, colours)
         self._names.append(f"{NAME}:probe")
 
-        lining = self.lining_coords()
+        lining = (np.zeros((0, 3)) if self.figure_colour is not None
+                  else self.lining_coords())
         if len(lining):
             batch = scene.spheres(f"{NAME}:lining")
             batch.upload(lining.astype(np.float32),

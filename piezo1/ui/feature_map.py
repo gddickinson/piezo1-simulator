@@ -385,6 +385,14 @@ _LEARN = (
        "colours, labels and camera — then turn, zoom and recolour it. Each "
        "figure says how close the recreation is.",
        menu_label="Read a figure in 3-D\u2026"),
+    _f("learn.panel_compare", "Compare with the published panel", "Learn",
+       "window",
+       "The paper's own panel beside this viewer's picture of the same "
+       "coordinates. The camera goes down the panel's view, the framing is "
+       "the residues it is about, and its colours, sticks and labels are "
+       "added. Panel images are cut from your own copy of the PDF and stay "
+       "on this machine.",
+       menu_label="Compare with the published panel\u2026"),
     _f("learn.save_image", "Save the view as an image", "Learn", "menu",
        "Write the viewport to a PNG, labels and scale bar included, at up "
        "to four times screen resolution for a slide.",

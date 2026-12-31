@@ -619,6 +619,35 @@ hands the paper to the tutorial panel and steps through it.
 Each step sets up the view, measures what it describes, and gives you one thing
 to try. Tick **Larger text** when showing it on a projector.
 
+### Compare with the published panel, side by side
+
+**Learn ▸ Compare with the published panel…** puts your own copy of a figure
+panel next to the viewer's picture of the same thing. Pick one of Saotome
+2018's 24 panels: the viewer loads that panel's entry (6B3R, not the 8YEZ it
+opens on), turns to the published view, frames on what the panel is about,
+colours it the paper's way, draws the side chains the panel draws and writes
+the same labels — then crops its own picture to the panel's printed shape,
+0.761 : 1 for a half-page-square box, so the two are the same slice of the
+model at the same proportions.
+
+17 of the 24 panels are built this way. The other 7 say what is missing — a
+detergent micelle density, a 2-D particle stack, patch-clamp traces — rather
+than showing an approximation. Every built panel carries one sentence under the
+pictures saying how the rebuild differs from the print, and the differences
+that remain are real: domain boundaries are this project's curation and not the
+paper's, and a close-up's grey ribbons are what lies within 13–16 Å of the
+subject rather than what the authors chose to keep.
+
+**The published images are not shipped and never will be.** The window reads
+them out of your own PDF with *Extract panels from a PDF…*, which writes them
+into `ref/papers/figures/` — outside the repository, gitignored. What this
+project carries is the numbers: where each panel sits on its page, and how to
+set the viewer up for it.
+
+**Put my view back** restores the entry, the colours, the labels, the
+background and the camera, so the comparison is where looking starts rather
+than a mode to escape from.
+
 A step also chooses its **completeness**: the steps that show you the protein
 load the AlphaFold-filled model, and the steps that measure something load the
 deposited coordinates, because filling changes the answer — the flattened 11ZC

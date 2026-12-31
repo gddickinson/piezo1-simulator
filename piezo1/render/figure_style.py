@@ -34,7 +34,7 @@ import numpy as np
 from ..core.structure import AA3TO1
 
 __all__ = ["GHOST", "PAPER_BACKGROUND", "PAPER_INK", "STICK_ELEMENTS",
-           "SAOTOME_COLOURS", "SAOTOME_EXTRA_RANGES", "SAOTOME_SOURCE",
+           "SAOTOME_COLOURS", "SAOTOME_EXTRA_RANGES", "SAOTOME_NAMES", "SAOTOME_SOURCE",
            "ghosted", "residue_label", "sidechain_mask", "stick_colors",
            "domain_label_colour"]
 
@@ -75,6 +75,26 @@ SAOTOME_COLOURS = {
     "repeat_a": (0.91, 0.88, 0.13),         # yellow
     "repeat_b": (0.66, 0.86, 0.80),         # pale mint
     "repeat_c": (0.94, 0.43, 0.70),         # pink
+}
+
+#: The words the paper's own panels write beside each domain. Shorter than
+#: this project's curated names on purpose: Figure 1d writes "Cap", not
+#: "Cap / C-terminal extracellular domain (CED)", and a rebuilt panel that
+#: renames what it points at is a panel the reader has to translate. The
+#: eleven here are the eleven Figure 1d labels; a domain absent from this
+#: table is coloured but not named, as the paper leaves it.
+SAOTOME_NAMES = {
+    "inner_helix": "Inner helix",
+    "outer_helix": "Outer helix",
+    "anchor": "Anchor",
+    "beam": "Beam",
+    "latch": "Latch",
+    "ctd": "CTD",
+    "cap": "Cap",
+    "clasp": "Clasp",
+    "repeat_a": "Piezo repeat A",
+    "repeat_b": "Piezo repeat B",
+    "repeat_c": "Piezo repeat C",
 }
 
 #: Ranges the project's `domains.json` does not carry, stated in the paper's

@@ -99,6 +99,9 @@ class PanelsMixin:
         from .paper_view import PaperViewController
         self.paper_view = PaperViewController(self)
 
+        from .panel_setup import PanelSetup
+        self.panel_setup = PanelSetup(self)
+
         self.measure_panel = MeasurePanel()
         self.measure_panel.measurements_changed.connect(self._refresh_measurements)
         self.measure_panel.status.connect(self._set_status)

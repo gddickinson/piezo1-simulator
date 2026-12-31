@@ -34,6 +34,8 @@ KEYWORDS = {
                          "pathogenic",
     "annotate.sequences": "fasta residue numbering motif alignment blast",
     "annotate.topology": "membrane helices tm diagram cartoon schematic",
+    "learn.panel_compare": "paper figure panel compare side by side "
+                           "published reproduce match saotome extract pdf",
     "learn.save_image": "screenshot png picture export figure capture",
     "learn.tutorials": "tour walkthrough teaching lesson demo snap snap-tag",
     "tags.fusion": "snap snap-tag halotag tag label dye construct",
