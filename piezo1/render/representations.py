@@ -207,55 +207,17 @@ class MolecularView:
         # may repaint any of them.
         if self.color_override is not None:
             return np.asarray(self.color_override, dtype=np.float32)
-        colors = self._scheme_colors()
-        if self.heteroatoms_by_element and self.color_by is not ColorBy.ELEMENT:
-            colors = self._paint_heteroatoms(colors)
+        # Module functions, not methods: callers that duck-type a view
+        # (the tests among them) pass an object that is not a
+        # MolecularView, and a method call would be the only thing
+        # stopping them.
+        colors = scheme_colors(self)
+        if (getattr(self, "heteroatoms_by_element", False)
+                and self.color_by is not ColorBy.ELEMENT):
+            colors = paint_heteroatoms(self, colors)
         return colors
 
-    #: Atoms that take their element colour when the toggle is on. Carbon
-    #: is deliberately absent: it is what carries the scheme.
-    HETEROATOMS = ("O", "N", "S", "P")
 
-    def _paint_heteroatoms(self, colors: np.ndarray) -> np.ndarray:
-        element = np.asarray(self.structure.element)
-        out = np.array(colors, dtype=np.float32, copy=True)
-        table = self.structure.element_colors()
-        for symbol in self.HETEROATOMS:
-            where = element == symbol
-            if where.any():
-                out[where] = table[where]
-        return out
-
-    def _scheme_colors(self) -> np.ndarray:
-        st = self.structure
-        if self.color_by is ColorBy.DOMAIN:
-            return colormaps.domain_colors(st, self._palette)
-        if self.color_by is ColorBy.CHAIN:
-            return colormaps.chain_colors(st)
-        if self.color_by is ColorBy.BFACTOR:
-            return colormaps.bfactor_colors(st)
-        if self.color_by is ColorBy.PLDDT:
-            return colormaps.plddt_colors(st)
-        if self.color_by is ColorBy.PROVENANCE:
-            return colormaps.provenance_colors(st)
-        if self.color_by is ColorBy.HYDROPHOBICITY:
-            return colormaps.hydrophobicity_colors(st)
-        if self.color_by is ColorBy.ELEMENT:
-            return st.element_colors()
-        if self.color_by is ColorBy.RESIDUE:
-            return colormaps.residue_colors(st)
-        if self.color_by is ColorBy.POTENTIAL and self.values is not None:
-            return colormaps.potential_colors(self.values)
-        if self.color_by is ColorBy.CONSTRAINT and self.values is not None:
-            return colormaps.constraint_colors(self.values)
-        if self.color_by is ColorBy.VALUE and self.values is not None:
-            return colormaps.value_colors(self.values)
-        if self.color_by is ColorBy.SECONDARY:
-            out = np.tile(SS_COLORS[0], (st.n_atoms, 1))
-            for tr in self.traces:
-                out[tr.indices] = SS_COLORS[tr.ss]
-            return out
-        return colormaps.uniform_color(st, self.uniform_color)
 
     def set_species(self, species: str) -> None:
         self._species = species
@@ -478,3 +440,52 @@ class MolecularView:
             batch = self.scene.get(f"{self.name}:{suffix}")
             if batch is not None:
                 batch.alpha = alpha
+
+
+#: Atoms that take their element colour when the toggle is on. Carbon is
+#: deliberately absent: it is what carries the scheme.
+HETEROATOMS = ("O", "N", "S", "P")
+
+
+def paint_heteroatoms(view, colors: np.ndarray) -> np.ndarray:
+    """Give O, N, S and P their element colours, leaving carbon alone."""
+    element = np.asarray(view.structure.element)
+    out = np.array(colors, dtype=np.float32, copy=True)
+    table = view.structure.element_colors()
+    for symbol in HETEROATOMS:
+        where = element == symbol
+        if where.any():
+            out[where] = table[where]
+    return out
+
+
+def scheme_colors(view) -> np.ndarray:
+    st = view.structure
+    if view.color_by is ColorBy.DOMAIN:
+        return colormaps.domain_colors(st, view._palette)
+    if view.color_by is ColorBy.CHAIN:
+        return colormaps.chain_colors(st)
+    if view.color_by is ColorBy.BFACTOR:
+        return colormaps.bfactor_colors(st)
+    if view.color_by is ColorBy.PLDDT:
+        return colormaps.plddt_colors(st)
+    if view.color_by is ColorBy.PROVENANCE:
+        return colormaps.provenance_colors(st)
+    if view.color_by is ColorBy.HYDROPHOBICITY:
+        return colormaps.hydrophobicity_colors(st)
+    if view.color_by is ColorBy.ELEMENT:
+        return st.element_colors()
+    if view.color_by is ColorBy.RESIDUE:
+        return colormaps.residue_colors(st)
+    if view.color_by is ColorBy.POTENTIAL and view.values is not None:
+        return colormaps.potential_colors(view.values)
+    if view.color_by is ColorBy.CONSTRAINT and view.values is not None:
+        return colormaps.constraint_colors(view.values)
+    if view.color_by is ColorBy.VALUE and view.values is not None:
+        return colormaps.value_colors(view.values)
+    if view.color_by is ColorBy.SECONDARY:
+        out = np.tile(SS_COLORS[0], (st.n_atoms, 1))
+        for tr in view.traces:
+            out[tr.indices] = SS_COLORS[tr.ss]
+        return out
+    return colormaps.uniform_color(st, view.uniform_color)

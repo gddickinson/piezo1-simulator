@@ -187,11 +187,16 @@ constant.</p>"""),
         try_this="Switch Style between Cartoon, Ball and stick and Spheres. "
                  "Same coordinates, three claims about what matters.",
         body="""
-<p>Now the same protein drawn atom by atom, coloured by element. A deposited
-entry is a table of atoms with coordinates, an occupancy and a B-factor —
-nothing more.</p>
-<p>A cartoon is therefore an <b>interpretation</b>: it hides every side chain
-and smooths the backbone. Useful for shape, misleading for contact.</p>"""),
+<p><b>A deposited entry is a table of atoms</b> &mdash; coordinates,
+occupancy, B-factor. Nothing else. Every picture of it is an
+interpretation, and each one hides something different.</p>
+<ul>
+<li><b>Cartoon</b> &mdash; shape. Hides every side chain, smooths the
+backbone.</li>
+<li><b>Ball and stick</b> &mdash; contact. Every atom, nothing
+inferred.</li>
+<li><b>Spheres</b> &mdash; bulk. What actually fills the space.</li>
+</ul>"""),
     TourStep(
         key="fold", title="3 · Helix, sheet and the rest",
         structure="8YEZ", style="cartoon", color_by="secondary",

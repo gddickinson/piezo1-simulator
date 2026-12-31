@@ -23,11 +23,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PyQt6.QtWidgets")
 moderngl = pytest.importorskip("moderngl")
 
-from PyQt6.QtCore import Qt, QPointF  # noqa: E402
+from PyQt6.QtCore import QPointF, Qt  # noqa: E402
 from PyQt6.QtGui import QMouseEvent  # noqa: E402
 from PyQt6.QtWidgets import QApplication  # noqa: E402
 
-from piezo1.config import RenderSettings, STRUCTURE_DIR  # noqa: E402
+from piezo1.config import STRUCTURE_DIR, RenderSettings  # noqa: E402
 from piezo1.ui.context_menu import build_context_menu  # noqa: E402
 
 
@@ -252,10 +252,16 @@ def test_representation_drives_the_model_panel_not_the_view_directly(window, ato
     styles = find(menu, "Representation").menu()
 
     assert styles.actions()[0].isChecked(), "the current style is not ticked"
-    styles.actions()[3].trigger()          # Spheres
-    assert panel.style_combo.currentIndex() == 3, \
-        "the menu changed the model without telling the panel"
+    # By name, not by position: a style added to the list shifts every
+    # index after it, and this test is about the mechanism, not the
+    # order of the menu.
     from piezo1.render.representations import Style
+    from piezo1.ui.panels.structure_panel import STYLE_LABELS
+    wanted = next(i for i, (_text, style) in enumerate(STYLE_LABELS)
+                  if style is Style.SPHERES)
+    styles.actions()[wanted].trigger()
+    assert panel.style_combo.currentIndex() == wanted, \
+        "the menu changed the model without telling the panel"
     assert window.view.style is Style.SPHERES
     panel.style_combo.setCurrentIndex(0)
 
