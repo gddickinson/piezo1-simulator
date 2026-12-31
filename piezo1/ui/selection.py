@@ -196,6 +196,73 @@ class SelectionMixin:
         self._set_status("measure mode: click atoms to pick" if on
                          else "measure mode off")
 
+    def _known_structure_ids(self) -> set:
+        """Every PDB entry this application catalogues.
+
+        The reader's guard against an invented PDB ID is only as good as
+        this list, so it comes from the registry rather than a constant.
+        """
+        return {str(record.pdb).upper() for record in self.registry}
+
+    def _structure_by_id(self, pdb: str):
+        """Load a catalogued entry, or ``None`` when it is not downloaded.
+
+        Returning None matters: the verifier treats an entry it cannot
+        open as one whose residues it cannot check, and drops the figure
+        rather than accepting the numbers on trust.
+        """
+        from ..core.structure import Structure
+
+        record = self.registry.get(str(pdb).upper())
+        if record is None or not record.available:
+            return None
+        try:
+            return Structure.from_file(record.path)
+        except Exception:
+            return None
+
+    def _assistant_backend(self):
+        """The backend the reader chose in Ask Claude, or None.
+
+        Reusing that choice means a key entered once is not asked for
+        again, and the reader's route (CLI or API) is honoured here too.
+        """
+        window = getattr(self, "_assistant_window", None)
+        if window is None:
+            try:
+                self._show_assistant()
+            except Exception:
+                return None
+            window = getattr(self, "_assistant_window", None)
+        if window is None:
+            return None
+        try:
+            return window.backend
+        except Exception:
+            return None
+
+    def _show_paper_library(self) -> None:
+        """Open the drop-a-paper window, keeping one instance."""
+        from PyQt6.QtWidgets import QDialog, QVBoxLayout
+
+        from ..papers.library import Library
+        from .panels.paper_drop_panel import PaperDropPanel
+
+        if getattr(self, "_paper_library_window", None) is None:
+            window = QDialog(self)
+            window.setWindowTitle("Read a paper of your own")
+            window.resize(620, 760)
+            layout = QVBoxLayout(window)
+            window.panel = PaperDropPanel(
+                library=Library(),
+                backend_for=self._assistant_backend,
+                known_ids=self._known_structure_ids,
+                structure_for=self._structure_by_id)
+            layout.addWidget(window.panel)
+            self._paper_library_window = window
+        self._paper_library_window.show()
+        self._paper_library_window.raise_()
+
     def _show_paper_view(self) -> None:
         """Open the figure chooser, keeping one instance."""
         from .paper_view import PaperViewDialog

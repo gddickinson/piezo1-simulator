@@ -407,6 +407,11 @@ def _learn_menu(win, menu, _action) -> None:
             "own key. You choose which, and see what is sent.")
 
     menu.addSeparator()
+    _action(menu, "Read a &paper of your own\u2026",
+            win._show_paper_library, "",
+            "Drop in a PDF and have Claude catalogue its structural\n"
+            "figures. You see the text before it is sent.")
+
     _action(menu, "&Read a figure in 3-D\u2026", win._show_paper_view, "",
             "Set the viewer up for one published panel, then explore it with\n"
             "every normal control. Each figure says how close it is.")

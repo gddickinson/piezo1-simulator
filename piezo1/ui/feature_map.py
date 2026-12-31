@@ -315,6 +315,12 @@ _LEARN = (
        "The shipped guide: what each part of the viewer is for, and what its "
        "results must not be read as.", shortcut="F1",
        menu_label="Feature guide…"),
+    _f("learn.paper_library", "Read a paper of your own", "Learn", "window",
+       "Drop in a PDF and have Claude catalogue its structural figures. "
+       "You see the text before it is sent and agree to each paper. Every "
+       "entry is machine-read: anything this application cannot check is "
+       "dropped rather than guessed at.",
+       menu_label="Read a paper of your own\u2026"),
     _f("learn.paper_view", "Read a figure in 3-D", "Learn", "window",
        "Set the viewer up for one published panel — its structure, style, "
        "colours, labels and camera — then turn, zoom and recolour it. Each "
