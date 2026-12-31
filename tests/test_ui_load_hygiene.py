@@ -185,3 +185,58 @@ def test_opening_a_file_clears_like_loading_one(window, app):
     assert sorted(win.viewport.scene.batches) == baseline, (
         "opening a file left overlays of the previous entry drawn")
     assert win.full_length is None and win.assembly is None
+
+
+def test_a_label_moves_to_the_new_entrys_coordinates_on_a_load(window, app):
+    """A label's drawn position is a world coordinate resolved against the
+    structure it was made on. Left alone across a load it keeps painting
+    at the old entry's coordinates over the new model, which is a picture
+    nothing on screen would contradict."""
+    import numpy as np
+
+    from piezo1.ui.labels import Label, ResidueAnchor
+
+    win = window
+    win.load_structure(CONDUCTING)
+    app.processEvents()
+    residue = int(win.structure.res_seq[0])
+    win.label_store.add("My labels",
+                        Label(text="a label",
+                              anchor=ResidueAnchor(res_seq=residue)))
+    win.refresh_labels()
+    app.processEvents()
+    drawn = [d for d in win.viewport.overlay_annotations
+             if d.text == "a label"]
+    if not drawn:
+        pytest.skip("nothing was drawn; the test would be vacuous")
+    before = np.array(drawn[0].xyz, dtype=float)
+
+    win.load_structure(OTHER)
+    app.processEvents()
+    after = [d for d in win.viewport.overlay_annotations
+             if d.text == "a label"]
+    if not after:
+        return          # the new entry lacks that residue: vanishing is right
+    moved = np.array(after[0].xyz, dtype=float)
+    assert not np.allclose(before, moved), (
+        "the label still sits at the previous entry's coordinates")
+
+
+def test_a_label_on_a_residue_the_new_entry_lacks_vanishes(window, app):
+    """Review Focus 1: it must go quietly, not crash and not draw at the
+    origin, which would put a caption in the middle of the membrane."""
+    from piezo1.ui.labels import Label, ResidueAnchor
+
+    win = window
+    win.load_structure(CONDUCTING)
+    app.processEvents()
+    absent = int(max(win.structure.res_seq)) + 100_000
+    win.label_store.add("My labels",
+                        Label(text="nowhere",
+                              anchor=ResidueAnchor(res_seq=absent)))
+    win.refresh_labels()
+    app.processEvents()
+
+    win.load_structure(OTHER)
+    app.processEvents()
+    assert all(d.text != "nowhere" for d in win.viewport.overlay_annotations)

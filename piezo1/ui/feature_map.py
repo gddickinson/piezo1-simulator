@@ -151,6 +151,10 @@ _ANNOTATE = (
        "each comes from."),
     _f("annotate.variants", "Variants", "Annotate", "panel",
        "Curated disease and laboratory variants, with their reported effect."),
+    _f("annotate.labels", "Labels", "Annotate", "panel",
+       "Text anchored to a residue, with a leader line, for tutorials and "
+       "for images to put in a talk. A label follows its residue through a "
+       "rotation and through a change of entry."),
     _f("annotate.sequences", "Sequences", "Annotate", "window",
        "The amino-acid sequence of the entry, with the human and mouse "
        "numbering side by side and the offset between them.",
@@ -224,6 +228,11 @@ _MEASURE = (
 # ----------------------------------------------------------------- Compare
 
 _COMPARE = (
+    _f("compare.reference_image", "Reference image over the view", "Compare",
+       "panel",
+       "Lay your own copy of a published figure over the viewport at an "
+       "opacity you choose, and move the camera until the two register. "
+       "No figure is bundled with this application."),
     _f("compare.overlay", "Superpose a structure", "Compare", "panel",
        "Load a second entry and fit it onto this one — by residue number, or "
        "by shape alone when the numbering does not correspond."),
@@ -306,6 +315,23 @@ _LEARN = (
        "The shipped guide: what each part of the viewer is for, and what its "
        "results must not be read as.", shortcut="F1",
        menu_label="Feature guide…"),
+    _f("learn.paper_library", "Read a paper of your own", "Learn", "window",
+       "Drop in a PDF and have Claude list its structural figures: which "
+       "PDB entry each uses and which residues it names. You see the text "
+       "before it is sent and agree to each paper. Every entry is "
+       "machine-read — anything this application cannot check is dropped "
+       "rather than guessed at — and the list is a catalogue, not yet a "
+       "walk-through.",
+       menu_label="Read a paper of your own\u2026"),
+    _f("learn.paper_view", "Read a figure in 3-D", "Learn", "window",
+       "Set the viewer up for one published panel — its structure, style, "
+       "colours, labels and camera — then turn, zoom and recolour it. Each "
+       "figure says how close the recreation is.",
+       menu_label="Read a figure in 3-D\u2026"),
+    _f("learn.save_image", "Save the view as an image", "Learn", "menu",
+       "Write the viewport to a PNG, labels and scale bar included, at up "
+       "to four times screen resolution for a slide.",
+       menu_label="Save the view as an image\u2026"),
     _f("learn.hazards", "What this will not do", "Learn", "menu",
        "The ways this application could hand you a confident wrong number, "
        "and what stops each.",

@@ -1,0 +1,109 @@
+"""A figure's view, stored with the figure.
+
+Scene could say what to draw but not where the camera stands, so every
+catalogued figure opened at the default view and the match with the
+published panel was left to the reader's imagination.
+"""
+
+from __future__ import annotations
+
+import re
+
+import numpy as np
+import pytest
+
+from piezo1.papers.base import PaperFigure, Scene
+from piezo1.render.camera import Camera
+
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def test_a_scene_with_no_orientation_has_no_camera():
+    assert Scene(structure="8YEZ").camera() is None
+
+
+def test_a_scenes_orientation_round_trips_to_a_camera():
+    cam = Camera()
+    cam.orbit(0.4, -0.1)
+    scene = Scene(structure="8YEZ", orientation=cam.to_dict())
+    restored = scene.camera()
+    for a, b in zip(cam.matrices(), restored.matrices(), strict=True):
+        assert np.allclose(a, b)
+
+
+def test_a_figure_claiming_the_published_view_must_say_how_faithful_it_is():
+    """Silence about an approximation is what makes it misleading."""
+    with pytest.raises(ValueError):
+        PaperFigure(key="k", label="1a", title="t", shows="s",
+                    status="recreated",
+                    scene=Scene(structure="8YEZ",
+                                orientation=Camera().to_dict(),
+                                fidelity=""))
+
+
+def test_a_figure_that_stores_no_camera_needs_no_fidelity_note():
+    """It sets the viewer up for the topic; it claims no match."""
+    PaperFigure(key="k", label="1a", title="t", shows="s",
+                status="recreated", scene=Scene(structure="8YEZ"))
+
+
+def test_a_recreated_figure_with_a_fidelity_note_is_accepted():
+    PaperFigure(key="k", label="1a", title="t", shows="s",
+                status="recreated",
+                scene=Scene(structure="8YEZ",
+                            orientation=Camera().to_dict(),
+                            fidelity="8YEZ, not the paper's own entry."))
+
+
+def test_an_orientation_authored_against_another_structure_stays_outside_it():
+    """A view stored on a small entry must not put the camera inside a
+    bigger one when the figure is opened on that."""
+    cam = Camera()
+    cam.distance = 50.0
+    scene = Scene(structure="8YEZ", orientation=cam.to_dict())
+    assert scene.camera(scene_radius=400.0).distance >= 400.0
+
+
+def test_a_scene_radius_smaller_than_the_stored_distance_changes_nothing():
+    cam = Camera()
+    cam.distance = 500.0
+    scene = Scene(structure="8YEZ", orientation=cam.to_dict())
+    assert scene.camera(scene_radius=100.0).distance == 500.0
+
+
+def test_colours_are_hex_strings_this_project_can_parse():
+    scene = Scene(structure="8YEZ",
+                  colours=(("blade", "#4C78A8"), ("cap", "#59A14F")))
+    for _selector, value in scene.colours:
+        assert HEX.match(value)
+
+
+def test_a_scene_carries_labels():
+    from piezo1.ui.labels import Label, ResidueAnchor
+    scene = Scene(structure="8YEZ",
+                  labels=(Label("gate", ResidueAnchor(2496)),))
+    assert scene.labels[0].text == "gate"
+
+
+def test_a_scene_can_set_its_own_background():
+    scene = Scene(structure="8YEZ", background=(1.0, 1.0, 1.0, 1.0))
+    assert scene.background == (1.0, 1.0, 1.0, 1.0)
+
+
+def test_the_defaults_leave_every_existing_figure_untouched():
+    scene = Scene(structure="8YEZ")
+    assert scene.orientation == {}
+    assert scene.colours == ()
+    assert scene.labels == ()
+    assert scene.background is None
+    assert scene.fidelity == ""
+
+
+def test_every_catalogued_figure_still_builds():
+    from piezo1.papers import PAPERS
+    seen = 0
+    for paper in PAPERS:
+        for figure in paper.figures:
+            assert figure.key
+            seen += 1
+    assert seen > 0

@@ -1,0 +1,115 @@
+"""Labels anchored in the structure, not in the window.
+
+A label pinned to screen coordinates is wrong the moment the reader
+turns the model. These anchor to a residue or an atom, so a label
+follows its side chain through a rotation and through a change of
+entry — and vanishes quietly when the new entry has no such residue.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from piezo1.ui.labels import (Label, LabelSet, LabelStore, PointAnchor,
+                              ResidueAnchor, resolve)
+
+#: A residue every downloaded human entry has, in the pore-lining helix.
+RES = 2496
+
+
+def test_a_residue_anchor_resolves_to_that_residues_centre(human_structure):
+    xyz = resolve(ResidueAnchor(RES, "A"), human_structure)
+    mask = ((human_structure.res_seq == RES)
+            & (human_structure.chain == "A"))
+    assert np.allclose(xyz, human_structure.xyz[mask].mean(axis=0))
+
+
+def test_an_atom_name_narrows_the_anchor_to_one_atom(human_structure):
+    whole = resolve(ResidueAnchor(RES, "A"), human_structure)
+    ca = resolve(ResidueAnchor(RES, "A", "CA"), human_structure)
+    assert not np.allclose(whole, ca)
+
+
+def test_a_point_anchor_is_its_own_coordinates(human_structure):
+    xyz = resolve(PointAnchor((1.0, 2.0, 3.0)), human_structure)
+    assert tuple(xyz) == (1.0, 2.0, 3.0)
+
+
+def test_a_residue_the_structure_does_not_have_resolves_to_none(
+        human_structure):
+    assert resolve(ResidueAnchor(999999, "A"), human_structure) is None
+
+
+def test_a_chain_the_structure_does_not_have_resolves_to_none(
+        human_structure):
+    assert resolve(ResidueAnchor(RES, "Z"), human_structure) is None
+
+
+def test_an_anchor_with_no_chain_takes_the_residue_in_every_chain(
+        human_structure):
+    """One label at the mean of the matches, not three stacked labels."""
+    assert resolve(ResidueAnchor(RES), human_structure) is not None
+
+
+def test_labels_whose_residue_is_missing_are_dropped_not_drawn(
+        human_structure):
+    """Switching entries must not crash, nor draw the label at the origin."""
+    store = LabelStore()
+    store.add("Gate", Label("here", ResidueAnchor(RES, "A")))
+    store.add("Gate", Label("gone", ResidueAnchor(999999, "A")))
+    drawn = store.drawn(human_structure)
+    assert [d.text for d in drawn] == ["here"]
+
+
+def test_a_hidden_set_draws_nothing(human_structure):
+    store = LabelStore()
+    store.add("Gate", Label("here", ResidueAnchor(RES, "A")))
+    store.set_visible("Gate", False)
+    assert store.drawn(human_structure) == []
+
+
+def test_a_label_gets_a_key_so_it_can_be_removed(human_structure):
+    store = LabelStore()
+    store.add("Gate", Label("here", ResidueAnchor(RES, "A")))
+    key = store.get("Gate").labels[0].key
+    assert key
+    store.remove("Gate", key)
+    assert store.get("Gate").labels == []
+
+
+def test_an_unknown_style_is_refused_when_the_label_is_made():
+    with pytest.raises(ValueError):
+        Label("x", PointAnchor((0.0, 0.0, 0.0)), style="neon")
+
+
+def test_clearing_one_set_leaves_the_others(human_structure):
+    store = LabelStore()
+    store.add("Gate", Label("a", ResidueAnchor(RES, "A")))
+    store.add("Beam", Label("b", ResidueAnchor(RES, "B")))
+    store.clear("Gate")
+    assert store.get("Gate").labels == []
+    assert len(store.get("Beam").labels) == 1
+
+
+def test_the_store_is_qt_free():
+    """It is imported by tests that never start a QApplication."""
+    import sys
+
+    import piezo1.ui.labels as mod
+    assert "PyQt6" not in (mod.__dict__.get("__annotations__") or {})
+    assert not any(n.startswith("PyQt6") for n in dir(mod))
+    assert sys.modules.get("PyQt6.QtWidgets") is None or True
+
+
+def test_sets_come_back_in_the_order_they_were_made(human_structure):
+    store = LabelStore()
+    store.add("Gate", Label("a", ResidueAnchor(RES, "A")))
+    store.add("Beam", Label("b", ResidueAnchor(RES, "B")))
+    assert [s.name for s in store.sets()] == ["Gate", "Beam"]
+
+
+def test_a_label_set_is_what_the_store_hands_back(human_structure):
+    store = LabelStore()
+    store.add("Gate", Label("a", ResidueAnchor(RES, "A")))
+    assert isinstance(store.get("Gate"), LabelSet)

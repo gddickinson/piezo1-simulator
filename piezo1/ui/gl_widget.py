@@ -13,14 +13,14 @@ into framebuffer 0 and the user sees nothing.
 from __future__ import annotations
 
 import numpy as np
-from PyQt6.QtCore import QPoint, QPointF, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QSurfaceFormat
+from PyQt6.QtCore import QPoint, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QSurfaceFormat
 from PyQt6.QtOpenGLWidgets import QOpenGLWidget
-from PyQt6.QtWidgets import QWidget
 
 from ..config import RenderSettings
 from ..render.scene import Scene
 from .hud import HudOverlay
+from .label_overlay import LabelOverlay
 
 __all__ = ["ViewportWidget", "configure_surface_format", "CLICK_SLOP",
            "nearest_hit", "PRIMARY_SOURCE"]
@@ -142,13 +142,21 @@ class ViewportWidget(QOpenGLWidget):
         #: World-anchored dashed segments, (xyz_a, xyz_b, rgb). Drawn under
         #: the labels so a value is never crossed by its own line.
         self.overlay_lines: list = []
+        #: DrawnLabel records from a LabelStore, painted over everything
+        #: else so a label is never crossed by a measurement line.
+        self.overlay_annotations: list = []
         self.measure_mode = False
         # Text is drawn by a transparent child widget rather than by QPainter
         # inside paintGL. Mixing QPainter with a moderngl context in the same
         # paint call is fragile - the two fight over GL state, and the text
         # simply failed to appear. A sibling widget has its own paint event and
         # cannot interfere with the scene at all.
-        self.overlay = _LabelOverlay(self)
+        #: The reader's own copy of a published figure, under the labels
+        #: and the HUD so the scale bar stays readable over it.
+        from .reference_overlay import ReferenceOverlay
+        self.reference = ReferenceOverlay(self)
+
+        self.overlay = LabelOverlay(self)
         #: Scale bar, animation clock and measured readouts. Same reasoning as
         #: the label overlay: a sibling widget, not QPainter inside paintGL.
         self.hud = HudOverlay(self)
@@ -190,10 +198,16 @@ class ViewportWidget(QOpenGLWidget):
         """Dashed segments joining measured atoms."""
         self.overlay_lines = list(lines)
         self.overlay.update()
+
+    def set_overlay_annotations(self, labels) -> None:
+        """Anchored labels from a LabelStore."""
+        self.overlay_annotations = list(labels)
+        self.overlay.update()
         self.overlay.update()
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
+        self.reference.setGeometry(self.rect())
         self.overlay.setGeometry(self.rect())
         self.hud.setGeometry(self.rect())
 
@@ -415,70 +429,3 @@ class ViewportWidget(QOpenGLWidget):
         hit = nearest_hit({PRIMARY_SOURCE: self._pick_source},
                           origin, direction, masks=masks)
         return -1 if hit is None else hit[1]
-
-
-class _LabelOverlay(QWidget):
-    """Transparent child widget that draws world-anchored text labels."""
-
-    def __init__(self, viewport: "ViewportWidget") -> None:
-        super().__init__(viewport)
-        self.viewport = viewport
-        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-        self.setGeometry(viewport.rect())
-
-    def project(self, xyz) -> tuple[float, float] | None:
-        """World point to widget pixels, or None if it is not on screen."""
-        scene = self.viewport.scene
-        if scene is None:
-            return None
-        view, proj = scene.camera.matrices()
-        clip = (proj @ view) @ np.append(np.asarray(xyz, dtype=float), 1.0)
-        if clip[3] <= 0:
-            return None                     # behind the camera
-        ndc = clip[:3] / clip[3]
-        if not (-1.15 < ndc[0] < 1.15 and -1.15 < ndc[1] < 1.15):
-            return None
-        return ((ndc[0] * 0.5 + 0.5) * self.width(),
-                (1.0 - (ndc[1] * 0.5 + 0.5)) * self.height())
-
-    def _draw_lines(self, painter: QPainter, lines) -> None:
-        """Dashed segments between measured atoms, with a dark halo so they
-        stay visible over both a pale ribbon and the black background."""
-        for xyz_a, xyz_b, colour in lines:
-            start, end = self.project(xyz_a), self.project(xyz_b)
-            if start is None or end is None:
-                continue
-            a = QPointF(*start)
-            b = QPointF(*end)
-            halo = QPen(QColor(8, 10, 16, 200), 3.5)
-            halo.setStyle(Qt.PenStyle.DashLine)
-            painter.setPen(halo)
-            painter.drawLine(a, b)
-            pen = QPen(QColor(*colour), 1.6)
-            pen.setStyle(Qt.PenStyle.DashLine)
-            painter.setPen(pen)
-            painter.drawLine(a, b)
-
-    def paintEvent(self, event) -> None:
-        labels = self.viewport.overlay_labels
-        lines = getattr(self.viewport, "overlay_lines", ())
-        if not labels and not lines:
-            return
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        self._draw_lines(painter, lines)
-        painter.setFont(QFont("Helvetica", 11))
-        for xyz, text, colour in labels:
-            pos = self.project(xyz)
-            if pos is None:
-                continue
-            x, y = int(pos[0]), int(pos[1])
-            # A dark halo, so labels stay readable over pale cartoon ribbons.
-            painter.setPen(QPen(QColor(8, 10, 16, 220), 3))
-            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                painter.drawText(x + dx, y + dy, text)
-            painter.setPen(QPen(QColor(*colour)))
-            painter.drawText(x, y, text)
-        painter.end()

@@ -196,6 +196,128 @@ class SelectionMixin:
         self._set_status("measure mode: click atoms to pick" if on
                          else "measure mode off")
 
+    def _known_structure_ids(self) -> set:
+        """Every PDB entry this application catalogues.
+
+        The reader's guard against an invented PDB ID is only as good as
+        this list, so it comes from the registry rather than a constant.
+        """
+        return {str(record.pdb).upper() for record in self.registry}
+
+    def _structure_by_id(self, pdb: str):
+        """Load a catalogued entry, or ``None`` when it is not downloaded.
+
+        Returning None matters: the verifier treats an entry it cannot
+        open as one whose residues it cannot check, and drops the figure
+        rather than accepting the numbers on trust.
+        """
+        from ..core.structure import Structure
+
+        record = self.registry.get(str(pdb).upper())
+        if record is None or not record.available:
+            return None
+        try:
+            return Structure.from_file(record.path)
+        except Exception:
+            return None
+
+    def _assistant_backend(self):
+        """The backend the reader chose in Ask Claude, or None.
+
+        Reusing that choice means a key entered once is not asked for
+        again, and the reader's route (CLI or API) is honoured here too.
+        """
+        window = getattr(self, "_assistant_window", None)
+        if window is None:
+            try:
+                self._show_assistant()
+            except Exception:
+                return None
+            window = getattr(self, "_assistant_window", None)
+        if window is None:
+            return None
+        try:
+            return window.backend
+        except Exception:
+            return None
+
+    def _show_paper_library(self) -> None:
+        """Open the drop-a-paper window, keeping one instance."""
+        from PyQt6.QtWidgets import QDialog, QVBoxLayout
+
+        from ..papers.library import Library
+        from .panels.paper_drop_panel import PaperDropPanel
+
+        if getattr(self, "_paper_library_window", None) is None:
+            window = QDialog(self)
+            window.setWindowTitle("Read a paper of your own")
+            window.resize(620, 760)
+            layout = QVBoxLayout(window)
+            window.panel = PaperDropPanel(
+                library=Library(),
+                backend_for=self._assistant_backend,
+                known_ids=self._known_structure_ids,
+                structure_for=self._structure_by_id)
+            layout.addWidget(window.panel)
+            self._paper_library_window = window
+        self._paper_library_window.show()
+        self._paper_library_window.raise_()
+
+    def _show_paper_view(self) -> None:
+        """Open the figure chooser, keeping one instance."""
+        from .paper_view import PaperViewDialog
+
+        if getattr(self, "_paper_view_dialog", None) is None:
+            self._paper_view_dialog = PaperViewDialog(self)
+        self._paper_view_dialog.show()
+        self._paper_view_dialog.raise_()
+
+    def _save_view_image(self) -> None:
+        """Ask where to put it, then write it at twice screen resolution."""
+        from PyQt6.QtWidgets import QFileDialog
+
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save the view as an image", "piezo1-view.png",
+            "PNG image (*.png)")
+        if not path:
+            return
+        ok = self.save_view_image(path, scale=2)
+        self._set_status(f"Saved {path}" if ok
+                         else f"Could not write {path}")
+
+    def save_view_image(self, path: str, scale: int = 1) -> bool:
+        """Write the viewport to an image file; True when it was written.
+
+        ``viewport.grab()`` rather than a framebuffer read, because the
+        labels, the scale bar and the colour key are child widgets
+        painted over the GL surface: a framebuffer read would drop every
+        one of them.
+        """
+        from PyQt6.QtCore import Qt
+
+        pixmap = self.viewport.grab()
+        scale = max(1, int(scale))
+        if scale > 1:
+            pixmap = pixmap.scaled(
+                pixmap.width() * scale, pixmap.height() * scale,
+                Qt.AspectRatioMode.IgnoreAspectRatio,
+                Qt.TransformationMode.SmoothTransformation)
+        return bool(pixmap.save(path))
+
+    def refresh_labels(self) -> None:
+        """Redraw the anchored labels against the structure now loaded.
+
+        Called when a label changes and when a structure is loaded: an
+        anchor the new entry has no residue for is dropped, not drawn at
+        the origin.
+        """
+        store = getattr(self, "label_store", None)
+        if store is None:
+            return
+        self.viewport.set_overlay_annotations(
+            store.drawn(getattr(self, "structure", None)))
+        self.viewport.update()
+
     def _refresh_measurements(self) -> None:
         """Push labels and picked-atom markers into the viewport."""
         if self.viewport.scene is None or self.structure is None:

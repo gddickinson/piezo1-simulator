@@ -249,6 +249,12 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         every one of those survived, so there is now exactly one list, and
         `test_ui_load_hygiene` holds both paths to it.
         """
+        # A label's drawn position is a world coordinate resolved against
+        # the structure it was made on, so it belongs here for the same
+        # reason the measurements do: one entry's label left hanging in
+        # another entry's space is a picture nothing contradicts, and a
+        # label on a residue the new entry lacks would never go away.
+        self.refresh_labels()
         self.physics.reset()
         self.analysis.reset()
         self.fusion.clear()

@@ -115,6 +115,35 @@ class Camera:
 
     # ---------------------------------------------------------------- setup
 
+    def to_dict(self) -> dict:
+        """The whole view as JSON-able data, for storing with a figure."""
+        return {"pivot": np.asarray(self.pivot, dtype=float).tolist(),
+                "distance": float(self.distance),
+                "rotation": np.asarray(self.rotation, dtype=float).tolist(),
+                "fov": float(self.fov),
+                "orthographic": bool(self.orthographic),
+                "pan": np.asarray(self.pan, dtype=float).tolist()}
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Camera":
+        """A camera from :meth:`to_dict`, exactly.
+
+        Unknown keys are ignored and missing ones take the defaults, so a
+        figure written by a later version opens here instead of crashing.
+        Assigning the rotation rather than orbiting to it is the point:
+        :meth:`orbit` composes, so a restore built on it would leave the
+        same figure at a different angle every time it was opened.
+        """
+        blank = cls()
+        return cls(
+            pivot=np.asarray(data.get("pivot", blank.pivot), dtype=float),
+            distance=float(data.get("distance", blank.distance)),
+            rotation=np.asarray(data.get("rotation", blank.rotation),
+                                dtype=float),
+            fov=float(data.get("fov", blank.fov)),
+            orthographic=bool(data.get("orthographic", blank.orthographic)),
+            pan=np.asarray(data.get("pan", blank.pan), dtype=float))
+
     def frame(self, coords: np.ndarray, margin: float = 1.06) -> "Camera":
         """Point the camera at a coordinate set and pull back to include it.
 
