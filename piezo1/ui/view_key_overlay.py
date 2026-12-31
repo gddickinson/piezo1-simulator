@@ -104,8 +104,11 @@ class ViewKeyOverlay(QWidget):
     def _place(self) -> None:
         parent = self.parentWidget()
         if parent is not None:
+            # The scale bar owns the bottom-left corner; sit above it.
+            from .hud import HudOverlay
+            floor = max(_MARGIN, HudOverlay.bottom_left_reserved())
             self.move(_MARGIN,
-                      max(_MARGIN, parent.height() - self.height() - _MARGIN))
+                      max(0, parent.height() - self.height() - floor))
 
     def paintEvent(self, _event) -> None:
         if self._key is None:

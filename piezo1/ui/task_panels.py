@@ -26,6 +26,15 @@ from .task_rail import TaskRail
 __all__ = ["TaskPanelsMixin"]
 
 
+def dock_title(group: str) -> str:
+    """A task group's name as a window title.
+
+    Qt reads a single & as a mnemonic marker and drops it from what it
+    draws, so "Tags & ligands" arrived on screen as "Tags  ligands".
+    """
+    return group.replace("&", "&&")
+
+
 class TaskPanelsMixin:
     """Builds the rail and the panel dock, and manages a second panel."""
 
@@ -136,7 +145,8 @@ class TaskPanelsMixin:
             self.docks.docks["panels_second"] = self.second_dock
             self.second_dock.visibilityChanged.connect(
                 lambda visible: None if visible else self.close_second_panel())
-        self.second_dock.setWindowTitle(f"{group} (second panel)")
+        self.second_dock.setWindowTitle(
+            f"{dock_title(group)} (second panel)")
         self.panel_stack.removeWidget(panel)
         self.second_dock.setWidget(panel)
         panel.show()
@@ -166,7 +176,7 @@ class TaskPanelsMixin:
         """Show that group's panel, and say so in the dock's title."""
         panel = self.group_panels[group]
         self.panel_stack.setCurrentWidget(panel)
-        self.panel_dock.setWindowTitle(group)
+        self.panel_dock.setWindowTitle(dock_title(group))
         if not self.panel_dock.isVisible():
             self.panel_dock.show()
 

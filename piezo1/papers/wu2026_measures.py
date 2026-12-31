@@ -113,8 +113,15 @@ def pharmacology(results: Results) -> str:
         if ligand is None or not ligand.potency:
             continue
         value = ligand.potency
+        # The assay, where it is not a channel measurement: GsMTx4's
+        # 155 nM is a bilayer-partitioning Kd (Bae 2011), and the review
+        # tables ~2 uM as its potency. Printing the two as bare numbers
+        # invites a comparison between quantities that do not compare.
+        assay = (value.get("assay") or "").strip()
+        qualifier = (f" ({assay})" if assay and assay != "n/a"
+                     and "bilayer" in assay.lower() else "")
         potency.append(f"{ligand.name} {value.get('measure')} "
-                       f"{value.get('value')} {value.get('unit')}")
+                       f"{value.get('value')} {value.get('unit')}{qualifier}")
     return (f"{'; '.join(potency)}. The review tabulates a dozen more. What "
             f"the structures add is <b>where</b>, and there the record is "
             f"thin: of {len(ligands.ligands)} modulators held here, "

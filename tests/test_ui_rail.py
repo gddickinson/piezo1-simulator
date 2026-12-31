@@ -115,7 +115,12 @@ def test_the_drawing_toggles_are_the_menu_actions_themselves(window):
 
 
 def test_the_rail_has_one_button_per_group_in_order(window):
-    labels = [a.text() for a in window.rail.actions() if not a.isSeparator()]
+    # plain() rather than the raw text: "Tags && ligands" is how Qt is told
+    # to draw one ampersand, the same convention the menu bar uses.
+    from piezo1.ui.menu_index import plain
+
+    labels = [plain(a.text()) for a in window.rail.actions()
+              if not a.isSeparator()]
     assert labels[:len(GROUPS)] == list(GROUPS)
 
 

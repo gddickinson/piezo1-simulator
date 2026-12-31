@@ -176,9 +176,11 @@ def inner_gate(results: Results) -> str:
     return (f"Across the three copies, M2493's side chains sit "
             f"<b>{met:.1f} Å</b> apart and F2494's rings <b>{phe:.1f} Å</b>. "
             f"A hydrated Na<sup>+</sup> needs 9–12 Å, so this is a closed "
-            f"gate. Mutating either to alanine slows inactivation in the "
-            f"paper's recordings — an experiment this project cannot run and "
-            f"does not simulate.")
+            f"gate. In the paper's recordings F2494A inactivates "
+            f"significantly more slowly than wild type, while M2493A leaves "
+            f"permeation unchanged and only the double mutant is "
+            f"non-functional — experiments this project cannot run and does "
+            f"not simulate.")
 
 
 def cytosolic_gate(results: Results) -> str:
@@ -317,7 +319,8 @@ def hydrophobic_belt(results: Results) -> str:
         return "this entry models too few transmembrane helices to measure"
     spread = max(mids) - min(mids)
     return (f"This chain models <b>{len(mids)}</b> of the protein's "
-            f"transmembrane units, <b>{helices}</b> helices in all, and their "
+            f"transmembrane units, <b>{helices}</b> helices in those "
+            f"units, and their "
             f"centres are spread over <b>{spread:.0f} Å</b> along the "
             f"three-fold axis. A flat membrane protein would have them "
             f"within a bilayer's thickness of each other — the spread is "

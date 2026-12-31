@@ -49,7 +49,9 @@ class TaskRail(QToolBar):
         self._exclusive.setExclusive(True)
 
         for group in GROUPS:
-            action = QAction(group, self)
+            # Qt reads a single & as a mnemonic marker and drops it, which
+            # drew "Tags  ligands"; doubling it puts one on the screen.
+            action = QAction(group.replace("&", "&&"), self)
             action.setCheckable(True)
             action.setToolTip(self._tooltip(group))
             action.setStatusTip(f"{group}: {self._what(group)}")
@@ -60,6 +62,10 @@ class TaskRail(QToolBar):
             self._actions[group] = action
 
         self._current = ""
+
+    def action_for(self, group: str) -> QAction:
+        """The rail's button for a task group, by the group's own name."""
+        return self._actions[group]
 
     # ------------------------------------------------------------ tooltips
 

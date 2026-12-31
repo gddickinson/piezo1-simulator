@@ -226,6 +226,17 @@ class HudOverlay(QWidget):
         font.setPointSize(base)
         painter.setFont(font)
 
+    @classmethod
+    def bottom_left_reserved(cls) -> int:
+        """Pixels the scale bar needs at the bottom of the viewport.
+
+        The bar's line sits MARGIN + base * 2.2 above the bottom and its
+        label hangs below it, so anything else drawn in that corner — the
+        colour key — starts above this band.
+        """
+        base = 13          # the HUD's text height at the default font
+        return int(cls.MARGIN + base * 2.2 + 6)
+
     def _draw_scale_bar(self, painter: QPainter, base: int) -> None:
         scale = self.world_per_pixel()
         if scale <= 0:
