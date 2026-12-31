@@ -36,10 +36,24 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..core.structure import AA3TO1
+
 __all__ = ["InteractionController", "KIND_COLORS", "KIND_RADIUS",
-           "DEFAULT_KINDS", "NAME"]
+           "DEFAULT_KINDS", "NAME", "SET_NAME", "NAME_LIMIT",
+           "contact_labels", "contacts_to_name", "residue_label"]
 
 NAME = "interactions"
+
+#: The label set the contact names live in. Its own set, so turning the
+#: names off does not take the user's own labels with them.
+SET_NAME = "Contact residues"
+
+#: How many contacts are named when nothing is selected. 6B3R's 270
+#: drawn contacts name 323 residues, and 323 labels over a whole model
+#: hide the model they annotate. The literature's contact panels are
+#: always close-ups of one interface, so a selection lifts the cap
+#: entirely and its absence is what the cap is for.
+NAME_LIMIT = 40
 
 #: One colour per kind, dimmest for the weakest claim. Keyed by the kind strings `detect_interactions` actually emits, not by
 #: names invented here. The first version used "hbond" where the analysis says
@@ -100,6 +114,8 @@ class InteractionController:
         self.result = None
         self.kinds: set[str] = set(DEFAULT_KINDS)
         self._names: list[str] = []
+        #: Whether the contacting residues are named on the view.
+        self.naming = False
 
     @property
     def visible(self) -> bool:
@@ -120,7 +136,44 @@ class InteractionController:
             for name in self._names:
                 scene.remove(name)
         self._names = []
+        self._clear_names()
         self.win.viewport.update()
+
+    # ------------------------------------------------------- residue names
+
+    def name_residues(self, on: bool) -> None:
+        """Write the contacting residues' names onto the view.
+
+        A drawn contact says two things touch. Which two is the whole
+        content of an interdomain-contact panel, so the names are a
+        separate switch from the lines: a close-up of one interface
+        wants both, a whole-model overview wants the lines alone.
+        """
+        self.naming = bool(on)
+        self._clear_names()
+        if not self.naming or self.result is None:
+            self.win.refresh_labels()
+            return
+        found = [c for c in self.result.interactions
+                 if _family(c.kind) in self.kinds]
+        selected = getattr(self.win, "selected_residues", []) or []
+        drawn = contacts_to_name(found, selected)
+        for label in contact_labels(drawn):
+            self.win.label_store.add(SET_NAME, label)
+        self.win.refresh_labels()
+        named = len(self.win.label_store.get(SET_NAME).labels)
+        if len(drawn) < len(found):
+            self.win._set_status(
+                f"named {named} residues at {len(drawn)} of {len(found)} "
+                f"contacts — select residues to name an interface instead")
+        else:
+            self.win._set_status(
+                f"named {named} residues at {len(drawn)} contacts")
+
+    def _clear_names(self) -> None:
+        store = getattr(self.win, "label_store", None)
+        if store is not None:
+            store.clear(SET_NAME)
 
     def set_kinds(self, kinds) -> None:
         """Choose which families are drawn, and redraw if anything is on."""
@@ -142,6 +195,8 @@ class InteractionController:
                 f"interactions failed: {type(exc).__name__}: {exc}")
             return
         self._draw()
+        if self.naming:
+            self.name_residues(True)
 
     def _draw(self) -> None:
         structure = self.win.structure
@@ -201,3 +256,58 @@ class InteractionController:
                 f"criteria (no deposited entry has hydrogens, so a hydrogen "
                 f"bond here is geometry, not an observed proton) · these are "
                 f"the contacts of THIS structure in THIS state")
+
+
+def residue_label(res_seq: int, res_name: str) -> str:
+    """"E2537" — the form every contact panel in the literature uses.
+
+    Three letters do not fit beside a stick, so the figures use one.
+    A residue whose name is not a standard amino acid, and one named
+    UNK, get the number alone: "X2537" would be claiming an identity
+    the entry does not have, and a bare number is the honest version.
+    """
+    code = AA3TO1.get(str(res_name).strip().upper(), "")
+    return f"{code}{res_seq}" if code and code != "X" else str(res_seq)
+
+
+def contacts_to_name(contacts, selected) -> list:
+    """The contacts worth naming, given what the user has selected.
+
+    With a selection, every contact touching it on either side, and no
+    cap: the user named the interface and naming part of it would
+    misreport which residues take part. Without one, the first
+    `NAME_LIMIT`, because there is no interface to centre on and the
+    full set buries the model.
+    """
+    wanted = {int(r) for r in (selected or ())}
+    if wanted:
+        return [c for c in contacts
+                if int(c.res_i) in wanted or int(c.res_j) in wanted]
+    return list(contacts)[:NAME_LIMIT]
+
+
+def contact_labels(contacts) -> list:
+    """One label per residue taking part, named and anchored.
+
+    Per *residue*, not per contact: a hub residue in six contacts would
+    otherwise get six labels stacked on one atom. Chain is part of the
+    identity, because chain A's E2537 and chain B's E2537 are different
+    atoms at different places.
+    """
+    from .labels import Label, ResidueAnchor
+
+    labels = []
+    seen = set()
+    for contact in contacts:
+        for res_seq, res_name, chain in (
+                (contact.res_i, contact.name_i, contact.chain_i),
+                (contact.res_j, contact.name_j, contact.chain_j)):
+            key = (int(res_seq), str(chain))
+            if key in seen:
+                continue
+            seen.add(key)
+            labels.append(Label(
+                text=residue_label(res_seq, res_name),
+                anchor=ResidueAnchor(res_seq=int(res_seq), chain=str(chain)),
+            ))
+    return labels

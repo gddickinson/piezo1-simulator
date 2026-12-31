@@ -75,6 +75,20 @@ def _structure_menu(win, menu, _action) -> None:
                 "Criteria are heavy-atom based: no deposited entry has\n"
                 "hydrogens, so a drawn hydrogen bond is geometry rather than\n"
                 "an observed proton.")
+    _action(menu, "&Name the residues at each contact",
+            win.contacts.name_residues, "",
+            checkable=True, checked=False,
+            tip="Write each contacting residue beside itself, as E2537 or\n"
+                "Y1412 — the form the literature's contact panels use, and\n"
+                "one letter because three do not fit beside a stick.\n"
+                "One label per residue, not per contact, so a residue in six\n"
+                "contacts is named once rather than six times over. Chain is\n"
+                "part of the identity: chain A's E2537 and chain B's are\n"
+                "different atoms in different places.\n"
+                "Separate from the lines because a close-up of one interface\n"
+                "wants both and a whole-model overview wants the lines alone.\n"
+                "They go in their own label set, so turning them off leaves\n"
+                "your own labels alone.")
     _action(menu, "Colour by evolutionary c&onstraint", win.constraint_colour.show, "",
             checkable=True, checked=False,
             tip="How much 174 PIEZO1 orthologues have refused to change each\n"
