@@ -121,6 +121,7 @@ def test_consent_alone_does_not_enable_sending_with_no_paper(panel):
 def test_send_refuses_while_the_box_is_unticked(panel, tmp_path):
     panel.accept_path(str(_pdf(tmp_path)))
     panel.send()
+    panel.wait_for_reply(5.0)
     assert panel.backend.calls == []
 
 
@@ -146,6 +147,7 @@ def test_a_read_paper_appears_in_the_library_list(panel, tmp_path):
     panel.accept_path(str(_pdf(tmp_path)))
     panel.consent_check.setChecked(True)
     panel.send()
+    panel.wait_for_reply(5.0)
     assert panel.library_list.count() == 1
     assert "PIEZO1" in panel.library_list.item(0).text()
 
@@ -154,6 +156,7 @@ def test_a_dropped_pdf_is_not_copied_into_the_library(panel, tmp_path):
     panel.accept_path(str(_pdf(tmp_path)))
     panel.consent_check.setChecked(True)
     panel.send()
+    panel.wait_for_reply(5.0)
     assert not list(panel.library.root.glob("*.pdf"))
 
 
@@ -165,6 +168,7 @@ def test_what_was_dropped_in_verification_is_shown_to_the_reader(panel,
     panel.accept_path(str(_pdf(tmp_path)))
     panel.consent_check.setChecked(True)
     panel.send()
+    panel.wait_for_reply(5.0)
     assert "9ZZZ" in panel.dropped_label.text()
 
 
@@ -173,6 +177,7 @@ def test_a_prose_reply_is_reported_and_stores_nothing(panel, tmp_path):
     panel.accept_path(str(_pdf(tmp_path)))
     panel.consent_check.setChecked(True)
     panel.send()
+    panel.wait_for_reply(5.0)
     assert panel.library.papers() == []
     assert panel.status.text().strip()
 
@@ -182,6 +187,7 @@ def test_consent_resets_for_the_next_paper(panel, tmp_path):
     panel.accept_path(str(_pdf(tmp_path)))
     panel.consent_check.setChecked(True)
     panel.send()
+    panel.wait_for_reply(5.0)
     panel.accept_path(str(_pdf(tmp_path)))
     assert panel.consent_check.isChecked() is False
 
@@ -224,3 +230,107 @@ def test_structure_by_id_loads_an_entry_that_is_held(window):
 
 def test_the_assistant_backend_helper_exists_and_does_not_raise(window):
     window._assistant_backend()
+
+
+# --------------------------------- a refusal must name what actually failed
+
+def test_a_backend_failure_is_reported_as_itself(panel, tmp_path):
+    """Reply is an answer or a failure, never both. Reading .text on a
+    failure gives "", so the reader was told Claude returned nothing when
+    the truth was no key, a 401, or an unreachable host."""
+    class Failing:
+        def send(self, question, briefing=""):
+            class Reply:
+                text = ""
+                ok = False
+                error = "No API key has been entered."
+            return Reply()
+
+    panel._backend_for = lambda: Failing()
+    panel.accept_path(str(_pdf(tmp_path)))
+    panel.consent_check.setChecked(True)
+    panel.send()
+    panel.wait_for_reply(5.0)
+    assert "API key" in panel.status.text()
+
+
+def test_the_preview_states_how_much_is_actually_sent(panel, tmp_path):
+    """Not the whole paper: build_question caps it. Claiming otherwise
+    tells the reader a 150,000-character paper went in full."""
+    from piezo1.papers.reader import MAX_CHARS
+    long_text = "PIEZO1 blade. " * 6000          # ~84,000 characters
+    panel.accept_path(str(_pdf(tmp_path, long_text)))
+    shown = panel.text_preview.toPlainText()
+    assert str(f"{MAX_CHARS:,}") in shown or "60,000" in shown
+    assert "cut" in shown.lower() or "not be sent" in shown.lower()
+
+
+def test_the_warning_names_the_route_that_will_be_used(panel):
+    """The CLI route has no API key and runs an agent in the repository;
+    the consent text must not describe only the HTTPS one."""
+    assert panel.route_label.text().strip()
+
+
+def test_the_panel_does_not_promise_a_walk_through_it_cannot_give(panel):
+    """Nothing turns a MachineReadPaper into a Scene, so the library is a
+    list of what Claude read, not something to walk through in 3-D."""
+    words = panel.findChildren(type(panel.warning_label))
+    text = " ".join(w.text().lower() for w in words)
+    assert "walk through in 3-d" not in text
+
+
+# ----------------------------------------- the UI must not freeze for 180 s
+
+def test_sending_does_not_block_the_ui_thread(panel, tmp_path, qapp):
+    """The API timeout is 180 s. Called in the slot, the viewer is frozen
+    for as long as Claude takes: no repaint, no cancel, a beachball."""
+    import time
+
+    class Slow:
+        def send(self, question, briefing=""):
+            time.sleep(0.6)
+
+            class Reply:
+                text = json.dumps(GOOD)
+                ok = True
+                error = ""
+            return Reply()
+
+    panel._backend_for = lambda: Slow()
+    panel.accept_path(str(_pdf(tmp_path)))
+    panel.consent_check.setChecked(True)
+    started = time.monotonic()
+    panel.send()
+    assert time.monotonic() - started < 0.4, "send() blocked the UI thread"
+    panel.wait_for_reply(5.0)
+    qapp.processEvents()
+    assert panel.library.papers(), "the answer never arrived"
+
+
+def test_the_button_is_disabled_while_a_read_is_running(panel, tmp_path):
+    """Otherwise the reader sends the same paper three times."""
+    class Slow:
+        def send(self, question, briefing=""):
+            import time
+            time.sleep(0.4)
+
+            class Reply:
+                text = json.dumps(GOOD)
+                ok = True
+                error = ""
+            return Reply()
+
+    panel._backend_for = lambda: Slow()
+    panel.accept_path(str(_pdf(tmp_path)))
+    panel.consent_check.setChecked(True)
+    panel.send()
+    assert panel.send_button.isEnabled() is False
+    panel.wait_for_reply(5.0)
+
+
+def test_the_consent_box_names_the_route_it_will_actually_use(panel):
+    """Agreeing to "Anthropic's API" while the text goes to a local
+    agent is consent to the wrong thing."""
+    panel._backend_for = lambda: type("B", (), {"label": "Claude Code"})()
+    panel._show_route()
+    assert "Claude Code" in panel.consent_check.text()

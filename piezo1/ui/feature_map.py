@@ -316,10 +316,12 @@ _LEARN = (
        "results must not be read as.", shortcut="F1",
        menu_label="Feature guide…"),
     _f("learn.paper_library", "Read a paper of your own", "Learn", "window",
-       "Drop in a PDF and have Claude catalogue its structural figures. "
-       "You see the text before it is sent and agree to each paper. Every "
-       "entry is machine-read: anything this application cannot check is "
-       "dropped rather than guessed at.",
+       "Drop in a PDF and have Claude list its structural figures: which "
+       "PDB entry each uses and which residues it names. You see the text "
+       "before it is sent and agree to each paper. Every entry is "
+       "machine-read — anything this application cannot check is dropped "
+       "rather than guessed at — and the list is a catalogue, not yet a "
+       "walk-through.",
        menu_label="Read a paper of your own\u2026"),
     _f("learn.paper_view", "Read a figure in 3-D", "Learn", "window",
        "Set the viewer up for one published panel — its structure, style, "

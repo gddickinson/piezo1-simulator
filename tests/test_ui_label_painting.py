@@ -63,19 +63,49 @@ def test_an_annotation_off_screen_is_skipped_not_drawn(window):
     window.viewport.grab()
 
 
-def test_a_plain_label_paints_without_raising(window):
-    window.viewport.set_overlay_annotations([_label()])
-    window.viewport.grab()
+@pytest.fixture
+def projecting(window, monkeypatch):
+    """Offscreen there is no GL camera, so project() returns None and
+    every style branch is skipped by `continue` — these tests passed
+    with the whole body of _draw_annotations replaced by `pass`. Stub
+    the projector and the branches actually run."""
+    monkeypatch.setattr(window.viewport.overlay, "project",
+                        lambda xyz: (200.0, 160.0))
+    return window
 
 
-def test_a_boxed_label_paints_without_raising(window):
-    window.viewport.set_overlay_annotations([_label(style="boxed")])
-    window.viewport.grab()
+@pytest.mark.parametrize("style", ["plain", "boxed", "arrow"])
+def test_each_label_style_paints_its_own_branch(projecting, style,
+                                                monkeypatch):
+    """Not just "does not raise": the branch has to be reached."""
+    drawn = []
+    real = projecting.viewport.overlay._draw_annotations
+    monkeypatch.setattr(
+        projecting.viewport.overlay, "_draw_annotations",
+        lambda painter, labels: (drawn.append(labels), real(painter,
+                                                            labels))[1])
+    projecting.viewport.set_overlay_annotations([_label(style=style)])
+    projecting.viewport.grab()
+    assert drawn and drawn[0], f"the {style} branch was never reached"
 
 
-def test_an_arrow_label_paints_without_raising(window):
-    window.viewport.set_overlay_annotations([_label(style="arrow")])
-    window.viewport.grab()
+def test_an_arrow_label_draws_an_arrow_head(projecting, monkeypatch):
+    """The style that has geometry of its own: prove it runs."""
+    heads = []
+    monkeypatch.setattr(projecting.viewport.overlay, "_draw_arrow_head",
+                        lambda *a, **k: heads.append(a))
+    projecting.viewport.set_overlay_annotations([_label(style="arrow")])
+    projecting.viewport.grab()
+    assert heads, "the arrow head was never drawn"
+
+
+def test_a_plain_label_draws_no_arrow_head(projecting, monkeypatch):
+    heads = []
+    monkeypatch.setattr(projecting.viewport.overlay, "_draw_arrow_head",
+                        lambda *a, **k: heads.append(a))
+    projecting.viewport.set_overlay_annotations([_label(style="plain")])
+    projecting.viewport.grab()
+    assert not heads
 
 
 def test_the_leader_line_runs_from_the_anchor_to_the_offset_text(window):

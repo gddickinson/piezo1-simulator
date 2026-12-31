@@ -39,11 +39,14 @@ papers = [
     "pypdf>=4.0",
 ]
 figures = ["matplotlib>=3.8", "pillow>=10.0"]
-dev = ["pytest>=8.0", "ruff>=0.5"]
+# reportlab builds the one-page text-layer PDFs the paper-reader
+# guards are tested against; without it about fifteen of them skip
+# silently, which is how a guard quietly stops being tested.
+dev = ["pytest>=8.0", "ruff>=0.5", "pypdf>=4.0", "reportlab>=4.0"]
 # Only needed to *open* the examples in notebooks/. Building and testing
 # them does not need Jupyter: the cells are executed directly.
 notebooks = ["jupyterlab>=4.0"]
-all = ["piezo1-simulator[gui,figures,dev,notebooks]"]
+all = ["piezo1-simulator[gui,figures,papers,dev,notebooks]"]
 
 [project.scripts]
 piezo1 = "piezo1.cli:main"

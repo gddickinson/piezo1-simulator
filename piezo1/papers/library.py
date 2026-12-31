@@ -45,7 +45,7 @@ class Library:
         """
         self.root.mkdir(parents=True, exist_ok=True)
         stamp = blake2b(
-            f"{paper.title}|{paper.doi}|{paper.source_path}".encode(),
+            f"{paper.title}|{paper.doi_as_read}|{paper.source_path}".encode(),
             digest_size=4).hexdigest()
         key = f"{_slug(paper.title)}-{stamp}"
         (self.root / f"{key}.json").write_text(
@@ -80,6 +80,22 @@ class Library:
             raise KeyError(key)
         return paper
 
+    def entries(self) -> list[tuple[str, MachineReadPaper]]:
+        """Each readable paper with its own key.
+
+        ``papers()`` skips a file that will not parse and ``keys()`` does
+        not, so a caller that indexes one by the other's row number
+        deletes the wrong paper. This is the pairing to index.
+        """
+        if not self.root.exists():
+            return []
+        out = []
+        for path in sorted(self.root.glob("*.json")):
+            paper = self._load(path)
+            if paper is not None:
+                out.append((path.stem, paper))
+        return out
+
     def keys(self) -> list[str]:
         if not self.root.exists():
             return []
@@ -89,7 +105,11 @@ class Library:
 
     @staticmethod
     def _as_dict(paper: MachineReadPaper) -> dict:
-        return {"title": paper.title, "doi": paper.doi,
+        return {"title": paper.title,
+                # Stored under a name that says it was read, not
+                # resolved: nothing here checks a DOI against a registry.
+                "doi_as_read": paper.doi_as_read,
+                "doi_verified": False,
                 "figures": paper.figures, "dropped": paper.dropped,
                 "source_text_chars": paper.source_text_chars,
                 "source_path": paper.source_path,
@@ -107,7 +127,11 @@ class Library:
             return None
         return MachineReadPaper(
             title=data.get("title", "Untitled"),
-            doi=data.get("doi", ""),
+            doi_as_read=data.get("doi_as_read", ""),
+            # Never trusted from the file, for the same reason status is
+            # not: nothing in this application resolves a DOI, so nothing
+            # may read one back as resolved.
+            doi_verified=False,
             figures=data.get("figures", []),
             dropped=data.get("dropped", []),
             source_text_chars=int(data.get("source_text_chars", 0)),

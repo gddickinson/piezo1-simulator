@@ -9,8 +9,14 @@ recreation is where looking *starts*, not a picture to stare at.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QListWidget,
-                             QPushButton, QVBoxLayout)
+from PyQt6.QtWidgets import (
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QPushButton,
+    QVBoxLayout,
+)
 
 from ..papers import PAPERS
 
@@ -45,13 +51,23 @@ class PaperViewController:
         """
         scene = getattr(figure, "scene", None)
         if scene is None:
+            reason = str(getattr(figure, "reason", "") or "").strip()
             self.win._set_status(
-                f"{figure.label}: {getattr(figure, 'reason', '')}"
-                or f"{figure.label} has no view to show")
+                f"{figure.label}: {reason}" if reason
+                else f"{figure.label} has no view to show")
             return
 
-        self._before = self._snapshot()
+        # Applying a second figure must not overwrite the reader's own
+        # view with the first figure's: the snapshot is taken once, and
+        # released by restore().
+        if self._before is None:
+            self._before = self._snapshot()
         self.current = figure
+
+        # The previous figure's labels are not this figure's. Left in
+        # place they accumulate, and restore() would take away labels the
+        # reader never saw arrive.
+        self.win.label_store.clear(FIGURE_SET)
 
         if scene.structure and getattr(self.win, "record", None) is not None \
                 and self.win.record.pdb != scene.structure:
@@ -84,10 +100,21 @@ class PaperViewController:
         self._set_background(state["background"])
         self.win.structure_panel.set_state(style=state["style"] or None,
                                            color_by=state["color_by"] or None)
+        if state.get("pdb") and getattr(self.win, "record", None) is not None \
+                and self.win.record.pdb != state["pdb"]:
+            self.win.load_structure(state["pdb"])
         scene = self.win.viewport.scene
         if scene is not None and state["camera"] is not None:
             from ..render.camera import Camera
-            scene.camera = Camera.from_dict(state["camera"])
+            camera = Camera.from_dict(state["camera"])
+            # to_dict() leaves out aspect and scene_radius because they
+            # belong to the window, not the view. Restoring without them
+            # leaves aspect at the dataclass default of 1.0 — the model
+            # stretched until the reader resizes — and near/far computed
+            # from a 200 Angstrom radius, which clips a large entry.
+            camera.aspect = scene.camera.aspect
+            camera.scene_radius = scene.camera.scene_radius
+            scene.camera = camera
             self.win.viewport.update()
 
     # ------------------------------------------------------------- the note
@@ -103,7 +130,9 @@ class PaperViewController:
     def _snapshot(self) -> dict:
         view = getattr(self.win, "view", None)
         scene = self.win.viewport.scene
+        record = getattr(self.win, "record", None)
         return {
+            "pdb": getattr(record, "pdb", "") if record is not None else "",
             "style": view.style.value if view is not None else "",
             "color_by": view.color_by.value if view is not None else "",
             "background": tuple(self.win.viewport.settings.background),

@@ -13,25 +13,64 @@ undone.
 
 from __future__ import annotations
 
-from PyQt6.QtCore import pyqtSignal
-from PyQt6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QListWidget,
-                             QPlainTextEdit, QPushButton, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
-from ...papers.reader import PaperReadError, read_paper
+from ...papers.reader import MAX_CHARS, PaperReadError, build_question, paper_from_reply
 
 __all__ = ["PaperDropPanel", "WARNING"]
 
 WARNING = (
-    "<b>This sends the paper's text to Anthropic's API</b> using your own "
-    "key. It is an upload of someone else's copyrighted work to a third "
-    "party, so it is your decision for each paper.<br><br>"
+    "<b>This sends the paper's text to Claude</b>, by whichever route you "
+    "chose in Ask Claude — Anthropic's API over HTTPS with your own key, "
+    "or the "
+    "<code>claude</code> command, which runs an agent on this machine with "
+    "this project as its working directory. Either way it is an upload of "
+    "someone else's copyrighted work, so it is your decision for each "
+    "paper.<br><br>"
     "<b>Do not drop unpublished or confidential material here</b> — a "
     "manuscript under review, a grant application, or a collaborator's "
     "draft. Dropping one sends it.")
 
 #: How much of the extracted text to show. Enough to see what it is.
 PREVIEW_CHARS = 4000
+
+
+class _Read(QThread):
+    """The one slow step — the backend — off the UI thread.
+
+    The API timeout is 180 s. Run in the slot, the whole viewer is
+    frozen for that long: no repaint, no cancel, a beachball. The
+    repository already solved this for Ask Claude; this is the same
+    shape.
+    """
+
+    answered = pyqtSignal(object)
+
+    def __init__(self, backend, question: str, parent=None):
+        super().__init__(parent)
+        self._backend = backend
+        self._question = question
+
+    def run(self) -> None:          # pragma: no cover - timing-dependent
+        try:
+            reply = self._backend.send(self._question, "")
+        except Exception as exc:    # noqa: BLE001 - must not crash the UI
+            class _Failed:
+                ok = False
+                text = ""
+                error = f"{type(exc).__name__}: {exc}"
+            reply = _Failed()
+        self.answered.emit(reply)
 
 
 class PaperDropPanel(QWidget):
@@ -48,17 +87,23 @@ class PaperDropPanel(QWidget):
         self._structure_for = structure_for
         self._path = ""
         self._text = ""
+        self._keys: list[str] = []
+        self._worker = None
         self.setAcceptDrops(True)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
         intro = QLabel(
-            "Drop a PDF here, or use Open. Claude reads its structural "
-            "figures into a library you can walk through in 3-D. Every "
-            "entry is marked as machine-read: a PDB entry this application "
+            "Drop a PDF here, or use Open. Claude lists the paper's "
+            "structural figures — which PDB entry each is built from and "
+            "which residues it calls out — and keeps that list here. "
+            "Every entry is machine-read: a PDB entry this application "
             "does not hold, a residue that is not in it, or a DOI that is "
-            "not well formed is dropped rather than guessed at.")
+            "not well formed is dropped rather than guessed at, and a DOI "
+            "that survives is stored as read, not as verified. Setting "
+            "the viewer up from one of these is not built yet; for that, "
+            "use Read a figure in 3-D on the catalogued papers.")
         intro.setWordWrap(True)
         intro.setStyleSheet("color:#9aa3b2; font-size:11px;")
         layout.addWidget(intro)
@@ -70,6 +115,12 @@ class PaperDropPanel(QWidget):
             "padding:6px; border-radius:4px;")
         layout.addWidget(self.warning_label)
 
+        self.route_label = QLabel()
+        self.route_label.setWordWrap(True)
+        self.route_label.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        layout.addWidget(self.route_label)
+        self._show_route()
+
         self.open_button = QPushButton("Open a PDF\u2026")
         self.open_button.clicked.connect(self.choose_file)
         layout.addWidget(self.open_button)
@@ -80,8 +131,7 @@ class PaperDropPanel(QWidget):
         self.text_preview.setPlaceholderText("Nothing loaded yet.")
         layout.addWidget(self.text_preview, 1)
 
-        self.consent_check = QCheckBox(
-            "Send this paper's text to Anthropic's API")
+        self.consent_check = QCheckBox("Send this paper's text to Claude")
         self.consent_check.toggled.connect(self._update_send)
         layout.addWidget(self.consent_check)
 
@@ -156,15 +206,38 @@ class PaperDropPanel(QWidget):
             return
         self._path = path
         self._text = text
+        sent = min(len(text), MAX_CHARS)
         shown = text[:PREVIEW_CHARS]
         if len(text) > PREVIEW_CHARS:
-            shown += f"\n\n… and {len(text) - PREVIEW_CHARS:,} more " \
-                     f"characters, all of which would be sent."
+            shown += (f"\n\n… and {sent - PREVIEW_CHARS:,} more characters "
+                      f"that would be sent.")
+        if len(text) > MAX_CHARS:
+            shown += (f"\n\nThe last {len(text) - MAX_CHARS:,} characters "
+                      f"would be cut: only the first {MAX_CHARS:,} are "
+                      f"sent, so anything past that point — often the "
+                      f"back-matter figure legends — is not catalogued.")
         self.text_preview.setPlainText(shown)
         self.status.setText(
-            f"{len(text):,} characters read from this PDF. Nothing has been "
-            f"sent.")
+            f"{len(text):,} characters read from this PDF; {sent:,} would "
+            f"be sent. Nothing has been sent yet.")
+        self._show_route()
         self._update_send()
+
+    def _show_route(self) -> None:
+        """Name the route the text would actually take."""
+        try:
+            backend = self._backend_for()
+        except Exception:
+            backend = None
+        name = getattr(backend, "label", None) or getattr(
+            backend, "key", None) or "not chosen yet"
+        self.route_label.setText(f"Route: {name} (set in Ask Claude).")
+        # The tick must name what it actually agrees to: agreeing to
+        # "Anthropic's API" while the text goes to a local agent is
+        # consent to the wrong thing.
+        if hasattr(self, "consent_check"):
+            self.consent_check.setText(
+                f"Send this paper's text via {name}")
 
     def _update_send(self, *_args) -> None:
         self.send_button.setEnabled(
@@ -184,9 +257,31 @@ class PaperDropPanel(QWidget):
                 "No Claude backend is set up. Open Ask Claude first and "
                 "choose one.")
             return
+        self.send_button.setEnabled(False)
+        self.status.setText("Sent. Waiting for Claude\u2026")
+        self._worker = _Read(backend, build_question(self._text), self)
+        self._worker.answered.connect(self._on_reply)
+        self._worker.start()
+
+    def wait_for_reply(self, seconds: float = 180.0) -> bool:
+        """Block until the running read finishes. For tests and scripts."""
+        worker = self._worker
+        if worker is None:
+            return True
+        finished = worker.wait(int(seconds * 1000))
+        from PyQt6.QtWidgets import QApplication
+        app = QApplication.instance()
+        if app is not None:
+            app.processEvents()
+        return bool(finished)
+
+    def _on_reply(self, reply) -> None:
+        """Back on the UI thread: verify, store, and say what was lost."""
+        self._worker = None
+        self._update_send()
         try:
-            paper = read_paper(self._path, backend, self._known_ids(),
-                               self._structure_for)
+            paper = paper_from_reply(reply, self._text, self._path,
+                                     self._known_ids(), self._structure_for)
         except PaperReadError as exc:
             self.status.setText(str(exc))
             return
@@ -203,15 +298,23 @@ class PaperDropPanel(QWidget):
     # ------------------------------------------------------------- library
 
     def refresh_library(self) -> None:
+        """Rebuild the list, keeping each row's own key beside it.
+
+        The keys are held here rather than looked up by row number at
+        deletion time: ``papers()`` skips a corrupt file and ``keys()``
+        does not, so indexing one by the other's row deletes a paper the
+        reader did not choose, irreversibly.
+        """
         self.library_list.clear()
-        for paper in self.library.papers():
+        self._keys = []
+        for key, paper in self.library.entries():
+            self._keys.append(key)
             self.library_list.addItem(
                 f"{paper.title} — {len(paper.figures)} figures "
                 f"(machine-read)")
 
     def forget_selected(self) -> None:
         row = self.library_list.currentRow()
-        keys = self.library.keys()
-        if 0 <= row < len(keys):
-            self.library.remove(keys[row])
+        if 0 <= row < len(self._keys):
+            self.library.remove(self._keys[row])
             self.refresh_library()

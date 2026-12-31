@@ -182,3 +182,125 @@ def test_a_figure_with_no_scene_is_not_offered(window):
 def test_the_feature_registry_lists_paper_view():
     from piezo1.ui.feature_map import feature_by_key
     assert feature_by_key("learn.paper_view") is not None
+
+
+def _figures_with_scenes():
+    from piezo1.papers import PAPERS
+    for paper in PAPERS:
+        for figure in paper.figures:
+            if getattr(figure, "scene", None) is not None:
+                yield figure
+
+
+def _first_figure_with_a_scene():
+    return next(iter(_figures_with_scenes()))
+
+
+# ------------------------------------------------- restore must be exact
+
+class _StubScene:
+    """A scene with a real Camera and no GL. Offscreen there is no GL
+    context, so the camera path — the whole point of this controller —
+    would otherwise never run in any test."""
+
+    def __init__(self):
+        from piezo1.render.camera import Camera
+        self.camera = Camera()
+        self.camera.aspect = 1.385
+        self.camera.scene_radius = 437.0
+
+    def __getattr__(self, name):
+        """Absorb the GL calls a real scene answers; this stub is here
+        for the camera arithmetic, which needs no context."""
+        def nothing(*_args, **_kwargs):
+            return None
+        return nothing
+
+
+@pytest.fixture
+def staged(window):
+    """The window with a scene the camera code can actually touch."""
+    window.viewport.scene = _StubScene()
+    return window
+
+
+def test_restore_keeps_the_aspect_the_viewport_actually_has(staged):
+    """Camera.to_dict omits aspect, so a naive restore leaves the
+    dataclass default of 1.0 and the model is stretched until the reader
+    happens to resize the window."""
+    controller = staged.paper_view
+    controller.apply(_first_figure_with_a_scene())
+    controller.restore()
+    assert staged.viewport.scene.camera.aspect == pytest.approx(1.385)
+
+
+def test_restore_keeps_the_scene_radius(staged):
+    """scene_radius sets near and far. Lost, a large entry clips."""
+    controller = staged.paper_view
+    controller.apply(_first_figure_with_a_scene())
+    controller.restore()
+    assert staged.viewport.scene.camera.scene_radius == pytest.approx(437.0)
+
+
+def test_applying_a_figure_keeps_the_viewports_own_aspect(staged):
+    """The same omission on the way in: a figure's stored orientation
+    carries no aspect, and must not impose a square one."""
+    controller = staged.paper_view
+    controller.apply(_first_figure_with_a_scene())
+    assert staged.viewport.scene.camera.aspect == pytest.approx(1.385)
+
+
+def test_restore_puts_the_entry_back(staged):
+    """apply() may load a different entry; restore must undo that, or the
+    reader is left on the figure's structure wearing their own camera."""
+    from types import SimpleNamespace
+
+    controller = staged.paper_view
+    figure = _first_figure_with_a_scene()
+    # The reader is on some other entry than the figure's.
+    mine = "6B3R" if figure.scene.structure != "6B3R" else "8YEZ"
+    staged.record = SimpleNamespace(pdb=mine)
+    loaded = []
+
+    def fake_load(pdb):
+        loaded.append(pdb)
+        staged.record = SimpleNamespace(pdb=pdb)   # as the real one does
+
+    staged.load_structure = fake_load
+
+    controller.apply(figure)
+    assert loaded == [figure.scene.structure], "apply did not load the figure's entry"
+    controller.restore()
+    assert loaded[-1] == mine, (
+        "restore left the reader on the figure's entry, wearing their own "
+        "camera")
+
+
+def test_applying_twice_still_restores_the_readers_own_view(staged):
+    """The snapshot must stay the reader's, not become the first
+    figure's: apply A, apply B, restore must land back on the reader."""
+    controller = staged.paper_view
+    figures = list(_figures_with_scenes())[:2]
+    if len(figures) < 2:
+        pytest.skip("need two catalogued figures with scenes")
+    staged.viewport.settings.background = (0.1, 0.2, 0.3, 1.0)
+    mine = tuple(staged.viewport.settings.background)
+    controller.apply(figures[0])
+    controller._set_background((0.9, 0.9, 0.9, 1.0))   # as a figure would
+    controller.apply(figures[1])
+    controller.restore()
+    assert tuple(staged.viewport.settings.background) == mine
+
+
+def test_applying_twice_does_not_stack_the_figures_labels(staged):
+    from piezo1.ui.labels import Label, PointAnchor
+    from piezo1.ui.paper_view import FIGURE_SET
+
+    controller = staged.paper_view
+    controller.apply(_first_figure_with_a_scene())
+    staged.label_store.add(FIGURE_SET,
+                           Label(text="x", anchor=PointAnchor((0, 0, 0))))
+    first = len(staged.label_store.get(FIGURE_SET).labels)
+    controller.apply(_first_figure_with_a_scene())
+    second = len(staged.label_store.get(FIGURE_SET).labels)
+    assert second < first, "the previous figure's labels were left behind"

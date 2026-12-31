@@ -13,9 +13,16 @@ import json
 
 import pytest
 
-from piezo1.papers.reader import (PaperReadError, build_question,
-                                  extract_text, parse_reply, read_paper,
-                                  verify)
+pytest.importorskip("pypdf", reason="install the 'papers' extra")
+
+from piezo1.papers.reader import (
+    PaperReadError,
+    build_question,
+    extract_text,
+    parse_reply,
+    read_paper,
+    verify,
+)
 
 
 class RecordingBackend:
@@ -173,14 +180,17 @@ def test_a_doi_that_does_not_look_like_one_is_left_out_not_invented(
     record = json.loads(json.dumps(GOOD))
     record["doi"] = "probably 10.1038/something"
     clean, dropped = verify(record, {"8YEZ"}, _structure_for(human_structure))
-    assert clean["doi"] == ""
+    assert clean["doi_as_read"] == ""
     assert any("doi" in d.lower() for d in dropped)
 
 
-def test_a_well_formed_doi_is_kept(human_structure):
+def test_a_well_formed_doi_is_kept_but_only_as_read(human_structure):
+    """Kept, because the shape is right; not promoted to a confirmed
+    DOI, because nothing has resolved it."""
     clean, _dropped = verify(json.loads(json.dumps(GOOD)), {"8YEZ"},
                              _structure_for(human_structure))
-    assert clean["doi"] == "10.1038/nature25453"
+    assert clean["doi_as_read"] == "10.1038/nature25453"
+    assert "doi" not in clean
 
 
 def test_a_verified_record_keeps_the_passage_it_came_from(human_structure):
@@ -245,3 +255,54 @@ def test_the_paper_records_how_much_text_was_sent(tmp_path, human_structure):
     paper = read_paper(str(_pdf(tmp_path / "p.pdf")), backend, {"8YEZ"},
                        _structure_for(human_structure))
     assert paper.source_text_chars > 0
+
+
+# ------------------------------- nothing unverified may masquerade as fact
+
+def test_a_key_nobody_asked_for_is_not_stored(human_structure):
+    """A model volunteering a pore diameter is volunteering a number no
+    one checked. Stored beside a verified PDB ID and a quoted passage it
+    is indistinguishable from a measurement, and will be cited as one."""
+    record = json.loads(json.dumps(GOOD))
+    record["figures"][0]["pore_diameter_A"] = 8.4
+    record["figures"][0]["resolution"] = "2.9 A"
+    clean, _dropped = verify(record, {"8YEZ"},
+                             _structure_for(human_structure))
+    assert "pore_diameter_A" not in clean["figures"][0]
+    assert "resolution" not in clean["figures"][0]
+
+
+def test_a_top_level_key_nobody_asked_for_is_not_stored(human_structure):
+    record = json.loads(json.dumps(GOOD))
+    record["impact_factor"] = 49.9
+    clean, _dropped = verify(record, {"8YEZ"},
+                             _structure_for(human_structure))
+    assert "impact_factor" not in clean
+
+
+def test_a_figure_missing_a_required_key_is_dropped(human_structure):
+    """FIGURE_KEYS exists to stop a half-filled figure being stored."""
+    record = json.loads(json.dumps(GOOD))
+    del record["figures"][0]["shows"]
+    clean, dropped = verify(record, {"8YEZ"},
+                            _structure_for(human_structure))
+    assert clean["figures"] == []
+    assert any("shows" in d for d in dropped)
+
+
+def test_a_doi_is_marked_unverified_not_asserted(human_structure):
+    """The shape of a DOI is not evidence that it resolves. Until it is
+    checked against Crossref it is what the model read, and is stored
+    and shown as that."""
+    clean, _dropped = verify(json.loads(json.dumps(GOOD)), {"8YEZ"},
+                             _structure_for(human_structure))
+    assert clean["doi_as_read"] == "10.1038/nature25453"
+    assert clean.get("doi_verified") is False
+
+
+def test_the_paper_exposes_the_doi_as_unverified(tmp_path, human_structure):
+    backend = RecordingBackend(json.dumps(GOOD))
+    paper = read_paper(str(_pdf(tmp_path / "p.pdf")), backend, {"8YEZ"},
+                       _structure_for(human_structure))
+    assert paper.doi_as_read == "10.1038/nature25453"
+    assert paper.doi_verified is False

@@ -9,7 +9,8 @@ cited as such.
 So nothing here is trusted on the model's word:
 
 * a PDB ID must be one this application actually holds,
-* a residue number must exist in that structure, in the chain claimed,
+* a residue number must exist in that structure (by number; the
+  prompt does not ask for a chain, so none is checked),
 * a DOI must look like a DOI or it is dropped — never constructed,
 * a figure must carry the passage it was read from,
 * and everything that survives is marked ``machine_read``, never
@@ -26,17 +27,27 @@ import re
 from dataclasses import dataclass, field
 
 __all__ = ["MachineReadPaper", "PaperReadError", "READER_PROMPT",
-           "build_question", "extract_text", "parse_reply", "read_paper",
-           "verify"]
+           "build_question", "extract_text", "paper_from_reply",
+           "parse_reply", "read_paper", "verify"]
 
 #: A DOI as the registry defines it. Used to drop a malformed one, never
-#: to repair it: a repaired DOI is an invented citation.
+#: to repair it: a repaired DOI is an invented citation. Matching this
+#: says the string is *shaped* like a DOI, not that it resolves — which
+#: is why what survives is stored as ``doi_as_read``, not as ``doi``.
 DOI = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9]+$")
+
+#: The only top-level keys kept. Anything else the model volunteers is a
+#: value nobody asked for and nobody checked.
+RECORD_KEYS = ("title",)
 
 #: Keys a reply must carry to be a record at all.
 REQUIRED = ("title", "figures")
 
-#: Keys every figure must carry.
+#: Keys every figure must carry, and the only ones kept. A whitelist
+#: rather than a blacklist: a model that volunteers "pore_diameter_A":
+#: 8.4 has volunteered a number no one measured, and stored beside a
+#: verified PDB ID and a quoted passage it is indistinguishable from a
+#: measurement of ours.
 FIGURE_KEYS = ("label", "shows", "pdb_id", "residues", "passage")
 
 #: How much of a paper to send. Long enough for the figure legends and
@@ -81,7 +92,13 @@ class MachineReadPaper:
     """One paper as a model read it, with everything unverifiable removed."""
 
     title: str
-    doi: str = ""
+    #: The DOI exactly as the model read it, shaped like a DOI but not
+    #: resolved against Crossref or PubMed. Never presented as the
+    #: paper's confirmed DOI; see :attr:`doi_verified`.
+    doi_as_read: str = ""
+    #: False until something checks the DOI against a registry. Nothing
+    #: in this application does yet, so it is always False.
+    doi_verified: bool = False
     figures: list = field(default_factory=list)
     #: What was removed in verification, and why. Shown to the reader.
     dropped: list = field(default_factory=list)
@@ -202,14 +219,25 @@ def verify(record: dict, known_ids, structure_for) -> tuple[dict, list]:
     loads one by id, returning ``None`` when it is not available.
     """
     dropped: list[str] = []
-    clean = dict(record)
+    clean = {key: record.get(key, "") for key in RECORD_KEYS}
+    extra = [k for k in record
+             if k not in RECORD_KEYS and k not in ("doi", "figures")]
+    if extra:
+        dropped.append(
+            f"Keys nobody asked for were not stored: {', '.join(extra)}. "
+            f"Only what the prompt requested and this application can "
+            f"check is kept.")
 
     doi = str(record.get("doi") or "").strip()
     if doi and not DOI.match(doi):
         dropped.append(f"DOI {doi!r} is not a well-formed DOI, so it was "
                        f"left out rather than repaired.")
         doi = ""
-    clean["doi"] = doi
+    # Shape is not resolution. Until something checks it against a
+    # registry it is what the model read, and is stored under a name that
+    # says so.
+    clean["doi_as_read"] = doi
+    clean["doi_verified"] = False
 
     figures = []
     for figure in record.get("figures") or []:
@@ -217,6 +245,16 @@ def verify(record: dict, known_ids, structure_for) -> tuple[dict, list]:
             dropped.append("A figure entry was not an object.")
             continue
         label = str(figure.get("label") or "?")
+        missing = [k for k in FIGURE_KEYS if k not in figure]
+        if missing:
+            dropped.append(f"{label}: missing {', '.join(missing)}, so it "
+                           f"is a half-filled record and was not stored.")
+            continue
+        unasked = [k for k in figure if k not in FIGURE_KEYS]
+        if unasked:
+            dropped.append(
+                f"{label}: keys nobody asked for were not stored: "
+                f"{', '.join(unasked)}.")
         if not str(figure.get("passage") or "").strip():
             dropped.append(f"{label}: no passage was quoted for it, so it "
                            f"cannot be checked against the paper.")
@@ -237,7 +275,7 @@ def verify(record: dict, known_ids, structure_for) -> tuple[dict, list]:
         kept, lost = _check_residues(figure.get("residues"), structure)
         for number in lost:
             dropped.append(f"{label}: residue {number} is not in {pdb}.")
-        entry = dict(figure)
+        entry = {k: figure[k] for k in FIGURE_KEYS}
         entry["pdb_id"] = pdb
         entry["residues"] = kept
         figures.append(entry)
@@ -263,17 +301,35 @@ def _check_residues(residues, structure) -> tuple[list, list]:
 
 # ------------------------------------------------------------- the whole job
 
-def read_paper(path: str, backend, known_ids, structure_for
-               ) -> MachineReadPaper:
-    """Extract, ask, parse, verify. Any step may refuse, and says why."""
-    text = extract_text(path)                 # before the backend, always
-    reply = backend.send(build_question(text), "")
+def paper_from_reply(reply, text: str, path: str, known_ids,
+                     structure_for) -> MachineReadPaper:
+    """Everything after the backend answers. Split out so the caller can
+    run the one slow step — the backend — off the UI thread."""
+    # A Reply is an answer or a failure, never both: on a failure its
+    # text is empty, so parsing it would report "Claude returned nothing"
+    # when the truth was an unset key, a 401, or an unreachable host.
+    if not getattr(reply, "ok", True):
+        raise PaperReadError(str(getattr(reply, "error", "")
+                                 or "Claude could not be reached."))
     record, dropped = verify(parse_reply(getattr(reply, "text", "")),
                              known_ids, structure_for)
     return MachineReadPaper(
         title=str(record.get("title") or "").strip() or "Untitled",
-        doi=record.get("doi", ""),
+        doi_as_read=record.get("doi_as_read", ""),
+        doi_verified=bool(record.get("doi_verified", False)),
         figures=record.get("figures", []),
         dropped=dropped,
         source_text_chars=len(text),
         source_path=str(path))
+
+
+def read_paper(path: str, backend, known_ids, structure_for
+               ) -> MachineReadPaper:
+    """Extract, ask, parse, verify. Any step may refuse, and says why.
+
+    Blocking. The UI uses :func:`extract_text`, then the backend on a
+    thread, then :func:`paper_from_reply`; this is for scripts and tests.
+    """
+    text = extract_text(path)                 # before the backend, always
+    reply = backend.send(build_question(text), "")
+    return paper_from_reply(reply, text, path, known_ids, structure_for)

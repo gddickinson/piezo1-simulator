@@ -15,7 +15,7 @@ from piezo1.papers.reader import MachineReadPaper
 
 def _paper(title="Structure of PIEZO1", doi="10.1038/nature25453"):
     return MachineReadPaper(
-        title=title, doi=doi,
+        title=title, doi_as_read=doi,
         figures=[{"label": "Figure 1a", "shows": "The blade",
                   "pdb_id": "8YEZ", "residues": [2496],
                   "passage": "Figure 1a shows the blade."}],
@@ -97,3 +97,37 @@ def test_the_pdf_itself_is_never_copied_in(tmp_path):
 def test_getting_a_key_that_is_not_there_raises(tmp_path):
     with pytest.raises(KeyError):
         Library(tmp_path).get("nope")
+
+
+def test_the_unverified_doi_survives_the_round_trip(tmp_path):
+    lib = Library(tmp_path)
+    key = lib.add(_paper())
+    back = lib.get(key)
+    assert back.doi_as_read == "10.1038/nature25453"
+    assert back.doi_verified is False
+
+
+def test_a_doi_is_never_loaded_back_as_verified(tmp_path):
+    """Whatever the file says. Nothing in this application resolves a
+    DOI, so nothing may read one back as resolved."""
+    import json
+    lib = Library(tmp_path)
+    key = lib.add(_paper())
+    path = tmp_path / f"{key}.json"
+    data = json.loads(path.read_text())
+    data["doi_verified"] = True
+    path.write_text(json.dumps(data))
+    assert lib.get(key).doi_verified is False
+
+
+def test_entries_pair_each_paper_with_its_own_key(tmp_path):
+    """papers() skips a corrupt file and keys() does not, so a UI that
+    indexes one list by the other's row number deletes the wrong paper."""
+    lib = Library(tmp_path)
+    lib.add(_paper("Alpha", "10.1038/aaaa1111"))
+    lib.add(_paper("Beta", "10.1038/bbbb2222"))
+    (tmp_path / "aaa-broken.json").write_text("{not json")
+    entries = lib.entries()
+    assert [p.title for _k, p in entries] == ["Alpha", "Beta"]
+    for key, paper in entries:
+        assert lib.get(key).title == paper.title
