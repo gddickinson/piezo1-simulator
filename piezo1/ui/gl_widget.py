@@ -13,7 +13,7 @@ into framebuffer 0 and the user sees nothing.
 from __future__ import annotations
 
 import numpy as np
-from PyQt6.QtCore import QPoint, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QPoint, QPointF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QSurfaceFormat
 from PyQt6.QtOpenGLWidgets import QOpenGLWidget
 from PyQt6.QtWidgets import QWidget
@@ -139,6 +139,9 @@ class ViewportWidget(QOpenGLWidget):
 
         #: World-space labels drawn as a 2D overlay: (xyz, text, colour).
         self.overlay_labels: list = []
+        #: World-anchored dashed segments, (xyz_a, xyz_b, rgb). Drawn under
+        #: the labels so a value is never crossed by its own line.
+        self.overlay_lines: list = []
         self.measure_mode = False
         # Text is drawn by a transparent child widget rather than by QPainter
         # inside paintGL. Mixing QPainter with a moderngl context in the same
@@ -182,6 +185,11 @@ class ViewportWidget(QOpenGLWidget):
 
     def set_overlay_labels(self, labels) -> None:
         self.overlay_labels = list(labels)
+
+    def set_overlay_lines(self, lines) -> None:
+        """Dashed segments joining measured atoms."""
+        self.overlay_lines = list(lines)
+        self.overlay.update()
         self.overlay.update()
 
     def resizeEvent(self, event) -> None:
@@ -435,12 +443,32 @@ class _LabelOverlay(QWidget):
         return ((ndc[0] * 0.5 + 0.5) * self.width(),
                 (1.0 - (ndc[1] * 0.5 + 0.5)) * self.height())
 
+    def _draw_lines(self, painter: QPainter, lines) -> None:
+        """Dashed segments between measured atoms, with a dark halo so they
+        stay visible over both a pale ribbon and the black background."""
+        for xyz_a, xyz_b, colour in lines:
+            start, end = self.project(xyz_a), self.project(xyz_b)
+            if start is None or end is None:
+                continue
+            a = QPointF(*start)
+            b = QPointF(*end)
+            halo = QPen(QColor(8, 10, 16, 200), 3.5)
+            halo.setStyle(Qt.PenStyle.DashLine)
+            painter.setPen(halo)
+            painter.drawLine(a, b)
+            pen = QPen(QColor(*colour), 1.6)
+            pen.setStyle(Qt.PenStyle.DashLine)
+            painter.setPen(pen)
+            painter.drawLine(a, b)
+
     def paintEvent(self, event) -> None:
         labels = self.viewport.overlay_labels
-        if not labels:
+        lines = getattr(self.viewport, "overlay_lines", ())
+        if not labels and not lines:
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        self._draw_lines(painter, lines)
         painter.setFont(QFont("Helvetica", 11))
         for xyz, text, colour in labels:
             pos = self.project(xyz)

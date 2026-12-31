@@ -201,6 +201,7 @@ class SelectionMixin:
         if self.viewport.scene is None or self.structure is None:
             return
         self.viewport.set_overlay_labels(self.measure_panel.overlay_labels())
+        self.viewport.set_overlay_lines(self.measure_panel.overlay_lines())
         name = "measure:picks"
         self.viewport.scene.remove(name)
         picked = self.measure_panel.highlighted_atoms()

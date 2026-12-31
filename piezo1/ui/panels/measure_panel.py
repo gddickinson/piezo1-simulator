@@ -13,7 +13,8 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor
-from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog,
+from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox,
+                             QFileDialog,
                              QHBoxLayout, QHeaderView, QLabel, QPushButton,
                              QTableWidget, QTableWidgetItem, QVBoxLayout,
                              QWidget)
@@ -65,6 +66,17 @@ class MeasurePanel(QWidget):
         self.arm_button.toggled.connect(self._arm)
         row.addWidget(self.arm_button)
         layout.addLayout(row)
+
+        # A value floating between two marker spheres does not say which
+        # two atoms it joined when several sit close together.
+        self.line_check = QCheckBox("Dashed line between the atoms")
+        self.line_check.setChecked(True)
+        self.line_check.setToolTip(
+            "Join what each measurement was taken between, so the number "
+            "is attached to the pair it belongs to. An angle is drawn as "
+            "its two arms.")
+        self.line_check.toggled.connect(self._on_lines)
+        layout.addWidget(self.line_check)
 
         self.hint = QLabel()
         self.hint.setWordWrap(True)
@@ -224,6 +236,22 @@ class MeasurePanel(QWidget):
             self.status.emit(f"wrote {path}")
 
     # ------------------------------------------------------------- overlay
+
+    def overlay_lines(self) -> list:
+        """Dashed segments joining each measurement's atoms, if asked for."""
+        from ...analysis.measure import measurement_lines
+
+        if not self.line_check.isChecked():
+            return []
+        return measurement_lines(self.set.measurements)
+
+    def _on_lines(self, _on: bool) -> None:
+        """Redraw at once, so the box is visibly a display switch."""
+        win = self.window()
+        viewport = getattr(win, "viewport", None)
+        if viewport is not None:
+            viewport.set_overlay_lines(self.overlay_lines())
+            viewport.update()
 
     def overlay_labels(self) -> list:
         """World-anchored labels for the viewport, plus any pending picks."""

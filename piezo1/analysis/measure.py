@@ -70,6 +70,26 @@ class Measurement:
                 "selection": " - ".join(self.labels), "note": self.note}
 
 
+#: Colour of the dashed line joining what a measurement measured.
+MEASURE_LINE_COLOUR = (255, 214, 61)
+
+
+def measurement_lines(measurements, colour=MEASURE_LINE_COLOUR) -> list:
+    """Segments joining the atoms each measurement was taken between.
+
+    A value floating between two marker spheres does not say which two
+    atoms it joined when several sit close together; the segments do.
+    An angle gives its two arms rather than a closed triangle, because
+    the third side was never measured.
+    """
+    out = []
+    for m in measurements:
+        positions = list(getattr(m, "positions", ()) or ())
+        for a, b in zip(positions, positions[1:]):
+            out.append((a, b, colour))
+    return out
+
+
 @dataclass
 class MeasurementSet:
     """Accumulates picked atoms and turns them into measurements.
