@@ -63,6 +63,37 @@ class Scene:
     run: str = ""
     try_this: str = ""
 
+    # -- What it takes to match the published panel, rather than approximate it.
+    #: The camera, as :meth:`piezo1.render.camera.Camera.to_dict`. Without
+    #: one a figure opens at whatever view the reader was already using.
+    orientation: dict = field(default_factory=dict)
+    #: ``(selector, "#rrggbb")`` pairs: the panel's own palette, rather
+    #: than the nearest named scheme.
+    colours: tuple[tuple[str, str], ...] = field(default_factory=tuple)
+    #: Anchored text, as the published panel labels it.
+    labels: tuple = field(default_factory=tuple)
+    #: RGBA. Papers are white-on-white; the viewer is dark.
+    background: tuple[float, float, float, float] | None = None
+    #: How close this is to the published panel, in our own words: which
+    #: entry, which protomer, what differs. A recreation that does not say
+    #: where it departs from the paper is the thing worth preventing.
+    fidelity: str = ""
+
+    def camera(self, scene_radius: float = 0.0):
+        """The stored view, or ``None`` when the figure stores none.
+
+        ``scene_radius`` guards a view authored against one entry and
+        applied to a bigger one: the camera is pushed back to at least
+        that radius rather than ending up inside the model.
+        """
+        if not self.orientation:
+            return None
+        from ..render.camera import Camera
+        cam = Camera.from_dict(self.orientation)
+        if scene_radius and cam.distance < scene_radius:
+            cam.distance = float(scene_radius)
+        return cam
+
 
 @dataclass(frozen=True)
 class PaperFigure:
@@ -94,6 +125,17 @@ class PaperFigure:
         if self.status in ("recreated", "analogue", "explanatory") \
                 and self.scene is None:
             raise ValueError(f"{self.key}: {self.status} needs a scene")
+        # A figure that stores a camera is claiming to reproduce the
+        # published view, and a reproduction that does not say where it
+        # departs from the paper reads as the paper's own figure. A figure
+        # with no orientation makes no such claim: it sets the viewer up
+        # for the topic, which is what the catalogue has always done.
+        if (self.status == "recreated" and self.scene.orientation
+                and not self.scene.fidelity):
+            raise ValueError(
+                f"{self.key}: a figure that stores a camera is claiming to "
+                f"reproduce the published view, so it must say how faithful "
+                f"it is — set scene.fidelity")
 
 
 @dataclass(frozen=True)
