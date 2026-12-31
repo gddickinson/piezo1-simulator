@@ -142,6 +142,9 @@ class ViewportWidget(QOpenGLWidget):
         #: World-anchored dashed segments, (xyz_a, xyz_b, rgb). Drawn under
         #: the labels so a value is never crossed by its own line.
         self.overlay_lines: list = []
+        #: DrawnLabel records from a LabelStore, painted over everything
+        #: else so a label is never crossed by a measurement line.
+        self.overlay_annotations: list = []
         self.measure_mode = False
         # Text is drawn by a transparent child widget rather than by QPainter
         # inside paintGL. Mixing QPainter with a moderngl context in the same
@@ -189,6 +192,11 @@ class ViewportWidget(QOpenGLWidget):
     def set_overlay_lines(self, lines) -> None:
         """Dashed segments joining measured atoms."""
         self.overlay_lines = list(lines)
+        self.overlay.update()
+
+    def set_overlay_annotations(self, labels) -> None:
+        """Anchored labels from a LabelStore."""
+        self.overlay_annotations = list(labels)
         self.overlay.update()
         self.overlay.update()
 
@@ -461,14 +469,85 @@ class _LabelOverlay(QWidget):
             painter.setPen(pen)
             painter.drawLine(a, b)
 
+    def leader_for(self, label):
+        """(anchor, text) points of a label's leader line, in pixels.
+
+        ``None`` when the anchor is off screen, which is also when the
+        label is not drawn at all.
+        """
+        anchor = self.project(label.xyz)
+        if anchor is None:
+            return None
+        start = QPointF(*anchor)
+        end = QPointF(anchor[0] + label.offset[0],
+                      anchor[1] + label.offset[1])
+        return start, end
+
+    def _draw_annotations(self, painter: QPainter, labels) -> None:
+        """Anchored text with a leader line back to what it names."""
+        painter.setFont(QFont("Helvetica", 12))
+        metrics = painter.fontMetrics()
+        for label in labels:
+            ends = self.leader_for(label)
+            if ends is None:
+                continue
+            start, end = ends
+            colour = QColor(*label.colour)
+            painter.setPen(QPen(QColor(8, 10, 16, 200), 3.0))
+            painter.drawLine(start, end)
+            painter.setPen(QPen(colour, 1.4))
+            painter.drawLine(start, end)
+            if label.style == "arrow":
+                self._draw_arrow_head(painter, start, end, colour)
+            width = metrics.horizontalAdvance(label.text)
+            height = metrics.height()
+            x = end.x() - width / 2.0
+            y = end.y() - 4
+            if label.style == "boxed":
+                painter.setPen(QPen(QColor(8, 10, 16, 180), 1.0))
+                painter.setBrush(QColor(12, 14, 20, 210))
+                painter.drawRoundedRect(
+                    int(x - 6), int(y - height + 3),
+                    int(width + 12), int(height + 2), 4, 4)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+            else:
+                painter.setPen(QPen(QColor(8, 10, 16, 220), 3))
+                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    painter.drawText(int(x + dx), int(y + dy), label.text)
+            painter.setPen(QPen(colour))
+            painter.drawText(int(x), int(y), label.text)
+
+    @staticmethod
+    def _draw_arrow_head(painter: QPainter, tip: QPointF, tail: QPointF,
+                         colour: QColor) -> None:
+        """A filled head at the anchor end, pointing at what is named."""
+        import math
+
+        angle = math.atan2(tip.y() - tail.y(), tip.x() - tail.x())
+        size = 9.0
+        spread = 0.42
+        points = [
+            tip,
+            QPointF(tip.x() - size * math.cos(angle - spread),
+                    tip.y() - size * math.sin(angle - spread)),
+            QPointF(tip.x() - size * math.cos(angle + spread),
+                    tip.y() - size * math.sin(angle + spread)),
+        ]
+        painter.setBrush(colour)
+        painter.setPen(QPen(colour, 1.0))
+        painter.drawPolygon(*points)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
     def paintEvent(self, event) -> None:
         labels = self.viewport.overlay_labels
         lines = getattr(self.viewport, "overlay_lines", ())
-        if not labels and not lines:
+        notes = getattr(self.viewport, "overlay_annotations", ())
+        if not labels and not lines and not notes:
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         self._draw_lines(painter, lines)
+        self._draw_annotations(painter, notes)
         painter.setFont(QFont("Helvetica", 11))
         for xyz, text, colour in labels:
             pos = self.project(xyz)
