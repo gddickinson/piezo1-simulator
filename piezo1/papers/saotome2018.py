@@ -166,7 +166,7 @@ reproduced: a radius against a height, computed from the atoms.</p>"""),
               "and the unassigned 'cytosolic plug' density below them.",
         scene=Scene(structure=ENTRY, style="sticks", color_by="element",
                     highlight_group="Pore-lining", zoom=True, isolate=14.0,
-                    orientation=axis_view("side", distance=170.0),
+                    orientation=axis_view("side", distance=None),
                     fidelity=(
                         "The paper does not name the view. It stacks the "
                         "lining residues along the path and puts the "
@@ -191,7 +191,7 @@ the model, so nothing here can draw it.</p>"""),
         shows="Top-down view of the constriction formed by M2493 and F2494.",
         scene=Scene(structure=ENTRY, style="sticks", color_by="element",
                     highlight=(2493, 2494), zoom=True, isolate=12.0,
-                    orientation=axis_view("extracellular", distance=120.0),
+                    orientation=axis_view("extracellular", distance=None),
                     fidelity=(
                         "The paper names this view: top-down, so the "
                         "camera looks down the three-fold axis from the "
@@ -214,7 +214,7 @@ tests it.</p>"""),
               "and E2537.",
         scene=Scene(structure=ENTRY, style="sticks", color_by="element",
                     highlight=(2536, 2537), zoom=True, isolate=12.0,
-                    orientation=axis_view("extracellular", distance=120.0),
+                    orientation=axis_view("extracellular", distance=None),
                     fidelity=(
                         "The paper names this view: top-down, so the "
                         "camera looks down the three-fold axis from the "

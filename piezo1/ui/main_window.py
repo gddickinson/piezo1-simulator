@@ -35,6 +35,7 @@ from .completeness import CompletenessMixin
 from .component_controller import ComponentController
 from .constraint_controller import ConstraintColourController
 from .context_menu import ContextMenuMixin
+from .density_controller import DensityController
 from .dome_controller import DomeController
 from .focus_controller import FocusController
 from .fusion_controller import FusionController
@@ -139,6 +140,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.hybrid = HybridController(self)
         self.dome_surface = DomeController(self)
         self.contacts = InteractionController(self)
+        self.density = DensityController(self)
         self.ion_flux = IonFluxController(self)
         self.components = ComponentController(self)
         # Named selection groups, each drawn as the user chose, plus the

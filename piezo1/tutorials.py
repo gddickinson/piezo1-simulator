@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .tour import (TOUR, Results, TourStep, _dome, _pore, _record, _variant)
+from .tour import TOUR, Results, TourStep, _dome, _pore, _record, _variant
 from .tutorials_basics import BASICS
 from .tutorials_paper import PAPER
 from .tutorials_sites import SITES

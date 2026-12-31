@@ -165,7 +165,8 @@ class PaperViewController:
         if scene is None:
             return
         radius = float(getattr(scene.camera, "scene_radius", 0.0) or 0.0)
-        camera = scene_spec.camera(scene_radius=radius)
+        camera = scene_spec.camera(scene_radius=radius,
+                                   current=scene.camera.to_dict())
         if camera is None:
             return
         camera.aspect = scene.camera.aspect

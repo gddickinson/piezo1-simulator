@@ -89,6 +89,22 @@ def _structure_menu(win, menu, _action) -> None:
                 "wants both and a whole-model overview wants the lines alone.\n"
                 "They go in their own label set, so turning them off leaves\n"
                 "your own labels alone.")
+    _action(menu, "Open a density &map…", win.open_density_map, "",
+            tip="Read a cryo-EM map (.mrc or EMDB's .map) so its density can\n"
+                "be drawn beside the model. EMD-7042 is the map behind 6B3R.")
+    _action(menu, "Show &density as wire mesh", win.density.show, "",
+            checkable=True, checked=False,
+            tip="Draw the map as chicken wire, the way structure papers do:\n"
+                "Saotome 2018 Figure 3d's mesh below the pore, Figure 4a and\n"
+                "d's around the putative lipid. Wire rather than a solid\n"
+                "surface because the point is to see the model through it.\n"
+                "Contoured in sigma, the map's own standard deviations, which\n"
+                "is the unit the papers quote and the only one comparable\n"
+                "between maps. A crop is contoured at the whole map's sigma,\n"
+                "not its own, so the number means the same everywhere.\n"
+                "Drawn in a box around your selection, or the view's centre\n"
+                "when nothing is selected: a whole map at a low contour is an\n"
+                "opaque shell that hides what it is evidence about.")
     _action(menu, "Colour by evolutionary c&onstraint", win.constraint_colour.show, "",
             checkable=True, checked=False,
             tip="How much 174 PIEZO1 orthologues have refused to change each\n"

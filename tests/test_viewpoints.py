@@ -137,3 +137,29 @@ def test_quat_from_matrix_handles_a_180_degree_turn():
     m = np.diag([1.0, -1.0, -1.0])          # 180 degrees about x
     q = quat_from_matrix(m)
     assert quat_to_matrix(q) == pytest.approx(m, abs=1e-9)
+
+
+# ------------------------------------- a direction without a distance
+
+def test_a_view_with_no_distance_omits_it():
+    """A paper that names "top-down" has named a direction, not a
+    camera position. Authoring a distance there invents a number the
+    paper does not give, and on a close-up panel it pulls the camera
+    back off the residues the panel is about."""
+    spec = axis_view("extracellular", distance=None)
+    assert "distance" not in spec
+    assert "pivot" not in spec
+    assert spec["view"] == "extracellular"
+    assert len(spec["rotation"]) == 4
+
+
+def test_a_view_with_no_distance_still_turns_the_camera():
+    with_d = axis_view("side", distance=300.0)
+    without = axis_view("side", distance=None)
+    assert np.allclose(with_d["rotation"], without["rotation"])
+
+
+def test_a_distance_of_zero_is_still_refused():
+    """None means "unstated"; zero means "inside the model"."""
+    with pytest.raises(ValueError):
+        axis_view("side", distance=0.0)

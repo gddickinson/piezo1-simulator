@@ -149,9 +149,9 @@ def _yoda(results: Results) -> str:
 
 def _docking(results: Results) -> str:
     """The evidence behind every PIEZO1 modulator site this project holds."""
-    from .core.ligands import load_ligands
-
     from collections import Counter
+
+    from .core.ligands import load_ligands
 
     ligands = load_ligands()
     counts = Counter(ligand.site_evidence for ligand in ligands.ligands)
@@ -202,8 +202,11 @@ and smooths the backbone. Useful for shape, misleading for contact.</p>"""),
 <p>Secondary structure is a <b>pattern of backbone hydrogen bonds</b>, and the
 viewer assigns it from the coordinates rather than trusting the file's own
 annotation, which is often inherited from an older model.</p>
-<p>Helices are drawn as coils, sheets as arrows, everything else as a
-loop.</p>"""),
+<p>Cartoon: helix as a flat ribbon on its axis, sheet as an arrow to
+the C-terminus, the rest a thin loop. The ribbon is smoothed onto the
+axis, so the helix turns are gone.</p>
+<p>Coiled helices leaves them in, as most structure papers draw them.
+Same coordinates, two drawings: Structure &rarr; Style.</p>"""),
     TourStep(
         key="certainty", title="4 · How much to believe each atom",
         structure="8YEZ", style="cartoon", color_by="bfactor",

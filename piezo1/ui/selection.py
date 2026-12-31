@@ -285,6 +285,17 @@ class SelectionMixin:
         self._set_status(f"Saved {path}" if ok
                          else f"Could not write {path}")
 
+    def open_density_map(self) -> None:
+        """Ask for a map file and hand it to the density controller."""
+        from PyQt6.QtWidgets import QFileDialog
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Open a density map", "",
+            "Density maps (*.mrc *.map *.ccp4);;All files (*)")
+        if not path:
+            return
+        if self.density.load(path):
+            self.density.show(True)
+
     def save_view_image(self, path: str, scale: int = 1) -> bool:
         """Write the viewport to an image file; True when it was written.
 

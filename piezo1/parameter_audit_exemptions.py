@@ -105,6 +105,20 @@ EXEMPT_NAMES = {
 
 #: Specific (module, owner, name) triples exempt for reasons of their own.
 EXEMPT = {
+    # --- how a density map is drawn, not what it measures ---------------
+    # The contour and the sampling stride are dials the reader turns while
+    # looking at a map; neither measures anything and neither has a source
+    # to cite. The *unit* is the claim here, and it is in the code: sigma
+    # is the map's own standard deviations, which is what the literature
+    # quotes and the only contour comparable between maps.
+    ("structure/density.py", "surface", "sigma"):
+        "the default contour, in the map's own standard deviations: a dial "
+        "the reader turns, not a measurement. Which contour is honest for a "
+        "given map is the reader's judgement and the paper's claim.",
+    ("structure/density.py", "surface", "step"):
+        "marching-cubes stride in samples. Trades mesh detail against "
+        "segment count; changes how finely the same surface is drawn, not "
+        "where the surface is.",
     # --- the imported PIEZO-family census -------------------------------
     # Three numbers below are *somebody else's boundary choices*, quoted so
     # their result can be reproduced before it is disputed. Registering them

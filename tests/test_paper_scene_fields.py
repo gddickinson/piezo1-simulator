@@ -140,3 +140,33 @@ def test_a_catalogued_figure_with_a_camera_names_its_view():
                     f"{figure.label} stores a camera with no named view")
                 assert figure.scene.fidelity
     assert seen, "no catalogued figure carries an orientation"
+
+
+# ------------------- a figure that states a direction and not a distance
+
+def test_a_scene_with_no_stored_distance_keeps_the_cameras_own(tmp_path):
+    """A close-up panel names the direction; what framed the shot keeps
+    the distance. Building a fresh camera would put a default distance
+    where the paper gave none, and on a close-up that is the difference
+    between two residues and an empty middle."""
+    from piezo1.papers.base import Scene
+    from piezo1.render.viewpoints import axis_view
+
+    scene = Scene(structure="6B3R",
+                  orientation=axis_view("extracellular", distance=None),
+                  fidelity="direction only")
+    cam = scene.camera(scene_radius=0.0, current={"distance": 42.0,
+                                                  "pivot": [1.0, 2.0, 3.0]})
+    assert cam.distance == 42.0
+    assert list(cam.pivot) == [1.0, 2.0, 3.0]
+
+
+def test_a_stored_distance_still_wins_over_the_current_one():
+    from piezo1.papers.base import Scene
+    from piezo1.render.viewpoints import axis_view
+
+    scene = Scene(structure="6B3R",
+                  orientation=axis_view("side", distance=300.0),
+                  fidelity="named in the paper")
+    cam = scene.camera(scene_radius=0.0, current={"distance": 42.0})
+    assert cam.distance == 300.0

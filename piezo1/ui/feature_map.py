@@ -80,6 +80,24 @@ def _f(key, label, group, where, summary, shortcut="", menu_label=""):
 # --------------------------------------------------------------- Structure
 
 _STRUCTURE = (
+    _f("structure.contact_names", "Name the residues at each contact",
+       "Structure", "menu",
+       "Write each contacting residue beside itself as E2537 or Y1412, the "
+       "form the literature's contact panels use. One label per residue "
+       "rather than per contact, scoped to your selection: a whole model's "
+       "contacts name hundreds of residues and bury the model.",
+       menu_label="Name the residues at each contact"),
+    _f("structure.density_open", "Open a density map…", "Structure", "menu",
+       "Read a cryo-EM map, MRC or EMDB's .map, so its density can be drawn "
+       "beside the model. No map ships with this application; EMD-7042 is "
+       "the one behind 6B3R.",
+       menu_label="Open a density map\u2026"),
+    _f("structure.density", "Show density as wire mesh", "Structure", "menu",
+       "Draw a cryo-EM map as chicken wire over the model, contoured in the "
+       "map's own standard deviations and cropped to a box around your "
+       "selection. Wire rather than a solid surface so the model stays "
+       "visible through the evidence for it.",
+       menu_label="Show density as wire mesh"),
     _f("structure.model", "Model", "Structure", "panel",
        "Which deposited entry is drawn, its completeness — gaps left empty or "
        "filled from the AlphaFold model — and the style and colouring it is "

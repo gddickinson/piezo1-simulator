@@ -165,6 +165,9 @@ class SelectionGroups:
 FEATURE_PREFIXES: frozenset[str] = frozenset({
     "allosteric_path",
     "component",
+    # A map's density is evidence the reader ghosted the protein in order
+    # to see; fading it with the protein would defeat the ghosting.
+    "density",
     "drug_site",
     "halotag",
     "hybrid",

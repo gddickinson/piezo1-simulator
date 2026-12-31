@@ -100,8 +100,8 @@ def view_rotation(view: str, roll_deg: float = 0.0) -> np.ndarray:
     return quat_from_matrix(np.vstack([right, up, back]))
 
 
-def axis_view(view: str, distance: float = 400.0, roll_deg: float = 0.0,
-              fov: float = 35.0) -> dict:
+def axis_view(view: str, distance: float | None = 400.0,
+              roll_deg: float = 0.0, fov: float = 35.0) -> dict:
     """A stored orientation for a figure's :class:`~piezo1.papers.base.Scene`.
 
     The extra ``view`` key names how the camera was set, so a figure's
@@ -109,14 +109,23 @@ def axis_view(view: str, distance: float = 400.0, roll_deg: float = 0.0,
     quaternion as though someone had measured it by hand.
     :meth:`Camera.from_dict` ignores keys it does not know, so carrying
     it costs nothing.
+
+    `distance` of None records the direction alone, leaving where the
+    camera sits to whatever framed the shot. Use it for a close-up
+    panel: a paper that says "top-down view of the constriction" has
+    named a direction, and inventing a distance to go with it pulls the
+    camera off the two residues the panel is about.
     """
-    if float(distance) <= 0.0:
+    if distance is not None and float(distance) <= 0.0:
         raise ValueError("distance must be positive; a camera at or "
-                         "behind the pivot sits inside the model")
-    return {"view": view,
-            "pivot": [0.0, 0.0, 0.0],
-            "distance": float(distance),
+                         "behind the pivot sits inside the model. Pass "
+                         "None for a direction with no distance.")
+    spec = {"view": view,
             "rotation": view_rotation(view, roll_deg).tolist(),
             "fov": float(fov),
-            "orthographic": False,
-            "pan": [0.0, 0.0, 0.0]}
+            "orthographic": False}
+    if distance is not None:
+        spec["distance"] = float(distance)
+        spec["pivot"] = [0.0, 0.0, 0.0]
+        spec["pan"] = [0.0, 0.0, 0.0]
+    return spec

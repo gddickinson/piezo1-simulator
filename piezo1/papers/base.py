@@ -79,17 +79,25 @@ class Scene:
     #: where it departs from the paper is the thing worth preventing.
     fidelity: str = ""
 
-    def camera(self, scene_radius: float = 0.0):
+    def camera(self, scene_radius: float = 0.0, current: dict | None = None):
         """The stored view, or ``None`` when the figure stores none.
 
         ``scene_radius`` guards a view authored against one entry and
         applied to a bigger one: the camera is pushed back to at least
         that radius rather than ending up inside the model.
+
+        ``current`` is the live camera's own description, and the stored
+        orientation is laid over it. A figure may state a direction and
+        no distance — a close-up panel that says "top-down" has named
+        one and not the other — and then the framing that was already
+        there is kept rather than replaced by a default.
         """
         if not self.orientation:
             return None
         from ..render.camera import Camera
-        cam = Camera.from_dict(self.orientation)
+        spec = dict(current or {})
+        spec.update(self.orientation)
+        cam = Camera.from_dict(spec)
         if scene_radius and cam.distance < scene_radius:
             cam.distance = float(scene_radius)
         return cam
