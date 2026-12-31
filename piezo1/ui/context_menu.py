@@ -184,6 +184,15 @@ def _selection_entries(win, menu: QMenu) -> None:
                    "while you select something else")
     act.triggered.connect(win.selection_panel.keep_current)
 
+    # The same keep, but on every protomer. A click lands on one chain and
+    # that is usually right for a site; the trimer is C3 symmetric, so a
+    # reader showing "the gate" wants all three copies of it.
+    act = menu.addAction("Keep as a group, in all chains")
+    act.setEnabled(has)
+    act.setToolTip("Store this selection and draw it on all three "
+                   "protomers, not only the one you clicked")
+    act.triggered.connect(win.selection_panel.keep_current_all_chains)
+
     act = menu.addAction("Clear selection")
     act.setEnabled(has)
     act.setToolTip("Unmark whatever is currently highlighted")

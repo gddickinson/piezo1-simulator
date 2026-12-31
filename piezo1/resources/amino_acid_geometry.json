@@ -1,0 +1,5852 @@
+{
+ "provenance": {
+  "built_by": "scripts/build_amino_acid_geometry.py",
+  "source_note": "Idealised coordinates and bonding for the twenty standard amino acids, as free residues with their terminal hydrogens. These are the CCD's own ideal coordinates, not coordinates measured in any PIEZO1 entry.",
+  "source_title": "PDB Chemical Component Dictionary",
+  "source_url": "https://files.rcsb.org/ligands/download/<code>.cif",
+  "verified": "20 components, 387 atoms and 373 bonds read from the source on this build"
+ },
+ "residues": {
+  "ALA": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      -0.966,
+      0.493,
+      1.5
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      0.257,
+      0.418,
+      0.692
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.094,
+      0.017,
+      -0.716
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      -1.056,
+      -0.682,
+      -0.923
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      1.204,
+      -0.62,
+      1.296
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      0.661,
+      0.439,
+      -1.742
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      -1.383,
+      -0.425,
+      1.482
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      -0.676,
+      0.661,
+      2.452
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      0.746,
+      1.392,
+      0.682
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB1",
+     "xyz": [
+      1.459,
+      -0.33,
+      2.316
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      0.715,
+      -1.594,
+      1.307
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      2.113,
+      -0.676,
+      0.697
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      0.435,
+      0.182,
+      -2.647
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    }
+   ]
+  },
+  "ARG": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      -0.469,
+      1.11,
+      -0.993
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      0.004,
+      2.294,
+      -1.708
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.907,
+      2.521,
+      -2.901
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      -1.827,
+      1.789,
+      -3.242
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      1.475,
+      2.15,
+      -2.127
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      1.745,
+      1.017,
+      -3.13
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD",
+     "xyz": [
+      3.21,
+      0.954,
+      -3.557
+     ]
+    },
+    {
+     "element": "N",
+     "name": "NE",
+     "xyz": [
+      4.071,
+      0.726,
+      -2.421
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CZ",
+     "xyz": [
+      5.469,
+      0.624,
+      -2.528
+     ]
+    },
+    {
+     "element": "N",
+     "name": "NH1",
+     "xyz": [
+      6.259,
+      0.404,
+      -1.405
+     ]
+    },
+    {
+     "element": "N",
+     "name": "NH2",
+     "xyz": [
+      6.078,
+      0.744,
+      -3.773
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -0.588,
+      3.659,
+      -3.574
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      -0.058,
+      0.903,
+      -0.109
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      -1.024,
+      0.452,
+      -1.494
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.103,
+      3.152,
+      -1.034
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      2.086,
+      1.988,
+      -1.23
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      1.814,
+      3.099,
+      -2.563
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG2",
+     "xyz": [
+      1.136,
+      1.17,
+      -4.029
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG3",
+     "xyz": [
+      1.447,
+      0.054,
+      -2.698
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD2",
+     "xyz": [
+      3.348,
+      0.133,
+      -4.269
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD3",
+     "xyz": [
+      3.505,
+      1.88,
+      -4.062
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE",
+     "xyz": [
+      3.674,
+      0.627,
+      -1.479
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HH11",
+     "xyz": [
+      7.271,
+      0.331,
+      -1.484
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HH12",
+     "xyz": [
+      5.858,
+      0.307,
+      -0.476
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HH21",
+     "xyz": [
+      5.53,
+      0.906,
+      -4.614
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HH22",
+     "xyz": [
+      7.088,
+      0.675,
+      -3.874
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -1.149,
+      3.855,
+      -4.355
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 20,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 21,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 10,
+     "order": "doub"
+    },
+    {
+     "a": 9,
+     "aromatic": false,
+     "b": 22,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": false,
+     "b": 23,
+     "order": "sing"
+    },
+    {
+     "a": 10,
+     "aromatic": false,
+     "b": 24,
+     "order": "sing"
+    },
+    {
+     "a": 10,
+     "aromatic": false,
+     "b": 25,
+     "order": "sing"
+    },
+    {
+     "a": 11,
+     "aromatic": false,
+     "b": 26,
+     "order": "sing"
+    }
+   ]
+  },
+  "ASN": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      -0.293,
+      1.686,
+      0.094
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      -0.448,
+      0.292,
+      -0.34
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -1.846,
+      -0.179,
+      -0.031
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      -2.51,
+      0.402,
+      0.794
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      0.562,
+      -0.588,
+      0.401
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      1.96,
+      -0.197,
+      -0.002
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OD1",
+     "xyz": [
+      2.132,
+      0.697,
+      -0.804
+     ]
+    },
+    {
+     "element": "N",
+     "name": "ND2",
+     "xyz": [
+      3.019,
+      -0.841,
+      0.527
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -2.353,
+      -1.243,
+      -0.673
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      -0.904,
+      2.297,
+      -0.427
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      -0.453,
+      1.776,
+      1.086
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.27,
+      0.223,
+      -1.413
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      0.442,
+      -0.451,
+      1.476
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      0.389,
+      -1.633,
+      0.146
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD21",
+     "xyz": [
+      2.881,
+      -1.556,
+      1.168
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD22",
+     "xyz": [
+      3.919,
+      -0.59,
+      0.268
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -3.254,
+      -1.508,
+      -0.441
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 6,
+     "order": "doub"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    }
+   ]
+  },
+  "ASP": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      -0.317,
+      1.688,
+      0.066
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      -0.47,
+      0.286,
+      -0.344
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -1.868,
+      -0.18,
+      -0.029
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      -2.534,
+      0.415,
+      0.786
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      0.539,
+      -0.58,
+      0.413
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      1.938,
+      -0.195,
+      0.004
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OD1",
+     "xyz": [
+      2.109,
+      0.681,
+      -0.81
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OD2",
+     "xyz": [
+      2.992,
+      -0.826,
+      0.543
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -2.374,
+      -1.256,
+      -0.652
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      -0.928,
+      2.289,
+      -0.467
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      -0.478,
+      1.795,
+      1.056
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.292,
+      0.199,
+      -1.416
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      0.419,
+      -0.425,
+      1.485
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      0.367,
+      -1.63,
+      0.176
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD2",
+     "xyz": [
+      3.869,
+      -0.545,
+      0.25
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -3.275,
+      -1.517,
+      -0.416
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 6,
+     "order": "doub"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    }
+   ]
+  },
+  "CYS": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.585,
+      0.483,
+      -0.081
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      0.141,
+      0.45,
+      0.186
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.095,
+      0.006,
+      1.606
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      0.685,
+      -0.742,
+      2.143
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      -0.533,
+      -0.53,
+      -0.774
+     ]
+    },
+    {
+     "element": "S",
+     "name": "SG",
+     "xyz": [
+      -0.247,
+      0.004,
+      -2.484
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -1.174,
+      0.443,
+      2.275
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.928,
+      -0.454,
+      0.063
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      1.693,
+      0.682,
+      -1.065
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.277,
+      1.446,
+      0.042
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      -0.114,
+      -1.526,
+      -0.63
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      -1.604,
+      -0.554,
+      -0.575
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG",
+     "xyz": [
+      -0.904,
+      -0.965,
+      -3.145
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -1.326,
+      0.158,
+      3.186
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    }
+   ]
+  },
+  "GLN": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.858,
+      -0.148,
+      1.125
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      0.517,
+      0.451,
+      1.112
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.236,
+      0.022,
+      2.344
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      -0.005,
+      -1.049,
+      2.851
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      -0.236,
+      -0.013,
+      -0.135
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      0.529,
+      0.421,
+      -1.385
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD",
+     "xyz": [
+      -0.213,
+      -0.036,
+      -2.614
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OE1",
+     "xyz": [
+      -1.252,
+      -0.65,
+      -2.5
+     ]
+    },
+    {
+     "element": "N",
+     "name": "NE2",
+     "xyz": [
+      0.277,
+      0.236,
+      -3.839
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -1.165,
+      0.831,
+      2.878
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.729,
+      -1.148,
+      1.137
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      2.286,
+      0.078,
+      0.24
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      0.605,
+      1.537,
+      1.099
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      -0.324,
+      -1.1,
+      -0.122
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      -1.231,
+      0.431,
+      -0.144
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG2",
+     "xyz": [
+      0.617,
+      1.508,
+      -1.398
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG3",
+     "xyz": [
+      1.524,
+      -0.023,
+      -1.375
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE21",
+     "xyz": [
+      -0.2,
+      -0.058,
+      -4.63
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE22",
+     "xyz": [
+      1.109,
+      0.727,
+      -3.93
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -1.649,
+      0.556,
+      3.669
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 7,
+     "order": "doub"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    }
+   ]
+  },
+  "GLU": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.199,
+      1.867,
+      -0.117
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      1.138,
+      0.515,
+      0.453
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      2.364,
+      -0.26,
+      0.041
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      3.01,
+      0.096,
+      -0.916
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      -0.113,
+      -0.2,
+      -0.062
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      -1.36,
+      0.517,
+      0.461
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD",
+     "xyz": [
+      -2.593,
+      -0.187,
+      -0.046
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OE1",
+     "xyz": [
+      -2.485,
+      -1.161,
+      -0.753
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OE2",
+     "xyz": [
+      -3.811,
+      0.269,
+      0.287
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      2.737,
+      -1.345,
+      0.737
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.237,
+      1.834,
+      -1.125
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      0.421,
+      2.427,
+      0.197
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      1.098,
+      0.58,
+      1.54
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      -0.117,
+      -0.187,
+      -1.152
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      -0.113,
+      -1.231,
+      0.289
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG2",
+     "xyz": [
+      -1.357,
+      0.504,
+      1.551
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG3",
+     "xyz": [
+      -1.36,
+      1.548,
+      0.109
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE2",
+     "xyz": [
+      -4.571,
+      -0.215,
+      -0.062
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      3.53,
+      -1.809,
+      0.435
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 7,
+     "order": "doub"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    }
+   ]
+  },
+  "GLY": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.931,
+      0.09,
+      -0.034
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      0.761,
+      -0.799,
+      -0.008
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.498,
+      0.029,
+      -0.005
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      -0.429,
+      1.235,
+      -0.023
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -1.697,
+      -0.574,
+      0.018
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.91,
+      0.738,
+      0.738
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      2.788,
+      -0.442,
+      -0.037
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA2",
+     "xyz": [
+      0.772,
+      -1.44,
+      -0.889
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA3",
+     "xyz": [
+      0.793,
+      -1.415,
+      0.891
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -2.477,
+      -0.002,
+      0.019
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    }
+   ]
+  },
+  "HIS": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      -0.04,
+      -1.21,
+      0.053
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      1.172,
+      -1.709,
+      0.652
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      1.083,
+      -3.207,
+      0.905
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      0.04,
+      -3.77,
+      1.222
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      1.484,
+      -0.975,
+      1.962
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      2.94,
+      -1.06,
+      2.353
+     ]
+    },
+    {
+     "element": "N",
+     "name": "ND1",
+     "xyz": [
+      3.38,
+      -2.075,
+      3.129
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD2",
+     "xyz": [
+      3.96,
+      -0.251,
+      2.046
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CE1",
+     "xyz": [
+      4.693,
+      -1.908,
+      3.317
+     ]
+    },
+    {
+     "element": "N",
+     "name": "NE2",
+     "xyz": [
+      5.058,
+      -0.801,
+      2.662
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      2.247,
+      -3.882,
+      0.744
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      -0.102,
+      -1.155,
+      -0.95
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      -0.715,
+      -0.741,
+      0.634
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      1.965,
+      -1.558,
+      -0.089
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      1.215,
+      0.087,
+      1.879
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      0.859,
+      -1.368,
+      2.775
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD1",
+     "xyz": [
+      2.828,
+      -2.838,
+      3.511
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD2",
+     "xyz": [
+      4.108,
+      0.647,
+      1.479
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE1",
+     "xyz": [
+      5.34,
+      -2.55,
+      3.892
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE2",
+     "xyz": [
+      6.002,
+      -0.428,
+      2.627
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      2.188,
+      -4.848,
+      0.901
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": true,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": true,
+     "b": 7,
+     "order": "doub"
+    },
+    {
+     "a": 6,
+     "aromatic": true,
+     "b": 8,
+     "order": "doub"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": true,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": true,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    },
+    {
+     "a": 10,
+     "aromatic": false,
+     "b": 20,
+     "order": "sing"
+    }
+   ]
+  },
+  "ILE": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      -1.944,
+      0.335,
+      -0.343
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      -0.487,
+      0.519,
+      -0.369
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      0.066,
+      -0.032,
+      -1.657
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      -0.484,
+      -0.958,
+      -2.203
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      0.14,
+      -0.219,
+      0.814
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG1",
+     "xyz": [
+      -0.421,
+      0.341,
+      2.122
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG2",
+     "xyz": [
+      1.658,
+      -0.027,
+      0.788
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD1",
+     "xyz": [
+      0.206,
+      -0.397,
+      3.305
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      1.171,
+      0.504,
+      -2.197
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      -2.112,
+      -0.656,
+      -0.41
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      -2.256,
+      0.622,
+      0.572
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.253,
+      1.582,
+      -0.299
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB",
+     "xyz": [
+      -0.092,
+      -1.281,
+      0.744
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG12",
+     "xyz": [
+      -1.502,
+      0.204,
+      2.141
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG13",
+     "xyz": [
+      -0.188,
+      1.403,
+      2.192
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG21",
+     "xyz": [
+      1.891,
+      1.034,
+      0.857
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG22",
+     "xyz": [
+      2.105,
+      -0.554,
+      1.631
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG23",
+     "xyz": [
+      2.059,
+      -0.427,
+      -0.143
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD11",
+     "xyz": [
+      -0.193,
+      0.001,
+      4.237
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD12",
+     "xyz": [
+      -0.026,
+      -1.46,
+      3.235
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD13",
+     "xyz": [
+      1.287,
+      -0.261,
+      3.286
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      1.527,
+      0.15,
+      -3.024
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 20,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 21,
+     "order": "sing"
+    }
+   ]
+  },
+  "LEU": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      -1.661,
+      0.627,
+      -0.406
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      -0.205,
+      0.441,
+      -0.467
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      0.18,
+      -0.055,
+      -1.836
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      -0.591,
+      -0.731,
+      -2.474
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      0.221,
+      -0.583,
+      0.585
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      -0.17,
+      -0.079,
+      1.976
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD1",
+     "xyz": [
+      0.256,
+      -1.104,
+      3.029
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD2",
+     "xyz": [
+      0.526,
+      1.254,
+      2.25
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      1.382,
+      0.254,
+      -2.348
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      -2.077,
+      -0.272,
+      -0.592
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      -1.884,
+      0.858,
+      0.55
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      0.291,
+      1.391,
+      -0.271
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      1.301,
+      -0.722,
+      0.54
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      -0.275,
+      -1.534,
+      0.39
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG",
+     "xyz": [
+      -1.25,
+      0.058,
+      2.021
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD11",
+     "xyz": [
+      -0.022,
+      -0.745,
+      4.019
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD12",
+     "xyz": [
+      -0.24,
+      -2.055,
+      2.833
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD13",
+     "xyz": [
+      1.336,
+      -1.243,
+      2.984
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD21",
+     "xyz": [
+      1.606,
+      1.115,
+      2.205
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD22",
+     "xyz": [
+      0.222,
+      1.984,
+      1.5
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD23",
+     "xyz": [
+      0.247,
+      1.613,
+      3.241
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      1.63,
+      -0.064,
+      -3.226
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 20,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 21,
+     "order": "sing"
+    }
+   ]
+  },
+  "LYS": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.422,
+      1.796,
+      0.198
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      1.394,
+      0.355,
+      0.484
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      2.657,
+      -0.284,
+      -0.032
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      3.316,
+      0.275,
+      -0.876
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      0.184,
+      -0.278,
+      -0.206
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      -1.102,
+      0.282,
+      0.407
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD",
+     "xyz": [
+      -2.313,
+      -0.351,
+      -0.283
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CE",
+     "xyz": [
+      -3.598,
+      0.208,
+      0.329
+     ]
+    },
+    {
+     "element": "N",
+     "name": "NZ",
+     "xyz": [
+      -4.761,
+      -0.4,
+      -0.332
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      3.05,
+      -1.476,
+      0.446
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.489,
+      1.891,
+      -0.804
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      0.521,
+      2.162,
+      0.464
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      1.322,
+      0.2,
+      1.56
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      0.21,
+      -0.047,
+      -1.27
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      0.211,
+      -1.359,
+      -0.068
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG2",
+     "xyz": [
+      -1.128,
+      0.05,
+      1.471
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG3",
+     "xyz": [
+      -1.13,
+      1.363,
+      0.269
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD2",
+     "xyz": [
+      -2.287,
+      -0.12,
+      -1.348
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD3",
+     "xyz": [
+      -2.285,
+      -1.432,
+      -0.145
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE2",
+     "xyz": [
+      -3.625,
+      -0.023,
+      1.394
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE3",
+     "xyz": [
+      -3.626,
+      1.289,
+      0.192
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HZ1",
+     "xyz": [
+      -4.736,
+      -0.185,
+      -1.318
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HZ2",
+     "xyz": [
+      -4.735,
+      -1.4,
+      -0.205
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HZ3",
+     "xyz": [
+      -5.609,
+      -0.031,
+      0.071
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      3.861,
+      -1.886,
+      0.115
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 20,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 21,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 22,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 23,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": false,
+     "b": 24,
+     "order": "sing"
+    }
+   ]
+  },
+  "MET": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      -1.816,
+      0.142,
+      -1.166
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      -0.392,
+      0.499,
+      -1.214
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      0.206,
+      0.002,
+      -2.504
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      -0.236,
+      -0.989,
+      -3.033
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      0.334,
+      -0.145,
+      -0.032
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      -0.273,
+      0.359,
+      1.277
+     ]
+    },
+    {
+     "element": "S",
+     "name": "SD",
+     "xyz": [
+      0.589,
+      -0.405,
+      2.678
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CE",
+     "xyz": [
+      -0.314,
+      0.353,
+      4.056
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      1.232,
+      0.661,
+      -3.066
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      -1.865,
+      -0.864,
+      -1.22
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      -2.149,
+      0.399,
+      -0.248
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.287,
+      1.582,
+      -1.158
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      1.391,
+      0.119,
+      -0.068
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      0.229,
+      -1.229,
+      -0.088
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG2",
+     "xyz": [
+      -1.33,
+      0.094,
+      1.313
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG3",
+     "xyz": [
+      -0.168,
+      1.442,
+      1.333
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE1",
+     "xyz": [
+      0.09,
+      -0.01,
+      5.0
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE2",
+     "xyz": [
+      -0.207,
+      1.436,
+      4.008
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE3",
+     "xyz": [
+      -1.369,
+      0.088,
+      3.988
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      1.616,
+      0.342,
+      -3.894
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    }
+   ]
+  },
+  "PHE": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.317,
+      0.962,
+      1.014
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      -0.02,
+      0.426,
+      1.3
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.109,
+      0.047,
+      2.756
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      0.879,
+      -0.317,
+      3.346
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      -0.27,
+      -0.809,
+      0.434
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      -0.181,
+      -0.43,
+      -1.02
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD1",
+     "xyz": [
+      1.031,
+      -0.498,
+      -1.68
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD2",
+     "xyz": [
+      -1.314,
+      -0.018,
+      -1.698
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CE1",
+     "xyz": [
+      1.112,
+      -0.15,
+      -3.015
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CE2",
+     "xyz": [
+      -1.231,
+      0.333,
+      -3.032
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CZ",
+     "xyz": [
+      -0.018,
+      0.265,
+      -3.691
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -1.286,
+      0.113,
+      3.396
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.975,
+      0.23,
+      1.235
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      1.365,
+      1.104,
+      0.017
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.77,
+      1.184,
+      1.076
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      0.48,
+      -1.568,
+      0.659
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      -1.262,
+      -1.207,
+      0.646
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD1",
+     "xyz": [
+      1.915,
+      -0.824,
+      -1.152
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD2",
+     "xyz": [
+      -2.262,
+      0.034,
+      -1.183
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE1",
+     "xyz": [
+      2.06,
+      -0.203,
+      -3.53
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE2",
+     "xyz": [
+      -2.116,
+      0.659,
+      -3.56
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HZ",
+     "xyz": [
+      0.045,
+      0.538,
+      -4.734
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -1.343,
+      -0.13,
+      4.33
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": true,
+     "b": 6,
+     "order": "doub"
+    },
+    {
+     "a": 5,
+     "aromatic": true,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": true,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": true,
+     "b": 9,
+     "order": "doub"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": true,
+     "b": 10,
+     "order": "doub"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": true,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": false,
+     "b": 20,
+     "order": "sing"
+    },
+    {
+     "a": 10,
+     "aromatic": false,
+     "b": 21,
+     "order": "sing"
+    },
+    {
+     "a": 11,
+     "aromatic": false,
+     "b": 22,
+     "order": "sing"
+    }
+   ]
+  },
+  "PRO": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      -0.816,
+      1.108,
+      0.254
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      0.001,
+      -0.107,
+      0.509
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      1.408,
+      0.091,
+      0.005
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      1.65,
+      0.98,
+      -0.777
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      -0.703,
+      -1.227,
+      -0.286
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      -2.163,
+      -0.753,
+      -0.439
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD",
+     "xyz": [
+      -2.218,
+      0.614,
+      0.276
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      2.391,
+      -0.721,
+      0.424
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      -0.707,
+      1.708,
+      1.057
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      0.009,
+      -0.343,
+      1.573
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      -0.24,
+      -1.345,
+      -1.266
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      -0.666,
+      -2.165,
+      0.267
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG2",
+     "xyz": [
+      -2.416,
+      -0.638,
+      -1.493
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG3",
+     "xyz": [
+      -2.843,
+      -1.458,
+      0.04
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD2",
+     "xyz": [
+      -2.872,
+      1.3,
+      -0.263
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD3",
+     "xyz": [
+      -2.559,
+      0.492,
+      1.304
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      3.293,
+      -0.594,
+      0.101
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    }
+   ]
+  },
+  "SER": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.525,
+      0.493,
+      -0.608
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      0.1,
+      0.469,
+      -0.252
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.053,
+      0.004,
+      1.173
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      0.751,
+      -0.76,
+      1.649
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      -0.642,
+      -0.489,
+      -1.184
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OG",
+     "xyz": [
+      -0.496,
+      -0.049,
+      -2.535
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -1.084,
+      0.44,
+      1.913
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.867,
+      -0.449,
+      -0.499
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      1.574,
+      0.707,
+      -1.593
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.316,
+      1.471,
+      -0.354
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      -0.225,
+      -1.491,
+      -1.081
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      -1.699,
+      -0.507,
+      -0.92
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG",
+     "xyz": [
+      -0.978,
+      -0.679,
+      -3.088
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -1.183,
+      0.142,
+      2.828
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    }
+   ]
+  },
+  "THR": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.543,
+      -0.702,
+      0.43
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      0.122,
+      -0.706,
+      0.056
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.038,
+      -0.09,
+      -1.309
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      0.732,
+      0.761,
+      -1.683
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      -0.675,
+      0.104,
+      1.079
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OG1",
+     "xyz": [
+      -0.193,
+      1.448,
+      1.103
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG2",
+     "xyz": [
+      -0.511,
+      -0.521,
+      2.466
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -1.039,
+      -0.488,
+      -2.11
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.839,
+      0.261,
+      0.434
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      1.593,
+      -1.025,
+      1.385
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.245,
+      -1.732,
+      0.038
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB",
+     "xyz": [
+      -1.729,
+      0.101,
+      0.802
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG1",
+     "xyz": [
+      0.74,
+      1.406,
+      1.352
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG21",
+     "xyz": [
+      -1.08,
+      0.056,
+      3.194
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG22",
+     "xyz": [
+      -0.879,
+      -1.547,
+      2.448
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG23",
+     "xyz": [
+      0.542,
+      -0.518,
+      2.743
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -1.143,
+      -0.092,
+      -2.986
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    }
+   ]
+  },
+  "TRP": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.278,
+      1.121,
+      2.059
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      -0.008,
+      0.417,
+      1.97
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.49,
+      0.076,
+      3.357
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      0.308,
+      -0.13,
+      4.24
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      0.168,
+      -0.868,
+      1.161
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      0.65,
+      -0.526,
+      -0.225
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD1",
+     "xyz": [
+      1.928,
+      -0.418,
+      -0.622
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD2",
+     "xyz": [
+      -0.186,
+      -0.256,
+      -1.396
+     ]
+    },
+    {
+     "element": "N",
+     "name": "NE1",
+     "xyz": [
+      1.978,
+      -0.095,
+      -1.951
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CE2",
+     "xyz": [
+      0.701,
+      0.014,
+      -2.454
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CE3",
+     "xyz": [
+      -1.564,
+      -0.21,
+      -1.615
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CZ2",
+     "xyz": [
+      0.19,
+      0.314,
+      -3.712
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CZ3",
+     "xyz": [
+      -2.044,
+      0.086,
+      -2.859
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CH2",
+     "xyz": [
+      -1.173,
+      0.348,
+      -3.907
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -1.806,
+      0.001,
+      3.61
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.921,
+      0.493,
+      2.518
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      1.611,
+      1.237,
+      1.113
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.74,
+      1.058,
+      1.479
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      0.9,
+      -1.509,
+      1.652
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      -0.786,
+      -1.39,
+      1.095
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD1",
+     "xyz": [
+      2.789,
+      -0.564,
+      0.012
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE1",
+     "xyz": [
+      2.791,
+      0.036,
+      -2.462
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE3",
+     "xyz": [
+      -2.248,
+      -0.413,
+      -0.804
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HZ2",
+     "xyz": [
+      0.86,
+      0.521,
+      -4.534
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HZ3",
+     "xyz": [
+      -3.11,
+      0.116,
+      -3.029
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HH2",
+     "xyz": [
+      -1.567,
+      0.582,
+      -4.885
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -2.115,
+      -0.217,
+      4.5
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": true,
+     "b": 6,
+     "order": "doub"
+    },
+    {
+     "a": 5,
+     "aromatic": true,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": true,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 20,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": true,
+     "b": 9,
+     "order": "doub"
+    },
+    {
+     "a": 7,
+     "aromatic": true,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": true,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 21,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": true,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 10,
+     "aromatic": true,
+     "b": 12,
+     "order": "doub"
+    },
+    {
+     "a": 10,
+     "aromatic": false,
+     "b": 22,
+     "order": "sing"
+    },
+    {
+     "a": 11,
+     "aromatic": true,
+     "b": 13,
+     "order": "doub"
+    },
+    {
+     "a": 11,
+     "aromatic": false,
+     "b": 23,
+     "order": "sing"
+    },
+    {
+     "a": 12,
+     "aromatic": true,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 12,
+     "aromatic": false,
+     "b": 24,
+     "order": "sing"
+    },
+    {
+     "a": 13,
+     "aromatic": false,
+     "b": 25,
+     "order": "sing"
+    },
+    {
+     "a": 14,
+     "aromatic": false,
+     "b": 26,
+     "order": "sing"
+    }
+   ]
+  },
+  "TYR": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.32,
+      0.952,
+      1.428
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      -0.018,
+      0.429,
+      1.734
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.103,
+      0.094,
+      3.201
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      0.886,
+      -0.254,
+      3.799
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      -0.274,
+      -0.831,
+      0.907
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG",
+     "xyz": [
+      -0.189,
+      -0.496,
+      -0.559
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD1",
+     "xyz": [
+      1.022,
+      -0.589,
+      -1.219
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CD2",
+     "xyz": [
+      -1.324,
+      -0.102,
+      -1.244
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CE1",
+     "xyz": [
+      1.103,
+      -0.282,
+      -2.563
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CE2",
+     "xyz": [
+      -1.247,
+      0.21,
+      -2.587
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CZ",
+     "xyz": [
+      -0.032,
+      0.118,
+      -3.252
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OH",
+     "xyz": [
+      0.044,
+      0.42,
+      -4.574
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -1.279,
+      0.184,
+      3.842
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.977,
+      0.225,
+      1.669
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      1.365,
+      1.063,
+      0.426
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.767,
+      1.183,
+      1.489
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB2",
+     "xyz": [
+      0.473,
+      -1.585,
+      1.152
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB3",
+     "xyz": [
+      -1.268,
+      -1.219,
+      1.134
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD1",
+     "xyz": [
+      1.905,
+      -0.902,
+      -0.683
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HD2",
+     "xyz": [
+      -2.269,
+      -0.031,
+      -0.727
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE1",
+     "xyz": [
+      2.049,
+      -0.354,
+      -3.078
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HE2",
+     "xyz": [
+      -2.132,
+      0.523,
+      -3.121
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HH",
+     "xyz": [
+      -0.123,
+      -0.399,
+      -5.059
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -1.333,
+      -0.03,
+      4.784
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": true,
+     "b": 6,
+     "order": "doub"
+    },
+    {
+     "a": 5,
+     "aromatic": true,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": true,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": true,
+     "b": 9,
+     "order": "doub"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 19,
+     "order": "sing"
+    },
+    {
+     "a": 8,
+     "aromatic": true,
+     "b": 10,
+     "order": "doub"
+    },
+    {
+     "a": 8,
+     "aromatic": false,
+     "b": 20,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": true,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 9,
+     "aromatic": false,
+     "b": 21,
+     "order": "sing"
+    },
+    {
+     "a": 10,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 11,
+     "aromatic": false,
+     "b": 22,
+     "order": "sing"
+    },
+    {
+     "a": 12,
+     "aromatic": false,
+     "b": 23,
+     "order": "sing"
+    }
+   ]
+  },
+  "VAL": {
+   "atoms": [
+    {
+     "element": "N",
+     "name": "N",
+     "xyz": [
+      1.564,
+      -0.642,
+      0.454
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CA",
+     "xyz": [
+      0.145,
+      -0.698,
+      0.079
+     ]
+    },
+    {
+     "element": "C",
+     "name": "C",
+     "xyz": [
+      -0.037,
+      -0.093,
+      -1.288
+     ]
+    },
+    {
+     "element": "O",
+     "name": "O",
+     "xyz": [
+      0.703,
+      0.784,
+      -1.664
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CB",
+     "xyz": [
+      -0.682,
+      0.086,
+      1.098
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG1",
+     "xyz": [
+      -0.497,
+      -0.528,
+      2.487
+     ]
+    },
+    {
+     "element": "C",
+     "name": "CG2",
+     "xyz": [
+      -0.218,
+      1.543,
+      1.119
+     ]
+    },
+    {
+     "element": "O",
+     "name": "OXT",
+     "xyz": [
+      -1.022,
+      -0.529,
+      -2.089
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H",
+     "xyz": [
+      1.825,
+      0.332,
+      0.455
+     ]
+    },
+    {
+     "element": "H",
+     "name": "H2",
+     "xyz": [
+      1.624,
+      -0.959,
+      1.41
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HA",
+     "xyz": [
+      -0.186,
+      -1.736,
+      0.064
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HB",
+     "xyz": [
+      -1.736,
+      0.044,
+      0.82
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG11",
+     "xyz": [
+      -1.087,
+      0.031,
+      3.214
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG12",
+     "xyz": [
+      -0.828,
+      -1.566,
+      2.472
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG13",
+     "xyz": [
+      0.555,
+      -0.486,
+      2.765
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG21",
+     "xyz": [
+      0.835,
+      1.585,
+      1.397
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG22",
+     "xyz": [
+      -0.35,
+      1.981,
+      0.13
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HG23",
+     "xyz": [
+      -0.808,
+      2.103,
+      1.845
+     ]
+    },
+    {
+     "element": "H",
+     "name": "HXT",
+     "xyz": [
+      -1.139,
+      -0.14,
+      -2.967
+     ]
+    }
+   ],
+   "bonds": [
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 1,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 8,
+     "order": "sing"
+    },
+    {
+     "a": 0,
+     "aromatic": false,
+     "b": 9,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 2,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 4,
+     "order": "sing"
+    },
+    {
+     "a": 1,
+     "aromatic": false,
+     "b": 10,
+     "order": "sing"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 3,
+     "order": "doub"
+    },
+    {
+     "a": 2,
+     "aromatic": false,
+     "b": 7,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 5,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 6,
+     "order": "sing"
+    },
+    {
+     "a": 4,
+     "aromatic": false,
+     "b": 11,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 12,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 13,
+     "order": "sing"
+    },
+    {
+     "a": 5,
+     "aromatic": false,
+     "b": 14,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 15,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 16,
+     "order": "sing"
+    },
+    {
+     "a": 6,
+     "aromatic": false,
+     "b": 17,
+     "order": "sing"
+    },
+    {
+     "a": 7,
+     "aromatic": false,
+     "b": 18,
+     "order": "sing"
+    }
+   ]
+  }
+ }
+}

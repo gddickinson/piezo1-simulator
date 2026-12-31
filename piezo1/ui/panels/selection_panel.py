@@ -114,6 +114,18 @@ class SelectionPanel(QWidget):
         self.shown_check.setChecked(True)
         self.shown_check.toggled.connect(self.set_shown)
         form.addRow("", self.shown_check)
+
+        # A click lands on one protomer, which is what someone marking a
+        # site on a single chain wants. The trimer is C3 symmetric, so the
+        # same residue exists three times and a reader showing "the gate"
+        # usually wants all three. Both, on one switch.
+        self.all_chains_check = QCheckBox("In all chains")
+        self.all_chains_check.setToolTip(
+            "Draw this group on every protomer rather than only the one "
+            "you clicked. The three chains are copies of the same "
+            "sequence, so the residue exists in each.")
+        self.all_chains_check.toggled.connect(self.set_all_chains)
+        form.addRow("", self.all_chains_check)
         layout.addLayout(form)
 
         buttons = QHBoxLayout()
@@ -193,6 +205,24 @@ class SelectionPanel(QWidget):
             f"kept {len(residues)} residues as “{name}” — it stays drawn while "
             f"you select something else")
 
+    def keep_current_all_chains(self) -> None:
+        """Keep the selection on every protomer rather than the one clicked.
+
+        Keeps by the usual path so there is one place that names, styles
+        and redraws a group, then widens the result.
+        """
+        before = set(self.win.selection_groups.groups.names())
+        self.keep_current()
+        made = set(self.win.selection_groups.groups.names()) - before
+        if not made:
+            return
+        name = made.pop()
+        self.win.selection_groups.groups.set_chains_of(name, None)
+        self.win.selection_groups.redraw()
+        self.refresh(select=name)
+        self.win._set_status(
+            f"kept “{name}” on all three chains")
+
     def _unique(self, name: str) -> str:
         groups = self.win.selection_groups.groups
         if name not in groups:
@@ -249,6 +279,41 @@ class SelectionPanel(QWidget):
             self.win.selection_groups.groups.set_visible(name, bool(shown))
             self.win.selection_groups.redraw()
             self._refresh_list_text()
+
+    def set_all_chains(self, on: bool) -> None:
+        """Spread the selected group to every protomer, or back to one.
+
+        Going back needs the chain the selection came from; without one
+        there is nothing to narrow to, so the group stays on all chains
+        and the control says so rather than silently doing nothing.
+        """
+        if self._loading:
+            return
+        name = self.current_name()
+        if not name:
+            return
+        groups = self.win.selection_groups
+        if on:
+            groups.groups.set_chains_of(name, None)
+        else:
+            chains = getattr(self.win, "selection_chains", None)
+            if not chains:
+                self._loading = True
+                self.all_chains_check.setChecked(True)
+                self._loading = False
+                self.win._set_status(
+                    "this group was not kept from a click, so there is no "
+                    "single chain to narrow it to")
+                return
+            groups.groups.set_chains_of(name, chains)
+        groups.redraw()
+        self._refresh_list_text()
+        covers = groups.groups.get(name).chains
+        self.win._set_status(
+            f"“{name}” now covers "
+            + ("all three chains" if covers is None
+               else f"chain{'s' if len(covers) > 1 else ''} "
+                    f"{', '.join(covers)}"))
 
     def rename_current(self) -> None:
         name, new = self.current_name(), self.name_edit.text().strip()
@@ -317,7 +382,8 @@ class SelectionPanel(QWidget):
         name = self.current_name()
         has = bool(name) and name in self.win.selection_groups.groups
         for widget in (self.name_edit, self.style_combo, self.colour_button,
-                       self.shown_check, self.remove_button):
+                       self.shown_check, self.all_chains_check,
+                       self.remove_button):
             widget.setEnabled(has)
         self._loading = True
         if has:
@@ -325,6 +391,7 @@ class SelectionPanel(QWidget):
             self.name_edit.setText(group.name)
             self.style_combo.setCurrentIndex(_STYLE_KEYS.index(group.style))
             self.shown_check.setChecked(group.visible)
+            self.all_chains_check.setChecked(group.chains is None)
             self._show_swatch(group.colour)
         else:
             self.name_edit.clear()

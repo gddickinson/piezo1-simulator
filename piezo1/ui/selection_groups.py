@@ -125,6 +125,22 @@ class SelectionGroups:
             self._groups[name] = replace(self._groups[name],
                                          colour=tuple(colour))
 
+    def set_chains_of(self, name: str, chains) -> None:
+        """Which protomers a group covers; None means every one of them.
+
+        A click lands on one chain and the group keeps that chain, but the
+        trimer is C3 symmetric and the same residue exists three times, so
+        a reader marking "the gate" usually wants all three.
+        """
+        if name in self._groups:
+            self._groups[name] = replace(
+                self._groups[name],
+                chains=tuple(chains) if chains else None)
+
+    def get(self, name: str) -> SelectionGroup:
+        """The group by name; KeyError if there is no such group."""
+        return self._groups[name]
+
     def set_visible(self, name: str, visible: bool) -> None:
         if name in self._groups:
             self._groups[name] = replace(self._groups[name],
