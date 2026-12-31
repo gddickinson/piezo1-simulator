@@ -174,12 +174,15 @@ BASICS = [
         try_this="Open [[Annotate ▸ Sequences]] and drag across the sequence: "
                  "the matching part of the model highlights as you go.",
         body="""
-<p>A gene gives a chain of amino acids; the chain folds; the fold is what the
-viewer draws. Everything downstream hangs on the <b>numbering</b>, because a
-residue number is how a mutation, a tag site and a paper refer to the same
-place.</p>
-<p>Human and mouse PIEZO1 do not share numbering, and the offset is not
-constant.</p>"""),
+<p><b>Everything downstream hangs on the residue number.</b> Gene
+&rarr; chain of amino acids &rarr; fold. The number is how a mutation,
+a tag site and a paper name the same place.</p>
+<ul>
+<li><b>Human and mouse do not share it</b>, and the offset is not
+constant &mdash; you cannot convert by adding a number.</li>
+<li><b>The file's numbers are the authority</b>, not the position in
+the chain: gaps mean the two disagree.</li>
+</ul>"""),
     TourStep(
         key="atoms", title="2 · What the file actually contains",
         structure="8YEZ", style="ball_and_stick", color_by="element",
@@ -204,14 +207,16 @@ inferred.</li>
         try_this="Find the long helix running under the membrane: that is the "
                  "beam, one continuous helix of about 70 residues.",
         body="""
-<p>Secondary structure is a <b>pattern of backbone hydrogen bonds</b>, and the
-viewer assigns it from the coordinates rather than trusting the file's own
+<p><b>Secondary structure is a pattern of backbone hydrogen bonds</b>,
+assigned here from the coordinates &mdash; not from the file's own
 annotation, which is often inherited from an older model.</p>
-<p>Cartoon: helix as a flat ribbon on its axis, sheet as an arrow to
-the C-terminus, the rest a thin loop. The ribbon is smoothed onto the
-axis, so the helix turns are gone.</p>
-<p>Coiled helices leaves them in, as most structure papers draw them.
-Same coordinates, two drawings: Structure &rarr; Style.</p>"""),
+<ul>
+<li><b>Cartoon</b> &mdash; helix as a flat ribbon on its axis, sheet as
+an arrow to the C-terminus, the rest a thin loop. Smoothed, so the
+helix turns are gone.</li>
+<li><b>Coiled helices</b> &mdash; the same backbone unsmoothed, turns
+left in, as most structure papers draw them.</li>
+</ul>"""),
     TourStep(
         key="certainty", title="4 · How much to believe each atom",
         structure="8YEZ", style="cartoon", color_by="bfactor",
@@ -219,12 +224,17 @@ Same coordinates, two drawings: Structure &rarr; Style.</p>"""),
         try_this="Load 7WLU (6.81 Å) and look at the same colouring. Then "
                  "come back.",
         body="""
-<p>Resolution is a property of the whole map; the B-factor is per atom. The
-scale runs dark purple for the best-ordered atoms through green to yellow for
-the worst, auto-ranged over this entry.</p>
-<p>This is the first thing to check before using a structure for an argument:
-a claim about a side-chain contact needs a sharp map, and much of PIEZO1 is
-not sharp.</p>"""),
+<p><b>Check this before using a structure for an argument.</b>
+Resolution describes the whole map; the B-factor is per atom, and the
+two disagree all over PIEZO1.</p>
+<ul>
+<li><b>Dark purple</b> &mdash; best ordered. Trust a side-chain
+contact here.</li>
+<li><b>Yellow</b> &mdash; worst. The side chain is a placement, not a
+measurement.</li>
+<li>Auto-ranged over this entry, so the scale is not comparable
+between two of them.</li>
+</ul>"""),
     TourStep(
         key="membrane", title="5 · Where the membrane is",
         structure="7WLT", style="cartoon", color_by="hydrophobicity",
@@ -232,8 +242,9 @@ not sharp.</p>"""),
         try_this="Turn the model side-on. The greasy belt across the middle "
                  "is where the bilayer sits.",
         body="""
-<p>Nothing in a coordinate file says where the membrane is. The viewer fits
-it to the transmembrane helices, and that fit is what every depth and
+<p><b>Nothing in a coordinate file says where the membrane is.</b> The
+viewer fits it to the transmembrane helices, and that fit is what every
+depth and
 \"outside the cell\" measurement here is made against.</p>
 <p>Hydropathy colouring is the sanity check: the fitted band should be the
 greasy one.</p>"""),
@@ -244,12 +255,18 @@ greasy one.</p>"""),
         try_this="Open [[Annotate ▸ Domains]] and click through them. Each says "
                  "where it came from.",
         body="""
-<p>A handful of residues carry most of the function: the ones lining the
-conduction path, the hydrophobic gate, the acidic residues that set
-selectivity, and the lipid-binding clusters.</p>
-<p>Gold marks the pore lining. The viewer keeps the <b>source</b> of every
-such group, because \"important residue\" is a claim somebody made in a
-paper.</p>"""),
+<p><b>A handful of residues carry most of the function</b>, and
+"important residue" is always a claim somebody made in a paper &mdash;
+so each group here keeps its source.</p>
+<ul>
+<li><b>Pore lining</b> (gold) &mdash; what an ion touches on the way
+through.</li>
+<li><b>Hydrophobic gate</b> &mdash; shuts the path without narrowing
+it.</li>
+<li><b>Acidic residues</b> &mdash; set which ions get through.</li>
+<li><b>Lipid-binding clusters</b> &mdash; where the membrane holds
+on.</li>
+</ul>"""),
     TourStep(
         key="pockets", title="7 · Cavities a molecule could sit in",
         structure="8YEZ", style="cartoon", color_by="domain",
@@ -257,11 +274,15 @@ paper.</p>"""),
         try_this="Rotate to see which cavities are inside the protein and "
                  "which are dents on its surface.",
         body="""
-<p>The spheres fill the empty space the protein encloses, found geometrically
-and ranked by how buried each cavity is.</p>
-<p>This is how a druggability question starts, and it is also where it most
-easily goes wrong: a big cavity in one structure can be absent in another
-state of the same protein.</p>"""),
+<p><b>A cavity is a property of one structure, not of the
+protein.</b> The spheres fill the space this model encloses, found
+geometrically and ranked by how buried each one is.</p>
+<ul>
+<li><b>Where a druggability question starts</b> &mdash; a pocket is
+the first thing a binder needs.</li>
+<li><b>Where it most easily goes wrong</b> &mdash; a big cavity here
+can be absent in another state of the same protein.</li>
+</ul>"""),
     TourStep(
         key="binding", title="8 · Binding sites, and what the evidence is",
         structure="8YEZ", style="cartoon", color_by="domain",
@@ -269,11 +290,16 @@ state of the same protein.</p>"""),
         try_this="Use [[Structure ▸ Candidate drug sites]] to see the cavities this "
                  "project scored, each with its own caveats.",
         body="""
-<p>Gold is where Yoda1 is proposed to act. \"Proposed\" is the point: every
-PIEZO1 modulator site known today comes from mutagenesis, docking or
-geometry, not from seeing the molecule in a map.</p>
-<p>The viewer grades each site by that evidence rather than drawing them all
-alike.</p>"""),
+<p><b>"Proposed" is the point.</b> Gold is where Yoda1 is thought to
+act, and every PIEZO1 modulator site known today rests on one of
+these, never on seeing the molecule in a map.</p>
+<ul>
+<li><b>Mutagenesis</b> &mdash; changing a residue changes the
+response.</li>
+<li><b>Docking</b> &mdash; a computed pose in a computed pocket.</li>
+<li><b>Geometry</b> &mdash; a cavity the right size and greasiness.</li>
+</ul>
+<p>Sites are graded by which, rather than drawn alike.</p>"""),
     TourStep(
         key="docking", title="9 · What docking can and cannot settle",
         structure="8YEZ", style="cartoon", color_by="domain",
