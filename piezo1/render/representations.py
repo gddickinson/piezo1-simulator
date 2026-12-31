@@ -16,6 +16,7 @@ from ..core.structure import Structure
 from . import colormaps
 from .cartoon import build_cartoon_oriented
 from .color_scheme import HETEROATOMS, SS_COLORS, paint_heteroatoms, scheme_colors
+from .figure_style import GHOST
 from .geometry_builders import Mesh, build_coil, build_tube
 from .representation_types import (
     ATOM_STYLES,
@@ -32,6 +33,7 @@ from .representation_types import (
 from .scene import Scene
 from .spline import assign_secondary_structure
 from .style_spec import AtomSpec, CartoonSpec, SurfaceSpec
+from .view_figure import FigureMixin, apply_ghost_to
 from .view_lines_surface import LinesAndSurfaceMixin
 
 #: Re-exported: these names lived here before the module was split at the
@@ -46,7 +48,8 @@ __all__ = ["Style", "ColorBy", "MolecularView", "LIGAND_STYLES",
 #: `set_opacity`: a batch missing from it is a batch that survives a style
 #: change, which is how a surface used to be left behind under a cartoon.
 _BATCH_SUFFIXES = ("ribbon", "atoms", "bonds", "ligands", "ligbonds",
-                   "lines", "surface", "surface_mesh", "surface_dots")
+                   "lines", "surface", "surface_mesh", "surface_dots",
+                   "sidechains", "sidechainbonds")
 
 
 @dataclass
@@ -66,7 +69,7 @@ class ChainTrace:
 
 
 @dataclass
-class MolecularView(LinesAndSurfaceMixin):
+class MolecularView(FigureMixin, LinesAndSurfaceMixin):
     """All batches belonging to one structure, plus the styling state."""
 
     scene: Scene
@@ -118,6 +121,17 @@ class MolecularView(LinesAndSurfaceMixin):
     #: status line. Changing a dimension by hand does not clear it: the
     #: preset is where the dimensions started, not a promise about now.
     preset_key: str = "viewer"
+    #: Residues that keep their colour while everything else goes pale grey:
+    #: the one operation every panel of a structure paper performs. None
+    #: means nothing is ghosted.
+    ghost_residues: frozenset | None = None
+    ghost_chains: tuple = ()
+    ghost_color: tuple = GHOST
+    #: Residues drawn as sticks over whatever else is drawn, and the colour
+    #: their carbons take (None keeps each atom's own colour).
+    sidechain_residues: frozenset | None = None
+    sidechain_chains: tuple = ()
+    sidechain_color: tuple | None = None
     #: A surface already computed for this structure and selection, kept so
     #: that changing the finish from solid to mesh to dots does not recompute
     #: a three-second contour. Invalidated by anything that moves an atom.
@@ -179,9 +193,11 @@ class MolecularView(LinesAndSurfaceMixin):
 
     def atom_colors(self) -> np.ndarray:
         # An override is a caller naming exact colours, so nothing below
-        # may repaint any of them.
+        # may repaint any of them — except the ghost, which is a figure
+        # saying "this part, not that one" and has to win over everything.
         if self.color_override is not None:
-            return np.asarray(self.color_override, dtype=np.float32)
+            return apply_ghost_to(
+                self, np.asarray(self.color_override, dtype=np.float32))
         # Module functions, not methods: callers that duck-type a view
         # (the tests among them) pass an object that is not a
         # MolecularView, and a method call would be the only thing
@@ -190,7 +206,10 @@ class MolecularView(LinesAndSurfaceMixin):
         if (getattr(self, "heteroatoms_by_element", False)
                 and self.color_by is not ColorBy.ELEMENT):
             colors = paint_heteroatoms(self, colors)
-        return colors
+        # Ghosting goes last, including over an override: a caller naming
+        # exact colours is naming them for the part being shown, and a
+        # figure that ghosts everything else must ghost that too.
+        return apply_ghost_to(self, colors)
 
 
 
@@ -227,6 +246,8 @@ class MolecularView(LinesAndSurfaceMixin):
             self._build_surface(colors)
         if self.ligands_as_spheres:
             self._build_ligands()
+        if self.sidechain_residues:
+            self._build_sidechains(colors)
 
     def _segments(self, tr: ChainTrace, max_gap: int = 1):
         """Split a chain trace at unmodelled gaps in residue numbering."""

@@ -117,6 +117,31 @@ under the wire map) and *Journal figure*. Each says on the status line what it
 changed; none changes a measured value, and sessions save the shapes with the
 rest of the view.
 
+### Build the figure a paper printed, from the same conventions
+
+**Annotate ▸ Figure** makes a published panel out of whatever is selected.
+*Figure mode* sets the white page, the paper's shapes and matte shading in
+one click, and *Back to screen* undoes it. *Colour it, ghost the rest* pales
+everything outside the selection to a single grey, which is what makes one
+helix findable in 31,000 atoms. *Side chains as sticks* draws the selected
+residues at a 0.17 Å stick radius over the cartoon, oxygens red and
+nitrogens blue, carbons in the colour you pick. *Name them* labels each one
+as `F2494` — one letter and the number, the format structure papers use.
+
+Nine kinds of mark go on top, each anchored to the atoms it was made from so
+it turns with the model: a size bar with end caps that reports the distance
+it spans, a dashed curve, an arrow, a box, a dotted ellipse, text on the
+selection, a corner caption, a rotation mark, and a colour bar carrying the
+numbers at its ends (±20 k_BT/e for the electrostatic colouring). *Out / In*
+writes the two words on the fitted bilayer, and *Paper domain colours*
+colours the named domains as Saotome et al. 2018 coloured them — colours
+matched to the printed figure, ranges from this project's own `domains.json`
+except the three Piezo repeats and the latch, which that paper's Figure 1f
+states. A density map can be drawn as the whole-map solid surface and the
+translucent 0.8-sigma shell that encloses the detergent micelle, beside the
+wire mesh that was already there. Sessions save the ghost, the sticks, the
+marks and the background, so a panel reopens instead of being rebuilt.
+
 ### Measure the membrane dome from coordinates
 
 The software recovers the three-fold axis from the coordinates, fits the

@@ -113,6 +113,23 @@ def _structure_menu(win, menu, _action) -> None:
                 "Drawn in a box around your selection, or the view's centre\n"
                 "when nothing is selected: a whole map at a low contour is an\n"
                 "opaque shell that hides what it is evidence about.")
+    _action(menu, "Show the whole map as a &solid surface", 
+            lambda: win.density.show_solid(sigma=win.density.sigma), "",
+            checkable=True, checked=False,
+            tip="The whole map at the current contour as a solid surface,\n"
+                "the way a cryo-EM paper's first figure shows it (Saotome\n"
+                "2018 Figures 1a and 1b). Drawn at every second sample, an\n"
+                "eighth of the triangles, which is the difference between a\n"
+                "figure that turns and one that does not. The contour is the\n"
+                "same sigma dial as the wire mesh.")
+    _action(menu, "Show the detergent m&icelle shell", win.density.show_micelle,
+            "", checkable=True, checked=False,
+            tip="The map at 0.8 sigma, drawn see-through: at that contour the\n"
+                "surface encloses the disordered material around the\n"
+                "transmembrane region, which published panels label as the\n"
+                "detergent micelle. Nothing here identifies detergent — it is\n"
+                "a low contour of the same map, and the status line says\n"
+                "which one drew the picture.")
     _action(menu, "Colour by evolutionary c&onstraint", win.constraint_colour.show, "",
             checkable=True, checked=False,
             tip="How much 174 PIEZO1 orthologues have refused to change each\n"

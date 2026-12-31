@@ -27,9 +27,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .feature_keywords import KEYWORDS
+
 __all__ = ["Feature", "Family", "FEATURES", "FAMILIES", "GROUPS",
-           "HOUSEKEEPING", "SEPARATOR", "feature_by_path", "features_in",
-           "feature_by_key", "paths"]
+           "HOUSEKEEPING", "KEYWORDS", "SEPARATOR", "feature_by_path",
+           "features_in", "feature_by_key", "paths"]
 
 #: The six task groups, in the order the rail and the menu bar show them.
 GROUPS = ("Structure", "Annotate", "Measure", "Compare", "Tags & ligands",
@@ -98,6 +100,20 @@ _STRUCTURE = (
        "selection. Wire rather than a solid surface so the model stays "
        "visible through the evidence for it.",
        menu_label="Show density as wire mesh"),
+    _f("structure.density_solid", "Show the whole map as a solid surface",
+       "Structure", "menu",
+       "The whole map at the current contour as a solid surface, the way a "
+       "cryo-EM paper's first figure shows it. Drawn at every second sample "
+       "— an eighth of the triangles — and refused with the count past "
+       "1,200,000 rather than freezing the window.",
+       menu_label="Show the whole map as a solid surface"),
+    _f("structure.density_micelle", "Show the detergent micelle shell",
+       "Structure", "menu",
+       "The map at 0.8 sigma, drawn see-through: at that contour the surface "
+       "encloses the disordered material around the transmembrane region, "
+       "which published panels label as the detergent micelle. Nothing here "
+       "identifies detergent; the status line says which contour drew it.",
+       menu_label="Show the detergent micelle shell"),
     _f("structure.model", "Model", "Structure", "panel",
        "Which deposited entry is drawn, its completeness — gaps left empty or "
        "filled from the AlphaFold model — and the style and colouring it is "
@@ -187,6 +203,15 @@ _ANNOTATE = (
        "Text anchored to a residue, with a leader line, for tutorials and "
        "for images to put in a talk. A label follows its residue through a "
        "rotation and through a change of entry."),
+    _f("annotate.figure", "Figure", "Annotate", "panel",
+       "Build a published panel from the selection: colour it and ghost "
+       "everything else pale grey, draw its side chains as sticks with "
+       "oxygens red and nitrogens blue, name each one in the paper's "
+       "format (F2494), and add the marks a figure carries — size bars "
+       "with end caps, dashed membrane curves, boxes and dotted ellipses "
+       "around a region, arrows, corner captions, a rotation mark and a "
+       "colour bar with its numbers. Also the white page: figure mode "
+       "sets the background, the shapes and the shading a journal prints."),
     _f("annotate.sequences", "Sequences", "Annotate", "window",
        "The amino-acid sequence of the entry, with the human and mouse "
        "numbering side by side and the offset between them.",
@@ -434,38 +459,3 @@ def features_in(group: str) -> tuple[Feature, ...]:
 def paths() -> tuple[str, ...]:
     """Every feature path, for the find box and the prose guard."""
     return tuple(_BY_PATH)
-
-
-#: Words a reader might type that are not in a feature's own name or summary:
-#: what the thing is called in the literature, in the lab, or on the button
-#: inside it. Searching for "yoda", "snap" or "screenshot" used to find
-#: nothing while all three features existed.
-KEYWORDS = {
-    "structure.emphasise": "emphasise emphasize transmembrane tm pocket "
-                           "ligand morph density figure journal highlight",
-    "structure.rendering": "pymol chimerax molstar mol* blender molecular "
-                           "nodes cartoon ribbon style representation surface "
-                           "mesh dots wireframe lines sticks putty sausage "
-                           "arrows coil rod preset shading illustrative",
-    "annotate.sites": "yoda yoda1 agonist gate latch pocket binding site",
-    "annotate.variants": "mutation mutant r2456h disease clinvar gof lof "
-                         "pathogenic",
-    "annotate.sequences": "fasta residue numbering motif alignment blast",
-    "annotate.topology": "membrane helices tm diagram cartoon schematic",
-    "learn.save_image": "screenshot png picture export figure capture",
-    "learn.tutorials": "tour walkthrough teaching lesson demo snap snap-tag",
-    "tags.fusion": "snap snap-tag halotag tag label dye construct",
-    "tags.geometry": "snap snap-tag halotag linker reach distance tag",
-    "tags.labelling": "halotag dye kinetics labelling jf549 snap-tag",
-    "measure.dome_and_modes": "curvature morph flatten normal modes anm "
-                              "animation movie",
-    "measure.pore": "conductance bottleneck radius gate permeation wetting",
-    "measure.prs": "allostery coupling path perturbation",
-    "compare.overlay": "superpose align rmsd morph fit second structure",
-    "structure.model": "open load pdb cif entry completeness alphafold",
-    "structure.companions": "two structures side by side multiple",
-    "structure.density": "map cryo-em mrc emdb mesh",
-    "learn.assistant": "claude ai chat ask question llm",
-    "learn.paper_library": "pdf paper import read drop",
-    "tags.sites_panel": "drug docking cavity druggable candidate",
-}

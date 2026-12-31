@@ -138,6 +138,9 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
     win.selection_panel = SelectionPanel(win)
     annotate.add_section("Selections", win.selection_panel)
     annotate.add_section("Labels", win.label_panel)
+    # Figure making sits beside labelling, because that is what it is: the
+    # marks a published panel carries, made from the same selection.
+    annotate.add_section("Figure", win.figure_panel)
     annotate.add_footer(win.annotation_panel.info)
     annotate.add_launcher(
         "Sequences",

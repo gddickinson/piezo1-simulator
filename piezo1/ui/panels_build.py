@@ -31,6 +31,7 @@ from .panels.label_panel import LabelPanel
 from .panels.measure_panel import MeasurePanel
 from .panels.overlay_panel import OverlayPanel
 from .panels.physics_panel import PhysicsPanel
+from .panels.figure_panel import FigurePanel
 from .panels.render_style_panel import RenderStylePanel
 from .panels.structure_panel import StructurePanel
 from .physics_controller import PhysicsController
@@ -61,6 +62,22 @@ class PanelsMixin:
         self.render_style_panel.cartoon_changed.connect(self._set_cartoon_field)
         self.render_style_panel.surface_changed.connect(self._set_surface_field)
         self.render_style_panel.shading_changed.connect(self._set_shading)
+
+        self.figure_panel = FigurePanel()
+        self.figure_panel.ghost_requested.connect(self._ghost_selection)
+        self.figure_panel.ghost_cleared.connect(self._clear_ghost)
+        self.figure_panel.sticks_requested.connect(self._show_sidechains)
+        self.figure_panel.sticks_cleared.connect(self._clear_sidechains)
+        self.figure_panel.labels_requested.connect(self._label_selection_paper)
+        self.figure_panel.note_requested.connect(self.add_figure_note)
+        self.figure_panel.notes_cleared.connect(self._clear_figure_notes)
+        self.figure_panel.paper_colours_requested.connect(
+            lambda on: self._paper_colours() if on
+            else self._clear_paper_colours())
+        self.figure_panel.figure_mode_requested.connect(self._figure_mode)
+        self.figure_panel.membrane_labels_requested.connect(
+            self._membrane_labels)
+        self.figure_panel.domain_label_requested.connect(self._label_domain)
 
         self.structure_panel.spin_toggled.connect(
             lambda on: self.viewport.set_spin(self._spin_speed() if on else 0.0))

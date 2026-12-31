@@ -108,6 +108,15 @@ class SessionController:
             cartoon_spec=(asdict(win.view.cartoon_spec) if win.view else {}),
             surface_spec=(asdict(win.view.surface_spec) if win.view else {}),
             shading=win.shading_mode(),
+            ghost_residues=sorted(win.view.ghost_residues or ())
+            if win.view else [],
+            sidechain_residues=sorted(win.view.sidechain_residues or ())
+            if win.view else [],
+            sidechain_color=[float(c) for c in
+                             (win.view.sidechain_color or ())]
+            if win.view else [],
+            figure_notes=win.figure_notes_state(),
+            background=win.background_key(),
             camera_rotation=[float(v) for v in camera.rotation],
             camera_pivot=[float(v) for v in camera.pivot],
             camera_distance=float(camera.distance),
@@ -163,6 +172,7 @@ class SessionController:
             return
 
         win._restore_render_style(session)
+        win._restore_figure(session)
         win.structure_panel.set_state(style=session.style,
                                       color_by=session.color_by,
                                       ligands=session.show_ligands,

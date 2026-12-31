@@ -4,6 +4,49 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## A figure panel that reproduces a published panel's conventions (2026-12-31)
+
+**Annotate ▸ Figure**, built from Saotome et al. 2018 (Nature 554:481, PDB 6B3R), whose
+figures were made in PyMOL and UCSF Chimera. Four conventions carry every panel of that
+paper, and each is now a control: one thing coloured and the rest ghosted to a single
+grey (0.86), a handful of side chains as sticks with carbons in the group's colour and
+oxygens red and nitrogens blue, every stick named as one letter and a number (`F2494`),
+and a white page.
+
+Nine kinds of mark go over the model, anchored to the atoms they were made from so they
+turn with it: a size bar with end caps that reports what it spans (51.4 Å between the two
+furthest-apart atoms of a 12-residue pore selection), a dashed curve, an arrow, a box, a
+dotted ellipse, text with a leader, a corner caption, a rotation mark and a colour bar
+with the numbers at its ends. *Paper domain colours* paints 12 domains on 25,404 atoms of
+6B3R and names its source in the status line; *Out / In* writes the two words on the
+fitted bilayer, 36 Å apart from 26 transmembrane surface points.
+
+Density grew the other half of a cryo-EM paper's Figure 1: the whole map as a solid
+surface at a marching-cubes stride (an eighth of the triangles at step 2, refused past
+1.2 M), and the 0.8-sigma translucent shell that published panels label as the detergent
+micelle. Nothing identifies detergent; the status line says which contour drew the
+picture.
+
+Side-chain sticks got their own radius, 0.17 Å against licorice's 0.28, because eight at
+the licorice radius fuse into one blob at print size. Label halos and default ink now
+follow the viewport background — the halo was hard-coded dark, which on a white page
+means black text in a black box — and labels that would overlap step apart in screen
+space with their leaders following them. Figure mode uses matte rather than the
+illustrative outline: a hard rim on a white page puts black patches on every pale ribbon.
+A session saves the ghost, the sticks, the marks and the background.
+
+`piezo1/ui/feature_map.py` passed 500 lines with the new rows and its search-word table moved
+to `piezo1/ui/feature_keywords.py`.
+
+New: `piezo1/render/figure_style.py`, `piezo1/render/view_figure.py`,
+`piezo1/ui/figure_annotations.py`, `piezo1/ui/figure_overlay.py`,
+`piezo1/ui/figure_controller.py`, `piezo1/ui/figure_paper.py`,
+`piezo1/ui/density_figure.py`, `piezo1/ui/panels/figure_panel.py`, and 28 tests in
+`tests/test_figure_style.py` (quick), `tests/test_ui_figure_panel.py` (ui) and three
+added to `tests/test_render_pixels_styles.py` (render). Suites quick, ui, render and
+records pass; `make lint` reports 586 findings against 590 on the unmodified repository,
+and `make sizes` fails only on the pre-existing `tests/calibration_register.py`.
+
 ## Twelve representations, seven program presets and a surface off the GUI thread (2026-12-31)
 
 George asked for the shapes other software draws in, so a figure in a paper can be matched

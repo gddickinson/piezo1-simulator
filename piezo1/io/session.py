@@ -45,6 +45,15 @@ class Session:
     cartoon_spec: dict = field(default_factory=dict)
     surface_spec: dict = field(default_factory=dict)
     shading: int = 0
+    #: The figure panel's state: which residues keep their colour while the
+    #: rest is ghosted, which are drawn as side-chain sticks, and the marks
+    #: on the picture. A panel that cannot be reopened is a panel that has
+    #: to be rebuilt by hand the next time a reviewer asks a question.
+    ghost_residues: list[int] = field(default_factory=list)
+    sidechain_residues: list[int] = field(default_factory=list)
+    sidechain_color: list[float] = field(default_factory=list)
+    figure_notes: list[dict] = field(default_factory=list)
+    background: str = ""
 
     #: Camera: quaternion, pivot, distance.
     camera_rotation: list[float] = field(default_factory=lambda: [1.0, 0.0, 0.0, 0.0])

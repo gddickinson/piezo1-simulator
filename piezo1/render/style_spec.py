@@ -163,6 +163,10 @@ class AtomSpec:
     #: the joints are drawn at the same radius.
     bond_radius: float = 0.20
     stick_radius: float = 0.28
+    #: Side-chain sticks in a figure panel are thinner than licorice ones:
+    #: a published panel draws eight or ten of them over a cartoon, and at
+    #: the licorice radius they fuse into one blob at print size.
+    sidechain_radius: float = 0.17
     #: Line width in pixels for the lines style.
     line_width: float = 1.6
     #: Dot size in pixels for the dot-surface styles.

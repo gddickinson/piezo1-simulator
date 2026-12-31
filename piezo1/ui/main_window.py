@@ -61,6 +61,8 @@ from .selection_groups import SelectionGroupsController
 from .session_controller import SessionController
 from .site_controller import DrugSiteController
 from .emphasis import EmphasisMixin
+from .figure_controller import FigureMixin as FigurePanelMixin
+from .figure_paper import PaperFigureMixin
 from .render_style_controller import RenderStyleMixin
 from .tabular_analyses import TabularAnalysisMixin
 from .task_panels import TaskPanelsMixin
@@ -75,6 +77,7 @@ __all__ = ["MainWindow", "PICK_HINTS"]
 class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
                  PanelsMixin,
                  TabularAnalysisMixin, RenderStyleMixin, EmphasisMixin,
+                 FigurePanelMixin, PaperFigureMixin,
                  AppearanceMixin, PreferencesMixin, SelectionMixin,
                  ContextMenuMixin, TaskPanelsMixin, QMainWindow):
     """Top-level window."""

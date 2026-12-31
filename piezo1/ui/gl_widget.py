@@ -139,6 +139,9 @@ class ViewportWidget(QOpenGLWidget):
 
         #: World-space labels drawn as a 2D overlay: (xyz, text, colour).
         self.overlay_labels: list = []
+
+        #: Figure annotations — see :mod:`piezo1.ui.figure_annotations`.
+        self.figure_annotations: list = []
         #: World-anchored dashed segments, (xyz_a, xyz_b, rgb). Drawn under
         #: the labels so a value is never crossed by its own line.
         self.overlay_lines: list = []
@@ -199,10 +202,14 @@ class ViewportWidget(QOpenGLWidget):
         self.overlay_lines = list(lines)
         self.overlay.update()
 
+    def set_figure_annotations(self, notes) -> None:
+        """Figure annotations: size bars, boxes, curves, legends."""
+        self.figure_annotations = list(notes)
+        self.overlay.update()
+
     def set_overlay_annotations(self, labels) -> None:
         """Anchored labels from a LabelStore."""
         self.overlay_annotations = list(labels)
-        self.overlay.update()
         self.overlay.update()
 
     def resizeEvent(self, event) -> None:

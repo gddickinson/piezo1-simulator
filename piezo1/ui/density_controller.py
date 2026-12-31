@@ -23,6 +23,8 @@ works actually shows.
 from __future__ import annotations
 
 import numpy as np
+
+from .density_figure import DensityFigureMixin
 from .overlay_state import refuse
 
 __all__ = ["DensityController", "NAME", "DEFAULT_SIGMA", "DEFAULT_RADIUS",
@@ -51,7 +53,7 @@ MESH_COLOUR = (0.93, 0.26, 0.72)
 MAX_SEGMENTS = 120_000
 
 
-class DensityController:
+class DensityController(DensityFigureMixin):
     """Owns the wireframe density under View -> Density."""
 
     def __init__(self, window) -> None:
@@ -105,6 +107,7 @@ class DensityController:
         if scene is not None and self._drawn:
             scene.remove(NAME)
         self._drawn = False
+        self.clear_surfaces()
         self.win.viewport.update()
 
     def set_sigma(self, sigma: float) -> None:

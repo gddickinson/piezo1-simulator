@@ -35,6 +35,22 @@ class LabelOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setGeometry(viewport.rect())
 
+    def background(self):
+        """The viewport's clear colour, which decides the halo and the ink."""
+        settings = getattr(self.viewport, "settings", None)
+        return tuple(getattr(settings, "background", (0.05, 0.06, 0.09, 1.0)))
+
+    def halo(self):
+        """White behind text on a pale background, near-black on a dark one."""
+        from .figure_overlay import halo_for
+        return halo_for(self.background())
+
+    def ink(self):
+        """The colour unstyled text takes: black on white, pale on dark."""
+        r, g, b = (float(x) for x in self.background()[:3])
+        light = (0.299 * r + 0.587 * g + 0.114 * b) > 0.5
+        return QColor(10, 12, 18) if light else QColor(235, 240, 248)
+
     def project(self, xyz) -> tuple[float, float] | None:
         """World point to widget pixels, or None if it is not on screen."""
         scene = self.viewport.scene
@@ -59,7 +75,7 @@ class LabelOverlay(QWidget):
                 continue
             a = QPointF(*start)
             b = QPointF(*end)
-            halo = QPen(QColor(8, 10, 16, 200), 3.5)
+            halo = QPen(self.halo(), 3.5)
             halo.setStyle(Qt.PenStyle.DashLine)
             painter.setPen(halo)
             painter.drawLine(a, b)
@@ -82,35 +98,61 @@ class LabelOverlay(QWidget):
                       anchor[1] + label.offset[1])
         return start, end
 
+    @staticmethod
+    def _free_slot(placed, x: float, y: float, width: float, height: float):
+        """Move a label off any already drawn, keeping it near its anchor.
+
+        Residues 3 A apart project 10 px apart, so a pore lined with ten of
+        them would otherwise print one word of overlapping ink. Each label
+        steps away from its own position, alternately up and down, until it
+        clears what is already there or it has tried eight steps.
+        """
+        from PyQt6.QtCore import QRectF
+
+        rect = QRectF(x - 2, y - height, width + 4, height)
+        for step in range(9):
+            for sign in ((0,) if step == 0 else (-1, 1)):
+                moved = rect.translated(0, sign * step * (height + 1))
+                if not any(moved.intersects(r) for r in placed):
+                    placed.append(moved)
+                    return moved.left() + 2, moved.bottom()
+        placed.append(rect)
+        return x, y
+
     def _draw_annotations(self, painter: QPainter, labels) -> None:
         """Anchored text with a leader line back to what it names."""
         painter.setFont(QFont("Helvetica", 12))
         metrics = painter.fontMetrics()
+        placed: list = []
         for label in labels:
             ends = self.leader_for(label)
             if ends is None:
                 continue
             start, end = ends
             colour = QColor(*label.colour)
-            painter.setPen(QPen(QColor(8, 10, 16, 200), 3.0))
+            width = metrics.horizontalAdvance(label.text)
+            height = metrics.height()
+            x, y = self._free_slot(placed, end.x() - width / 2.0,
+                                   end.y() - 4, width, height)
+            # The leader is drawn to where the text actually landed: one
+            # that still points at the requested spot names the wrong thing
+            # as soon as two labels have been moved apart.
+            end = QPointF(x + width / 2.0, y - height / 2.0 + 2)
+            painter.setPen(QPen(self.halo(), 3.0))
             painter.drawLine(start, end)
             painter.setPen(QPen(colour, 1.4))
             painter.drawLine(start, end)
             if label.style == "arrow":
                 self._draw_arrow_head(painter, start, end, colour)
-            width = metrics.horizontalAdvance(label.text)
-            height = metrics.height()
-            x = end.x() - width / 2.0
-            y = end.y() - 4
             if label.style == "boxed":
-                painter.setPen(QPen(QColor(8, 10, 16, 180), 1.0))
-                painter.setBrush(QColor(12, 14, 20, 210))
+                painter.setPen(QPen(self.halo(), 1.0))
+                painter.setBrush(self.halo())
                 painter.drawRoundedRect(
                     int(x - 6), int(y - height + 3),
                     int(width + 12), int(height + 2), 4, 4)
                 painter.setBrush(Qt.BrushStyle.NoBrush)
             else:
-                painter.setPen(QPen(QColor(8, 10, 16, 220), 3))
+                painter.setPen(QPen(self.halo(), 3))
                 for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                     painter.drawText(int(x + dx), int(y + dy), label.text)
             painter.setPen(QPen(colour))
@@ -141,22 +183,29 @@ class LabelOverlay(QWidget):
         labels = self.viewport.overlay_labels
         lines = getattr(self.viewport, "overlay_lines", ())
         notes = getattr(self.viewport, "overlay_annotations", ())
-        if not labels and not lines and not notes:
+        figure = getattr(self.viewport, "figure_annotations", ())
+        if not labels and not lines and not notes and not figure:
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         self._draw_lines(painter, lines)
         self._draw_annotations(painter, notes)
+        if figure:
+            from .figure_overlay import paint_annotations
+            paint_annotations(painter, self.project, figure,
+                              self.background(), (self.width(), self.height()))
         painter.setFont(QFont("Helvetica", 11))
         for xyz, text, colour in labels:
             pos = self.project(xyz)
             if pos is None:
                 continue
             x, y = int(pos[0]), int(pos[1])
-            # A dark halo, so labels stay readable over pale cartoon ribbons.
-            painter.setPen(QPen(QColor(8, 10, 16, 220), 3))
+            # A halo in the background's own colour, so labels stay readable
+            # over a pale ribbon on a dark page and over a dark one on white.
+            painter.setPen(QPen(self.halo(), 3))
             for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                 painter.drawText(x + dx, y + dy, text)
-            painter.setPen(QPen(QColor(*colour)))
+            painter.setPen(QPen(self.ink() if colour is None
+                                else QColor(*colour)))
             painter.drawText(x, y, text)
         painter.end()

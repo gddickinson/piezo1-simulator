@@ -160,3 +160,101 @@ def test_every_preset_draws_a_cartoon_of_a_real_structure(context):
         view.rebuild()
         _frame(scene, st.xyz)
         assert _lit(context, scene) > 200, f"{key} drew nothing"
+
+
+# ---------------------------------------------------------- figure panels
+
+def _structure():
+    from piezo1.core.structure import Structure
+    from piezo1.io.registry import load_registry
+    found = [r for r in load_registry() if r.pdb == "6B3R"]
+    if not found or not found[0].path.exists():
+        pytest.skip("6B3R not downloaded; run python -m piezo1.io.fetch")
+    return Structure.from_file(found[0].path)
+
+
+def test_a_ghosted_cartoon_keeps_the_emphasis_in_colour(context):
+    """The ghost has to pale the page without emptying it."""
+    from piezo1.render.figure_style import GHOST
+    from piezo1.render.representations import MolecularView
+
+    structure = _structure()
+    scene = _scene(context)
+    view = MolecularView(scene, structure, style=Style.CARTOON)
+    view.ghost_residues = frozenset(range(2458, 2479))
+    view.rebuild()
+    _frame(scene, structure.xyz[structure.mask_ca()])
+    assert _lit(context, scene) > 1000
+
+    colours = view.atom_colors()
+    kept = np.isin(structure.res_seq, np.arange(2458, 2479))
+    assert np.allclose(colours[~kept][0], GHOST)
+    # Something is still in colour, or the panel says nothing.
+    assert not np.allclose(colours[kept], GHOST)
+
+
+def test_side_chain_sticks_are_thinner_than_licorice(context):
+    """Eight sticks at the licorice radius print as one blob."""
+    from piezo1.render.representations import MolecularView
+
+    structure = _structure()
+    scene = _scene(context)
+    view = MolecularView(scene, structure, style=Style.CARTOON)
+    view.sidechain_residues = frozenset([2494])
+    view.sidechain_color = (0.95, 0.95, 0.15)
+    view.rebuild()
+    spheres = scene.batches["model:sidechains"]
+    assert spheres.count > 0
+    assert view.atom_spec.sidechain_radius < view.atom_spec.stick_radius
+    mask = np.isin(structure.res_seq, [2494]) & ~structure.hetero
+    _frame(scene, structure.xyz[mask])
+    assert _lit(context, scene) > 200
+
+
+def test_a_map_surface_and_its_micelle_shell_both_draw(context):
+    """Figure 1's two surfaces: one solid, one see-through."""
+    from piezo1.ui.density_figure import _vertex_normals
+
+    # A sphere's worth of triangles, so the mesh path is exercised without
+    # needing a downloaded map in the render tier.
+    phi = np.linspace(0, np.pi, 24)
+    theta = np.linspace(0, 2 * np.pi, 48)
+    p, t = np.meshgrid(phi, theta, indexing="ij")
+    xyz = np.stack([np.sin(p) * np.cos(t), np.sin(p) * np.sin(t),
+                    np.cos(p)], axis=-1).reshape(-1, 3) * 8.0
+    faces = []
+    for i in range(len(phi) - 1):
+        for j in range(len(theta) - 1):
+            a = i * len(theta) + j
+            faces.append([a, a + 1, a + len(theta)])
+            faces.append([a + 1, a + len(theta) + 1, a + len(theta)])
+    faces = np.asarray(faces, np.int32)
+    verts = xyz.astype(np.float32)
+    normals = _vertex_normals(verts, faces)
+    # Unit everywhere except where the test sphere's own faces cancel at
+    # the pole: a vertex with no direction gets a zero normal, not a wrong
+    # one. One such vertex in 1,152 on this mesh.
+    lengths = np.linalg.norm(normals[np.unique(faces)], axis=1)
+    assert (np.abs(lengths - 1.0) < 1e-4).sum() >= len(lengths) - 2
+
+    scene = _scene(context)
+    colors = np.tile([0.30, 0.72, 0.72], (len(verts), 1)).astype(np.float32)
+    batch = scene.mesh("density_solid", two_sided=True)
+    batch.upload(verts, normals, colors, faces.reshape(-1))
+    _frame(scene, verts)
+    solid = _lit(context, scene)
+    assert solid > 500
+    def _mean(scene) -> float:
+        fbo = context.simple_framebuffer(SIZE)
+        fbo.use()
+        fbo.clear(0.05, 0.05, 0.07, 1.0)
+        scene.render()
+        return float(np.frombuffer(fbo.read(components=3), np.uint8).mean())
+
+    opaque_brightness = _mean(scene)
+    batch.alpha = 0.28
+    shell_brightness = _mean(scene)
+    assert _lit(context, scene) > 0, "the shell still has to be visible"
+    assert shell_brightness < opaque_brightness, (
+        "a see-through shell lets the dark background through: "
+        f"{shell_brightness:.1f} against {opaque_brightness:.1f}")
