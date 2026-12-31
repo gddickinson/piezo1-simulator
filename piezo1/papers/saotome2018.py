@@ -14,6 +14,7 @@ been covered.
 
 from __future__ import annotations
 
+from ..render.viewpoints import axis_view
 from . import saotome2018_measures as M
 from .base import Paper, PaperFigure, Scene
 
@@ -31,6 +32,15 @@ FIGURES = (
               "per domain, with the cap removed in the top view to show the "
               "swap between Piezo repeat A and the outer helix.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="domain",
+                    orientation=axis_view("side", distance=520.0),
+                    fidelity=(
+                        "The paper names this view: panel d is the side "
+                        "view, so the camera looks across the membrane "
+                        "plane with the extracellular side up, computed "
+                        "from the canonical frame rather than matched by "
+                        "eye. Panel e is the same model seen down the "
+                        "axis, with the cap removed; this viewer shows "
+                        "the cap. Colour and zoom are the viewer's."),
                     try_this="Turn it over and find the three-bladed "
                              "propeller the paper's title picture shows."),
         measure=M.architecture,
@@ -119,6 +129,15 @@ eight in front of it.</p>"""),
               "the lateral entryways beneath the cap.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="domain",
                     run="pore", show=("pore_surface",),
+                    orientation=axis_view("side", distance=520.0),
+                    fidelity=(
+                        "The paper does not name the view. Its subject is "
+                        "the lateral entryways beneath the cap, which can "
+                        "only be seen across the membrane plane, so the "
+                        "camera looks from the side with the "
+                        "extracellular face up, computed from the "
+                        "canonical frame. The angle is this project's "
+                        "reading of the panel, not a measured match."),
                     try_this="Turn the model side-on and look for the gaps "
                              "between the cap and the membrane."),
         measure=M.pore_profile,
@@ -147,6 +166,16 @@ reproduced: a radius against a height, computed from the atoms.</p>"""),
               "and the unassigned 'cytosolic plug' density below them.",
         scene=Scene(structure=ENTRY, style="sticks", color_by="element",
                     highlight_group="Pore-lining", zoom=True, isolate=14.0,
+                    orientation=axis_view("side", distance=170.0),
+                    fidelity=(
+                        "The paper does not name the view. It stacks the "
+                        "lining residues along the path and puts the "
+                        "unassigned plug density below them, which is a "
+                        "view across the membrane plane, so the camera "
+                        "looks from the side with the extracellular face "
+                        "up. The angle is this project's reading of the "
+                        "panel, not a measured match; the plug is not in "
+                        "the deposited file and so is not on screen."),
                     try_this="Switch Style to Cartoon: every one of these "
                              "side chains disappears."),
         measure=M.pore_lining,
@@ -162,6 +191,13 @@ the model, so nothing here can draw it.</p>"""),
         shows="Top-down view of the constriction formed by M2493 and F2494.",
         scene=Scene(structure=ENTRY, style="sticks", color_by="element",
                     highlight=(2493, 2494), zoom=True, isolate=12.0,
+                    orientation=axis_view("extracellular", distance=120.0),
+                    fidelity=(
+                        "The paper names this view: top-down, so the "
+                        "camera looks down the three-fold axis from the "
+                        "extracellular side, computed from the canonical "
+                        "frame. How far in it is cropped is the viewer's "
+                        "choice, not the paper's."),
                     pairs=(("A/2494:CZ", "C/2494:CZ"),),
                     try_this="Look straight down the axis: the three "
                              "phenylalanines meet like an iris."),
@@ -178,6 +214,14 @@ tests it.</p>"""),
               "and E2537.",
         scene=Scene(structure=ENTRY, style="sticks", color_by="element",
                     highlight=(2536, 2537), zoom=True, isolate=12.0,
+                    orientation=axis_view("extracellular", distance=120.0),
+                    fidelity=(
+                        "The paper names this view: top-down, so the "
+                        "camera looks down the three-fold axis from the "
+                        "extracellular side, computed from the canonical "
+                        "frame. The constriction itself is cytosolic; "
+                        "top-down is where it is seen from, not where it "
+                        "sits."),
                     pairs=(("A/2537:OE1", "C/2537:OE1"),),
                     try_this="Follow the path down from the gate: an ion has "
                              "to pass both of these."),

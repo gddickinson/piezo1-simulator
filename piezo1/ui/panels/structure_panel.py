@@ -3,13 +3,22 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QGroupBox,
-                             QHBoxLayout, QLabel, QSlider, QVBoxLayout,
-                             QWidget)
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QSlider,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ...io.registry import StructureRecord, load_registry
+from ...render.representations import LIGAND_STYLES, ColorBy
+from ...render.representations import STYLE_LABELS as _STYLE_LABELS
 from ...structure.full_length import DISPLAY_MODES as FILL_MODES
-from ...render.representations import ColorBy, LIGAND_STYLES, Style
 
 __all__ = ["StructurePanel", "FILTERS"]
 
@@ -33,15 +42,9 @@ FILTERS = (
                          "is closed; 11ZC is the only possibly-open one."),
 )
 
-STYLE_LABELS = [
-    ("Cartoon", Style.CARTOON),
-    ("Tube", Style.TUBE),
-    ("Backbone trace", Style.BACKBONE),
-    ("Spheres (van der Waals)", Style.SPHERES),
-    ("Balls", Style.BALLS),
-    ("Sticks", Style.STICKS),
-    ("Ball and stick", Style.BALL_AND_STICK),
-]
+#: (label, Style) in menu order, from the Qt-free table that owns it, so
+#: a style cannot exist in the renderer and be missing from this menu.
+STYLE_LABELS = [(label, style) for style, label in _STYLE_LABELS]
 
 #: What a mode's colours mean, where the colours alone do not say. Shown on
 #: the entry itself: twenty residue colours need a key, and the five classes

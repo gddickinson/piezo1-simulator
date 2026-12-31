@@ -208,6 +208,11 @@ class _StubScene:
         self.camera = Camera()
         self.camera.aspect = 1.385
         self.camera.scene_radius = 437.0
+        #: Real containers: code that clears the view iterates these, and
+        #: a catch-all that handed back a function made the failure look
+        #: like a camera bug.
+        self.batches = {}
+        self.meshes = {}
 
     def __getattr__(self, name):
         """Absorb the GL calls a real scene answers; this stub is here
@@ -218,9 +223,16 @@ class _StubScene:
 
 
 @pytest.fixture
-def staged(window):
-    """The window with a scene the camera code can actually touch."""
+def staged(window, monkeypatch):
+    """The window with a scene the camera code can actually touch.
+
+    The tour's own work needs a GL context, and what it does with a
+    Scene has its own test (`test_apply_passes_the_scenes_whole_
+    description_through`). These tests are about the camera and about
+    restore, so the tour is stood down rather than half-run.
+    """
     window.viewport.scene = _StubScene()
+    monkeypatch.setattr(window.tour, "apply", lambda step: None)
     return window
 
 
@@ -269,7 +281,9 @@ def test_restore_puts_the_entry_back(staged):
     staged.load_structure = fake_load
 
     controller.apply(figure)
-    assert loaded == [figure.scene.structure], "apply did not load the figure's entry"
+    # The tour loads the figure's entry; it is stood down here, so stand
+    # in for it — restore's job is to undo that, whoever did it.
+    staged.record = SimpleNamespace(pdb=figure.scene.structure)
     controller.restore()
     assert loaded[-1] == mine, (
         "restore left the reader on the figure's entry, wearing their own "
@@ -304,3 +318,41 @@ def test_applying_twice_does_not_stack_the_figures_labels(staged):
     controller.apply(_first_figure_with_a_scene())
     second = len(staged.label_store.get(FIGURE_SET).labels)
     assert second < first, "the previous figure's labels were left behind"
+
+
+# ------------------- a recreation must not show less than the tour already did
+
+def test_apply_passes_the_scenes_whole_description_through(window,
+                                                           monkeypatch):
+    """apply() used to set style, colour, background and camera and drop
+    the other nine Scene fields, so a figure that isolates the pore and
+    highlights its residues showed none of that — less than the older
+    walk-through route shows for the very same figure."""
+    seen = {}
+    monkeypatch.setattr(window.tour, "apply",
+                        lambda step: seen.update(step=step))
+    figure = next(f for p in __import__(
+        "piezo1.papers", fromlist=["PAPERS"]).PAPERS
+        for f in p.figures
+        if f.scene is not None and f.scene.isolate)
+    window.paper_view.apply(figure)
+    step = seen.get("step")
+    assert step is not None, "apply() did not go through the tour controller"
+    assert step.isolate == figure.scene.isolate
+    assert step.highlight == figure.scene.highlight
+    assert step.run == figure.scene.run
+    assert step.show == figure.scene.show
+
+
+def test_the_stored_orientation_wins_over_the_tours_own_framing(staged):
+    """The tour's close-up picks its own camera. A figure that stores one
+    is claiming that view, so it must be what ends up on screen."""
+    import numpy as np
+
+    from piezo1.papers import PAPERS
+    figure = next(f for p in PAPERS for f in p.figures
+                  if f.scene is not None and f.scene.orientation)
+    staged.paper_view.apply(figure)
+    wanted = np.asarray(figure.scene.orientation["rotation"], dtype=float)
+    got = np.asarray(staged.viewport.scene.camera.rotation, dtype=float)
+    assert np.allclose(got, wanted) or np.allclose(got, -wanted)

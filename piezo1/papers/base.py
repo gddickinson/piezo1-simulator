@@ -130,7 +130,7 @@ class PaperFigure:
         # departs from the paper reads as the paper's own figure. A figure
         # with no orientation makes no such claim: it sets the viewer up
         # for the topic, which is what the catalogue has always done.
-        if (self.status == "recreated" and self.scene.orientation
+        if (self.scene is not None and self.scene.orientation
                 and not self.scene.fidelity):
             raise ValueError(
                 f"{self.key}: a figure that stores a camera is claiming to "

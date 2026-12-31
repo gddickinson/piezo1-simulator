@@ -17,6 +17,7 @@ bilayer-acting compound have no pose, and what would docking settle.
 
 from __future__ import annotations
 
+from ..render.viewpoints import axis_view
 from . import wu2026_measures as W
 from .base import Paper, PaperFigure, Scene
 
@@ -32,6 +33,16 @@ FIGURES = (
               "PDB 8YEZ.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="chain",
                     fill="full",
+                    orientation=axis_view("extracellular", distance=520.0),
+                    fidelity=(
+                        "The camera looks down the three-fold axis from "
+                        "the extracellular side, which is where the "
+                        "canonical frame puts +z — computed from the "
+                        "coordinates, not matched by eye. That is the "
+                        "review's left-hand panel. Its middle and "
+                        "right-hand panels are the same model from the "
+                        "side and from the cytosol. Colour and zoom are "
+                        "this viewer's, not the RCSB's."),
                     try_this="Set Completeness back to 'deposited' and watch "
                              "the blade tips disappear: the review's picture "
                              "is the deposited one."),

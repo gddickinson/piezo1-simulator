@@ -107,3 +107,36 @@ def test_every_catalogued_figure_still_builds():
             assert figure.key
             seen += 1
     assert seen > 0
+
+
+def test_any_figure_that_stores_a_camera_must_say_how_faithful_it_is():
+    """Not only a `recreated` one: an `analogue` with a stored camera
+    claims the published view just as loudly."""
+    from piezo1.papers.base import PaperFigure, Scene
+    from piezo1.render.viewpoints import axis_view
+
+    with pytest.raises(ValueError, match="fidelity"):
+        PaperFigure(
+            key="x", label="Figure X", title="t", shows="s",
+            status="analogue",
+            scene=Scene(structure="8YEZ", style="cartoon",
+                        orientation=axis_view("side")))
+
+
+def test_a_catalogued_figure_with_a_camera_names_its_view():
+    """Every orientation this project authors comes from the canonical
+    frame, so each one can say which view it is rather than offering a
+    quaternion as if it had been measured by hand."""
+    from piezo1.papers import PAPERS
+    from piezo1.render.viewpoints import CANONICAL_VIEWS
+
+    seen = 0
+    for paper in PAPERS:
+        for figure in paper.figures:
+            orientation = getattr(figure.scene, "orientation", None) or {}
+            if orientation:
+                seen += 1
+                assert orientation.get("view") in CANONICAL_VIEWS, (
+                    f"{figure.label} stores a camera with no named view")
+                assert figure.scene.fidelity
+    assert seen, "no catalogued figure carries an orientation"

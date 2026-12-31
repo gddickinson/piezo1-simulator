@@ -15,7 +15,7 @@ import numpy as np
 
 from ..core.structure import Structure
 from . import colormaps
-from .geometry_builders import Mesh, build_cartoon, build_tube
+from .geometry_builders import Mesh, build_cartoon, build_coil, build_tube
 from .scene import Scene
 from .spline import assign_secondary_structure
 
@@ -34,6 +34,12 @@ STICK_RADIUS = 0.28
 
 class Style(str, Enum):
     CARTOON = "cartoon"
+    #: A tube that follows the C-alpha trace without smoothing the
+    #: helices onto their axis, so each turn stays visible. This is how
+    #: Saotome 2018 and most structure papers draw a cartoon; the
+    #: flattened ribbon of CARTOON is the other convention, not the only
+    #: one.
+    COIL = "coil"
     TUBE = "tube"
     BACKBONE = "backbone"
     SPHERES = "spheres"
@@ -42,6 +48,25 @@ class Style(str, Enum):
     BALL_AND_STICK = "ball_and_stick"
     SURFACE_POINTS = "surface_points"
 
+
+#: Every whole-model style with its menu label, in menu order. Here
+#: rather than in the panel so the list has one home: the panel builds
+#: its combo from this, and a style added to the enum without a label is
+#: caught by a test instead of silently missing from the menu.
+STYLE_LABELS = (
+    (Style.CARTOON, "Cartoon (flat ribbons)"),
+    (Style.COIL, "Coiled helices (paper style)"),
+    (Style.TUBE, "Tube"),
+    (Style.BACKBONE, "Backbone trace"),
+    (Style.SPHERES, "Spheres (van der Waals)"),
+    (Style.BALLS, "Balls"),
+    (Style.STICKS, "Sticks"),
+    (Style.BALL_AND_STICK, "Ball and stick"),
+)
+
+#: Styles drawn from the chain trace rather than from atoms.
+RIBBON_STYLES = frozenset({Style.CARTOON, Style.COIL, Style.TUBE,
+                           Style.BACKBONE})
 
 #: How resolved ligands and lipids may be drawn. A list of (key, label) rather
 #: than a second Enum: these are variations on where `_build_ligands` puts its
@@ -225,7 +250,7 @@ class MolecularView:
         """Drop and recreate every batch for the current style."""
         self.clear()
         colors = self.atom_colors()
-        if self.style in (Style.CARTOON, Style.TUBE, Style.BACKBONE):
+        if self.style in RIBBON_STYLES:
             self._build_ribbons(colors)
         if self.style in (Style.SPHERES, Style.BALLS, Style.STICKS,
                           Style.BALL_AND_STICK, Style.SURFACE_POINTS):
@@ -248,6 +273,8 @@ class MolecularView:
                 col = colors[tr.indices[seg]].astype(np.float64)
                 if self.style is Style.CARTOON:
                     part = build_cartoon(xyz, tr.ss[seg], col)
+                elif self.style is Style.COIL:
+                    part = build_coil(xyz, col)
                 elif self.style is Style.TUBE:
                     part = build_tube(xyz, col, radius=0.85, sides=10)
                 else:

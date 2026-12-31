@@ -69,13 +69,14 @@ class PaperViewController:
         # reader never saw arrive.
         self.win.label_store.clear(FIGURE_SET)
 
-        if scene.structure and getattr(self.win, "record", None) is not None \
-                and self.win.record.pdb != scene.structure:
-            self.win.load_structure(scene.structure)
-
-        self.win.structure_panel.set_state(
-            style=scene.style or None,
-            color_by=scene.color_by or None)
+        # Hand the whole Scene to the tour controller rather than
+        # applying a handful of its fields here. A Scene has fourteen,
+        # and the walk-through route has always honoured all of them:
+        # isolating the pore, highlighting the lining residues, running
+        # the pore calculation, showing the surface. Setting only style
+        # and colour here made the more prominent route show less of the
+        # figure than the older one, for the same figure.
+        self.win.tour.apply(self._step_for(figure))
 
         if scene.background is not None:
             self._set_background(tuple(scene.background))
@@ -86,7 +87,21 @@ class PaperViewController:
             self.win.refresh_labels()
 
         self._set_camera(scene)
+        # Last, because the tour's close-up chooses a camera of its own
+        # and a stored orientation is the figure's claim about the view.
+        self._set_camera(scene)
         self.win._set_status(f"{figure.label}: {self.fidelity_note()}")
+
+    @staticmethod
+    def _step_for(figure):
+        """The figure as a tour step — the same conversion the
+        walk-through uses, so the two routes cannot drift apart."""
+        from ..papers.base import walk_through
+
+        class _OnePaper:
+            figures = (figure,)
+
+        return walk_through(_OnePaper())[0]
 
     def restore(self) -> None:
         """Put back what :meth:`apply` replaced."""
@@ -217,6 +232,17 @@ class PaperViewDialog(QDialog):
             return
         self.win.paper_view.apply(figure)
         self.note.setText(self.win.paper_view.fidelity_note())
+
+    @staticmethod
+    def _step_for(figure):
+        """The figure as a tour step — the same conversion the
+        walk-through uses, so the two routes cannot drift apart."""
+        from ..papers.base import walk_through
+
+        class _OnePaper:
+            figures = (figure,)
+
+        return walk_through(_OnePaper())[0]
 
     def restore(self) -> None:
         self.win.paper_view.restore()

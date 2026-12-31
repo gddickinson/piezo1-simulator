@@ -10,8 +10,14 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .spline import (SS_COIL, SS_HELIX, SS_STRAND, catmull_rom,
-                     parallel_transport_frames, smooth_path)
+from .spline import (
+    SS_COIL,
+    SS_HELIX,
+    SS_STRAND,
+    catmull_rom,
+    parallel_transport_frames,
+    smooth_path,
+)
 
 __all__ = ["Mesh", "build_tube", "build_cartoon", "build_membrane_mesh",
            "build_disc", "build_sphere", "CARTOON_PROFILE"]
@@ -33,11 +39,11 @@ class Mesh:
         return len(self.indices) // 3
 
     @classmethod
-    def empty(cls) -> "Mesh":
+    def empty(cls) -> Mesh:
         return cls(np.zeros((0, 3), np.float32), np.zeros((0, 3), np.float32),
                    np.zeros((0, 3), np.float32), np.zeros(0, np.int32))
 
-    def concat(self, other: "Mesh") -> "Mesh":
+    def concat(self, other: Mesh) -> Mesh:
         if other.n_vertices == 0:
             return self
         if self.n_vertices == 0:
@@ -137,6 +143,25 @@ def build_tube(ca: np.ndarray, colors: np.ndarray, radius: float = 0.6,
     col = _interpolate_colors(colors, len(path))
     hw = np.full(len(path), radius)
     return _sweep(path, hw, hw, col, sides=sides)
+
+
+def build_coil(ca: np.ndarray, colors: np.ndarray, radius: float = 0.5,
+               sides: int = 8, subdivisions: int = 6) -> Mesh:
+    """A tube through the C-alpha trace with the helix turns left in.
+
+    :func:`build_cartoon` smooths a helix onto its own axis because a
+    ribbon that follows the raw trace "looks like a spring". That spring
+    is what structure papers draw — Saotome 2018 Figure 1d among them —
+    so this builder keeps it: no smoothing pass, a round profile, and a
+    radius thin enough that the turns stay open rather than merging into
+    a rod.
+    """
+    ca = np.asarray(ca, dtype=np.float64)
+    if len(ca) < 2:
+        return Mesh.empty()
+    # smoothing=0 is the whole difference from `build_tube`.
+    return build_tube(ca, colors, radius=radius, sides=sides,
+                      subdivisions=subdivisions, smoothing=0)
 
 
 def build_cartoon(ca: np.ndarray, ss: np.ndarray, colors: np.ndarray,
