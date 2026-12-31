@@ -310,6 +310,10 @@ _LEARN = (
        "The shipped guide: what each part of the viewer is for, and what its "
        "results must not be read as.", shortcut="F1",
        menu_label="Feature guide…"),
+    _f("learn.save_image", "Save the view as an image", "Learn", "menu",
+       "Write the viewport to a PNG, labels and scale bar included, at up "
+       "to four times screen resolution for a slide.",
+       menu_label="Save the view as an image\u2026"),
     _f("learn.hazards", "What this will not do", "Learn", "menu",
        "The ways this application could hand you a confident wrong number, "
        "and what stops each.",

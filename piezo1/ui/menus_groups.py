@@ -407,6 +407,11 @@ def _learn_menu(win, menu, _action) -> None:
             "own key. You choose which, and see what is sent.")
 
     menu.addSeparator()
+    _action(menu, "&Save the view as an image\u2026", win._save_view_image, "",
+            "Write the viewport to a PNG — labels, scale bar and colour key\n"
+            "included — at up to four times screen resolution, for a slide.")
+
+    menu.addSeparator()
     # The same honesty note the Help menu carries. It is listed here because
     # the registry files it under Learn and this is the teaching menu: a
     # reader who has worked through a tutorial should meet what the

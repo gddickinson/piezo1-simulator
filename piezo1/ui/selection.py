@@ -196,6 +196,38 @@ class SelectionMixin:
         self._set_status("measure mode: click atoms to pick" if on
                          else "measure mode off")
 
+    def _save_view_image(self) -> None:
+        """Ask where to put it, then write it at twice screen resolution."""
+        from PyQt6.QtWidgets import QFileDialog
+
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save the view as an image", "piezo1-view.png",
+            "PNG image (*.png)")
+        if not path:
+            return
+        ok = self.save_view_image(path, scale=2)
+        self._set_status(f"Saved {path}" if ok
+                         else f"Could not write {path}")
+
+    def save_view_image(self, path: str, scale: int = 1) -> bool:
+        """Write the viewport to an image file; True when it was written.
+
+        ``viewport.grab()`` rather than a framebuffer read, because the
+        labels, the scale bar and the colour key are child widgets
+        painted over the GL surface: a framebuffer read would drop every
+        one of them.
+        """
+        from PyQt6.QtCore import Qt
+
+        pixmap = self.viewport.grab()
+        scale = max(1, int(scale))
+        if scale > 1:
+            pixmap = pixmap.scaled(
+                pixmap.width() * scale, pixmap.height() * scale,
+                Qt.AspectRatioMode.IgnoreAspectRatio,
+                Qt.TransformationMode.SmoothTransformation)
+        return bool(pixmap.save(path))
+
     def refresh_labels(self) -> None:
         """Redraw the anchored labels against the structure now loaded.
 
