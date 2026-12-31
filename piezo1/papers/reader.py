@@ -116,9 +116,11 @@ def extract_text(path: str) -> str:
     try:
         reader = PdfReader(str(file))
     except _PdfReadError as exc:
-        raise PaperReadError(f"{file.name} is not a readable PDF: {exc}")
+        raise PaperReadError(
+            f"{file.name} is not a readable PDF: {exc}") from exc
     except Exception as exc:                            # pragma: no cover
-        raise PaperReadError(f"{file.name} could not be opened: {exc}")
+        raise PaperReadError(
+            f"{file.name} could not be opened: {exc}") from exc
 
     if getattr(reader, "is_encrypted", False):
         try:
@@ -128,16 +130,17 @@ def extract_text(path: str) -> str:
                     f"an unlocked copy first.")
         except PaperReadError:
             raise
-        except Exception:
+        except Exception as exc:
             raise PaperReadError(
-                f"{file.name} is encrypted and cannot be opened here.")
+                f"{file.name} is encrypted and cannot be opened "
+                f"here.") from exc
 
     try:
         text = "\n".join((page.extract_text() or "")
                          for page in reader.pages)
     except Exception as exc:                            # pragma: no cover
         raise PaperReadError(f"{file.name}: its text could not be read: "
-                             f"{exc}")
+                             f"{exc}") from exc
     if not text.strip():
         raise PaperReadError(
             f"{file.name} has no text layer — it looks like a scan. Run it "
@@ -176,7 +179,7 @@ def parse_reply(reply_text: str) -> dict:
         raise PaperReadError(
             f"Claude's reply is not valid JSON ({exc.msg} at character "
             f"{exc.pos}); it may have been cut short. Nothing was "
-            f"catalogued.")
+            f"catalogued.") from exc
     if not isinstance(record, dict):
         raise PaperReadError("Claude's reply is not a JSON object.")
     missing = [key for key in REQUIRED if key not in record]
