@@ -33,6 +33,10 @@ presentation images too.
    rotate, zoom, restyle, recolour, measure. The recreation is a starting
    point, not a mode that traps the reader.
 5. A user can label a view of their own and export the image for a talk.
+6. A paper nobody has hand-catalogued can be dropped in, read by Claude,
+   and walked through in 3-D, accumulating into a library the lab builds
+   up over time — with every machine-read claim marked as such and every
+   structural reference checked against what the app actually holds.
 
 ## Non-goals
 
@@ -53,6 +57,14 @@ presentation images too.
   of the published one — a different deposited entry, a different
   protomer, a guessed orientation — the viewer must say so on screen, not
   present it as the paper's own figure.
+- **A library of plausible fabrications.** A machine-read paper that
+  yields invented PDB IDs, residue numbers or DOIs is worse than no
+  library at all, because it looks like evidence and will be cited as
+  such. See piece 5.
+- **Sending confidential work to an API by accident.** The drop panel is
+  the obvious place to put a manuscript under review or a grant
+  application. If it uploads one without the user clearly choosing to,
+  the feature has done real harm.
 - **A second rendering path.** If "paper view" becomes a separate renderer
   with its own styles, the two drift and every later feature is built
   twice.
@@ -165,6 +177,70 @@ automatic fit that is subtly wrong is worse than none.
 Nothing it opens is copied into the repository or into the project's own
 storage; the path is remembered, the pixels are not.
 
+### 5. Drop a paper in, and get a library
+
+A panel that accepts a dropped PDF, has Claude read it, and turns what it
+reads into catalogued figures of the same kind as pieces 2 and 3 — so a
+paper nobody has hand-catalogued can still be walked through in 3-D. The
+results accumulate into a library the lab builds up over time.
+
+This reuses the assistant already in the viewer: `piezo1/assistant`'s
+`Backend.send(question, briefing)`, with its existing key handling and
+masking. No second path to Anthropic, and the backend's own promise
+holds — it sees only what the panel shows you it is sending.
+
+**The central risk is fabrication, not failure.** A model reading a paper
+can produce a PDB ID, a residue number, an orientation and a DOI that are
+all plausible and none of them real, and a library of those is worse than
+no library: it looks like evidence. The design is therefore
+honest-by-construction, and these are requirements, not polish:
+
+- A generated record is `machine_read`, never `recreated`. It is a
+  different status, shown differently, and it never claims the authority
+  of a hand-checked figure.
+- **Every PDB ID is checked against the entries the app actually holds.**
+  An ID that does not resolve is a refusal with its reason, not a guess.
+- **Every residue number is checked to exist in that structure**, in the
+  chain claimed. One that does not is dropped and said to be dropped.
+- **Numbers the paper states are attributed to the paper, as read by
+  Claude, and are never presented as ours.** Anything load-bearing is
+  recomputed from coordinates through the existing `measure` machinery,
+  which is the only thing allowed to assert a value as this project's.
+- **A DOI is verified against Crossref or PubMed, or it is left out.**
+  Never invented, never copied from the model's reading unchecked.
+- Every generated record keeps the passage it came from, so a reader can
+  see what the claim was built on.
+
+**Two things the panel must say plainly before it sends anything**, each
+needing the user's agreement for that paper:
+
+1. The paper's text goes to Anthropic's API. That is the whole point of
+   the feature, and it is still an upload of someone else's copyrighted
+   work to a third party, so it is the user's decision per paper, not a
+   default.
+2. **Unpublished and confidential material does not belong here.** A
+   manuscript under review, a grant application, a collaborator's draft:
+   dropping one sends it. The warning names those cases, because the lab
+   has confidential material and this panel is the obvious place to put a
+   PDF.
+
+The library lives in the user's own storage, never in this repository:
+the repo must not accumulate anyone's papers. The dropped PDF is read,
+not copied in; the path is remembered, the file is left where it is.
+
+Two ways of extracting the text were considered. Sending the PDF to the
+API as a document is fewer moving parts but puts the whole file across
+the wire and does not let the panel show the user what is being sent.
+**Chosen: extract the text locally and show it**, which keeps the
+backend's existing promise literally true and lets the user see and trim
+what leaves the machine. Cost: a PDF text-extraction dependency, and
+scanned papers without a text layer are refused with that reason.
+
+Because `Backend.send` returns free text, the structured record comes
+from asking for JSON and validating it hard on the way in — an invalid
+or partial reply is a refusal with its reason, never a half-filled
+record.
+
 ## What is left to the builder
 
 - Where exactly the Labels group sits in the Annotate panel, and the
@@ -173,6 +249,10 @@ storage; the path is remembered, the pixels are not.
   measurement lines (both are in `_LabelOverlay`).
 - The on-disk form of a saved label set — likely alongside the existing
   session/preferences storage rather than a new file type.
+- The prompt and JSON schema piece 5 asks Claude for, and how much of a
+  long paper is sent (whole text, or the figure legends and methods).
+- Whether the library is one file per paper or a single store, and
+  whether a lab can share one by exchanging files.
 - Which of the catalogued Saotome and Wu figures get orientations in the
   first pass. Suggest the ones the existing tutorials already walk
   through, since those are the ones the lab meeting shows.
@@ -184,3 +264,9 @@ storage; the path is remembered, the pixels are not.
 
 None blocking. The overlay source is decided; the rest are builder calls
 above.
+
+One thing to be aware of rather than decide: piece 5 means the viewer
+can send a dropped paper to Anthropic's API. The panel will say so and
+ask per paper, and will warn against unpublished or confidential
+material. `R21_grant/` and anything else unpublished must never go
+through it.
