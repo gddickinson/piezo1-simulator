@@ -41,7 +41,13 @@ FAMILY_SOURCES = {
     "conduction_path.PATHWAYS": lambda win: _pathway_labels(),
     "menus_flux.voltage_choices": lambda win: _voltage_labels(),
     "menus_flux.OPACITIES": lambda win: _opacity_labels(),
+    "emphasis.EMPHASES": lambda win: _emphasis_labels(),
 }
+
+
+def _emphasis_labels() -> set[str]:
+    from piezo1.ui.emphasis import EMPHASES
+    return {plain(e.label) for e in EMPHASES}
 
 
 def _style_labels() -> set[str]:

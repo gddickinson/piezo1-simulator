@@ -29,6 +29,7 @@ from PyQt6.QtCore import Qt, QPoint, QPointF  # noqa: E402
 from PyQt6.QtGui import QKeyEvent, QMouseEvent, QWheelEvent  # noqa: E402
 from PyQt6.QtWidgets import QApplication  # noqa: E402
 
+from conftest import wait_until  # noqa: E402
 from piezo1.config import RenderSettings, STRUCTURE_DIR  # noqa: E402
 from piezo1.ui.help_content import SHORTCUTS  # noqa: E402
 
@@ -84,6 +85,7 @@ def window(app):
         if cleanup is not None:
             cleanup()
     app.processEvents()
+
 
 
 def menu_actions(win) -> list:
@@ -398,7 +400,10 @@ def test_every_result_window_says_it_was_computed_on_a_model(window, app):
         window.load_structure(window.record.pdb)
         app.processEvents()
         window.show_fluctuations()
-        app.processEvents()
+        # Registry analyses run in a worker, so the dialog arrives seconds
+        # after the call rather than during it.
+        wait_until(app, lambda: getattr(window, "_result_dialogs", None),
+                   "the fluctuation result never arrived")
         dialog = window._result_dialogs[-1]
         texts = [w.text() for w in dialog.findChildren(object)
                  if hasattr(w, "text") and isinstance(w.text(), str)]

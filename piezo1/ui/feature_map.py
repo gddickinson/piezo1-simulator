@@ -102,6 +102,20 @@ _STRUCTURE = (
        "Which deposited entry is drawn, its completeness — gaps left empty or "
        "filled from the AlphaFold model — and the style and colouring it is "
        "drawn in."),
+    _f("structure.rendering", "Rendering", "Structure", "panel",
+       "How the shapes are drawn: a preset that matches another program's "
+       "defaults — PyMOL, ChimeraX, Mol*, Molecular Nodes — or the paper "
+       "convention of coiled helices and flat arrows, and under it every "
+       "width, thickness and cross-section the preset set. Also which "
+       "molecular surface is computed and whether it is solid, a mesh or "
+       "dots."),
+    _f("structure.emphasise", "Emphasise", "Structure", "submenu",
+       "Five one-click recipes that set the shapes, the lighting and the "
+       "selection together for one question: where the membrane is, what "
+       "lines a pocket, what moved in a morph, how the model sits in its "
+       "map, and the convention a journal figure prints. Each says on the "
+       "status line what it changed; none changes a measured value.",
+       menu_label="Emphasise"),
     _f("structure.components", "Show component", "Structure", "submenu",
        "Draw one named part of the channel on its own, its curated residues "
        "picked out in gold.", menu_label="Show component"),
@@ -371,6 +385,9 @@ FAMILIES: tuple[Family, ...] = (
            "One entry per named component of whichever structure is loaded."),
     Family("family.component_styles", "Structure", "structure.components",
            "How each drawn component is styled."),
+    Family("family.emphasis", "Structure", "emphasis.EMPHASES",
+           "One entry per emphasis recipe: the shapes, lighting and "
+           "selection that answer one question about the model."),
     Family("family.census_marks", "Annotate", "census.marks",
            "One entry per set of census positions that can be marked."),
     Family("family.tag_display", "Tags & ligands", "fusion_controller.displays",
@@ -424,6 +441,12 @@ def paths() -> tuple[str, ...]:
 #: inside it. Searching for "yoda", "snap" or "screenshot" used to find
 #: nothing while all three features existed.
 KEYWORDS = {
+    "structure.emphasise": "emphasise emphasize transmembrane tm pocket "
+                           "ligand morph density figure journal highlight",
+    "structure.rendering": "pymol chimerax molstar mol* blender molecular "
+                           "nodes cartoon ribbon style representation surface "
+                           "mesh dots wireframe lines sticks putty sausage "
+                           "arrows coil rod preset shading illustrative",
     "annotate.sites": "yoda yoda1 agonist gate latch pocket binding site",
     "annotate.variants": "mutation mutant r2456h disease clinvar gof lof "
                          "pathogenic",

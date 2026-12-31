@@ -31,7 +31,8 @@ try:
 except ImportError:  # pragma: no cover - the GUI cannot run without it
     moderngl = None  # type: ignore[assignment]
 
-__all__ = ["ShaderLibrary", "SphereBatch", "CylinderBatch", "MeshBatch", "Batch"]
+__all__ = ["ShaderLibrary", "SphereBatch", "CylinderBatch", "MeshBatch",
+           "LineBatch", "PointBatch", "Batch"]
 
 SHADER_DIR = Path(__file__).resolve().parent / "shaders"
 
@@ -324,3 +325,115 @@ class MeshBatch(Batch):
             if member is not None:
                 member.value = float(self.alpha)
             self.vao.render(moderngl.TRIANGLES)
+
+
+# --------------------------------------------------------------------------
+# Lines and points
+# --------------------------------------------------------------------------
+
+class LineBatch(Batch):
+    """Flat-shaded line segments: the lines style, and a surface wireframe.
+
+    Two vertices per segment rather than instanced geometry, because that is
+    what the hardware draws natively: 400,000 bonds as thin cylinders is
+    400,000 ray-cast impostors, and as lines it is one draw call of plain
+    vertices. Never culled and never lit — a line has no facing and no
+    normal.
+    """
+
+    DTYPE = np.dtype([("position", "f4", 3), ("color", "f4", 3)])
+    cull = False
+    alpha: float = 1.0
+
+    def __init__(self, ctx, library: ShaderLibrary, name: str = "lines") -> None:
+        super().__init__(name=name, ctx=ctx)
+        self.program = library.get("line")
+        self.width = 1.5
+        self.alpha = 1.0
+
+    @property
+    def transparent(self) -> bool:
+        return self.alpha < 1.0
+
+    def upload(self, starts: np.ndarray, ends: np.ndarray,
+               colors_a: np.ndarray, colors_b: np.ndarray) -> None:
+        n = len(starts)
+        if n == 0:
+            self.release()
+            return
+        data = np.empty(2 * n, dtype=self.DTYPE)
+        data["position"][0::2] = starts
+        data["position"][1::2] = ends
+        data["color"][0::2] = colors_a
+        data["color"][1::2] = colors_b
+        self.release()
+        self.vbo = self.ctx.buffer(data.tobytes())
+        self.vao = self.ctx.vertex_array(
+            self.program, [(self.vbo, "3f 3f", "in_position", "in_color")])
+        self.count = 2 * n
+
+    def render(self) -> None:
+        if not (self.visible and self.count and self.vao is not None):
+            return
+        member = self.program.get("u_alpha", None)
+        if member is not None:
+            member.value = float(self.alpha)
+        # Line width is a context state, not a uniform: set it for this draw
+        # and put it back, or every later batch inherits it.
+        previous = getattr(self.ctx, "line_width", 1.0)
+        try:
+            self.ctx.line_width = float(self.width)
+        except Exception:
+            pass
+        self.vao.render(moderngl.LINES, vertices=self.count)
+        try:
+            self.ctx.line_width = previous
+        except Exception:
+            pass
+
+
+class PointBatch(Batch):
+    """Round dots at fixed pixel size: the dot finish of a surface.
+
+    Points, not tiny spheres: a dot surface is a sampling of a surface, and
+    drawing each sample as a lit sphere turns a 200,000-dot picture into
+    200,000 ray casts and makes the dots look like atoms, which they are not.
+    """
+
+    DTYPE = np.dtype([("position", "f4", 3), ("color", "f4", 3)])
+    cull = False
+    alpha: float = 1.0
+
+    def __init__(self, ctx, library: ShaderLibrary, name: str = "points") -> None:
+        super().__init__(name=name, ctx=ctx)
+        self.program = library.get("point")
+        self.size = 2.0
+        self.alpha = 1.0
+
+    @property
+    def transparent(self) -> bool:
+        return self.alpha < 1.0
+
+    def upload(self, positions: np.ndarray, colors: np.ndarray) -> None:
+        n = len(positions)
+        if n == 0:
+            self.release()
+            return
+        data = np.empty(n, dtype=self.DTYPE)
+        data["position"] = positions
+        data["color"] = colors
+        self.release()
+        self.vbo = self.ctx.buffer(data.tobytes())
+        self.vao = self.ctx.vertex_array(
+            self.program, [(self.vbo, "3f 3f", "in_position", "in_color")])
+        self.count = n
+
+    def render(self) -> None:
+        if not (self.visible and self.count and self.vao is not None):
+            return
+        for key, value in (("u_alpha", float(self.alpha)),
+                           ("u_point_size", float(self.size))):
+            member = self.program.get(key, None)
+            if member is not None:
+                member.value = value
+        self.vao.render(moderngl.POINTS, vertices=self.count)

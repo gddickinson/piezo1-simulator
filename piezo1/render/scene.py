@@ -11,13 +11,21 @@ so the bilayer can be seen through without z-fighting against the protein.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 
 from ..config import RenderSettings
 from .camera import Camera
-from .primitives import Batch, CylinderBatch, MeshBatch, ShaderLibrary, SphereBatch
+from .primitives import (
+    Batch,
+    CylinderBatch,
+    LineBatch,
+    MeshBatch,
+    PointBatch,
+    ShaderLibrary,
+    SphereBatch,
+)
 
 try:
     import moderngl
@@ -48,6 +56,8 @@ class Scene:
         self.batches: dict[str, Batch] = {}
         self.order: list[str] = []
         self.radius_scale = 1.0
+        #: How everything is lit; see `style_spec.SHADING_MODES`.
+        self.shading = 0
         self.viewport = (0, 0, 100, 100)
         self._configure_state()
 
@@ -96,6 +106,12 @@ class Scene:
     def cylinders(self, name: str) -> CylinderBatch:
         return self.add(CylinderBatch(self.ctx, self.library, name=name), name)
 
+    def lines(self, name: str) -> LineBatch:
+        return self.add(LineBatch(self.ctx, self.library, name=name), name)
+
+    def points(self, name: str) -> PointBatch:
+        return self.add(PointBatch(self.ctx, self.library, name=name), name)
+
     def mesh(self, name: str, two_sided: bool = True,
              transparent: bool = False) -> MeshBatch:
         return self.add(MeshBatch(self.ctx, self.library, name=name,
@@ -124,6 +140,10 @@ class Scene:
             "u_fog_strength": 0.55 if self.settings.depth_cue else 0.0,
             "u_radius_scale": float(self.radius_scale),
             "u_outline": 0,
+            # 0 standard, 1 matte (no specular), 2 illustrative (flat with a
+            # dark silhouette). One uniform read by every lit shader, so a
+            # scene cannot be half in one mode.
+            "u_shading": int(self.shading),
         }
 
     # --------------------------------------------------------------- render

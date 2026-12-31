@@ -15,6 +15,8 @@ uniform float u_fog_near;
 uniform float u_fog_far;
 uniform float u_fog_strength;
 uniform float u_alpha = 1.0;
+// 0 standard, 1 matte, 2 illustrative; see sphere.frag.
+uniform int u_shading;
 uniform float u_ambient;
 uniform float u_shininess;
 
@@ -78,8 +80,15 @@ void main()
     float wrap = clamp((dot(normal, L) + 0.35) / 1.35, 0.0, 1.0);
     vec3 half_vec = normalize(L + view_dir);
     float spec = pow(max(dot(normal, half_vec), 0.0), u_shininess);
-    vec3 color = base * (u_ambient + (1.0 - u_ambient) * wrap)
-               + vec3(0.9, 0.93, 1.0) * spec * 0.30;
+    vec3 color;
+    if (u_shading == 2) {
+        float tone = wrap > 0.55 ? 1.0 : 0.76;
+        color = base * tone
+              * (max(dot(normal, view_dir), 0.0) < 0.22 ? 0.18 : 1.0);
+    } else {
+        color = base * (u_ambient + (1.0 - u_ambient) * wrap);
+        if (u_shading == 0) color += vec3(0.9, 0.93, 1.0) * spec * 0.30;
+    }
 
     float depth = -hit.z;
     float fog = clamp((depth - u_fog_near) / max(u_fog_far - u_fog_near, 1e-3),

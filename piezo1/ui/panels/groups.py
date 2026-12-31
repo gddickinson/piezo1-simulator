@@ -115,6 +115,10 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
     # ------------------------------------------------------------ Structure
     structure = panels["Structure"]
     structure.add_section("Model", win.structure_panel, open=True)
+    # How the shapes are drawn, beside what is drawn. Its own section rather
+    # than more rows in Model: a reader changing the picture's style is not
+    # choosing a structure, and the two were already a screenful apart.
+    structure.add_section("Rendering", win.render_style_panel)
     structure.add_toggles("Draw on the structure",
                           _toggles(win, DRAWN_ON_THE_STRUCTURE))
 

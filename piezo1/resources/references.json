@@ -1,6 +1,6 @@
 {
  "note": "Bibliography for the PIEZO1 simulator. Metadata resolved from Europe PMC, not hand-typed. Regenerate with scripts/build_references.py.",
- "n_references": 89,
+ "n_references": 92,
  "unresolved": [],
  "references": [
   {
@@ -804,6 +804,23 @@
    "section": "Methods"
   },
   {
+   "key": "lee1971",
+   "topic": "The solvent-accessible surface: the atom's radius grown by the probe, which is what the viewer's SAS option computes",
+   "title": "The interpretation of protein structures: estimation of static accessibility",
+   "authors": "Lee B, Richards FM.",
+   "journal": "Journal of molecular biology",
+   "year": "1971",
+   "volume": "55",
+   "pages": "379-400",
+   "pmid": "5551392",
+   "pmcid": null,
+   "doi": "10.1016/0022-2836(71)90324-x",
+   "is_open_access": false,
+   "has_pdf": false,
+   "url": "https://doi.org/10.1016/0022-2836(71)90324-x",
+   "section": "Other"
+  },
+  {
    "key": "leguilloux2009",
    "topic": "fpocket: alpha-sphere pocket detection - source of the 3.0-5.5 A radii",
    "title": "Fpocket: an open source platform for ligand pocket detection",
@@ -870,6 +887,23 @@
    "has_pdf": false,
    "url": "https://doi.org/10.7554/elife.70988",
    "section": "Electrophysiology and kinetics"
+  },
+  {
+   "key": "li2024visualization",
+   "topic": "A survey of biomolecule representations and the software that draws them - the taxonomy this viewer's presets are organised by",
+   "title": "A Concise Review of Biomolecule Visualization",
+   "authors": "Li H, Wei X.",
+   "journal": "Current issues in molecular biology",
+   "year": "2024",
+   "volume": "46",
+   "pages": "1318-1334",
+   "pmid": "38392202",
+   "pmcid": "PMC10887528",
+   "doi": "10.3390/cimb46020084",
+   "is_open_access": true,
+   "has_pdf": false,
+   "url": "https://doi.org/10.3390/cimb46020084",
+   "section": "Other"
   },
   {
    "key": "liu2025",
@@ -1040,6 +1074,23 @@
    "has_pdf": false,
    "url": "https://doi.org/10.1016/s0006-3495(00)76295-3",
    "section": "Membrane mechanics"
+  },
+  {
+   "key": "richardson1981",
+   "topic": "The ribbon-and-arrow cartoon: helices as ribbons or coils, strands as arrows pointing N to C, loops as tubes",
+   "title": "The anatomy and taxonomy of protein structure",
+   "authors": "Richardson JS.",
+   "journal": "Advances in protein chemistry",
+   "year": "1981",
+   "volume": "34",
+   "pages": "167-339",
+   "pmid": "7020376",
+   "pmcid": null,
+   "doi": "10.1016/s0065-3233(08)60520-3",
+   "is_open_access": false,
+   "has_pdf": false,
+   "url": "https://doi.org/10.1016/s0065-3233(08)60520-3",
+   "section": "Other"
   },
   {
    "key": "ridone2020",

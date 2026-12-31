@@ -84,6 +84,39 @@ a lipid bilayer (Yang et al. 2022), structures in native vesicles (Vaisey &
 MacKinnon 2026), and entries carrying the MDFIC auxiliary subunit (Zhou et al.
 2023).
 
+### Draw it the way the paper you are reading drew it
+
+Twelve representations — cartoon, C-alpha trace, backbone, lines, stick,
+ball-and-stick, spheres, dot surface, putty, molecular surface and two
+cartoon variants — and **seven style presets** that set every shape and
+radius at once: *This viewer*, *PyMOL*, *ChimeraX*, *Mol\**, *Blender
+(Molecular Nodes)*, *Paper* (coiled helices, flat arrows, round loops) and
+*Topology* (helices as straight rods). The PyMOL and ChimeraX presets use
+those programs' own published defaults — PyMOL's `cartoon_oval_length` 1.2,
+`cartoon_rect_width` 0.4 and `cartoon_helix_radius` 2.0; ChimeraX's 2.0 Å
+cartoon width and 0.4 Å thickness — so a figure made there can be matched
+rather than approximated. Mol\* and Molecular Nodes publish no Angstrom
+defaults, and those two presets say on screen that they are matched by eye.
+
+Everything the preset set stays adjustable under **Structure ▸ Rendering**:
+the helix, strand and loop shapes, the swept cross-section (oval, sharp-edged
+rectangle, pinched barbell), half-widths and thickness, arrowhead flare, the
+putty convention that carries a B-factor or pLDDT in the tube's own radius,
+and the molecular surface — Gaussian, van der Waals or solvent-accessible,
+drawn solid, as a wire mesh or as dots. Three lighting modes: lit, matte, and
+an illustrative flat-with-outlines mode that survives greyscale printing.
+A surface of the whole trimer takes 2.6–3.8 s and is contoured on a worker
+thread, so the window stays usable while it builds.
+
+**Structure ▸ Emphasise** bundles the choices that answer one question:
+*Transmembrane helices* (rods, with UniProt's 38 spans selected),
+*Ligand pocket* (thin tube, ball-and-stick ligands, everything within 5 Å of
+a ligand selected), *Conformational morph* (one tube for every element, so no
+arrowhead grows between frames), *Fit to cryo-EM density* (backbone sticks
+under the wire map) and *Journal figure*. Each says on the status line what it
+changed; none changes a measured value, and sessions save the shapes with the
+rest of the view.
+
 ### Measure the membrane dome from coordinates
 
 The software recovers the three-fold axis from the coordinates, fits the
@@ -962,7 +995,7 @@ functional papers below rather than this software. They did the hard part.
 
 ## References
 
-The full bibliography — 89 references, each verified against Europe PMC
+The full bibliography — 92 references, each verified against Europe PMC
 metadata, with a note on what it is used for — is in
 [`docs/REFERENCES.md`](docs/REFERENCES.md). The papers behind the numbers
 quoted above are:

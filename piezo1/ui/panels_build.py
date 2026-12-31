@@ -31,6 +31,7 @@ from .panels.label_panel import LabelPanel
 from .panels.measure_panel import MeasurePanel
 from .panels.overlay_panel import OverlayPanel
 from .panels.physics_panel import PhysicsPanel
+from .panels.render_style_panel import RenderStylePanel
 from .panels.structure_panel import StructurePanel
 from .physics_controller import PhysicsController
 from .site_panel import SitePanel
@@ -55,6 +56,12 @@ class PanelsMixin:
             self._set_heteroatoms_by_element)
         self.structure_panel.radius_changed.connect(self._set_radius)
         self.structure_panel.entities_changed.connect(self._set_entities)
+        self.render_style_panel = RenderStylePanel()
+        self.render_style_panel.preset_chosen.connect(self._apply_preset)
+        self.render_style_panel.cartoon_changed.connect(self._set_cartoon_field)
+        self.render_style_panel.surface_changed.connect(self._set_surface_field)
+        self.render_style_panel.shading_changed.connect(self._set_shading)
+
         self.structure_panel.spin_toggled.connect(
             lambda on: self.viewport.set_spin(self._spin_speed() if on else 0.0))
 

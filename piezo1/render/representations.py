@@ -8,115 +8,45 @@ domain" and never touches an OpenGL buffer.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from enum import Enum
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
 from ..core.structure import Structure
 from . import colormaps
-from .geometry_builders import Mesh, build_cartoon, build_coil, build_tube
+from .cartoon import build_cartoon_oriented
+from .color_scheme import HETEROATOMS, SS_COLORS, paint_heteroatoms, scheme_colors
+from .geometry_builders import Mesh, build_coil, build_tube
+from .representation_types import (
+    ATOM_STYLES,
+    BALL_RADIUS,
+    BOND_RADIUS,
+    LIGAND_STYLES,
+    LINE_STYLES,
+    RIBBON_STYLES,
+    STICK_RADIUS,
+    STYLE_LABELS,
+    ColorBy,
+    Style,
+)
 from .scene import Scene
 from .spline import assign_secondary_structure
+from .style_spec import AtomSpec, CartoonSpec, SurfaceSpec
+from .view_lines_surface import LinesAndSurfaceMixin
 
-__all__ = ["Style", "ColorBy", "MolecularView", "LIGAND_STYLES"]
-
-
-#: Ball radius in ball-and-stick, Angstrom. Roughly a quarter of a carbon's
-#: van der Waals radius, the usual convention.
-BALL_RADIUS = 0.42
-#: Bond cylinder radius in ball-and-stick, Angstrom.
-BOND_RADIUS = 0.20
-#: Radius for the sticks-only style, used for both the bonds and the joint
-#: spheres at each atom so the two are indistinguishable.
-STICK_RADIUS = 0.28
+#: Re-exported: these names lived here before the module was split at the
+#: 500-line limit, and every caller in the project imports them from here.
+__all__ = ["Style", "ColorBy", "MolecularView", "LIGAND_STYLES",
+           "STYLE_LABELS", "RIBBON_STYLES", "BALL_RADIUS", "BOND_RADIUS",
+           "STICK_RADIUS", "SS_COLORS", "HETEROATOMS", "paint_heteroatoms",
+           "scheme_colors"]
 
 
-class Style(str, Enum):
-    CARTOON = "cartoon"
-    #: A tube that follows the C-alpha trace without smoothing the
-    #: helices onto their axis, so each turn stays visible. This is how
-    #: Saotome 2018 and most structure papers draw a cartoon; the
-    #: flattened ribbon of CARTOON is the other convention, not the only
-    #: one.
-    COIL = "coil"
-    TUBE = "tube"
-    BACKBONE = "backbone"
-    SPHERES = "spheres"
-    BALLS = "balls"
-    STICKS = "sticks"
-    BALL_AND_STICK = "ball_and_stick"
-    SURFACE_POINTS = "surface_points"
-
-
-#: Every whole-model style with its menu label, in menu order. Here
-#: rather than in the panel so the list has one home: the panel builds
-#: its combo from this, and a style added to the enum without a label is
-#: caught by a test instead of silently missing from the menu.
-STYLE_LABELS = (
-    (Style.CARTOON, "Cartoon (flat ribbons)"),
-    (Style.COIL, "Coiled helices (paper style)"),
-    (Style.TUBE, "Tube"),
-    (Style.BACKBONE, "Backbone trace"),
-    (Style.SPHERES, "Spheres (van der Waals)"),
-    (Style.BALLS, "Balls"),
-    (Style.STICKS, "Sticks"),
-    (Style.BALL_AND_STICK, "Ball and stick"),
-)
-
-#: Styles drawn from the chain trace rather than from atoms.
-RIBBON_STYLES = frozenset({Style.CARTOON, Style.COIL, Style.TUBE,
-                           Style.BACKBONE})
-
-#: How resolved ligands and lipids may be drawn. A list of (key, label) rather
-#: than a second Enum: these are variations on where `_build_ligands` puts its
-#: radii, not styles of the whole model, and a key that fell out of this list
-#: falls back to spheres rather than raising mid-frame.
-LIGAND_STYLES = [
-    ("spheres", "Spheres (van der Waals)"),
-    ("balls", "Balls"),
-    ("ball_and_stick", "Ball and stick"),
-]
-
-
-class ColorBy(str, Enum):
-    DOMAIN = "domain"
-    CHAIN = "chain"
-    SECONDARY = "secondary"
-    BFACTOR = "bfactor"
-    PLDDT = "plddt"
-    #: Measured or predicted, from the recorded seams and gaps. Separate from
-    #: PLDDT because it answers a different question: pLDDT grades how sure
-    #: AlphaFold is, and this says which atoms are AlphaFold's at all.
-    PROVENANCE = "provenance"
-    ELEMENT = "element"
-    #: Amino-acid identity: hue by side-chain class, shade by which member.
-    #: Separate from HYDROPHOBICITY, which grades one property on a ramp —
-    #: this says which residue, so a glycine hinge or a charged cluster can be
-    #: picked out by name rather than by score.
-    RESIDUE = "residue"
-    UNIFORM = "uniform"
-    VALUE = "value"
-    #: Kyte-Doolittle hydropathy on a *fixed* -4.5..+4.5 scale, for the same
-    #: reason POTENTIAL is fixed: an auto-ranged hydropathy map cannot be
-    #: compared with another structure or with a published panel.
-    HYDROPHOBICITY = "hydrophobicity"
-    #: Electrostatic potential, on a *fixed* diverging scale. Separate from
-    #: VALUE because VALUE auto-ranges, and an auto-ranged potential map paints
-    #: an almost-neutral surface as violently charged.
-    POTENTIAL = "potential"
-    #: Evolutionary constraint, on a *fixed* 0-1 scale. Separate from VALUE for
-    #: the same reason POTENTIAL is — VALUE auto-ranges, and an auto-ranged
-    #: constraint map cannot be compared between two entries that resolve
-    #: different amounts of blade.
-    CONSTRAINT = "constraint"
-
-
-SS_COLORS = np.array([
-    [0.55, 0.58, 0.66],   # coil
-    [0.94, 0.42, 0.42],   # helix
-    [0.98, 0.82, 0.35],   # strand
-], dtype=np.float32)
+#: Every batch a view may own. One list, used by `clear`, `set_visible` and
+#: `set_opacity`: a batch missing from it is a batch that survives a style
+#: change, which is how a surface used to be left behind under a cartoon.
+_BATCH_SUFFIXES = ("ribbon", "atoms", "bonds", "ligands", "ligbonds",
+                   "lines", "surface", "surface_mesh", "surface_dots")
 
 
 @dataclass
@@ -128,10 +58,15 @@ class ChainTrace:
     xyz: np.ndarray
     res_seq: np.ndarray
     ss: np.ndarray
+    #: Each residue's backbone oxygen, NaN where the file has none. The
+    #: cartoon is turned by these: without them a ribbon rolls along the
+    #: chain and a sheet comes out as twisted tapes. A C-alpha-only model
+    #: has none and falls back to a transported frame.
+    o_xyz: np.ndarray | None = None
 
 
 @dataclass
-class MolecularView:
+class MolecularView(LinesAndSurfaceMixin):
     """All batches belonging to one structure, plus the styling state."""
 
     scene: Scene
@@ -171,6 +106,22 @@ class MolecularView:
     #: several structures shown together can be told apart.
     uniform_color: tuple = (0.55, 0.62, 0.75)
     traces: list[ChainTrace] = field(default_factory=list)
+    #: The shape of the cartoon: cross-sections, widths, whether a helix is
+    #: a ribbon, a coiled tube or a rod. A preset from
+    #: :mod:`piezo1.render.style_spec`, or any spec built from one.
+    cartoon_spec: CartoonSpec = field(default_factory=CartoonSpec)
+    #: Atom and bond radii, and the line and dot sizes.
+    atom_spec: AtomSpec = field(default_factory=AtomSpec)
+    #: Which molecular surface, and how it is finished.
+    surface_spec: SurfaceSpec = field(default_factory=SurfaceSpec)
+    #: Name of the preset these came from, for the session file and the
+    #: status line. Changing a dimension by hand does not clear it: the
+    #: preset is where the dimensions started, not a promise about now.
+    preset_key: str = "viewer"
+    #: A surface already computed for this structure and selection, kept so
+    #: that changing the finish from solid to mesh to dots does not recompute
+    #: a three-second contour. Invalidated by anything that moves an atom.
+    _surface: object = None
     _species: str = "human"
 
     # ------------------------------------------------------------------ init
@@ -197,12 +148,36 @@ class MolecularView:
             # cryo-EM models are full of these gaps.
             self.traces.append(ChainTrace(chain=chain, indices=idx, xyz=xyz,
                                           res_seq=seq,
-                                          ss=assign_secondary_structure(xyz)))
+                                          ss=assign_secondary_structure(xyz),
+                                          o_xyz=self._oxygens(chain, seq)))
+
+
+    def _oxygens(self, chain: str, res_seq: np.ndarray) -> np.ndarray:
+        """Backbone oxygen per C-alpha of this chain, NaN where there is none.
+
+        Matched by residue number rather than by order: a cryo-EM model is
+        full of gaps, and zipping two differently gapped lists silently
+        pairs each residue with somebody else's carbonyl, which turns the
+        ribbon by the wrong amount everywhere after the first gap.
+        """
+        st = self.structure
+        m = (st.atom_name == "O") & (st.chain == chain) & ~st.hetero
+        out = np.full((len(res_seq), 3), np.nan)
+        if not m.any():
+            return out
+        have = st.res_seq[m]
+        xyz = st.xyz[m]
+        order = np.argsort(have)
+        have, xyz = have[order], xyz[order]
+        pos = np.searchsorted(have, res_seq)
+        pos_clipped = np.clip(pos, 0, len(have) - 1)
+        hit = have[pos_clipped] == res_seq
+        out[hit] = xyz[pos_clipped][hit]
+        return out
 
     # ---------------------------------------------------------------- colours
 
     def atom_colors(self) -> np.ndarray:
-        st = self.structure
         # An override is a caller naming exact colours, so nothing below
         # may repaint any of them.
         if self.color_override is not None:
@@ -244,9 +219,12 @@ class MolecularView:
         colors = self.atom_colors()
         if self.style in RIBBON_STYLES:
             self._build_ribbons(colors)
-        if self.style in (Style.SPHERES, Style.BALLS, Style.STICKS,
-                          Style.BALL_AND_STICK, Style.SURFACE_POINTS):
+        if self.style in ATOM_STYLES:
             self._build_atoms(colors)
+        if self.style in LINE_STYLES:
+            self._build_lines(colors)
+        if self.style is Style.SURFACE:
+            self._build_surface(colors)
         if self.ligands_as_spheres:
             self._build_ligands()
 
@@ -263,31 +241,67 @@ class MolecularView:
                     continue
                 xyz = tr.xyz[seg]
                 col = colors[tr.indices[seg]].astype(np.float64)
+                spec = self.cartoon_spec
+                o = None if tr.o_xyz is None else tr.o_xyz[seg]
                 if self.style is Style.CARTOON:
-                    part = build_cartoon(xyz, tr.ss[seg], col)
+                    part = build_cartoon_oriented(xyz, tr.ss[seg], col, spec,
+                                                  o=o)
+                elif self.style is Style.PUTTY:
+                    # The quantity the tube's radius carries is the one the
+                    # view is already colouring by, so thickness and colour
+                    # cannot disagree about which residue is uncertain.
+                    part = build_cartoon_oriented(
+                        xyz, tr.ss[seg], col,
+                        replace(spec, putty=True, helix="tube",
+                                strand="tube"),
+                        o=o, values=self._trace_values(tr, seg))
                 elif self.style is Style.COIL:
-                    part = build_coil(xyz, col)
+                    part = build_coil(xyz, col, radius=spec.coil_radius)
                 elif self.style is Style.TUBE:
-                    part = build_tube(xyz, col, radius=0.85, sides=10)
+                    part = build_tube(xyz, col, radius=max(spec.loop_radius,
+                                                           0.85), sides=10)
                 else:
-                    part = build_tube(xyz, col, radius=0.35, sides=6,
-                                      subdivisions=3)
+                    part = build_tube(xyz, col, radius=spec.loop_radius,
+                                      sides=6, subdivisions=3)
                 mesh = mesh.concat(part)
         if mesh.n_vertices:
             batch = self.scene.mesh(f"{self.name}:ribbon", two_sided=True)
             batch.upload(mesh.positions, mesh.normals, mesh.colors, mesh.indices)
 
+
+    def _trace_values(self, tr, seg) -> np.ndarray:
+        """The per-residue quantity a putty tube is sized by.
+
+        Whatever the view is colouring by, where that is a number: the
+        B-factor, AlphaFold's pLDDT, or an analysis result already in
+        `values`. Where it is a category — domain, chain, element — there is
+        no quantity to carry, and every radius comes out the same, which is
+        the honest answer rather than a thickness that means nothing.
+        """
+        st = self.structure
+        idx = tr.indices[seg]
+        if self.values is not None and len(self.values) == st.n_atoms:
+            return np.asarray(self.values, float)[idx]
+        if self.color_by in (ColorBy.BFACTOR, ColorBy.PLDDT, ColorBy.VALUE):
+            return np.asarray(st.b_factor, float)[idx]
+        return np.zeros(len(idx))
+
     def _build_atoms(self, colors: np.ndarray) -> None:
         st = self.structure
+        spec = self.atom_spec
+        vdw = st.vdw_radii()
         if self.style is Style.SURFACE_POINTS:
             mask = ~st.hetero
-            radii = st.vdw_radii()
+            radii = vdw * spec.sphere_scale
         elif self.style is Style.SPHERES:
             mask = np.ones(st.n_atoms, dtype=bool)
-            radii = st.vdw_radii()
+            radii = vdw * spec.sphere_scale
         else:
             mask = np.ones(st.n_atoms, dtype=bool)
-            radii = np.full(st.n_atoms, BALL_RADIUS, dtype=np.float32)
+            # ChimeraX sizes a ball as a fraction of the van der Waals
+            # radius, PyMOL at one radius for every element. Both are here,
+            # and which one is in force is the preset's choice.
+            radii = np.asarray(spec.ball_for(vdw), dtype=np.float32)
         mask = self._entity_filter(mask)
         flags = np.zeros(st.n_atoms, dtype=np.float32)
         if self.highlight is not None:
@@ -299,13 +313,34 @@ class MolecularView:
             # They are drawn at the stick's own radius so they read as joints
             # rather than as balls, which is the whole difference between this
             # style and ball-and-stick.
-            radii = np.full(st.n_atoms, STICK_RADIUS, dtype=np.float32)
+            radii = np.full(st.n_atoms, spec.stick_radius, dtype=np.float32)
 
         batch = self.scene.spheres(f"{self.name}:atoms")
         batch.upload(st.xyz[mask], radii[mask], colors[mask], flags[mask])
 
         if self.style in (Style.STICKS, Style.BALL_AND_STICK):
             self._build_bonds(colors, mask=mask)
+
+
+    def _bond_pairs(self, mask: np.ndarray | None = None,
+                    cutoff: float = 1.95):
+        """Index pairs of bonded atoms among those drawn, or None if none.
+
+        One implementation, shared by the cylinder bonds and the line
+        representation: two neighbour searches with different cutoffs would
+        be two different molecules.
+        """
+        from scipy.spatial import cKDTree
+        st = self.structure
+        pairs = np.asarray(list(cKDTree(st.xyz).query_pairs(cutoff)),
+                           dtype=np.int64)
+        if len(pairs) == 0:
+            return None
+        keep = st.chain[pairs[:, 0]] == st.chain[pairs[:, 1]]
+        if mask is not None:
+            keep &= mask[pairs[:, 0]] & mask[pairs[:, 1]]
+        pairs = pairs[keep]
+        return pairs if len(pairs) else None
 
     def _build_bonds(self, colors: np.ndarray, cutoff: float = 1.95,
                      mask: np.ndarray | None = None,
@@ -317,21 +352,13 @@ class MolecularView:
         from every atom regardless, so switching a category off in the Model
         panel hid its spheres and left its bonds hanging in space.
         """
-        from scipy.spatial import cKDTree
         st = self.structure
-        tree = cKDTree(st.xyz)
-        pairs = np.asarray(list(tree.query_pairs(cutoff)), dtype=np.int64)
-        if len(pairs) == 0:
-            return
-        # Skip anything that would bond across chains at this distance.
-        keep = st.chain[pairs[:, 0]] == st.chain[pairs[:, 1]]
-        if mask is not None:
-            keep &= mask[pairs[:, 0]] & mask[pairs[:, 1]]
-        pairs = pairs[keep]
-        if len(pairs) == 0:
+        pairs = self._bond_pairs(mask, cutoff)
+        if pairs is None:
             return
         if radius is None:
-            radius = STICK_RADIUS if self.style is Style.STICKS else BOND_RADIUS
+            radius = (self.atom_spec.stick_radius if self.style is Style.STICKS
+                      else self.atom_spec.bond_radius)
         batch = self.scene.cylinders(f"{self.name}:{batch_name}")
         batch.upload(st.xyz[pairs[:, 0]], st.xyz[pairs[:, 1]],
                      np.full(len(pairs), radius, np.float32),
@@ -384,9 +411,10 @@ class MolecularView:
         keys = {key for key, _label in LIGAND_STYLES}
         style = self.ligand_style if self.ligand_style in keys else "spheres"
         if style == "spheres":
-            radii = st.vdw_radii()[mask] * 0.85
+            radii = st.vdw_radii()[mask] * 0.85 * self.atom_spec.sphere_scale
         else:
-            radii = np.full(int(mask.sum()), BALL_RADIUS, dtype=np.float32)
+            radii = np.asarray(self.atom_spec.ball_for(st.vdw_radii()[mask]),
+                               dtype=np.float32)
         batch = self.scene.spheres(f"{self.name}:ligands")
         batch.upload(st.xyz[mask], radii, colors[mask],
                      np.zeros(int(mask.sum()), np.float32))
@@ -419,11 +447,11 @@ class MolecularView:
     # ------------------------------------------------------------------ misc
 
     def clear(self) -> None:
-        for suffix in ("ribbon", "atoms", "bonds", "ligands", "ligbonds"):
+        for suffix in _BATCH_SUFFIXES:
             self.scene.remove(f"{self.name}:{suffix}")
 
     def set_visible(self, visible: bool) -> None:
-        for suffix in ("ribbon", "atoms", "bonds", "ligands", "ligbonds"):
+        for suffix in _BATCH_SUFFIXES:
             self.scene.set_visible(f"{self.name}:{suffix}", visible)
 
     def set_opacity(self, alpha: float) -> None:
@@ -436,56 +464,7 @@ class MolecularView:
         interior just as effectively.
         """
         alpha = max(0.0, min(1.0, float(alpha)))
-        for suffix in ("ribbon", "atoms", "bonds", "ligands", "ligbonds"):
+        for suffix in _BATCH_SUFFIXES:
             batch = self.scene.get(f"{self.name}:{suffix}")
             if batch is not None:
                 batch.alpha = alpha
-
-
-#: Atoms that take their element colour when the toggle is on. Carbon is
-#: deliberately absent: it is what carries the scheme.
-HETEROATOMS = ("O", "N", "S", "P")
-
-
-def paint_heteroatoms(view, colors: np.ndarray) -> np.ndarray:
-    """Give O, N, S and P their element colours, leaving carbon alone."""
-    element = np.asarray(view.structure.element)
-    out = np.array(colors, dtype=np.float32, copy=True)
-    table = view.structure.element_colors()
-    for symbol in HETEROATOMS:
-        where = element == symbol
-        if where.any():
-            out[where] = table[where]
-    return out
-
-
-def scheme_colors(view) -> np.ndarray:
-    st = view.structure
-    if view.color_by is ColorBy.DOMAIN:
-        return colormaps.domain_colors(st, view._palette)
-    if view.color_by is ColorBy.CHAIN:
-        return colormaps.chain_colors(st)
-    if view.color_by is ColorBy.BFACTOR:
-        return colormaps.bfactor_colors(st)
-    if view.color_by is ColorBy.PLDDT:
-        return colormaps.plddt_colors(st)
-    if view.color_by is ColorBy.PROVENANCE:
-        return colormaps.provenance_colors(st)
-    if view.color_by is ColorBy.HYDROPHOBICITY:
-        return colormaps.hydrophobicity_colors(st)
-    if view.color_by is ColorBy.ELEMENT:
-        return st.element_colors()
-    if view.color_by is ColorBy.RESIDUE:
-        return colormaps.residue_colors(st)
-    if view.color_by is ColorBy.POTENTIAL and view.values is not None:
-        return colormaps.potential_colors(view.values)
-    if view.color_by is ColorBy.CONSTRAINT and view.values is not None:
-        return colormaps.constraint_colors(view.values)
-    if view.color_by is ColorBy.VALUE and view.values is not None:
-        return colormaps.value_colors(view.values)
-    if view.color_by is ColorBy.SECONDARY:
-        out = np.tile(SS_COLORS[0], (st.n_atoms, 1))
-        for tr in view.traces:
-            out[tr.indices] = SS_COLORS[tr.ss]
-        return out
-    return colormaps.uniform_color(st, view.uniform_color)

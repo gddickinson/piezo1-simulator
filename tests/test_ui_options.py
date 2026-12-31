@@ -207,7 +207,13 @@ def test_the_theme_option_restyles_the_application(window, app):
     assert app.styleSheet(), "the light theme cleared the stylesheet"
 
     find_action(window, "Options", "System").setChecked(True)
-    assert app.styleSheet() == "", "System should hand styling to the platform"
+    # System hands the *chrome* back to the platform but keeps the tone
+    # rules, because a panel's warning colour has to stay readable against
+    # whichever palette the platform supplies.
+    sheet = app.styleSheet()
+    assert "QMainWindow" not in sheet and "QPushButton" not in sheet, (
+        "System should hand the chrome back to the platform")
+    assert '[tone="warn"]' in sheet, "System dropped the readable tones"
 
     find_action(window, "Options", "Dark (default)").setChecked(True)
     assert window.ui_theme() == "dark"
@@ -236,9 +242,15 @@ def test_the_multi_structure_cluster_still_acts(window):
     action.setChecked(was)
     assert window.multi_structure is was
 
-    find_action(window, "Options", "Cartoon").setChecked(True)
+    # The label by lookup, not by memory: it reads "Cartoon (ribbons and
+    # arrows)" since the cartoon stopped being flat, and a test that spells
+    # a label out fails on the rename rather than on the behaviour.
+    labels = {style: label for style, label in
+              __import__("piezo1.render.representation_types",
+                         fromlist=["STYLE_LABELS"]).STYLE_LABELS}
+    find_action(window, "Options", labels[Style.CARTOON]).setChecked(True)
     assert window.companion_style() is Style.CARTOON
-    find_action(window, "Options", "Backbone trace").setChecked(True)
+    find_action(window, "Options", labels[Style.BACKBONE]).setChecked(True)
     assert window.companion_style() is Style.BACKBONE
 
 

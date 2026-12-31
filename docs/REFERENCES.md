@@ -9,7 +9,7 @@ Open-access full texts are downloaded to `ref/papers/` with
 git-ignored: the papers are other people's copyright, and the
 bibliography here is enough to retrieve them.
 
-**89 references.** 42 are open access.
+**92 references.** 43 are open access.
 
 ## Structure
 
@@ -179,10 +179,14 @@ bibliography here is enough to retrieve them.
 
 ## Other
 
+- **`lee1971`** — Lee B, Richards FM. *The interpretation of protein structures: estimation of static accessibility.* Journal of molecular biology 1971;55:379-400. [PMID 5551392](https://pubmed.ncbi.nlm.nih.gov/5551392/) · [doi:10.1016/0022-2836(71)90324-x](https://doi.org/10.1016/0022-2836(71)90324-x)  
+  <sub>Used for: The solvent-accessible surface: the atom's radius grown by the probe, which is what the viewer's SAS option computes</sub>
 - **`hall1975access`** — Hall JE. *Access resistance of a small circular pore.* The Journal of general physiology 1975;66:531-532. [PMID 1181379](https://pubmed.ncbi.nlm.nih.gov/1181379/) · [doi:10.1085/jgp.66.4.531](https://doi.org/10.1085/jgp.66.4.531) · **OA**  
   <sub>Used for: Access resistance of a circular pore mouth - the term that limits a short wide pore</sub>
 - **`tsien1980bapta`** — Tsien RY. *New calcium indicators and buffers with high selectivity against magnesium and protons: design, synthesis, and properties of prototype structures.* Biochemistry 1980;19:2396-2404. [PMID 6770893](https://pubmed.ncbi.nlm.nih.gov/6770893/) · [doi:10.1021/bi00552a018](https://doi.org/10.1021/bi00552a018)  
   <sub>Used for: BAPTA - the chelator scaffold of the JF646-BAPTA sensor, and its Kd</sub>
+- **`richardson1981`** — Richardson JS. *The anatomy and taxonomy of protein structure.* Advances in protein chemistry 1981;34:167-339. [PMID 7020376](https://pubmed.ncbi.nlm.nih.gov/7020376/) · [doi:10.1016/s0065-3233(08)60520-3](https://doi.org/10.1016/s0065-3233(08)60520-3)  
+  <sub>Used for: The ribbon-and-arrow cartoon: helices as ribbons or coils, strands as arrows pointing N to C, loops as tubes</sub>
 - **`smith1981`** — Smith TF, Waterman MS. *Identification of common molecular subsequences.* Journal of molecular biology 1981;147:195-197. [PMID 7265238](https://pubmed.ncbi.nlm.nih.gov/7265238/) · [doi:10.1016/0022-2836(81)90087-5](https://doi.org/10.1016/0022-2836(81)90087-5)  
   <sub>Used for: Smith-Waterman local alignment - the statistic that survives the twilight zone where percent identity does not</sub>
 - **`allbritton1992`** — Allbritton NL, Meyer T, Stryer L. *Range of messenger action of calcium ion and inositol 1,4,5-trisphosphate.* Science (New York, N.Y.) 1992;258:1812-1815. [PMID 1465619](https://pubmed.ncbi.nlm.nih.gov/1465619/) · [doi:10.1126/science.1465619](https://doi.org/10.1126/science.1465619)  
@@ -205,6 +209,8 @@ bibliography here is enough to retrieve them.
   <sub>Used for: Janelia Fluor dyes including JF646 - cell-permeable, so partition ~ 1</sub>
 - **`chen2024gnomad`** — Chen S, Francioli LC, Goodrich JK, Collins RL, Kanai M, Wang Q, Alföldi J, Watts NA, Vittal C, Gauthier LD, Poterba T, Wilson MW, Tarasova Y, Phu W, Grant R, Yohannes MT, Koenig Z, Farjoun Y, Banks E, Donnelly S, Gabriel S, Gupta N, Ferriera S, Tolonen C, Novod S, Bergelson L, Roazen D, Ruano-Rubio V, Covarrubias M, Llanwarne C, Petrillo N, Wade G, Jeandet T, Munshi R, Tibbetts K, Genome Aggregation Database Consortium, O'Donnell-Luria A, Solomonson M, Seed C, Martin AR, Talkowski ME, Rehm HL, Daly MJ, Tiao G, Neale BM, MacArthur DG, Karczewski KJ. *A genomic mutational constraint map using variation in 76,156 human genomes.* Nature 2024;625:92-100. [PMID 38057664](https://pubmed.ncbi.nlm.nih.gov/38057664/) · [doi:10.1038/s41586-023-06045-0](https://doi.org/10.1038/s41586-023-06045-0)  
   <sub>Used for: gnomAD constraint: LOEUF, pLI and missense z-scores</sub>
+- **`li2024visualization`** — Li H, Wei X. *A Concise Review of Biomolecule Visualization.* Current issues in molecular biology 2024;46:1318-1334. [PMID 38392202](https://pubmed.ncbi.nlm.nih.gov/38392202/) · [doi:10.3390/cimb46020084](https://doi.org/10.3390/cimb46020084) · **OA**  
+  <sub>Used for: A survey of biomolecule representations and the software that draws them - the taxonomy this viewer's presets are organised by</sub>
 - **`bertaccini2025piezo1`** — Bertaccini GA, Casanellas I, Evans EL, Nourse JL, Dickinson GD, Liu G, Seal S, Ly AT, Holt JR, Wijerathne TD, Yan S, Hui EE, Lacroix JJ, Panicker MM, Upadhyayula S, Parker I, Pathak MM. *Visualizing PIEZO1 localization and activity in hiPSC-derived single cells and organoids with HaloTag technology.* Nature communications 2025;16:5556. [PMID 40593468](https://pubmed.ncbi.nlm.nih.gov/40593468/) · [doi:10.1038/s41467-025-59150-1](https://doi.org/10.1038/s41467-025-59150-1) · **OA**  
   <sub>Used for: The tagged-PIEZO1 experiment this labelling model describes; three tags per channel and the multi-level brightness histogram</sub>
 - **`liu2025`** — Liu S, Yang X, Chen X, Zhang X, Jiang J, Yuan J, Liu W, Wang L, Zhou H, Wu K, Tian B, Li X, Xiao B. *An intermediate open structure reveals the gating transition of the mechanically activated PIEZO1 channel.* Neuron 2025;113:590-604.e6. [PMID 39719701](https://pubmed.ncbi.nlm.nih.gov/39719701/) · [doi:10.1016/j.neuron.2024.11.020](https://doi.org/10.1016/j.neuron.2024.11.020)  

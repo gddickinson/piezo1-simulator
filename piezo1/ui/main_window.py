@@ -60,6 +60,8 @@ from .selection import PICK_HINTS, SelectionMixin
 from .selection_groups import SelectionGroupsController
 from .session_controller import SessionController
 from .site_controller import DrugSiteController
+from .emphasis import EmphasisMixin
+from .render_style_controller import RenderStyleMixin
 from .tabular_analyses import TabularAnalysisMixin
 from .task_panels import TaskPanelsMixin
 from .overlay_state import install_off_messages
@@ -72,7 +74,7 @@ __all__ = ["MainWindow", "PICK_HINTS"]
 
 class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
                  PanelsMixin,
-                 TabularAnalysisMixin,
+                 TabularAnalysisMixin, RenderStyleMixin, EmphasisMixin,
                  AppearanceMixin, PreferencesMixin, SelectionMixin,
                  ContextMenuMixin, TaskPanelsMixin, QMainWindow):
     """Top-level window."""
@@ -199,6 +201,14 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
 
     #: The layout was designed at this size; it is a preference, not a demand.
     PREFERRED_SIZE = (1680, 1000)
+
+    def render_preset_key(self) -> str:
+        """Which rendering preset the view is on, for the menu's radio set."""
+        return getattr(self.view, "preset_key", "viewer") if self.view else "viewer"
+
+    def shading_mode(self) -> int:
+        scene = getattr(getattr(self, "viewport", None), "scene", None)
+        return int(getattr(scene, "shading", 0))
 
     def _size_to_screen(self) -> None:
         """Open at the preferred size, or the screen's, whichever is smaller.

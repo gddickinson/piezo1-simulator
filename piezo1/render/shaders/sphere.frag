@@ -16,6 +16,8 @@ uniform float u_fog_strength;
 uniform float u_ambient;
 uniform float u_shininess;
 uniform int u_outline;
+// 0 standard, 1 matte, 2 illustrative (flat colour, dark silhouette).
+uniform int u_shading;
 // Per-batch opacity. 1.0 for every molecular representation; the pore
 // probe spheres are drawn translucent so the lining stays visible
 // through them, which is the whole point of drawing them at all.
@@ -57,12 +59,24 @@ void main()
     vec3 half_vec = normalize(L + view_dir);
     float spec = pow(max(dot(normal, half_vec), 0.0), u_shininess);
 
-    vec3 color = base * (u_ambient + (1.0 - u_ambient) * wrap)
-               + vec3(0.9, 0.93, 1.0) * spec * 0.35;
-
-    // Rim light picks out silhouettes against the dark background.
-    float rim = pow(1.0 - max(dot(normal, view_dir), 0.0), 3.0);
-    color += base * rim * 0.25;
+    float facing = max(dot(normal, view_dir), 0.0);
+    vec3 color;
+    if (u_shading == 2) {
+        // Illustrative: two flat tones and a dark edge, the convention of
+        // Goodsell's Illustrate and of PDB-101 figures. It survives being
+        // printed in black and white, which lit shading does not.
+        float tone = wrap > 0.55 ? 1.0 : 0.76;
+        // A hard edge, not a ramp: the point of this mode is that the
+        // whole picture is three tones, so a photocopy keeps it.
+        color = base * tone * (facing < 0.22 ? 0.18 : 1.0);
+    } else {
+        color = base * (u_ambient + (1.0 - u_ambient) * wrap);
+        if (u_shading == 0) {
+            color += vec3(0.9, 0.93, 1.0) * spec * 0.35;
+            // Rim light picks out silhouettes against the dark background.
+            color += base * pow(1.0 - facing, 3.0) * 0.25;
+        }
+    }
 
     if (selected) {
         float edge = smoothstep(0.35, 0.0, max(dot(normal, view_dir), 0.0));

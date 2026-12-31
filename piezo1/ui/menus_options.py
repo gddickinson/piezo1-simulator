@@ -64,6 +64,30 @@ def build_options_menu(win, bar, _action) -> None:
                "scale bar and readouts keep their dark halo and stay\n"
                "legible on every choice.")
 
+    from ..render.style_spec import PRESET_LABELS, SHADING_MODES
+
+    drawn = menu.addMenu("&Rendering preset")
+    drawn.setToolTipsVisible(True)
+    _radio(win, drawn, _action, list(PRESET_LABELS), win.render_preset_key(),
+           win._apply_preset,
+           tip="How the shapes are drawn — ribbon widths, cross-sections,\n"
+               "whether a helix is a ribbon, a coiled tube or a rod, and the\n"
+               "atom and bond radii. The emulations use each program's own\n"
+               "published defaults where it publishes them, so a figure made\n"
+               "in PyMOL or ChimeraX can be matched rather than approximated.\n"
+               "Every number stays adjustable under Structure ▸ Rendering.")
+
+    shading = menu.addMenu("&Shading")
+    shading.setToolTipsVisible(True)
+    _radio(win, shading, _action,
+           [(str(i), label) for i, (_k, label) in enumerate(SHADING_MODES)],
+           str(win.shading_mode()), lambda key: win._set_shading(int(key)),
+           tip="Lighting only; no measured value changes. Illustrative is\n"
+               "the flat, outlined look of Goodsell's Illustrate and of\n"
+               "PDB-101 figures, which survives black-and-white printing.")
+
+    menu.addSeparator()
+
     _action(menu, "&Display options…", win._show_display_options, "Ctrl+D",
             "Choose what the overlay shows: scale bar, animation clock, "
             "orientation axes and which measured values")

@@ -4,6 +4,60 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Twelve representations, seven program presets and a surface off the GUI thread (2026-12-31)
+
+George asked for the shapes other software draws in, so a figure in a paper can be matched
+rather than approximated, and so one picture can emphasise one thing at a time.
+
+**What a cartoon is made of.** The ribbon is now swept along the chain in an explicit frame:
+outside a helix the face normal is Carson & Bugg's carbonyl construction, inside one it is the
+radius from the helix's own axis, fitted by SVD per run. The distinction is the whole bug. A
+helix's radius turns about 100 degrees per residue, so the flip-to-agree rule that keeps a
+strand's face consistent tore the ribbon into fan blades when it ran inside helices, and taking
+the carbonyl direction there instead pointed the face along the axis and swept the tape through
+its own centre. Three rounds of rendering 8YEZ chain A residues 1950-2100 and looking at the
+picture, not at an attribute, found each of those. Arrowheads were also lost at the last residue
+of a chain: `strand & ~roll(strand, -1)` wraps, so a strand running to the C-terminus looked
+like the middle of one.
+
+**Seven presets.** `viewer`, `pymol`, `chimerax`, `molstar`, `blender`, `paper` (coiled helices,
+flat arrows) and `topology` (rods). PyMOL's and ChimeraX's numbers are those programs' published
+defaults — PyMOL cartoon_oval_length 1.2, cartoon_rect_width 0.4, cartoon_helix_radius 2.0;
+ChimeraX width 2.0 A, thickness 0.4 A, barbell factor 0.5 — recorded with their source in
+`DEFAULT_SOURCES`. Mol* and Molecular Nodes publish no Angstrom defaults, so those two are
+matched by eye and the preset's own note says so rather than implying a specification exists.
+
+**Twelve representations**, up from six: lines, C-alpha trace lines, putty (thickness carries the
+B-factor or pLDDT, scaled between the 5th and 95th percentiles so one wild value cannot flatten
+the rest) and a molecular surface — Gaussian, van der Waals or solvent-accessible, drawn solid,
+as a wire mesh or as dots. Measured on the 8YEZ protein (31,293 atoms): Gaussian at a 1.5 A grid
+is 2,534,250 voxels and 351,718 triangles in 3.8 s, van der Waals 456,506 triangles in 2.6 s.
+That is far too slow for the GUI thread, so `rebuild_surface_data()` holds the part with no
+OpenGL in it and a `QThread` runs it; a grid finer than 40 M voxels is refused with a message
+saying to coarsen it, rather than allocating it. No solvent-excluded surface: the rolling-probe
+construction is not implemented, and a wrong one would read as a cavity analysis.
+
+**Three lighting modes.** Lit, matte, and an illustrative flat-with-outlines mode in the style of
+Goodsell's Illustrate: two body tones and a hard dark rim. The first attempt ramped the rim with
+a smoothstep, which is a gradient — 170 distinct grey levels against 132 for lit shading, the
+opposite of the intent. A hard threshold gives three tones and survives greyscale.
+
+**Five emphasis recipes** (Structure > Emphasise): transmembrane helices as rods with UniProt's
+spans selected, ligand pocket with everything within 5 A of a ligand selected, conformational
+morph as one tube for every element so no arrowhead grows between frames, fit to density as
+backbone sticks, and the journal-figure convention. Each states on the status line what it
+changed; none changes a measured value, and sessions now save the shapes with the rest of the
+view, field by field so an older session still opens.
+
+New: `piezo1/render/style_spec.py`, `cartoon.py`, `surface.py`, `representation_types.py`,
+`color_scheme.py`, `view_lines_surface.py` (the last three from splitting `representations.py`
+at the 500-line limit), `piezo1/ui/render_style_controller.py`, `emphasis.py`,
+`panels/render_style_panel.py`, `LineBatch`/`PointBatch` with their shaders, and 61 tests in
+`tests/test_cartoon_geometry.py`, `test_surface_geometry.py`, `test_render_pixels_styles.py` and
+`test_ui_render_style.py`.
+
+---
+
 ## A test drive finds the key over the scale bar and three overstated paper claims (2026-12-30)
 
 George asked for a drive of every option with the screen actually looked at, and for the

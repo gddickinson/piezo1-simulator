@@ -48,6 +48,14 @@ def _structure_menu(win, menu, _action) -> None:
     from .menus_styles import build_component_style_menu
     build_component_menu(win, menu, _action)
     build_component_style_menu(win, menu, _action)
+
+    from .emphasis import EMPHASES
+    emphasis = menu.addMenu("&Emphasise")
+    emphasis.setToolTipsVisible(True)
+    for item in EMPHASES:
+        _action(emphasis, item.label,
+                (lambda _checked=False, k=item.key: win._apply_emphasis(k)),
+                "", tip=item.summary)
     menu.addSeparator()
 
     _action(menu, "&Ion flux animation", win.ion_flux.show, "",

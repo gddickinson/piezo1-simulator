@@ -117,6 +117,19 @@ SEED = [
     ("smith1981", "DOI:10.1016/0022-2836(81)90087-5",
      "Smith-Waterman local alignment - the statistic that survives the "
      "twilight zone where percent identity does not", "molecular subsequences"),
+    # --- molecular representation, Round 93 --------------------------------
+    # The viewer now claims to draw in named conventions, so the conventions
+    # are cited rather than imitated from memory.
+    ("richardson1981", "PMID:7020376",
+     "The ribbon-and-arrow cartoon: helices as ribbons or coils, strands as "
+     "arrows pointing N to C, loops as tubes", "anatomy and taxonomy"),
+    ("lee1971", "PMID:5551392",
+     "The solvent-accessible surface: the atom's radius grown by the probe, "
+     "which is what the viewer's SAS option computes", "estimation of static accessi"),
+    ("li2024visualization", "PMID:38392202",
+     "A survey of biomolecule representations and the software that draws "
+     "them - the taxonomy this viewer's presets are organised by",
+     "biomolecule visualization"),
     # --- external variant predictors, reached through ProtVar (CC BY 4.0) ---
     # Free-text queries rather than remembered PMIDs: six citations in Round 8
     # were resolved from memory to entirely unrelated papers, so every entry

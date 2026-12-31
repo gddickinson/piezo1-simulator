@@ -36,6 +36,15 @@ class Session:
     color_by: str = "domain"
     show_ligands: bool = True
     radius_scale: float = 1.0
+    #: How the shapes are drawn: the preset's key, the cartoon and surface
+    #: dimensions as plain dictionaries, and the lighting mode. A figure is
+    #: not reproducible from the structure and the colours alone — two
+    #: pictures of the same entry in PyMOL's shapes and in this project's
+    #: own are different pictures.
+    render_preset: str = "viewer"
+    cartoon_spec: dict = field(default_factory=dict)
+    surface_spec: dict = field(default_factory=dict)
+    shading: int = 0
 
     #: Camera: quaternion, pivot, distance.
     camera_rotation: list[float] = field(default_factory=lambda: [1.0, 0.0, 0.0, 0.0])
@@ -72,6 +81,8 @@ class Session:
     def describe(self) -> str:
         bits = [f"{self.structure or 'no structure'} ({self.species})",
                 f"{self.style}/{self.color_by}"]
+        if self.render_preset and self.render_preset != "viewer":
+            bits.append(f"{self.render_preset} shapes")
         if self.selected_residues:
             bits.append(f"{len(self.selected_residues)} residues selected"
                         + (f" — {self.selection_label}" if self.selection_label else ""))

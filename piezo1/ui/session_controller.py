@@ -13,6 +13,7 @@ and would quietly present an old number against a new structure.
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -103,6 +104,10 @@ class SessionController:
             color_by=win._current_color().value,
             show_ligands=win.structure_panel.ligand_check.isChecked(),
             radius_scale=float(win.structure_panel.radius_slider.value()) / 100.0,
+            render_preset=getattr(win.view, "preset_key", "viewer") if win.view else "viewer",
+            cartoon_spec=(asdict(win.view.cartoon_spec) if win.view else {}),
+            surface_spec=(asdict(win.view.surface_spec) if win.view else {}),
+            shading=win.shading_mode(),
             camera_rotation=[float(v) for v in camera.rotation],
             camera_pivot=[float(v) for v in camera.pivot],
             camera_distance=float(camera.distance),
@@ -157,6 +162,7 @@ class SessionController:
                             "which could not be loaded")
             return
 
+        win._restore_render_style(session)
         win.structure_panel.set_state(style=session.style,
                                       color_by=session.color_by,
                                       ligands=session.show_ligands,

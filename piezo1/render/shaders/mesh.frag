@@ -13,6 +13,8 @@ uniform float u_fog_strength;
 uniform float u_ambient;
 uniform float u_shininess;
 uniform int u_two_sided;
+// 0 standard, 1 matte, 2 illustrative; see sphere.frag.
+uniform int u_shading;
 // Per-batch opacity, multiplied with the per-vertex alpha so that a sheet
 // built translucent stays translucent when the batch is faded.
 uniform float u_alpha;
@@ -34,11 +36,18 @@ void main()
     vec3 half_vec = normalize(L + view_dir);
     float spec = pow(max(dot(normal, half_vec), 0.0), u_shininess);
 
-    vec3 color = v_color * (u_ambient + (1.0 - u_ambient) * wrap)
-               + vec3(0.9, 0.93, 1.0) * spec * 0.30;
-
-    float rim = pow(1.0 - max(dot(normal, view_dir), 0.0), 3.0);
-    color += v_color * rim * 0.20;
+    float facing = max(dot(normal, view_dir), 0.0);
+    vec3 color;
+    if (u_shading == 2) {
+        float tone = wrap > 0.55 ? 1.0 : 0.76;
+        color = v_color * tone * (facing < 0.22 ? 0.18 : 1.0);
+    } else {
+        color = v_color * (u_ambient + (1.0 - u_ambient) * wrap);
+        if (u_shading == 0) {
+            color += vec3(0.9, 0.93, 1.0) * spec * 0.30;
+            color += v_color * pow(1.0 - facing, 3.0) * 0.20;
+        }
+    }
 
     float depth = -v_position_view.z;
     float fog = clamp((depth - u_fog_near) / max(u_fog_far - u_fog_near, 1e-3),

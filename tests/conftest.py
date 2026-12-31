@@ -164,3 +164,19 @@ def protomer_blocks(st, n=3):
     arr = np.array(sorted(common))
     return [xyz[np.searchsorted(seq, arr)].astype(float)
             for xyz, seq in chains[:n]], arr
+
+
+def wait_until(app, ready, message: str, timeout: float = 180.0) -> None:
+    """Pump the Qt event loop until a worker's result lands.
+
+    Shared because every analysis that was moved off the GUI thread turned a
+    test that read the result straight after the call into a test that read
+    it before it existed.
+    """
+    import time
+    deadline = time.time() + timeout
+    while not ready():
+        app.processEvents()
+        if time.time() > deadline:                     # pragma: no cover
+            pytest.fail(message)
+        time.sleep(0.02)
