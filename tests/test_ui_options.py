@@ -195,6 +195,43 @@ def test_the_background_is_also_the_fog_colour(window):
     assert window.viewport.scene.uniforms()["u_fog_color"] == expected
 
 
+def test_a_picked_colour_reaches_the_pixels_and_the_fog(window):
+    """Any colour, not only the five named ones: the picker's result is kept
+    as a ``#rrggbb`` key and goes down the same path as a preset."""
+    window._set_background("#336699")
+    assert window.background_key() == "#336699"
+    assert window.background_colour() == pytest.approx(
+        (0x33 / 255, 0x66 / 255, 0x99 / 255, 1.0), abs=1e-6)
+    corner = rendered_corner(window)
+    assert abs(int(corner[0]) - 0x33) <= 2 and abs(int(corner[1]) - 0x66) <= 2 \
+        and abs(int(corner[2]) - 0x99) <= 2, f"picked colour rendered as {corner}"
+    assert window.viewport.scene.uniforms()["u_fog_color"] == pytest.approx(
+        (0x33 / 255, 0x66 / 255, 0x99 / 255), abs=1e-6)
+
+    window._set_background("not-a-colour")
+    assert window.background_key() == "#336699", \
+        "an unparseable key overwrote a good one"
+    find_action(window, "Options", "Midnight (default)").setChecked(True)
+
+
+def test_the_black_white_toggle_flips_between_the_two(window):
+    """Two colours figures are made on, reachable twice from the same place.
+    Anything that is not black goes to white, so the first use from midnight
+    or from a picked colour lands on the page colour."""
+    find_action(window, "Options", "Midnight (default)").setChecked(True)
+    window._toggle_background_black_white()
+    assert window.background_key() == "white"
+    window._toggle_background_black_white()
+    assert window.background_key() == "black"
+    window._toggle_background_black_white()
+    assert window.background_key() == "white"
+
+    window._set_background("#336699")
+    window._toggle_background_black_white()
+    assert window.background_key() == "white"
+    find_action(window, "Options", "Midnight (default)").setChecked(True)
+
+
 def test_the_theme_option_restyles_the_application(window, app):
     from PyQt6.QtGui import QPalette
 

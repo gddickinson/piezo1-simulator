@@ -62,7 +62,13 @@ def build_options_menu(win, bar, _action) -> None:
                "background rather than into a haze of a different colour.\n"
                "White and light grey are for figures on white pages. The\n"
                "scale bar and readouts keep their dark halo and stay\n"
-               "legible on every choice.")
+               "legible on every choice. Any other colour is a right-click\n"
+               "away in the viewport, or through the entry below.")
+    background.addSeparator()
+    _action(background, "Other colour…", win._choose_background_colour, "",
+            tip="Any colour, from the system colour picker. A picked colour\n"
+                "leaves the five named choices above unchecked and is kept\n"
+                "in the session file like any other background.")
 
     from ..render.style_spec import PRESET_LABELS, SHADING_MODES
 

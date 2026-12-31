@@ -4,6 +4,29 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Any background colour, two clicks from the model (2026-12-31)
+
+The background was five named steps chosen from a menu two levels into Options. It is now
+also a right-click away: **View ▸ Background** in the viewport's own menu, with the
+black/white flip first and unnested — that is the change made repeatedly, dark room
+against white page — then the same five presets as radio items, then *Other colour…* for
+anything else.
+
+One stored string covers both kinds. A preset keeps its key; a picked colour is kept as
+`#rrggbb`, so `background_key()` still returns one value, the session file still stores
+one field, and a picked colour round-trips through a saved session with no new format.
+`background_rgba()` reads either and falls back to the `RenderSettings` default for a key
+it cannot parse, which is why an unparseable key leaves a good one in place rather than
+blanking the view. The colour reaches the scene through the settings object the renderer
+already shares, so the depth-cue fog follows it: #336699 renders as #336699 in the corner
+pixel and in `u_fog_color` both.
+
+Nothing downstream needed changing. The overlay halo and ink were already luminance-based,
+so text stays legible on an arbitrary colour, and figure mode still sets white and
+midnight by name.
+
+---
+
 ## A figure panel that reproduces a published panel's conventions (2026-12-31)
 
 **Annotate ▸ Figure**, built from Saotome et al. 2018 (Nature 554:481, PDB 6B3R), whose

@@ -296,6 +296,51 @@ def _view_entries(win, menu: QMenu) -> None:
                    "parallel, which is what a measured figure wants")
     act.toggled.connect(lambda on: _set_orthographic(win, on))
 
+    menu.addSeparator()
+    _background_entries(win, menu.addMenu("Background"))
+
+
+def _background_entries(win, menu: QMenu) -> None:
+    """The colour behind the structure: a black/white flip, presets, a picker.
+
+    The flip is first and unnested because switching between a dark screen and
+    a white page is the one background change made repeatedly, and it is the
+    reason this entry exists at all. The presets stay as radio items so the
+    menu also says which colour is in force, including a picked one — a
+    ``#rrggbb`` key leaves all five unchecked and is named on the picker
+    entry instead.
+    """
+    from .preferences import BACKGROUNDS
+
+    menu.setToolTipsVisible(True)
+    current = win.background_key()
+
+    act = menu.addAction("Switch between black and white")
+    act.setToolTip("Black for a dark room, white for a figure on a page. "
+                   "The depth-cue fog follows the background, so distant "
+                   "atoms recede into it rather than into a haze.")
+    act.triggered.connect(win._toggle_background_black_white)
+
+    menu.addSeparator()
+    group = QActionGroup(menu)
+    group.setExclusive(True)
+    for key, label, _colour in BACKGROUNDS:
+        act = menu.addAction(label)
+        act.setCheckable(True)
+        act.setChecked(key == current)
+        act.triggered.connect(
+            lambda _checked=False, k=key: win._set_background(k))
+        group.addAction(act)
+
+    menu.addSeparator()
+    custom = current.startswith("#")
+    act = menu.addAction(f"Other colour… ({current})" if custom
+                         else "Other colour…")
+    act.setCheckable(True)
+    act.setChecked(custom)
+    act.setToolTip("Any colour, from the system colour picker")
+    act.triggered.connect(lambda: win._choose_background_colour())
+
 
 def _set_orthographic(win, on: bool) -> None:
     if win.viewport.scene is None:

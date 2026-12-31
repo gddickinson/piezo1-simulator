@@ -13,19 +13,23 @@ user is most likely to have spent time arranging.
 from __future__ import annotations
 
 import json
+import re
 
 from PyQt6.QtWidgets import QTabWidget
 
 from .help_dialog import HelpDialog, open_document
 from .theme import tone
 
-__all__ = ["PreferencesMixin", "BACKGROUNDS"]
+__all__ = ["PreferencesMixin", "BACKGROUNDS", "background_rgba",
+           "background_hex", "is_background_key"]
 
 #: Viewport background choices, as (key, label, RGBA). The default is the
 #: RenderSettings default, asserted below rather than assumed: two copies of
 #: one colour drift, and a "default" that silently differed from a fresh
-#: start would make the option lie. Coarse steps on purpose — the useful
-#: question is dark room versus manuscript figure, not a colour picker.
+#: start would make the option lie. These are the named steps — dark room
+#: versus manuscript figure — and any other colour is carried as a
+#: ``#rrggbb`` key instead, so one stored string covers both cases and a
+#: session file round-trips a picked colour without a second field.
 BACKGROUNDS = (
     ("midnight", "Midnight (default)", (0.055, 0.063, 0.086, 1.0)),
     ("black", "Black", (0.0, 0.0, 0.0, 1.0)),
@@ -33,6 +37,32 @@ BACKGROUNDS = (
     ("pearl", "Light grey", (0.82, 0.84, 0.87, 1.0)),
     ("white", "White", (1.0, 1.0, 1.0, 1.0)),
 )
+
+_HEX = re.compile(r"#[0-9a-fA-F]{6}\Z")
+
+
+def is_background_key(key: str) -> bool:
+    """True for a named preset or a ``#rrggbb`` colour."""
+    return (any(k == key for k, _l, _c in BACKGROUNDS)
+            or bool(_HEX.match(str(key))))
+
+
+def background_rgba(key: str) -> tuple[float, float, float, float]:
+    """The RGBA a stored background key means; the default if it means none."""
+    for k, _label, colour in BACKGROUNDS:
+        if k == key:
+            return tuple(colour)
+    text = str(key)
+    if _HEX.match(text):
+        return (int(text[1:3], 16) / 255.0, int(text[3:5], 16) / 255.0,
+                int(text[5:7], 16) / 255.0, 1.0)
+    return tuple(BACKGROUNDS[0][2])
+
+
+def background_hex(rgb) -> str:
+    """``#rrggbb`` for a 0-1 RGB(A) triple, as a background key."""
+    r, g, b = (max(0.0, min(1.0, float(v))) for v in tuple(rgb)[:3])
+    return f"#{round(r * 255):02x}{round(g * 255):02x}{round(b * 255):02x}"
 
 
 def _assert_default_matches() -> None:
@@ -70,16 +100,48 @@ class PreferencesMixin:
     def background_key(self) -> str:
         key = str(self.settings.value("options/background", "midnight",
                                       type=str))
-        return key if any(k == key for k, _l, _c in BACKGROUNDS) else "midnight"
+        return key if is_background_key(key) else "midnight"
+
+    def background_colour(self) -> tuple[float, float, float, float]:
+        """The viewport background now in force, as RGBA."""
+        return background_rgba(self.background_key())
 
     def _set_background(self, key: str) -> None:
-        if not any(k == key for k, _l, _c in BACKGROUNDS):
+        """Set the background to a named preset or a ``#rrggbb`` colour."""
+        if not is_background_key(key):
             return
         self.settings.setValue("options/background", key)
         self._apply_background()
         self._set_status(f"viewport background: {key}. The scale bar and "
                          f"readouts keep their dark halo, so they stay "
                          f"legible on any of these.")
+
+    def _toggle_background_black_white(self) -> None:
+        """Swap between black and white, the two colours figures are made on.
+
+        One entry rather than two radio buttons because this is the switch a
+        reader actually flips — dark on screen, white for the page — and a
+        toggle can be reached twice from the same place without reading the
+        menu the second time. Anything other than black lands on white, so the
+        first use from midnight or a picked colour goes to the page colour.
+        """
+        key = "black" if self.background_key() == "white" else "white"
+        self._set_background(key)
+
+    def _choose_background_colour(self) -> None:
+        """Pick any background colour. Stored as its ``#rrggbb`` key.
+
+        Opened from the right-click menu and from Options, so the dialog lives
+        here beside the setting it writes rather than in either menu.
+        """
+        from PyQt6.QtGui import QColor
+        from PyQt6.QtWidgets import QColorDialog
+
+        current = QColor.fromRgbF(*self.background_colour()[:3])
+        chosen = QColorDialog.getColor(current, self, "Viewport background")
+        if chosen.isValid():
+            self._set_background(background_hex(
+                (chosen.redF(), chosen.greenF(), chosen.blueF())))
 
     def _apply_background(self) -> None:
         """Push the stored choice into the render settings.
@@ -89,8 +151,7 @@ class PreferencesMixin:
         changing one without the other would haze everything toward the old
         colour. Sharing the settings object is what keeps them one value.
         """
-        colour = dict((k, c) for k, _l, c in BACKGROUNDS)[self.background_key()]
-        self.viewport.settings.background = tuple(colour)
+        self.viewport.settings.background = self.background_colour()
         self.viewport.update()
 
     def ui_theme(self) -> str:

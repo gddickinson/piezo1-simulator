@@ -295,6 +295,36 @@ def test_the_view_toggles_report_the_state_they_will_change(window, atom):
     window.viewport.set_spin(0.0)
 
 
+def test_the_background_is_changed_from_the_right_click_menu(window, atom):
+    """The flip, the five named colours and the picker, all under View, and
+    each reporting which colour is in force — including a picked one, which
+    leaves the five unchecked and is named on the picker entry."""
+    before = window.background_key()
+    window._set_background("midnight")
+
+    find(build_context_menu(window, atom), "black and white").trigger()
+    assert window.background_key() == "white"
+    assert window.viewport.settings.background == (1.0, 1.0, 1.0, 1.0)
+
+    menu = build_context_menu(window, atom)
+    assert find(menu, "White").isChecked()
+    assert not find(menu, "Black").isChecked()
+    find(menu, "Black").trigger()
+    assert window.background_key() == "black"
+
+    window._set_background("#336699")
+    menu = build_context_menu(window, atom)
+    picker = find(menu, "Other colour…")
+    assert "#336699" in picker.text(), \
+        f"the picker entry does not name the colour in force: {picker.text()!r}"
+    assert picker.isChecked()
+    for name in ("Black", "White", "Midnight", "Dark grey", "Light grey"):
+        assert not find(menu, name).isChecked(), \
+            f"{name} is checked while a picked colour is in force"
+
+    window._set_background(before)
+
+
 # ------------------------------------------------------------- the binding
 
 def _press(view, x, y, button):

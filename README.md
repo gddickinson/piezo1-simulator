@@ -707,6 +707,16 @@ to centre the view on it; and to copy its label. It also carries the
 representation, colouring and view settings. It names any variant reported at
 that residue.
 
+Under **View ▸ Background** it changes the colour behind the structure: *Switch
+between black and white* flips between the two colours figures are made on,
+five named colours run from midnight to white, and *Other colour…* opens the
+system colour picker for anything else. Whatever is chosen is also the
+depth-cue fog colour, so distant atoms recede into the background rather than
+into a haze of another colour, and the scale bar, readouts and labels take a
+light or dark halo from its luminance so they stay legible on any of them. The
+same choices are under Options ▸ Viewport background, and the one in force is
+remembered between sessions and stored in a saved session file.
+
 ### Measuring
 
 Clicking normally identifies a residue, so measuring is a mode you enter
