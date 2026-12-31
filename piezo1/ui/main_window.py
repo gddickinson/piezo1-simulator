@@ -348,6 +348,8 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.view.style = self._current_style()
         self.view.color_by = self._current_color()
         self.view.ligand_style = self.structure_panel.current_ligand_style()
+        self.view.heteroatoms_by_element = (
+            self.structure_panel.heteroatom_check.isChecked())
         self.view.rebuild()
 
         self.viewport.set_pick_source(st.xyz)

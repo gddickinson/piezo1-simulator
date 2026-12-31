@@ -153,6 +153,13 @@ class MolecularView:
     #: through — cartoon, spheres, bonds and the traces — so a component
     #: cannot be half-applied.
     visible_residues: frozenset | None = None
+    #: Carbons keep the colour scheme; oxygen, nitrogen, sulphur and
+    #: phosphorus take their element colours. This is the convention
+    #: every stick panel in Saotome 2018 uses, and it is a toggle rather
+    #: than a colour mode because it composes with all of them: colour
+    #: every atom by domain and the chemistry is lost, colour every atom
+    #: by element and which domain a residue belongs to is lost.
+    heteroatoms_by_element: bool = False
     values: np.ndarray | None = None          # per-atom scalar for ColorBy.VALUE
     highlight: np.ndarray | None = None       # per-atom bool
     #: Per-atom RGB that wins over `color_by` when set. For overlays whose
@@ -196,8 +203,31 @@ class MolecularView:
 
     def atom_colors(self) -> np.ndarray:
         st = self.structure
+        # An override is a caller naming exact colours, so nothing below
+        # may repaint any of them.
         if self.color_override is not None:
             return np.asarray(self.color_override, dtype=np.float32)
+        colors = self._scheme_colors()
+        if self.heteroatoms_by_element and self.color_by is not ColorBy.ELEMENT:
+            colors = self._paint_heteroatoms(colors)
+        return colors
+
+    #: Atoms that take their element colour when the toggle is on. Carbon
+    #: is deliberately absent: it is what carries the scheme.
+    HETEROATOMS = ("O", "N", "S", "P")
+
+    def _paint_heteroatoms(self, colors: np.ndarray) -> np.ndarray:
+        element = np.asarray(self.structure.element)
+        out = np.array(colors, dtype=np.float32, copy=True)
+        table = self.structure.element_colors()
+        for symbol in self.HETEROATOMS:
+            where = element == symbol
+            if where.any():
+                out[where] = table[where]
+        return out
+
+    def _scheme_colors(self) -> np.ndarray:
+        st = self.structure
         if self.color_by is ColorBy.DOMAIN:
             return colormaps.domain_colors(st, self._palette)
         if self.color_by is ColorBy.CHAIN:

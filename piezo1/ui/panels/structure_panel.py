@@ -82,6 +82,7 @@ class StructurePanel(QWidget):
     color_changed = pyqtSignal(object)
     ligands_toggled = pyqtSignal(bool)
     ligand_style_changed = pyqtSignal(str)
+    heteroatoms_changed = pyqtSignal(bool)
     radius_changed = pyqtSignal(float)
     entities_changed = pyqtSignal(object)      # frozenset of visible classes
     spin_toggled = pyqtSignal(bool)
@@ -218,6 +219,17 @@ class StructurePanel(QWidget):
             "densities, not docked poses.")
         self.ligand_check.toggled.connect(self.ligands_toggled.emit)
         form.addRow(self.ligand_check)
+
+        self.heteroatom_check = QCheckBox("Heteroatoms by element")
+        self.heteroatom_check.setToolTip(
+            "Carbons keep the colour scheme above; oxygen, nitrogen, "
+            "sulphur and phosphorus take their element colours.\n"
+            "The convention structure papers use for sticks: which "
+            "domain a residue belongs to and what its chemistry is, "
+            "both readable at once.")
+        self.heteroatom_check.toggled.connect(
+            self.heteroatoms_changed.emit)
+        form.addRow("", self.heteroatom_check)
 
         self.ligand_style_combo = QComboBox()
         for _key, label in LIGAND_STYLES:

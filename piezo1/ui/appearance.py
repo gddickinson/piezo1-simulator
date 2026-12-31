@@ -19,11 +19,9 @@ class AppearanceMixin:
     """Style, colour, atom size and entity visibility. Mixed into MainWindow."""
 
     def _current_style(self) -> Style:
-        from .panels.structure_panel import STYLE_LABELS
         return STYLE_LABELS[self.structure_panel.style_combo.currentIndex()][1]
 
     def _current_color(self) -> ColorBy:
-        from .panels.structure_panel import COLOR_LABELS
         return COLOR_LABELS[self.structure_panel.color_combo.currentIndex()][1]
 
     def _refresh_pick_mask(self) -> None:
@@ -81,6 +79,14 @@ class AppearanceMixin:
         if self.view is None:
             return
         self.view.ligand_style = key
+        self.view.rebuild()
+        self.viewport.update()
+
+    def _set_heteroatoms_by_element(self, on: bool) -> None:
+        """Carbons keep the scheme, heteroatoms go to element colours."""
+        if self.view is None:
+            return
+        self.view.heteroatoms_by_element = bool(on)
         self.view.rebuild()
         self.viewport.update()
 

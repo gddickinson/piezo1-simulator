@@ -51,6 +51,8 @@ class PanelsMixin:
         self.structure_panel.color_changed.connect(self._set_color)
         self.structure_panel.ligands_toggled.connect(self._set_ligands)
         self.structure_panel.ligand_style_changed.connect(self._set_ligand_style)
+        self.structure_panel.heteroatoms_changed.connect(
+            self._set_heteroatoms_by_element)
         self.structure_panel.radius_changed.connect(self._set_radius)
         self.structure_panel.entities_changed.connect(self._set_entities)
         self.structure_panel.spin_toggled.connect(
