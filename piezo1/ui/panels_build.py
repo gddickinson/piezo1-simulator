@@ -115,6 +115,8 @@ class PanelsMixin:
         self.tour_panel = TourPanel()
         self.tour = TourController(self)
         self.tour_panel.step_requested.connect(self.tour.run_step)
+        self.tour_panel.ghosting_changed.connect(
+            self.tour.reapply_close_up)
 
         # The panels themselves are built above and stay exactly what they
         # were — the hubs this window wires its signals to. What changed in the

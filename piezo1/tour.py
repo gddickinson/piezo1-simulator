@@ -31,6 +31,10 @@ __all__ = ["ChainMark", "TourStep", "TOUR", "step_by_key", "Results"]
 Results = dict
 
 
+#: Opacity the rest of the protein is ghosted to behind a close-up.
+DEFAULT_GHOST_REST = 0.25
+
+
 @dataclass(frozen=True)
 class ChainMark:
     """Whole chains to draw as solid spheres in one colour, such as a tag."""
@@ -89,6 +93,12 @@ class TourStep:
     #: within this many Angstrom as faint grey context and the rest of the
     #: model not drawn. 0 leaves the whole model up.
     isolate: float = 0.0
+    #: Ghost the rest of the protein instead of hiding it, at this opacity.
+    #: An isolated close-up shows three side chains and nothing else, so a
+    #: reader cannot tell the pore from a blade; at 0.25 the whole model
+    #: stays on screen, faint, and the site keeps its place in it. 0 leaves
+    #: the isolate behaviour as it was.
+    ghost_rest: float = 0.0
     #: Atom pairs to label with their distance, each atom written
     #: ``residue:ATOM`` or ``CHAIN/residue:ATOM`` — the second form is what an
     #: across-protomer distance needs. Drawn as a world-anchored label and

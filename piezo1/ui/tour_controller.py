@@ -20,6 +20,7 @@ import numpy as np
 from PyQt6.QtCore import QTimer
 
 from ..render.representations import LIGAND_STYLES
+from ..tour import DEFAULT_GHOST_REST
 from ..tutorials import SHOWS
 
 __all__ = ["TourController"]
@@ -35,6 +36,11 @@ MORPH = ("7WLT", "7WLU")
 #: asked for and shows nothing of what they sit in, which reads as texture
 #: rather than a site.
 CLOSE_UP_MARGIN = 2.4
+#: Framing for a close-up whose surroundings are ghosted rather than hidden.
+#: At 2.4 the side chains fill the viewport and the faint protein behind them
+#: is only their nearest neighbours, which does not say where the site is;
+#: pulling back puts enough of the propeller in frame to place it.
+GHOSTED_MARGIN = 9.0
 
 
 class TourController:
@@ -99,7 +105,7 @@ class TourController:
             win._reset_camera()
             return
         # Before loading, so the new structure is drawn once, not redrawn.
-        win.structure_panel.set_state(style=step.style or None,
+        win.structure_panel.set_state(style=self.context_style(step) or None,
                                       color_by=step.color_by or None,
                                       announce=False)
         if step.model_file:
@@ -117,11 +123,12 @@ class TourController:
     def _dress(self, step) -> None:
         """Apply the step's style and colour if the view does not have them."""
         view = self.win.view
-        if view is None or ((not step.style or view.style.value == step.style)
+        style = self.context_style(step)
+        if view is None or ((not style or view.style.value == style)
                             and (not step.color_by
                                  or view.color_by.value == step.color_by)):
             return
-        self.win.structure_panel.set_state(style=step.style or None,
+        self.win.structure_panel.set_state(style=style or None,
                                            color_by=step.color_by or None)
 
     def _finish(self, step) -> None:
@@ -191,14 +198,46 @@ class TourController:
         if labels:
             self.win.viewport.set_overlay_labels(labels)
 
+    def reapply_close_up(self, _on: bool = False) -> None:
+        """Redraw the step that is up after the reader changes ghosting."""
+        step = self.step
+        if step is None or not getattr(step, "isolate", 0.0):
+            return
+        self._isolate(step)
+        self.win.viewport.update()
+
     def _isolate(self, step) -> None:
-        """Hide what the step is not about, and ghost what surrounds it."""
+        """Hide what the step is not about, or ghost it.
+
+        Two close-ups, chosen per step. ``isolate`` alone draws the site and
+        its neighbours and nothing else, which is the clearest view of three
+        side chains but says nothing about where in the protein they are.
+        With ``ghost_rest`` the whole model stays on screen at that opacity,
+        so the site keeps its place in the propeller.
+        """
         win = self.win
         win.focus_view.clear()
+        # Always put the opacity back: a step that does not ask for ghosting
+        # must not inherit the previous step's.
+        groups = getattr(win, "selection_groups", None)
+        if groups is not None and groups.rest_opacity != 1.0:
+            groups.set_rest_opacity(1.0)
         if not step.isolate:
             return
         residues = list(win.selected_residues) + self._pair_residues(step)
         if not residues:
+            return
+        # The step proposes an opacity; the panel's box decides whether a
+        # close-up ghosts at all, so a reader can have either view of any
+        # step without the tutorial being rewritten.
+        ghost = ((step.ghost_rest or DEFAULT_GHOST_REST)
+                 if self._ghosting(step) else 0.0)
+        if ghost:
+            # The selection is already painted as its own batch and the
+            # ghosting leaves selections solid, so the site stays sharp
+            # against a faint protein with no extra drawing here.
+            if groups is not None:
+                groups.set_rest_opacity(float(ghost))
             return
         if win.focus_view.focus(sorted(set(residues)), step.isolate):
             # In an isolated view the site is the only solid thing drawn, so
@@ -209,6 +248,41 @@ class TourController:
     def _pair_residues(step) -> list:
         return [int(spec.rpartition("/")[2].partition(":")[0])
                 for pair in step.pairs for spec in pair]
+
+    #: Styles that draw every atom. Ghosted at 25 % across a whole
+    #: protein these read as a grey thicket rather than a shape.
+    DENSE_STYLES = frozenset({"sticks", "spheres", "ball_and_stick"})
+
+    def _ghosting(self, step) -> bool:
+        """Whether this close-up ghosts the rest rather than hiding it."""
+        if not getattr(step, "isolate", 0.0):
+            return False
+        panel = getattr(self.win, "tour_panel", None)
+        box = getattr(panel, "ghost_check", None)
+        if box is not None:
+            return bool(box.isChecked())
+        return bool(step.ghost_rest)
+
+    def context_style(self, step) -> str:
+        """The style to draw the model in for this step.
+
+        A close-up asks for sticks so its side chains show, but the site
+        is painted as its own solid batch regardless, so when the rest is
+        ghosted the model itself is better off as a cartoon: a faint
+        ribbon says where the site sits, a faint thicket does not.
+        """
+        style = step.style or ""
+        if self._ghosting(step) and style in self.DENSE_STYLES:
+            return "cartoon"
+        return style
+
+    def _margin(self, step) -> float:
+        """How far back to frame a close-up.
+
+        Wider when the rest is ghosted: the point of ghosting is to show
+        where the site sits, and that needs the protein in frame.
+        """
+        return GHOSTED_MARGIN if self._ghosting(step) else CLOSE_UP_MARGIN
 
     def _close_up(self, step) -> None:
         """Frame the camera on the selection, whatever the user's preference.
@@ -239,7 +313,7 @@ class TourController:
                                 == win.structure.chain[index]))
             if mask.any():
                 win.viewport.scene.camera.frame(win.structure.xyz[mask],
-                                                margin=CLOSE_UP_MARGIN)
+                                                margin=self._margin(step))
                 win.viewport.update()
                 return
         residues = list(win.selected_residues)
@@ -249,7 +323,7 @@ class TourController:
         if mask.any():
             # Generous margin: a close-up with no surroundings is a texture.
             win.viewport.scene.camera.frame(win.structure.xyz[mask],
-                                            margin=CLOSE_UP_MARGIN)
+                                            margin=self._margin(step))
             win.viewport.update()
 
     def _take_down(self) -> None:

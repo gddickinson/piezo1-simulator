@@ -38,6 +38,8 @@ class TourPanel(QWidget):
     """Tutorial chooser, step list, prose and the live measurement."""
 
     step_requested = pyqtSignal(object)
+    #: The reader turned close-up ghosting on or off.
+    ghosting_changed = pyqtSignal(bool)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -61,6 +63,18 @@ class TourPanel(QWidget):
         self.larger.setToolTip("For a projector or a shared screen.")
         self.larger.toggled.connect(self._on_larger)
         row.addWidget(self.larger)
+
+        # A close-up of three side chains says nothing about where in the
+        # protein they sit. Ghosted, the whole model stays on screen faint
+        # and the site keeps its place in the propeller.
+        self.ghost_check = QCheckBox("Ghost the rest")
+        self.ghost_check.setChecked(True)
+        self.ghost_check.setToolTip(
+            "On a close-up, keep the rest of the protein on screen at 25 % "
+            "opacity instead of hiding it, so you can see where the site "
+            "is. Off, a close-up shows the site and its neighbours alone.")
+        self.ghost_check.toggled.connect(self._on_ghost)
+        row.addWidget(self.ghost_check)
         layout.addLayout(row)
 
         self.steps = QListWidget()
@@ -129,6 +143,10 @@ class TourPanel(QWidget):
 
     def _on_chosen(self, index: int) -> None:
         self.set_tutorial(self.chooser.itemData(index))
+
+    def _on_ghost(self, on: bool) -> None:
+        """Tell the window, so the step that is up redraws at once."""
+        self.ghosting_changed.emit(bool(on))
 
     def _on_larger(self, on: bool) -> None:
         self.text_px = LARGE_PX if on else NORMAL_PX

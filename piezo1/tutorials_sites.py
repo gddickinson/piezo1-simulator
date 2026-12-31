@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import itertools
 
-from .tour import Results, TourStep
+from .tour import DEFAULT_GHOST_REST, Results, TourStep
 
 __all__ = ["SITES"]
 
@@ -187,7 +187,7 @@ SITES = [
     TourStep(
         key="gate", title="1 · The gate is three side chains, not a hole",
         structure="8YEZ", style="sticks", color_by="element",
-        highlight=(2447, 2450, 2454), zoom=True, isolate=12.0,
+        highlight=(2447, 2450, 2454), zoom=True, isolate=12.0, ghost_rest=DEFAULT_GHOST_REST,
         pairs=(("A/2450:CG1", "B/2450:CG1"), ("B/2450:CG1", "C/2450:CG1")),
         measure=_gate,
         try_this="Rotate until you look straight down the axis: the three "
@@ -201,7 +201,7 @@ settle a gating argument.</p>"""),
     TourStep(
         key="acidic", title="2 · A ring of negative charge picks the ion",
         structure="8YEZ", style="sticks", color_by="element",
-        highlight=(2117, 2461, 2469, 2470), zoom=True, isolate=12.0, measure=_acidic,
+        highlight=(2117, 2461, 2469, 2470), zoom=True, isolate=12.0, ghost_rest=DEFAULT_GHOST_REST, measure=_acidic,
         try_this="[[Structure ▸ Colour by electrostatics]], then look at the "
                  "vestibule: the whole path is red.",
         body="""
@@ -212,7 +212,7 @@ the vestibule and the path an ion takes is negative all the way down.</p>
     TourStep(
         key="bridge", title="3 · A disease residue holding two subunits together",
         structure="8YEZ", style="sticks", color_by="element",
-        highlight=(2117, 2456), zoom=True, isolate=12.0,
+        highlight=(2117, 2456), zoom=True, isolate=12.0, ghost_rest=DEFAULT_GHOST_REST,
         pairs=(("A/2456:NH1", "C/2117:OE1"),), measure=_bridge,
         try_this="Click the arginine, then the glutamate: the status bar "
                  "names the chain each one is on.",
@@ -225,7 +225,7 @@ story, and the label on the model is its distance.</p>"""),
     TourStep(
         key="basic", title="4 · A charge pocket for a lipid nobody has seen",
         structure="8YEZ", style="sticks", color_by="element",
-        highlight=(2166, 2167, 2168, 2169), zoom=True, isolate=12.0, measure=_basic,
+        highlight=(2166, 2167, 2168, 2169), zoom=True, isolate=12.0, ghost_rest=DEFAULT_GHOST_REST, measure=_basic,
         try_this="Turn the view so the membrane is horizontal: all four "
                  "lysines point the same way, into the inner leaflet.",
         body="""
@@ -237,7 +237,7 @@ that spot, which is the difference between a site and a hypothesis.</p>"""),
         key="lipid", title="5 · A lipid in the map, with its bonds measured",
         structure="7WLT", style="sticks", color_by="element",
         ligand_style="ball_and_stick",
-        highlight=(2035,), zoom=True, isolate=12.0,
+        highlight=(2035,), zoom=True, isolate=12.0, ghost_rest=DEFAULT_GHOST_REST,
         pairs=(("A/2035:NH2", "A/2606:O2P"),), measure=_lipid,
         try_this="[[Structure ▸ Contacts]] draws every contact in the entry at "
                  "once; turn it on to see how many there are.",
@@ -249,7 +249,7 @@ geometry and knows nothing about what the molecule is.</p>"""),
     TourStep(
         key="pocket", title="6 · The Yoda1 pocket, with no side chains in it",
         structure="8YEZ", style="sticks", color_by="element",
-        highlight=(1718, 2075, 2078), zoom=True, isolate=12.0, measure=_pocket,
+        highlight=(1718, 2075, 2078), zoom=True, isolate=12.0, ghost_rest=DEFAULT_GHOST_REST, measure=_pocket,
         try_this="Click the three residues in turn, then look at what "
                  "surrounds them: the pocket is a gap between two helices.",
         body="""
