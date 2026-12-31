@@ -85,7 +85,7 @@ def measurement_lines(measurements, colour=MEASURE_LINE_COLOUR) -> list:
     out = []
     for m in measurements:
         positions = list(getattr(m, "positions", ()) or ())
-        for a, b in zip(positions, positions[1:]):
+        for a, b in zip(positions, positions[1:], strict=False):
             out.append((a, b, colour))
     return out
 

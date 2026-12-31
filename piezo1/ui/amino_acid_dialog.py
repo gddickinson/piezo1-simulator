@@ -5,10 +5,17 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import (QDialog, QHeaderView, QLabel, QTableWidget,
-                             QTableWidgetItem, QVBoxLayout)
+from PyQt6.QtWidgets import (
+    QDialog,
+    QHeaderView,
+    QLabel,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+)
 
-from .amino_acids import CLASS_NOTES, CLASS_ORDER, rows
+from .amino_acids import CLASS_NOTES, rows
 
 __all__ = ["AminoAcidDialog"]
 
@@ -23,6 +30,8 @@ class AminoAcidDialog(QDialog):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.setWindowTitle("The twenty amino acids")
+        #: The 3-D pop-up, made the first time one is asked for.
+        self.viewer = None
         self.setWindowFlag(Qt.WindowType.Tool, True)
         self.resize(860, 620)
 
@@ -49,6 +58,17 @@ class AminoAcidDialog(QDialog):
             header.setSectionResizeMode(
                 column, QHeaderView.ResizeMode.ResizeToContents)
         layout.addWidget(self.table, 1)
+        # A chart teaches the names; seeing the shape is what makes a
+        # residue memorable. Double-click, or the button, opens it.
+        self.table.itemDoubleClicked.connect(
+            lambda _item: self.show_selected_in_3d())
+
+        self.view_button = QPushButton("Show in 3-D")
+        self.view_button.setToolTip(
+            "Open the selected amino acid as a turnable ball-and-stick "
+            "model, built from the PDB's idealised geometry")
+        self.view_button.clicked.connect(self.show_selected_in_3d)
+        layout.addWidget(self.view_button)
 
         # The two columns answer different questions and sometimes disagree,
         # which a reader will notice at tryptophan before they notice
@@ -99,6 +119,29 @@ class AminoAcidDialog(QDialog):
                 item.setTextAlignment(Qt.AlignmentFlag.AlignRight
                                       | Qt.AlignmentFlag.AlignVCenter)
             self.table.setItem(row, column, item)
+
+    def selected_code(self) -> str | None:
+        """The three-letter code of the selected row, if it is an acid.
+
+        A class heading spans the row and carries no code, so selecting
+        one opens nothing rather than the wrong residue.
+        """
+        row = self.table.currentRow()
+        if row < 0:
+            return None
+        item = self.table.item(row, 2)
+        code = item.text().strip() if item is not None else ""
+        return code or None
+
+    def show_selected_in_3d(self) -> None:
+        """Open (or re-use) the pop-up on the selected amino acid."""
+        code = self.selected_code()
+        if code is None:
+            return
+        if self.viewer is None:
+            from .amino_acid_3d import AminoAcid3DDialog
+            self.viewer = AminoAcid3DDialog(self)
+        self.viewer.show_residue(code)
 
     def body_text(self) -> str:
         """Everything the chart says, for tests and a quick read."""
