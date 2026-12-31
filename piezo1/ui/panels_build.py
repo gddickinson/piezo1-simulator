@@ -67,6 +67,9 @@ class PanelsMixin:
         self.label_panel = LabelPanel(self)
         self.label_panel.labels_changed.connect(self.refresh_labels)
 
+        from .panels.reference_panel import ReferencePanel
+        self.reference_panel = ReferencePanel(self)
+
         from .paper_view import PaperViewController
         self.paper_view = PaperViewController(self)
 

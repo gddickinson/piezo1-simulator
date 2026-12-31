@@ -154,6 +154,8 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
     measure.add_section("Dome and modes", win.physics_panel)
 
     # -------------------------------------------------------------- Compare
+    panels["Compare"].add_section("Reference image over the view",
+                                  win.reference_panel)
     panels["Compare"].add_section("Superpose a structure", win.overlay_panel,
                                  open=True)
 

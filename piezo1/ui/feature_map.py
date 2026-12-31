@@ -228,6 +228,11 @@ _MEASURE = (
 # ----------------------------------------------------------------- Compare
 
 _COMPARE = (
+    _f("compare.reference_image", "Reference image over the view", "Compare",
+       "panel",
+       "Lay your own copy of a published figure over the viewport at an "
+       "opacity you choose, and move the camera until the two register. "
+       "No figure is bundled with this application."),
     _f("compare.overlay", "Superpose a structure", "Compare", "panel",
        "Load a second entry and fit it onto this one — by residue number, or "
        "by shape alone when the numbering does not correspond."),

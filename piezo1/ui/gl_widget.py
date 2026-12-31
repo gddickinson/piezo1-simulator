@@ -151,6 +151,11 @@ class ViewportWidget(QOpenGLWidget):
         # paint call is fragile - the two fight over GL state, and the text
         # simply failed to appear. A sibling widget has its own paint event and
         # cannot interfere with the scene at all.
+        #: The reader's own copy of a published figure, under the labels
+        #: and the HUD so the scale bar stays readable over it.
+        from .reference_overlay import ReferenceOverlay
+        self.reference = ReferenceOverlay(self)
+
         self.overlay = _LabelOverlay(self)
         #: Scale bar, animation clock and measured readouts. Same reasoning as
         #: the label overlay: a sibling widget, not QPainter inside paintGL.
@@ -202,6 +207,7 @@ class ViewportWidget(QOpenGLWidget):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
+        self.reference.setGeometry(self.rect())
         self.overlay.setGeometry(self.rect())
         self.hud.setGeometry(self.rect())
 
