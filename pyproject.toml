@@ -34,6 +34,10 @@ gui = [
     "moderngl>=5.10",
     "PyOpenGL>=3.1",
 ]
+# Reading a dropped paper's text layer, for the machine-read library.
+papers = [
+    "pypdf>=4.0",
+]
 figures = ["matplotlib>=3.8", "pillow>=10.0"]
 dev = ["pytest>=8.0", "ruff>=0.5"]
 # Only needed to *open* the examples in notebooks/. Building and testing
