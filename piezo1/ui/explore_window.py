@@ -36,6 +36,7 @@ from .exhibit_panes import (ChartPane, FigurePane, ModelPane, SimulationPane,
 from .exhibits import BASES, exhibits_for
 from .model_actions import (MODEL_ACTIONS, BoundAction, ModelActionSpec,
                             find_button, find_menu_action)
+from .theme import tone
 
 __all__ = ["ExploreWindow", "MODEL_ACTIONS", "ModelActionSpec",
            "BoundAction", "find_menu_action", "find_button"]
@@ -78,9 +79,9 @@ class ExploreWindow(QMainWindow):
         if provenance:
             stamp = QLabel(provenance)
             stamp.setWordWrap(True)
-            stamp.setStyleSheet(
-                "color:#f2a65a;font-weight:bold;" if "NON-DEFAULT" in provenance
-                else "color:#6f7684;")
+            modified = "NON-DEFAULT" in provenance
+            tone(stamp, "warn" if modified else "muted",
+                 "font-weight:bold;" if modified else "")
             outer.addWidget(stamp)
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -151,15 +152,15 @@ class ExploreWindow(QMainWindow):
         self.content_layout.addWidget(heading)
 
         chip = QLabel(f"{exhibit.kind} · {BASES[exhibit.basis]}")
-        chip.setStyleSheet("color:#6f7684;")
+        tone(chip, "muted")
         chip.setWordWrap(True)
         self.content_layout.addWidget(chip)
-        self.content_layout.addWidget(note_label(exhibit.what, "color:#c8ccd4;"))
+        self.content_layout.addWidget(note_label(exhibit.what, "body"))
 
         self._pane = self._build_pane(exhibit)
         self.content_layout.addWidget(self._pane, 1)
         self.content_layout.addWidget(
-            note_label(f"NOT THIS: {exhibit.not_this}", "color:#d9a441;"))
+            note_label(f"NOT THIS: {exhibit.not_this}", "warn"))
         # Shown and laid out explicitly. Rebuilding the panel of an already
         # visible window left every new widget unshown at its default 640x480
         # geometry — the panel came up blank in the running application while

@@ -104,7 +104,7 @@ observed.</p>"""),
               "cardiovascular, infectious, autoimmune and malignant disease.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="domain",
                     highlight=(2456, 2488), zoom=True, isolate=14.0,
-                    try_this="Open the Variants tab and filter by "
+                    try_this="Open [[Annotate ▸ Variants]] and filter by "
                              "classification: every entry names its paper."),
         measure=W.disease,
         body="""

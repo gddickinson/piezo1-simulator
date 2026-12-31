@@ -400,7 +400,7 @@ VARIANT = [
                  "search box and click a row.",
         body="""
 <p><b>Every variant here is published, and carries the paper it came
-from.</b> Clicking one in the Variants tab:</p>
+from.</b> Clicking one in [[Annotate ▸ Variants]]:</p>
 <ul>
 <li><b>Marks it gold</b> on all three copies.</li>
 <li><b>Shows what is known</b> about it, with the source.</li>

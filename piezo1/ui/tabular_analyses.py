@@ -18,6 +18,7 @@ so the picture and the table are always of one run.
 from __future__ import annotations
 
 from .exhibits import exhibits_for
+from .registry_worker import RegistryRunner
 from .markers import render_text
 from .result_dialog import ResultDialog
 
@@ -183,6 +184,7 @@ class TabularAnalysisMixin:
     """Menu-driven analyses whose output is a table."""
 
     def _show_result(self, key: str, title: str, data) -> None:
+        """Put one result up, and say in the status bar that it is up."""
         # Name the structure the numbers came from. With companions displayed
         # there is otherwise nothing on the window saying which one it is, and
         # analyses always use the primary whatever else is drawn.
@@ -215,6 +217,10 @@ class TabularAnalysisMixin:
         self._result_dialogs = [d for d in self._result_dialogs if d.isVisible()]
         self._result_dialogs.append(dialog)
         dialog.show()
+        problems = _problems(data)
+        self._set_status(
+            f"{key}: {problems[0]}" if problems
+            else f"{key}: done — the table is in its own window")
 
     def _explore(self, key: str, title: str, data, provenance: str) -> None:
         """Open the exploration window for a result already on screen.
@@ -241,20 +247,27 @@ class TabularAnalysisMixin:
         window.raise_()
 
     def _run_registry_analysis(self, key: str, title: str) -> None:
+        """Run one registry analysis in a worker and show its table.
+
+        In a worker because these are slow: the family comparison takes 51 s
+        and Liu 2025 32 s on a 2021 laptop, and run inline the window stopped
+        repainting for that long.
+        """
         from ..analysis.report import ANALYSES
 
         if self.structure is None:
             self._set_status("load a structure first")
             return
+        structure = self.structure
         species = self.record.numbering_species if self.record else "human"
-        self._set_status(f"running {key}…")
-        try:
-            data = ANALYSES[key](self.structure, species)
-        except Exception as exc:
-            self._set_status(f"{key} failed: {exc}")
-            return
-        self._show_result(key, title, data)
-        self._set_status(f"{key}: done")
+        self._runner().start(key, title,
+                             lambda: ANALYSES[key](structure, species),
+                             self._show_result)
+
+    def _runner(self) -> RegistryRunner:
+        if getattr(self, "_registry_runner", None) is None:
+            self._registry_runner = RegistryRunner(self)
+        return self._registry_runner
 
     # --------------------------------------------------------------- entries
 
@@ -351,28 +364,48 @@ class TabularAnalysisMixin:
         """What the deposited variant structures can actually support."""
         from ..analysis.variant_structures import survey_variant_structures
 
-        self._set_status("surveying the deposited variant structures…")
-        try:
-            survey = survey_variant_structures()
-        except Exception as exc:
-            self._set_status(f"variant survey failed: {exc}")
-            return
-        data = {
-            "summary": survey.summary(),
-            "coverage": survey.coverage(),
-            "identical coordinate groups": survey.duplicate_groups(),
-            "entries": [
-                {"pdb": e.pdb, "variant": e.variant or "wild type",
-                 "resolves its mutation": e.mutation_resolved,
-                 "shows the mutant residue": e.shows_mutation,
-                 "informative": e.informative,
-                 "bottleneck_A": e.bottleneck_A,
-                 "wetting_score": e.wetting_score,
-                 "conductance_pS": e.conductance_pS,
-                 "duplicates": list(e.duplicates)}
-                for e in survey.entries],
-        }
-        self._show_result("variant_structures",
-                          "Deposited variant structures — what they support",
-                          data)
-        self._set_status(survey.summary())
+        self._runner().start(
+            "variant_structures",
+            "Deposited variant structures — what they support",
+            lambda: _variant_table(survey_variant_structures()),
+            self._show_result)
+
+
+def _problems(data, depth: int = 0) -> list[str]:
+    """Every "error" an analysis reported inside its own result.
+
+    Several analyses answer with a table that holds an error string instead
+    of numbers — piezo3 when its model has not been downloaded, hydration
+    without the CHAP grid. Shown as a table and announced as "done", that
+    reads as a measurement; it is a refusal, and it is said as one.
+    """
+    found: list[str] = []
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if key == "error" and isinstance(value, str):
+                found.append(f"could not be computed — {value}")
+            elif depth < 2:
+                found += _problems(value, depth + 1)
+    elif isinstance(data, (list, tuple)) and depth < 2:
+        for item in data:
+            found += _problems(item, depth + 1)
+    return found
+
+
+def _variant_table(survey) -> dict:
+    """The survey as the window shows it — built in the worker, not the GUI."""
+    return {
+        "summary": survey.summary(),
+        "coverage": survey.coverage(),
+        "identical coordinate groups": survey.duplicate_groups(),
+        "entries": [
+            {"pdb": e.pdb, "variant": e.variant or "wild type",
+             "resolves its mutation": e.mutation_resolved,
+             "shows the mutant residue": e.shows_mutation,
+             "informative": e.informative,
+             "bottleneck_A": e.bottleneck_A,
+             "wetting_score": e.wetting_score,
+             "conductance_pS": e.conductance_pS,
+             "duplicates": list(e.duplicates)}
+            for e in survey.entries],
+    }

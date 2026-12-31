@@ -8189,3 +8189,50 @@ collected results.
 as confidence — 32 % of 8YEZ's measured atoms came out "very high". Measured atoms are now grey.
 
 All 32 tutorial steps were rehearsed in the real viewer: 0.0–3.6 s each.
+
+
+## 2026-12-31 — Every control driven in a real window: 29 defects, 27 fixed
+
+The viewer was opened and every menu entry (175 of 176 — not Quit), panel control, tutorial step
+(77, in 13 tutorials) and result window was pressed by script, with screenshots at each step.
+
+**Wrong behaviour.** The Sequences window raised `KeyError` on all eight non-PIEZO1 sequences, and
+silently mapped their positions onto PIEZO1: residue 2000 of fly Piezo sent PIEZO1 1984 to the 3-D
+view "converted from mouse numbering", described with PIEZO1's domains. Those sequences now colour
+plain, carry no PIEZO1 annotation and refuse to send a position, naming the Compare tab instead.
+**Hide all panels** raised `RuntimeError: dictionary changed size during iteration` with a second
+panel open. Every filter change reloaded the first matching entry even when the loaded one still
+matched, discarding the view, the measurements and the modes. Enter in **Find anything** did
+nothing though its hint promised it opened the feature. Six registry analyses ran on the GUI
+thread and froze the window: the family comparison 51.5 s, Liu 2025 32.4 s, R2456H 10.1 s, the
+variant survey 9.9 s, Guo & MacKinnon 8.5 s, the PIEZO2 comparison 6.1 s. A label could be stacked
+on one residue indefinitely.
+
+**Pictures and sentences that disagreed.** Saotome Figure 5a counted the gain-of-function
+positions and said they are "marked in gold" while marking none; it now marks all 20 (411 atoms).
+Wu Figure 1a reported "2,385 residues modelled per copy" counted on the AlphaFold-filled model,
+and now reports 1,279 measured with 1,106 named as prediction. Thirteen ghosted close-ups framed
+the camera at nine times the extent of what they highlighted, which on a selection spread across
+three blades is further out than the whole protein: a close-up is now never framed beyond the
+whole model. A toggle switched off says so; one that drew nothing puts its own tick back. An
+analysis whose result holds an error — piezo3 without its model — is reported as not computed
+rather than "done".
+
+**Readability.** In the light theme the tutorial prose, the "Try this" and measurement boxes and
+twenty other labels were drawn in the dark theme's greys at about 1.1:1 against white; the Ask
+Claude and paper windows were unreadable in both. Colours are now named tones the theme resolves,
+held at 4.5:1 by test. Result windows wrap instead of cutting; the shortcut table wraps; the
+status bar's "⋯" button is 30 px and no longer blank; the entity checkboxes no longer draw on top
+of each other; horizontal scrollbars are styled.
+
+**Prose.** "Press Distance" for a combo and a *Start picking* button, "the Variants tab" in three
+places, a stale Getting-started topic (a "Physics" panel that no longer exists, an eight-dock
+layout, a 0.95 Å bottleneck where the viewer measures 0.93 Å).
+
+New: `piezo1/ui/overlay_state.py`, `piezo1/ui/registry_worker.py`,
+`piezo1/ui/panels/structure_tables.py` (the panel passed 500 lines), and 22 tests in
+`tests/test_ui_review_fixes.py` and `tests/test_ui_review_behaviour.py`, each of which failed
+before the change it guards. Suites quick, ui, science and records pass.
+
+Pre-existing and untouched: `make lint` (280 ruff findings) and `make sizes`
+(`tests/calibration_register.py`, 501 lines) both fail on the unmodified repository.

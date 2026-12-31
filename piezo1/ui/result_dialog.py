@@ -24,9 +24,10 @@ different runs.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFont
+from PyQt6.QtGui import QFont, QTextOption
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QPushButton,
                              QTextEdit, QVBoxLayout)
+from .theme import tone
 
 __all__ = ["ResultDialog", "format_result", "provenance_line"]
 
@@ -108,15 +109,15 @@ class ResultDialog(QDialog):
         self.provenance = provenance_line(structure_name, species)
         stamp = QLabel(self.provenance)
         stamp.setWordWrap(True)
-        stamp.setStyleSheet(
-            "color:#f2a65a;font-weight:bold;" if "NON-DEFAULT" in self.provenance
-            else "color:#6f7684;")
+        modified = "NON-DEFAULT" in self.provenance
+        tone(stamp, "warn" if modified else "muted",
+             "font-weight:bold;" if modified else "")
         layout.addWidget(stamp)
 
         if caveat:
             note = QLabel(caveat)
             note.setWordWrap(True)
-            note.setStyleSheet("color:#d9a441;")
+            tone(note, "warn")
             layout.addWidget(note)
 
         view = QTextEdit()
@@ -125,7 +126,10 @@ class ResultDialog(QDialog):
         font.setStyleHint(QFont.StyleHint.Monospace)
         font.setPointSize(11)
         view.setFont(font)
-        view.setLineWrapMode(QTextEdit.LineWrapMode.NoWrap)
+        # Wrapped: a summary, a caveat or a verdict is a sentence, and
+        # NoWrap put the end of each one past the right-hand edge.
+        view.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
+        view.setWordWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
         view.setPlainText("\n".join(format_result(data)))
         layout.addWidget(view, 1)
 

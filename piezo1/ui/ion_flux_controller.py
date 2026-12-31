@@ -43,6 +43,7 @@ transmembrane gate's own radius beside it.
 from __future__ import annotations
 
 import numpy as np
+from .overlay_state import refuse
 
 __all__ = ["IonFluxController", "NAME", "ION_COLOR", "ION_RADIUS"]
 
@@ -147,6 +148,8 @@ class IonFluxController:
             voltage=self.voltage)
         self._announce()
         if not self._timebase.conducting:
+            refuse(self.win, "Ion flux animation",
+                   f"no ions are drawn: {self._timebase.reason}")
             return False
 
         # The stream is drawn over the part of the pore the chosen pathway

@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 from ..core.structure import ELEMENT_COLORS
 from .amino_acid_geometry import AminoAcidModel, geometry_for, provenance
 from .amino_acids import AMINO_ACIDS
+from .theme import tone
 
 __all__ = ["AminoAcidView", "AminoAcid3DDialog"]
 
@@ -259,16 +260,16 @@ class AminoAcid3DDialog(QDialog):
 
         self.caption = QLabel()
         self.caption.setWordWrap(True)
-        self.caption.setStyleSheet("color:#c7cedb; font-size:11px;")
+        tone(self.caption, "soft", "font-size:11px;")
         layout.addWidget(self.caption)
 
         self.source_label = QLabel()
         self.source_label.setWordWrap(True)
-        self.source_label.setStyleSheet("color:#8a919e; font-size:10px;")
+        tone(self.source_label, "muted", "font-size:10px;")
         layout.addWidget(self.source_label)
 
         self.hint = QLabel("Drag to turn.")
-        self.hint.setStyleSheet("color:#8a919e; font-size:10px;")
+        tone(self.hint, "muted", "font-size:10px;")
         layout.addWidget(self.hint)
 
     def show_residue(self, code: str) -> None:

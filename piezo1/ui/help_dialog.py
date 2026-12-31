@@ -8,7 +8,8 @@ import sys
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtCore import QUrl
-from PyQt6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QListWidget,
+from PyQt6.QtWidgets import (QDialog, QHBoxLayout, QHeaderView, QLabel,
+                             QListWidget,
                              QPushButton, QSplitter, QTableWidget,
                              QTableWidgetItem, QTabWidget, QTextBrowser,
                              QVBoxLayout, QWidget)
@@ -16,6 +17,7 @@ from PyQt6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QListWidget,
 from ..config import PROJECT_ROOT
 from .markers import render_html
 from .help_content import DOC_LINKS, SHORTCUTS, TOPICS, topic_html
+from .theme import theme_events, tone
 
 __all__ = ["HelpDialog", "open_document"]
 
@@ -50,7 +52,7 @@ class HelpDialog(QDialog):
         # application, and a modal dialog would block exactly that.
         self.setModal(False)
 
-        tabs = QTabWidget()
+        self.tabs = tabs = QTabWidget()
         tabs.addTab(self._build_guide(), "Feature guide")
         tabs.addTab(self._build_shortcuts(), "Keyboard and mouse")
         tabs.addTab(self._build_documents(), "Documents")
@@ -68,13 +70,20 @@ class HelpDialog(QDialog):
 
     def _build_guide(self) -> QWidget:
         self.topics = QListWidget()
-        self.topics.setMaximumWidth(210)
+        self.topics.setMaximumWidth(260)
+        self.topics.setWordWrap(True)
+        self.topics.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         for title, _ in TOPICS:
             self.topics.addItem(title)
 
         self.body = QTextBrowser()
         self.body.setOpenExternalLinks(True)
         self.topics.currentRowChanged.connect(self._show_topic)
+        # The topic is HTML with its colours in it; the theme can change
+        # while the guide is open, since it is deliberately not modal.
+        theme_events.changed.connect(
+            lambda: self._show_topic(self.topics.currentRow()))
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.addWidget(self.topics)
@@ -92,6 +101,9 @@ class HelpDialog(QDialog):
         for i, (title, _) in enumerate(TOPICS):
             if title.lower().startswith(name.lower()):
                 self.topics.setCurrentRow(i)
+                # The dialog reopens on whichever tab was last shown, so
+                # asking for a topic has to bring the guide forward too.
+                self.tabs.setCurrentIndex(0)
                 return
 
     def _show_topic(self, row: int) -> None:
@@ -110,6 +122,11 @@ class HelpDialog(QDialog):
             table.setItem(i, 0, QTableWidgetItem(key))
             table.setItem(i, 1, QTableWidgetItem(action))
         table.resizeColumnsToContents()
+        # Wrapped, or the Action column is cut off at whatever width the
+        # window happens to have.
+        table.setWordWrap(True)
+        table.verticalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.ResizeToContents)
         table.setEditTriggers(table.EditTrigger.NoEditTriggers)
 
         page = QWidget()
@@ -143,7 +160,7 @@ class HelpDialog(QDialog):
         box.addWidget(self.doc_table)
 
         self.doc_status = QLabel("")
-        self.doc_status.setStyleSheet("color:#8a919e;")
+        tone(self.doc_status, "muted")
         box.addWidget(self.doc_status)
 
         button = QPushButton("Open selected document")

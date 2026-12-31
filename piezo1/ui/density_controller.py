@@ -23,6 +23,7 @@ works actually shows.
 from __future__ import annotations
 
 import numpy as np
+from .overlay_state import refuse
 
 __all__ = ["DensityController", "NAME", "DEFAULT_SIGMA", "DEFAULT_RADIUS",
            "MESH_COLOUR", "MAX_SEGMENTS"]
@@ -90,7 +91,9 @@ class DensityController:
             self.clear()
             return
         if self.map is None:
-            self.win._set_status("open a density map first")
+            refuse(self.win, "Show density as wire mesh",
+                   "no density map is open, so nothing was drawn — "
+                   "Structure ▸ Open a density map… reads an MRC or EMDB map")
             return
         if self.win.viewport.scene is None:
             self.win._set_status("load a structure first")

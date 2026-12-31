@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QGroupBox,
@@ -42,6 +43,7 @@ from ..assistant import (
     build_briefing,
 )
 from .menus import make_settings
+from .theme import ink, tone
 
 __all__ = ["AssistantWindow"]
 
@@ -120,7 +122,7 @@ class AssistantWindow(QMainWindow):
             button.toggled.connect(lambda on, _k=key: on and self._route_changed())
             summary = QLabel(backend.summary)
             summary.setWordWrap(True)
-            summary.setStyleSheet("color:#4a5058; margin-left:18px;")
+            tone(summary, "muted", "margin-left:18px;")
             layout.addWidget(button)
             layout.addWidget(summary)
             self.route_buttons[key] = button
@@ -197,8 +199,7 @@ class AssistantWindow(QMainWindow):
         state = backend.availability()
         prefix = "" if state.ready else "⚠ "
         self.availability.setText(prefix + state.detail)
-        self.availability.setStyleSheet(
-            "color:#1f6f3f;" if state.ready else "color:#8a3a1f;")
+        tone(self.availability, "good" if state.ready else "warn")
         self.ask_button.setEnabled(state.ready)
         self._fill_starters(backend)
 
@@ -249,7 +250,7 @@ class AssistantWindow(QMainWindow):
                  else f"api.anthropic.com, as one billed call to "
                       f"{backend.model}")
         self.transcript.append(
-            f"<p style='color:#4a5058'><b>What will be sent</b> to {where}, "
+            f"<p style='color:{ink('muted')}'><b>What will be sent</b> to {where}, "
             f"with your question:</p><pre>{_escape(self.briefing())}</pre>")
 
     def _ask(self) -> None:
@@ -262,7 +263,7 @@ class AssistantWindow(QMainWindow):
             return
         backend = self.backend
         self.transcript.append(
-            f"<p><b style='color:#1f5f8a'>You</b></p><p>{_escape(question)}</p>")
+            f"<p><b style='color:{ink('link')}'>You</b></p><p>{_escape(question)}</p>")
         self.status.setText(f"Asking {backend.label}…")
         self.ask_button.setEnabled(False)
         self._worker = _Ask(backend, question, self.briefing(), self)
@@ -272,13 +273,13 @@ class AssistantWindow(QMainWindow):
     def _answered(self, reply) -> None:
         if reply.ok:
             self.transcript.append(
-                f"<p><b style='color:#1f6f3f'>Claude</b></p>"
+                f"<p><b style='color:{ink('good')}'>Claude</b></p>"
                 f"<pre style='white-space:pre-wrap'>{_escape(reply.text)}</pre>")
             self.status.setText("")
             self.question.clear()
         else:
             self.transcript.append(
-                f"<p style='color:#8a3a1f'><b>No answer:</b> "
+                f"<p style='color:{ink('bad')}'><b>No answer:</b> "
                 f"{_escape(reply.error)}</p>")
             self.status.setText(reply.error)
         self.ask_button.setEnabled(self.backend.availability().ready)
@@ -290,7 +291,17 @@ class AssistantWindow(QMainWindow):
         it at an arbitrary moment is how a half-written module happens.
         """
         if self._worker is not None and self._worker.isRunning():
-            self._worker.wait(2000)
+            self.status.setText(
+                "Waiting for the answer before closing — the command-line "
+                "route may be part-way through editing a file.")
+            QApplication.processEvents()
+            while self._worker.isRunning():
+                # Waited for in slices, so the window still repaints and the
+                # reader can see why it has not closed. The docstring used to
+                # promise this and the two-second wait did not keep it: a
+                # longer answer meant a QThread destroyed while running.
+                self._worker.wait(100)
+                QApplication.processEvents()
         super().closeEvent(event)
 
 

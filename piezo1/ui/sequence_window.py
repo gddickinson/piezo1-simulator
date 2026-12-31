@@ -10,15 +10,18 @@ the 3-D model, and anything selected elsewhere in the application shows up here.
 
 from __future__ import annotations
 
+import re
+
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox,
                              QHBoxLayout, QLabel, QLineEdit, QMainWindow,
                              QPushButton, QScrollArea, QSplitter, QTableWidget,
                              QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
-from ..core.annotations import load_annotations
+from ..core.annotations import is_annotated, load_annotations
 from ..core.sequences import compare_sequences, load_named_sequences
 from .sequence_view import ResidueStyle, SequenceView
+from .theme import ink
 
 __all__ = ["SequenceWindow"]
 
@@ -230,8 +233,10 @@ class SequenceWindow(QMainWindow):
         if mode == "domain":
             from ..render.colormaps import load_domain_palette
             palette = load_domain_palette(sequence.numbering)
+            if not palette.annotated:
+                return {}
             for entry in palette.domains:
-                span = entry[palette.species]
+                span = entry.get(palette.species) or {}
                 if span["start"] is None or span["end"] is None:
                     continue
                 for residue in range(int(span["start"]), int(span["end"]) + 1):
@@ -259,13 +264,34 @@ class SequenceWindow(QMainWindow):
         self.view.set_sequence(sequence, self._styles(sequence),
                                show_dna=self.dna_check.isChecked())
         self._refresh_key()
-        if sequence is not None:
-            note = f" · {sequence.note}" if sequence.note else ""
-            gaps = " · has gaps" if sequence.has_gaps else ""
-            self.detail.setText(
-                f"<b>{sequence.label}</b> — {len(sequence)} residues, "
-                f"{sequence.numbering} numbering, source {sequence.source}"
-                f"{note}{gaps}")
+        if sequence is None:
+            return
+        note = f" · {sequence.note}" if sequence.note else ""
+        gaps = " · has gaps" if sequence.has_gaps else ""
+        self.detail.setText(
+            f"<b>{sequence.label}</b> — {len(sequence)} residues, "
+            f"{sequence.numbering} numbering, source {sequence.source}"
+            f"{note}{gaps}"
+            + (f"<br><span style='color:{ink('warn')}'>{self._unmapped()}"
+               "</span>" if not self._maps_to_model() else ""))
+
+    def _maps_to_model(self) -> bool:
+        """Whether this sequence's positions mean anything on the model.
+
+        Human and mouse PIEZO1 do; every other sequence here is a different
+        protein, and its residue 2000 is not PIEZO1's 2000 or any known
+        position of it.
+        """
+        sequence = self._current()
+        return bool(sequence) and is_annotated(sequence.numbering)
+
+    def _unmapped(self) -> str:
+        sequence = self._current()
+        return (f"{sequence.label} is a different protein from the loaded "
+                f"PIEZO1: no alignment maps its positions onto the model, so "
+                f"colouring is plain, residues carry no PIEZO1 annotation, "
+                f"and nothing here can be sent to the 3-D view. Use the "
+                f"Compare tab to align it against human PIEZO1.")
 
     # ------------------------------------------------------------ selection
 
@@ -286,6 +312,12 @@ class SequenceWindow(QMainWindow):
         codon = sequence.codon(residue)
         if codon:
             parts.append(f"codon <tt>{codon}</tt>")
+        if not is_annotated(sequence.numbering):
+            # PIEZO1's domains at this number would describe a different
+            # protein's residue, which is the one thing a sequence viewer
+            # beside a structure must not do.
+            return " · ".join(parts + [f"{sequence.label}: no PIEZO1 "
+                                       f"annotation applies"])
         domain = self.annotations.domain_at(residue)
         if domain is not None:
             parts.append(f"domain <b>{domain.name}</b>")
@@ -307,6 +339,11 @@ class SequenceWindow(QMainWindow):
             self.statusBar().showMessage("nothing selected")
             return
         sequence = self._current()
+        if not self._maps_to_model():
+            self.statusBar().showMessage(self._unmapped())
+            self.detail.setText(
+                f"<span style='color:{ink('warn')}'>{self._unmapped()}</span>")
+            return
         label = f"sequence {residues[0]}–{residues[-1]}"
         if sequence is not None and sequence.numbering != "human":
             # Converting here rather than in the model keeps the one sanctioned
@@ -329,14 +366,25 @@ class SequenceWindow(QMainWindow):
         text = self.find_edit.text().strip()
         if sequence is None or not text:
             return
-        if text.isdigit():
-            residue = int(text)
+        # A residue as it is written in the literature — R2456, R2456H — is
+        # a position, not a motif: searched as letters it was "not found".
+        match = re.fullmatch(r"([A-Za-z])?(\d+)([A-Za-z])?", text)
+        if match:
+            residue = int(match[2])
+            expected, found = match[1], sequence.at(residue)
+            if expected and found and expected.upper() != found.upper():
+                self.statusBar().showMessage(
+                    f"{text}: residue {residue} of {sequence.label} is "
+                    f"{found}, not {expected.upper()}")
+                return
             if sequence.index_of(residue) is None:
                 self.statusBar().showMessage(
                     f"residue {residue} is not in this sequence")
                 return
             self.view.select(residue, residue)
-            self.statusBar().showMessage(f"residue {residue}")
+            self.statusBar().showMessage(
+                f"residue {residue}" + (f" ({found}{residue})" if found
+                                        else ""))
             return
         index = sequence.letters.upper().find(text.upper())
         if index < 0:
@@ -354,7 +402,9 @@ class SequenceWindow(QMainWindow):
         a = self.by_key.get(self.compare_a.currentData())
         b = self.by_key.get(self.compare_b.currentData())
         if a is None or b is None or a is b:
-            self.compare_summary.setText("choose two different sequences")
+            self.compare_summary.setText(
+                "Choose two different sequences: A and B are both "
+                f"{(a or b).label if (a or b) else 'unset'}.")
             return
         method = self.method_combo.currentData()
         if method == "positional" and a.numbering != b.numbering:

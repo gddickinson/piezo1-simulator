@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox,
                              QWidget)
 
 from ...analysis.measure import MEASUREMENT_KINDS, MeasurementSet
+from ..theme import tone
 
 __all__ = ["MeasurePanel", "PENDING_COLOR"]
 
@@ -80,7 +81,7 @@ class MeasurePanel(QWidget):
 
         self.hint = QLabel()
         self.hint.setWordWrap(True)
-        self.hint.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(self.hint, "muted", "font-size:11px;")
         layout.addWidget(self.hint)
         self._update_hint()
 

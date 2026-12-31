@@ -13,6 +13,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (QComboBox, QDoubleSpinBox, QFormLayout, QGroupBox,
                              QHBoxLayout, QLabel, QProgressBar, QPushButton,
                              QSlider, QSpinBox, QVBoxLayout, QWidget)
+from ..theme import follow, ink, tone
 
 __all__ = ["PhysicsPanel"]
 
@@ -48,9 +49,8 @@ class PhysicsPanel(QWidget):
         self.dome_label = QLabel("Not measured.")
         self.dome_label.setWordWrap(True)
         self.dome_label.setTextFormat(Qt.TextFormat.RichText)
-        self.dome_label.setStyleSheet(
-            "color:#c3cad8; background:#161a24; border:1px solid #262c3a;"
-            "border-radius:5px; padding:7px; font-size:11px;")
+        tone(self.dome_label, "soft", "font-size:11px;", box="note")
+        follow(self.dome_label)
         v.addWidget(self.dome_label)
         layout.addWidget(box)
 
@@ -104,7 +104,7 @@ class PhysicsPanel(QWidget):
         self.mode_label = QLabel("Compute modes to begin.")
         self.mode_label.setWordWrap(True)
         self.mode_label.setTextFormat(Qt.TextFormat.RichText)
-        self.mode_label.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(self.mode_label, "muted", "font-size:11px;")
         v.addWidget(self.mode_label)
 
         row = QHBoxLayout()
@@ -199,7 +199,7 @@ class PhysicsPanel(QWidget):
         self.morph_label = QLabel("No morph built.")
         self.morph_label.setWordWrap(True)
         self.morph_label.setTextFormat(Qt.TextFormat.RichText)
-        self.morph_label.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(self.morph_label, "muted", "font-size:11px;")
         form.addRow(self.morph_label)
         layout.addWidget(box)
 
@@ -247,7 +247,7 @@ class PhysicsPanel(QWidget):
             f"<b>{len(trajectory)} frames</b> · endpoint RMSD "
             f"{trajectory.endpoint_rmsd:.1f} Å · worst C-alpha bond error "
             f"{trajectory.bond_error.max():.2f} Å{extra}<br>"
-            f"<span style='color:#7f8798'>An interpolation between two observed "
+            f"<span style='color:{ink('muted')}'>An interpolation between two observed "
             f"states, not a simulated trajectory — it shows a plausible path, "
             f"not the energy barrier or the order of events.</span>")
 
@@ -283,7 +283,7 @@ class PhysicsPanel(QWidget):
             f"dome area {dome.dome_area / 100:.0f} nm² · "
             f"projected {dome.projected_area / 100:.0f} nm² · "
             f"excess {dome.excess_area / 100:.0f} nm²<br>"
-            f"<span style='color:#7f8798'>C3 axis recovered at "
+            f"<span style='color:{ink('muted')}'>C3 axis recovered at "
             f"{dome.notes.get('c3_angle_deg', 0):.2f}° "
             f"(RMSD {dome.notes.get('c3_rmsd', 0):.2f} Å); "
             f"sphere fit RMSE {dome.notes.get('sphere_rmse', 0):.1f} Å"

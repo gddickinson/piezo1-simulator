@@ -153,7 +153,7 @@ panel with what this project can and cannot do with it.</p>"""),
         key="axis", title="2 · Figure 2b: opening shortens the channel 13 Å",
         structure="8IXO", style="cartoon", color_by="domain",
         highlight=(2295, 2537), zoom=True, isolate=14.0, measure=_axis,
-        try_this="Zoom out once with the scroll wheel to see where these two "
+        try_this="Drag to turn the model and see where these two "
                  "residues sit: the cap above, the vestibule below.",
         body="""
 <p>The paper's first measurement of the transition is the length of the

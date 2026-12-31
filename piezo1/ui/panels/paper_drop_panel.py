@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
 )
 
 from ...papers.reader import MAX_CHARS, PaperReadError, build_question, paper_from_reply
+from ..theme import tone
 
 __all__ = ["PaperDropPanel", "WARNING"]
 
@@ -105,19 +106,17 @@ class PaperDropPanel(QWidget):
             "the viewer up from one of these is not built yet; for that, "
             "use Read a figure in 3-D on the catalogued papers.")
         intro.setWordWrap(True)
-        intro.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(intro, "muted", "font-size:11px;")
         layout.addWidget(intro)
 
         self.warning_label = QLabel(WARNING)
         self.warning_label.setWordWrap(True)
-        self.warning_label.setStyleSheet(
-            "color:#f0d8a0; font-size:11px; border:1px solid #5a4a28;"
-            "padding:6px; border-radius:4px;")
+        tone(self.warning_label, "warn", "font-size:11px;", box="caution")
         layout.addWidget(self.warning_label)
 
         self.route_label = QLabel()
         self.route_label.setWordWrap(True)
-        self.route_label.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(self.route_label, "muted", "font-size:11px;")
         layout.addWidget(self.route_label)
         self._show_route()
 
@@ -142,12 +141,12 @@ class PaperDropPanel(QWidget):
 
         self.status = QLabel()
         self.status.setWordWrap(True)
-        self.status.setStyleSheet("color:#8a919e; font-size:11px;")
+        tone(self.status, "muted", "font-size:11px;")
         layout.addWidget(self.status)
 
         self.dropped_label = QLabel()
         self.dropped_label.setWordWrap(True)
-        self.dropped_label.setStyleSheet("color:#e0a860; font-size:11px;")
+        tone(self.dropped_label, "warn", "font-size:11px;")
         layout.addWidget(self.dropped_label)
 
         layout.addWidget(self._caption("Library"))
@@ -165,7 +164,7 @@ class PaperDropPanel(QWidget):
     @staticmethod
     def _caption(text: str) -> QLabel:
         label = QLabel(text)
-        label.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(label, "muted", "font-size:11px;")
         return label
 
     # ---------------------------------------------------------- taking a file

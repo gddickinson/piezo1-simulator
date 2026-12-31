@@ -17,7 +17,8 @@ from __future__ import annotations
 
 from PyQt6.QtGui import QColor, QPalette
 
-__all__ = ["apply_theme", "apply_dark_theme", "THEMES", "STYLESHEET"]
+__all__ = ["apply_theme", "apply_dark_theme", "THEMES", "STYLESHEET",
+           "tone", "ink", "follow", "readable", "TONES", "theme_events"]
 
 #: Choices offered in Options → Interface theme, as (key, label).
 THEMES = (
@@ -50,10 +51,137 @@ LIGHT = {
 }
 
 
+#: What a colour in a panel *means*, once per theme: (on dark, on light).
+#: Panels used to write the dark theme's greys into their own stylesheets, so
+#: the light theme drew the tutorials' prose in near-white on white. A panel
+#: now names a tone, and the theme decides what it looks like. Every pair is
+#: held to a 4.5:1 contrast on its own background by ``test_ui_theme``.
+TONES = {
+    "body": ("#c8cfdc", "#252b38"),
+    "strong": ("#f0f3f8", "#10141c"),
+    "soft": ("#c3cad8", "#3a4252"),
+    "muted": ("#8a919e", "#5a6272"),
+    "warn": ("#f2a65a", "#8f5200"),
+    "bad": ("#ff7b7b", "#b3261e"),
+    "good": ("#7fd18a", "#1d6b35"),
+    "link": ("#7aa7ff", "#2456b8"),
+}
+
+#: Bordered boxes, as (background, border) on dark and on light.
+BOXES = {
+    "note": (("#161a24", "#262c3a"), ("#ffffff", "#c9d0dc")),
+    "try": (("#1d2a22", "#2f4a3a"), ("#e6f4ea", "#a9d0b5")),
+    "caution": (("#241f14", "#5a4a28"), ("#fdf3df", "#d9bd84")),
+}
+
+
+class _Signal:
+    """The theme's change announcement, deliberately not a Qt signal.
+
+    A ``QObject`` here is destroyed with the ``QApplication`` that outlives
+    it in a test run, and every later ``emit`` raises "wrapped C/C++ object
+    has been deleted". This is plain Python: a slot whose widget has gone
+    raises ``RuntimeError`` when called and is dropped at that point.
+    """
+
+    def __init__(self) -> None:
+        self._slots: list = []
+
+    def connect(self, slot) -> None:
+        self._slots.append(slot)
+
+    def disconnect(self, slot) -> None:
+        if slot in self._slots:
+            self._slots.remove(slot)
+
+    def emit(self) -> None:
+        for slot in list(self._slots):
+            try:
+                slot()
+            except RuntimeError:
+                self._slots.remove(slot)
+
+
+class _ThemeEvents:
+    """Announces a theme change to whoever drew colours into rich text."""
+
+    def __init__(self) -> None:
+        self.changed = _Signal()
+
+
+theme_events = _ThemeEvents()
+_light = False
+
+
+def ink(name: str) -> str:
+    """The hex colour of a tone in the theme on screen, for rich text."""
+    return TONES[name][1 if _light else 0]
+
+
+def tone(widget, name: str, extra: str = "", box: str = "") -> None:
+    """Give a widget a tone, and optionally a box, that follow the theme.
+
+    ``extra`` is for what does not depend on the theme: a font size, padding.
+    """
+    if name not in TONES or (box and box not in BOXES):
+        raise KeyError((name, box))
+    widget.setProperty("tone", name)
+    widget.setProperty("box", box)
+    widget.setStyleSheet(extra)
+    # A property set after the widget was first styled is not noticed until
+    # the style is asked to look again.
+    widget.style().unpolish(widget)
+    widget.style().polish(widget)
+
+
+def follow(widget) -> None:
+    """Re-colour a widget's rich text whenever the theme changes.
+
+    For text built with :func:`ink` and left on screen: the numbers in it are
+    not recomputed, only its colours are carried to the other theme.
+    """
+    def recolour() -> None:
+        html = widget.toHtml() if hasattr(widget, "toHtml") else widget.text()
+        other, now = (0, 1) if _light else (1, 0)
+        for pair in TONES.values():
+            html = html.replace(pair[other], pair[now])
+        (widget.setHtml if hasattr(widget, "setHtml") else widget.setText)(html)
+
+    theme_events.changed.connect(recolour)
+    widget.destroyed.connect(lambda: _disconnect(recolour))
+
+
+def _disconnect(slot) -> None:
+    theme_events.changed.disconnect(slot)
+
+
+def readable(colour: str) -> str:
+    """A data colour, darkened if it would vanish into the light theme.
+
+    Domain and variant colours are chosen for the dark 3-D view. The same
+    yellow on a white list is unreadable, so a list draws a darker shade of
+    the same hue; the model itself is not affected.
+    """
+    shade = QColor(colour)
+    while _light and shade.lightnessF() > 0.36:
+        shade = shade.darker(112)
+    return shade.name()
+
+
+def _tone_rules(light: bool) -> str:
+    i = 1 if light else 0
+    return "".join(
+        [f'*[tone="{k}"] {{ color: {v[i]}; }}\n' for k, v in TONES.items()]
+        + [f'*[box="{k}"] {{ background: {v[i][0]}; '
+           f"border: 1px solid {v[i][1]}; border-radius: 4px; "
+           f"padding: 6px; }}\n" for k, v in BOXES.items()])
+
+
 def _stylesheet(c: dict) -> str:
     return f"""
 QMainWindow, QWidget {{ background: {c['bg']}; color: {c['text']};
     font-size: 12px; }}
+QLabel, QCheckBox, QRadioButton, QSlider {{ background: transparent; }}
 QDockWidget {{ color: {c['text']}; titlebar-close-icon: none; }}
 QDockWidget::title {{ background: {c['panel']}; padding: 6px 9px;
     border-bottom: 1px solid {c['border']}; font-weight: 600; }}
@@ -78,12 +206,14 @@ QComboBox QAbstractItemView {{ background: {c['panel']};
     border: 1px solid {c['border']};
     selection-background-color: {c['accent']};
     selection-color: {c['accent_text']}; }}
-QListWidget, QTableWidget {{ background: {c['base']};
+QListWidget, QTableWidget, QTreeWidget, QTextEdit, QPlainTextEdit {{
+    background: {c['base']};
     border: 1px solid {c['border']}; border-radius: 5px;
     alternate-background-color: {c['alt']};
     selection-background-color: {c['selection']}; }}
 QListWidget::item {{ padding: 4px 6px; }}
-QListWidget::item:selected, QTableWidget::item:selected {{
+QListWidget::item:selected, QTableWidget::item:selected,
+QTreeWidget::item:selected {{
     background: {c['selection']}; color: {c['selection_text']}; }}
 QHeaderView::section {{ background: {c['panel']}; color: {c['muted']};
     border: none; border-bottom: 1px solid {c['border']}; padding: 5px; }}
@@ -116,10 +246,19 @@ QCheckBox::indicator:checked {{ background: {c['accent']};
 QScrollBar:vertical {{ background: transparent; width: 10px; }}
 QScrollBar::handle:vertical {{ background: {c['scroll']};
     border-radius: 5px; min-height: 24px; }}
+QScrollBar:horizontal {{ background: transparent; height: 10px; }}
+QScrollBar::handle:horizontal {{ background: {c['scroll']};
+    border-radius: 5px; min-width: 24px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
+QAbstractScrollArea::corner {{ background: transparent; border: none; }}
+QToolButton#sectionHeader {{ background: {c['panel']}; border: none;
+    border-bottom: 1px solid {c['border']}; padding: 4px 6px;
+    text-align: left; }}
+QToolButton#sectionHeader:hover {{ background: {c['button_hover']}; }}
 QToolTip {{ background: {c['panel']}; color: {c['text']};
     border: 1px solid {c['accent']}; padding: 4px; }}
-"""
+""" + _tone_rules(c is LIGHT)
 
 
 #: The dark stylesheet under its historical name; `screenshot_app.py` and the
@@ -141,8 +280,17 @@ def _apply_tokens(app, c: dict) -> None:
     pal.setColor(QPalette.ColorRole.HighlightedText, QColor(c["accent_text"]))
     pal.setColor(QPalette.ColorRole.ToolTipBase, QColor(c["panel"]))
     pal.setColor(QPalette.ColorRole.ToolTipText, QColor(c["text"]))
+    pal.setColor(QPalette.ColorRole.Link, QColor(TONES["link"][c is LIGHT]))
+    pal.setColor(QPalette.ColorRole.PlaceholderText, QColor(c["muted"]))
     app.setPalette(pal)
     app.setStyleSheet(_stylesheet(c))
+    _announce(c is LIGHT)
+
+
+def _announce(light: bool) -> None:
+    global _light
+    _light = light
+    theme_events.changed.emit()
 
 
 def apply_dark_theme(app) -> None:
@@ -154,10 +302,18 @@ def apply_light_theme(app) -> None:
 
 
 def apply_system_theme(app) -> None:
-    """Hand the chrome back to the platform: no stylesheet, its own palette."""
+    """Hand the chrome back to the platform: its own palette, no chrome rules.
+
+    The tones stay, matched to whichever way the platform's palette goes:
+    a panel's warning has to be readable on it either way.
+    """
     app.setStyleSheet("")
     app.setStyle("Fusion")
-    app.setPalette(app.style().standardPalette())
+    palette = app.style().standardPalette()
+    app.setPalette(palette)
+    light = palette.color(QPalette.ColorRole.Window).lightness() > 127
+    app.setStyleSheet(_tone_rules(light))
+    _announce(light)
 
 
 def apply_theme(app, key: str) -> None:

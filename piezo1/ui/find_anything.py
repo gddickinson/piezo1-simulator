@@ -12,7 +12,7 @@ pinned to the real menu bar by test.
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtWidgets import (
     QDialog,
     QLabel,
@@ -22,7 +22,8 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
-from .feature_map import FEATURES, Feature
+from .feature_map import FEATURES, KEYWORDS, Feature
+from .theme import tone
 
 __all__ = ["FindAnything"]
 
@@ -41,17 +42,43 @@ class FindAnything(QDialog):
         self.query.setPlaceholderText(
             "Type part of a feature's name — pore, sequence, tag…")
         self.query.textChanged.connect(self._refill)
+        # Typing happens here, so the keys that act on the list have to work
+        # from here: the hint below promises Enter, and it reached nothing.
+        self.query.returnPressed.connect(self._open_current)
+        self.query.installEventFilter(self)
         layout.addWidget(self.query)
 
         self.results = QListWidget()
         self.results.itemActivated.connect(self._on_activated)
+        self.results.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.results)
 
-        self.hint = QLabel("Enter opens the feature; Esc closes this.")
-        self.hint.setStyleSheet("color:#8b93a1;")
+        self.hint = QLabel("↑ ↓ choose; Enter opens the feature; Esc closes "
+                           "this.")
+        tone(self.hint, "muted")
         layout.addWidget(self.hint)
 
         self._refill("")
+
+    # ------------------------------------------------------------ the keys
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 (Qt naming)
+        """Up and Down move the list while the cursor stays in the box."""
+        steps = {Qt.Key.Key_Down: 1, Qt.Key.Key_Up: -1,
+                 Qt.Key.Key_PageDown: 8, Qt.Key.Key_PageUp: -8}
+        if (watched is self.query and event.type() == QEvent.Type.KeyPress
+                and event.key() in steps and self.results.count()):
+            row = self.results.currentRow() + steps[event.key()]
+            self.results.setCurrentRow(
+                max(0, min(row, self.results.count() - 1)))
+            return True
+        return super().eventFilter(watched, event)
+
+    def _open_current(self) -> None:
+        item = self.results.currentItem()
+        if item is not None:
+            self._on_activated(item)
 
     # ------------------------------------------------------------ matching
 
@@ -63,7 +90,8 @@ class FindAnything(QDialog):
         by_label = [f for f in FEATURES if needle in f.label.lower()]
         by_rest = [f for f in FEATURES if f not in by_label
                    and (needle in f.group.lower()
-                        or needle in f.summary.lower())]
+                        or needle in f.summary.lower()
+                        or needle in KEYWORDS.get(f.key, ""))]
         return tuple(by_label + by_rest)
 
     @staticmethod
@@ -83,10 +111,16 @@ class FindAnything(QDialog):
             self.results.addItem(item)
         if self.results.count():
             self.results.setCurrentRow(0)
+        else:
+            nothing = QListWidgetItem(
+                f"Nothing here is called “{text.strip()}”.")
+            nothing.setFlags(Qt.ItemFlag.NoItemFlags)
+            self.results.addItem(nothing)
 
     def _on_activated(self, item: QListWidgetItem) -> None:
         from .feature_map import feature_by_key
-        feature = feature_by_key(item.data(Qt.ItemDataRole.UserRole))
+        key = item.data(Qt.ItemDataRole.UserRole)
+        feature = feature_by_key(key) if key else None
         if feature is not None:
             self.activate(feature)
 

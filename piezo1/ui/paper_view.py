@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 )
 
 from ..papers import PAPERS
+from .theme import tone
 
 __all__ = ["PaperViewController", "PaperViewDialog", "FIDELITY_UNSTATED",
            "FIGURE_SET"]
@@ -191,7 +192,7 @@ class PaperViewDialog(QDialog):
             "is on screen every control still works: turn it, zoom in, "
             "recolour it, measure it.")
         intro.setWordWrap(True)
-        intro.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(intro, "muted", "font-size:11px;")
         layout.addWidget(intro)
 
         self.figures = [fig for paper in PAPERS for fig in paper.figures
@@ -210,7 +211,7 @@ class PaperViewDialog(QDialog):
 
         self.note = QLabel()
         self.note.setWordWrap(True)
-        self.note.setStyleSheet("color:#c7cedb; font-size:11px;")
+        tone(self.note, "soft", "font-size:11px;")
         layout.addWidget(self.note)
 
         row = QHBoxLayout()

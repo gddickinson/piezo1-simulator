@@ -62,7 +62,9 @@ from .session_controller import SessionController
 from .site_controller import DrugSiteController
 from .tabular_analyses import TabularAnalysisMixin
 from .task_panels import TaskPanelsMixin
+from .overlay_state import install_off_messages
 from .view_key_overlay import ViewKeyOverlay
+from .theme import tone
 
 __all__ = ["MainWindow", "PICK_HINTS"]
 
@@ -188,7 +190,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.status_label = status_bar.install(self, bar)
         self.hint_label = QLabel("drag rotate · shift+drag pan · wheel zoom · "
                                  "R reset · space spin · click to identify")
-        self.hint_label.setStyleSheet("color:#6f7684;")
+        tone(self.hint_label, "muted")
         self.hint_label.setVisible(
             self.settings.value("options/show_hints", True, type=bool))
         bar.addPermanentWidget(self.hint_label)
@@ -225,6 +227,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # menu says is drawn and what the panel says is drawn cannot disagree.
         self.actions_by_label = index_actions(self)
         self._build_task_rail()
+        install_off_messages(self)
 
     # ------------------------------------------------------------- lifecycle
 
@@ -341,6 +344,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
 
         self.record = rec
         self.structure = st
+        self.structure_panel.show_loaded(rec.pdb)
         self.modes = None
         self.physics_panel.set_modes(None)
         self._clear_structure_overlays()

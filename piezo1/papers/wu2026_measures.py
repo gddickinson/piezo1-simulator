@@ -25,14 +25,29 @@ def architecture(results: Results) -> str:
     if structure is None:
         return "load 8YEZ to see this number"
     chain = sorted(structure.chains)[0]
-    modelled = int((structure.mask_ca() & (structure.chain == chain)).sum())
+    on_screen = structure.mask_ca() & (structure.chain == chain)
+    predicted = _predicted_mask(structure)
+    measured = int((on_screen & ~predicted).sum())
+    filled = int((on_screen & predicted).sum())
     resolution = f"{record.resolution} Å" if record else "its deposited"
-    return (f"The review's Figure 1a is this entry: human PIEZO1, "
-            f"{resolution} resolution, <b>{modelled:,}</b> residues modelled "
-            f"per copy of the 2,521 in the sequence. Everything the review "
-            f"says about the propeller, the cap and the pore can be checked "
-            f"here by turning it, and everything it says about the distal "
-            f"blade cannot — those residues are not in this entry.")
+    return (f"The review's Figure 1a is this entry: human PIEZO1 at "
+            f"{resolution} resolution, which <b>measures {measured:,}</b> "
+            f"residues per copy of the 2,521 in the sequence"
+            + (f" — the {filled:,} also on screen are AlphaFold's, not the "
+               f"review's picture" if filled else "")
+            + ". Everything the review says about the propeller, the cap and "
+              "the pore can be checked against measured coordinates here; "
+              "what it says about the distal blade cannot, because the "
+              "experiment did not resolve those residues.")
+
+
+def _predicted_mask(structure):
+    """Per-atom "AlphaFold put this here", all False for a deposited entry."""
+    from ..structure.full_length import is_full_length, predicted_mask
+
+    if is_full_length(structure):
+        return predicted_mask(structure)
+    return np.zeros(structure.n_atoms, dtype=bool)
 
 
 def topology(results: Results) -> str:
@@ -95,7 +110,7 @@ def disease(results: Results) -> str:
     return (f"The review's two worked examples sit at residues "
             f"{'; '.join(out)}. Across the whole curated set there are "
             f"<b>{len(gof)}</b> gain-of-function entries, each with the "
-            f"paper that reported it, and the Variants tab filters to them. "
+            f"paper that reported it, and [[Annotate ▸ Variants]] filters to them. "
             f"Dehydrated hereditary stomatocytosis is a gain of function: "
             f"the channel works too well, not too little.")
 

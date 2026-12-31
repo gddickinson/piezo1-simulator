@@ -42,6 +42,9 @@ CLOSE_UP_MARGIN = 2.4
 #: pulling back puts enough of the propeller in frame to place it.
 GHOSTED_MARGIN = 9.0
 
+#: How a whole model is framed, and the furthest back any close-up goes.
+WHOLE_MODEL_MARGIN = 1.06
+
 
 class TourController:
     """Applies a tour step to the window and collects its measurement."""
@@ -63,6 +66,8 @@ class TourController:
     def apply(self, step) -> None:
         win = self.win
         self.step = step
+        # The previous step's sentence described the previous step's picture.
+        win._set_status(f"tutorial step: {step.title}")
         self._take_down()
         win._highlight([], "")
         self._load(step)
@@ -284,6 +289,26 @@ class TourController:
         """
         return GHOSTED_MARGIN if self._ghosting(step) else CLOSE_UP_MARGIN
 
+    def _frame(self, mask, step) -> None:
+        """Frame the camera on ``mask``, but never further out than the model.
+
+        A ghosted close-up is framed wide on purpose, so the site keeps its
+        place in the propeller. On a selection that is spread across all
+        three blades — the gain-of-function positions, the pore-lining
+        residues — nine times its own extent is further back than the whole
+        protein needs, and the step that promised a close-up showed a 200 Å
+        propeller 40 px across. The whole model is the limit.
+        """
+        win = self.win
+        camera = win.viewport.scene.camera
+        camera.frame(win.structure.xyz[mask], margin=self._margin(step))
+        close = float(camera.distance)
+        camera.frame(win.structure.xyz, margin=WHOLE_MODEL_MARGIN)
+        whole = float(camera.distance)
+        if close < whole:
+            camera.frame(win.structure.xyz[mask], margin=self._margin(step))
+        win.viewport.update()
+
     def _close_up(self, step) -> None:
         """Frame the camera on the selection, whatever the user's preference.
 
@@ -312,9 +337,7 @@ class TourController:
                              & (win.structure.chain
                                 == win.structure.chain[index]))
             if mask.any():
-                win.viewport.scene.camera.frame(win.structure.xyz[mask],
-                                                margin=self._margin(step))
-                win.viewport.update()
+                self._frame(mask, step)
                 return
         residues = list(win.selected_residues)
         if not residues:
@@ -322,9 +345,7 @@ class TourController:
         mask = np.isin(win.structure.res_seq, np.asarray(residues, np.int32))
         if mask.any():
             # Generous margin: a close-up with no surroundings is a texture.
-            win.viewport.scene.camera.frame(win.structure.xyz[mask],
-                                            margin=self._margin(step))
-            win.viewport.update()
+            self._frame(mask, step)
 
     def _take_down(self) -> None:
         self.win.focus_view.clear()

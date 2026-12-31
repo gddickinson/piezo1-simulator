@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QListWidget,
+    QListWidgetItem,
     QPushButton,
     QTextBrowser,
     QVBoxLayout,
@@ -28,6 +29,7 @@ from PyQt6.QtWidgets import (
 from ..local_tutorials import all_tutorials
 from ..parameters import PARAMETERS
 from .markers import render_html, unresolved
+from .theme import ink, theme_events, tone
 
 __all__ = ["TourPanel"]
 
@@ -57,6 +59,11 @@ class TourPanel(QWidget):
             self.chooser.setItemData(self.chooser.count() - 1,
                                      tutorial.summary,
                                      Qt.ItemDataRole.ToolTipRole)
+        # The titles are long and the panel is narrow: the full title is in
+        # the list the arrow opens, and in the tooltip.
+        self.chooser.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.chooser.setMinimumContentsLength(18)
         self.chooser.currentIndexChanged.connect(self._on_chosen)
         row.addWidget(self.chooser, 1)
         self.larger = QCheckBox("Larger text")
@@ -79,21 +86,26 @@ class TourPanel(QWidget):
 
         self.steps = QListWidget()
         self.steps.currentRowChanged.connect(self._on_row)
-        self.steps.setMaximumHeight(120)
-        layout.addWidget(self.steps)
+        # Given a share of the panel rather than 120 px of it: a paper
+        # walk-through has fourteen steps, and five visible rows with the
+        # prose box scrolling under them wasted half the panel.
+        self.steps.setWordWrap(True)
+        self.steps.setTextElideMode(Qt.TextElideMode.ElideNone)
+        self.steps.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.steps.setMinimumHeight(90)
+        layout.addWidget(self.steps, 2)
 
         self.body = QTextBrowser()
         self.body.setOpenExternalLinks(True)
-        self.body.setMinimumHeight(120)
-        layout.addWidget(self.body, 1)
+        self.body.setMinimumHeight(140)
+        layout.addWidget(self.body, 5)
 
-        self.try_this = self._label("background:#1d2a22; "
-                                    "border:1px solid #2f4a3a; padding:8px;")
+        self.try_this = self._label("body", box="try")
         layout.addWidget(self.try_this)
-        self.measurement = self._label("background:#1c2027; "
-                                       "border:1px solid #2a2f38; padding:8px;")
+        self.measurement = self._label("body", box="note")
         layout.addWidget(self.measurement)
-        self.sources = self._label("color:#8a919e;")
+        self.sources = self._label("muted")
         layout.addWidget(self.sources)
 
         row = QHBoxLayout()
@@ -107,13 +119,16 @@ class TourPanel(QWidget):
 
         self.setMinimumWidth(300)
         self.set_tutorial(self.tutorial.key)
+        # The prose is HTML with its colours written in, so it is rebuilt
+        # when the theme changes rather than left in the other theme's greys.
+        theme_events.changed.connect(self._render)
 
     @staticmethod
-    def _label(style: str) -> QLabel:
+    def _label(name: str, box: str = "") -> QLabel:
         label = QLabel("")
         label.setWordWrap(True)
         label.setTextFormat(Qt.TextFormat.RichText)
-        label.setStyleSheet(style)
+        tone(label, name, box=box)
         label.hide()
         return label
 
@@ -130,7 +145,10 @@ class TourPanel(QWidget):
             widget.blockSignals(True)
         self.chooser.setCurrentIndex(index)
         self.steps.clear()
-        self.steps.addItems([s.title for s in tutorial.steps])
+        for step in tutorial.steps:
+            item = QListWidgetItem(step.title)
+            item.setToolTip(step.title)
+            self.steps.addItem(item)
         self.steps.setCurrentRow(-1)
         for widget in (self.chooser, self.steps):
             widget.blockSignals(False)
@@ -245,7 +263,7 @@ class TourPanel(QWidget):
 
 def _style(body: str, px: int) -> str:
     return f"""<html><head><style>
-      body {{ color:#c8ccd4; font-size:{px}px; line-height:1.5; }}
-      b {{ color:#f0f3f8; }}
-      i {{ color:#8a919e; }}
+      body {{ color:{ink('body')}; font-size:{px}px; line-height:1.5; }}
+      b {{ color:{ink('strong')}; }}
+      i {{ color:{ink('muted')}; }}
     </style></head><body>{body}</body></html>"""

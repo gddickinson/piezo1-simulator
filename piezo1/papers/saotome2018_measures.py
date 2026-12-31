@@ -237,6 +237,19 @@ def lipid_pocket(results: Results) -> str:
             f"that something sits in it.")
 
 
+def gain_of_function_positions() -> tuple[int, ...]:
+    """Every curated gain-of-function position, in this entry's numbering.
+
+    Read once when the catalogue is built, so the figure's highlight and the
+    sentence under it count the same positions.
+    """
+    from ..core.annotations import load_annotations
+
+    return tuple(sorted({v.position
+                         for v in load_annotations("mouse").variants_by_class("GoF")
+                         if v.position is not None}))
+
+
 def disease_map(results: Results) -> str:
     """Figure 5a: where the gain-of-function variants are."""
     from ..core.annotations import load_annotations

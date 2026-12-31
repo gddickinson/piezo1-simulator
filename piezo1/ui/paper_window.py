@@ -17,6 +17,7 @@ through with the same prose panel as every other tutorial.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor
 from PyQt6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -33,16 +34,17 @@ from PyQt6.QtWidgets import (
 
 from ..papers import PAPERS, STATUSES, status_counts, walk_through
 from .markers import render_html
+from .theme import ink, theme_events, tone
 
 __all__ = ["PaperWindow"]
 
 #: Row colour per status: the greens are what we can show, grey is what we
 #: cannot, and the amber marks the ones that are ours rather than the paper's.
 STATUS_COLOR = {
-    "recreated": "#1f6f3f",
-    "analogue": "#8a6d1f",
-    "explanatory": "#1f5f8a",
-    "not_recreatable": "#6f7684",
+    "recreated": "good",
+    "analogue": "warn",
+    "explanatory": "link",
+    "not_recreatable": "muted",
 }
 STATUS_LABEL = {
     "recreated": "rebuilt here",
@@ -74,7 +76,7 @@ class PaperWindow(QMainWindow):
 
         self.counts = QLabel()
         self.counts.setWordWrap(True)
-        self.counts.setStyleSheet("color:#4a5058;")
+        tone(self.counts, "muted")
 
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(["Figure", "What it shows here", "Status"])
@@ -112,6 +114,7 @@ class PaperWindow(QMainWindow):
         layout.addLayout(buttons)
         self.setCentralWidget(central)
         self._fill()
+        theme_events.changed.connect(self._fill)
 
     # ------------------------------------------------------------- contents
 
@@ -137,8 +140,7 @@ class PaperWindow(QMainWindow):
                                     STATUS_LABEL[figure.status]])
             item.setData(0, Qt.ItemDataRole.UserRole, figure.key)
             item.setForeground(
-                2, Qt.GlobalColor.darkGray if figure.status
-                == "not_recreatable" else Qt.GlobalColor.black)
+                2, QBrush(QColor(ink(STATUS_COLOR[figure.status]))))
             item.setToolTip(2, STATUSES[figure.status])
             self.tree.addTopLevelItem(item)
         self.tree.setCurrentItem(self.tree.topLevelItem(0))
@@ -155,7 +157,7 @@ class PaperWindow(QMainWindow):
         if figure is None:
             self.detail.setHtml("")
             return
-        colour = STATUS_COLOR[figure.status]
+        colour = ink(STATUS_COLOR[figure.status])
         parts = [f"<h3 style='margin-bottom:2px'>{figure.label} — "
                  f"{figure.title}</h3>",
                  f"<p style='color:{colour}'><b>{STATUS_LABEL[figure.status]}"

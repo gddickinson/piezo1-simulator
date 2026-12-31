@@ -17,6 +17,7 @@ import json
 from PyQt6.QtWidgets import QTabWidget
 
 from .help_dialog import HelpDialog, open_document
+from .theme import tone
 
 __all__ = ["PreferencesMixin", "BACKGROUNDS"]
 
@@ -364,14 +365,14 @@ class PreferencesMixin:
             self._set_status("⚠ " + PARAMETERS.override_summary())
             self.hint_label.setText(
                 f"⚠ {len(PARAMETERS.overrides())} non-default parameter(s)")
-            self.hint_label.setStyleSheet("color:#f2a65a;")
+            tone(self.hint_label, "warn")
             self.hint_label.setVisible(True)
         else:
             self._set_status("parameters at their documented defaults")
             self.hint_label.setText(
                 "drag rotate · shift+drag pan · wheel zoom · R reset · "
                 "space spin · click to identify")
-            self.hint_label.setStyleSheet("color:#6f7684;")
+            tone(self.hint_label, "muted")
 
     def _start_tour(self, key: str = "") -> None:
         """Open the tutorials and begin the named one, or the one chosen."""

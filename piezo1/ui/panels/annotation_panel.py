@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout,
 
 from ...core.annotations import (Annotations, annotation_gap,
                                  load_annotations)
+from ..theme import follow, ink, readable, tone
 
 __all__ = ["AnnotationPanel"]
 
@@ -62,9 +63,8 @@ class AnnotationPanel(QWidget):
         self.info.setWordWrap(True)
         self.info.setTextFormat(Qt.TextFormat.RichText)
         self.info.setOpenExternalLinks(True)
-        self.info.setStyleSheet(
-            "color:#c3cad8; background:#161a24; border:1px solid #262c3a;"
-            "border-radius:5px; padding:7px; font-size:11px;")
+        tone(self.info, "soft", "font-size:11px;", box="note")
+        follow(self.info)
         self.info.setMinimumHeight(64)
         layout.addWidget(self.info)
 
@@ -87,7 +87,7 @@ class AnnotationPanel(QWidget):
                 continue
             item = QListWidgetItem(f"{d.name}   {d.start}–{d.end}")
             item.setData(Qt.ItemDataRole.UserRole, d.id)
-            item.setForeground(QBrush(QColor(d.color)))
+            item.setForeground(QBrush(QColor(readable(d.color))))
             if d.confidence != "high":
                 item.setToolTip(f"confidence: {d.confidence}")
             self.domain_list.addItem(item)
@@ -105,7 +105,7 @@ class AnnotationPanel(QWidget):
         self.info.setText(
             f"<b>{d.name}</b> &nbsp; residues {d.start}–{d.end} "
             f"(mouse {d.mouse_start}–{d.mouse_end})<br>{d.description}<br>"
-            f"<span style='color:#7f8798'>source: {d.source} · "
+            f"<span style='color:{ink('muted')}'>source: {d.source} · "
             f"confidence: {d.confidence}</span>")
 
     # --------------------------------------------------------------- sites
@@ -127,7 +127,7 @@ class AnnotationPanel(QWidget):
             more = "…" if len(g.residues) > 6 else ""
             item = QListWidgetItem(f"{g.label}  ({res}{more})")
             item.setData(Qt.ItemDataRole.UserRole, g.id)
-            item.setForeground(QBrush(QColor(g.color)))
+            item.setForeground(QBrush(QColor(readable(g.color))))
             self.site_list.addItem(item)
 
     def _on_site(self, item: QListWidgetItem | None) -> None:
@@ -141,11 +141,11 @@ class AnnotationPanel(QWidget):
         detail = " ".join(
             f"{d['human_aa']}{d['human']}"
             + ("" if d.get("conserved") else
-               f"<span style='color:#ffb454'>(mouse {d['mouse_aa']}{d['mouse']})</span>")
+               f"<span style='color:{ink('warn')}'>(mouse {d['mouse_aa']}{d['mouse']})</span>")
             for d in g.detail)
         self.info.setText(
             f"<b>{g.label}</b><br>{detail}<br>{g.description}<br>"
-            f"<span style='color:#7f8798'>evidence: {g.evidence} · "
+            f"<span style='color:{ink('muted')}'>evidence: {g.evidence} · "
             f"source: {g.source}</span>")
 
     # ------------------------------------------------------------ variants
@@ -184,7 +184,8 @@ class AnnotationPanel(QWidget):
         v.addWidget(self.variant_table)
 
         self.coverage_note = QLabel("")
-        self.coverage_note.setStyleSheet("color:#7f8798; font-size:10px;")
+        self.coverage_note.setWordWrap(True)
+        tone(self.coverage_note, "muted", "font-size:10px;")
         v.addWidget(self.coverage_note)
 
         self._refill_variants()
@@ -211,9 +212,10 @@ class AnnotationPanel(QWidget):
                                       var.domain or "", var.phenotype or "")):
                 item = QTableWidgetItem(str(text))
                 if c == 1 and var.classification in CLASS_COLORS:
-                    item.setForeground(QBrush(QColor(CLASS_COLORS[var.classification])))
+                    item.setForeground(QBrush(QColor(
+                        readable(CLASS_COLORS[var.classification]))))
                 if not resolved:
-                    item.setForeground(QBrush(QColor("#565d6b")))
+                    item.setForeground(QBrush(QColor(ink("muted"))))
                     item.setToolTip(
                         f"residue {var.position} is not modelled in "
                         f"{self._current_pdb}")
@@ -243,12 +245,12 @@ class AnnotationPanel(QWidget):
 
         modelled = ", ".join(var.modelled_in) if var.modelled_in else None
         warn = ("" if modelled else
-                "<br><span style='color:#ff9f43'>⚠ not resolved in any human "
+                f"<br><span style='color:{ink('warn')}'>⚠ not resolved in any human "
                 "PIEZO1 structure — nothing will be highlighted</span>")
         cons = ("" if var.conserved is not False else
-                f"<br><span style='color:#ffb454'>not conserved: mouse residue "
+                f"<br><span style='color:{ink('warn')}'>not conserved: mouse residue "
                 f"{var.mouse_residue}</span>")
-        pmid = (f" · <a style='color:#7aa7ff' "
+        pmid = (f" · <a style='color:{ink('link')}' "
                 f"href='https://pubmed.ncbi.nlm.nih.gov/{var.pmid}/'>PMID "
                 f"{var.pmid}</a>" if var.pmid else "")
         self.info.setText(
@@ -257,7 +259,7 @@ class AnnotationPanel(QWidget):
             f"{var.phenotype or ''}<br>{var.functional_effect or ''}"
             f"{' — ' + var.effect_magnitude if var.effect_magnitude else ''}"
             f"{cons}{warn}{self._evidence_html(var.label)}<br>"
-            f"<span style='color:#7f8798'>mouse equivalent: "
+            f"<span style='color:{ink('muted')}'>mouse equivalent: "
             f"{var.mouse_residue or 'n/a'} · resolved in: {modelled or 'none'}"
             f"{pmid}</span>")
 
@@ -279,15 +281,15 @@ class AnnotationPanel(QWidget):
         if not evidence["in_analysis_set"]:
             return ""
 
-        colour = {"measured": "#7fd18a",
-                  "disease_mechanism": "#ffb454"}.get(evidence["evidence"], "#7f8798")
+        colour = ink({"measured": "good", "disease_mechanism": "warn"}.get(
+            evidence["evidence"], "muted"))
         text = (f"<br><span style='color:{colour}'>direction "
                 f"<b>{evidence['evidence'].replace('_', ' ')}</b></span>"
-                f"<span style='color:#7f8798'> — {evidence['evidence_note']}"
+                f"<span style='color:{ink('muted')}'> — {evidence['evidence_note']}"
                 "</span>")
         if evidence["conflict"]:
             conflict = evidence["conflict"]
-            text += (f"<br><span style='color:#ff6b6b'>⚠ sources disagree: "
+            text += (f"<br><span style='color:{ink('bad')}'>⚠ sources disagree: "
                      f"curated says {conflict['curated']}, the disease "
                      f"mechanism implies {conflict['inferred']} — this project "
                      f"reports the disagreement rather than resolving it"
@@ -327,7 +329,7 @@ class AnnotationPanel(QWidget):
         self._refill_variants()
         gap = annotation_gap(species)
         self.info.setText(
-            f"<span style='color:#ffb454'>No curated annotation in {species} "
+            f"<span style='color:{ink('warn')}'>No curated annotation in {species} "
             f"numbering.</span><br>{gap}" if gap else
             f"Annotation shown in <b>{species}</b> numbering — the numbering "
             f"of the structure on screen.")

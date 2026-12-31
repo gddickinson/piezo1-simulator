@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog,
                              QVBoxLayout)
 
 from ..parameters import PARAMETERS
+from .theme import ink
 
 __all__ = ["ParametersDialog"]
 
@@ -46,7 +47,7 @@ class ParametersDialog(QDialog):
         layout.addWidget(QLabel(
             "Every number the calculations use. Edit the <b>Value</b> column to "
             "change one; values outside the declared range are clamped.<br>"
-            "<span style='color:#f2a65a'>Amber</span> marks a parameter that "
+            f"<span style='color:{ink('warn')}'>Amber</span> marks a parameter that "
             "differs from its documented default — results computed with one "
             "are not comparable with the numbers in <tt>docs/SCIENCE.md</tt>."))
 
@@ -156,7 +157,7 @@ class ParametersDialog(QDialog):
             requested = float(item.text(1))
         except ValueError:
             self.status.setText(
-                f"<span style='color:#f26d6d'>{item.text(1)!r} is not a "
+                f"<span style='color:{ink('bad')}'>{item.text(1)!r} is not a "
                 f"number — {parameter.name} left at "
                 f"{PARAMETERS.value(key):g}</span>")
             self._rewrite(item, key, parameter)
@@ -165,7 +166,7 @@ class ParametersDialog(QDialog):
         applied = PARAMETERS.set_value(key, requested)
         if applied != requested:
             self.status.setText(
-                f"<span style='color:#f2a65a'>{requested:g} is outside the "
+                f"<span style='color:{ink('warn')}'>{requested:g} is outside the "
                 f"allowed range for {parameter.name}; clamped to "
                 f"{applied:g} {parameter.unit}</span>")
         else:
@@ -221,7 +222,7 @@ class ParametersDialog(QDialog):
             return
         if PARAMETERS.modified:
             self.status.setText(
-                f"<b style='color:#f2a65a'>{PARAMETERS.override_summary()}</b>"
+                f"<b style='color:{ink('warn')}'>{PARAMETERS.override_summary()}</b>"
                 "<br>Reports built now will carry a warning banner, and the "
                 "documentation verifier will refuse to run.")
         else:

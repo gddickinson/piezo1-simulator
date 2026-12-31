@@ -167,7 +167,7 @@ USES = [
         key="measure", title="1 · Measure anything you can click",
         structure="8YEZ", style="cartoon", color_by="domain",
         highlight_group=GATE_GROUP, measure=_distance,
-        try_this="Open [[Measure ▸ Distances and angles]], press Distance, and click two "
+        try_this="Open [[Measure ▸ Distances and angles]], choose <i>distance</i>, press <i>Start picking</i>, and click two "
                  "atoms. Then press it again and pick two more.",
         body="""
 <p>Click-to-measure gives distances and angles between any two atoms, keeps

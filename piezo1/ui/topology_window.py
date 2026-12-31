@@ -31,6 +31,7 @@ from PyQt6.QtWidgets import (QCheckBox, QFileDialog, QGroupBox, QHBoxLayout,
                              QVBoxLayout, QWidget)
 
 from .topology_view import TopologyView
+from .theme import tone
 
 __all__ = ["TopologyWindow"]
 
@@ -64,7 +65,7 @@ class TopologyWindow(QMainWindow):
         layout.addWidget(self.view, 1)
         self.caption = QLabel()
         self.caption.setWordWrap(True)
-        self.caption.setStyleSheet("color: #8a919e;")
+        tone(self.caption, "muted")
         layout.addWidget(self.caption)
         self.setCentralWidget(central)
         self.statusBar().showMessage("Load a structure to draw its topology")
@@ -178,7 +179,7 @@ class TopologyWindow(QMainWindow):
         self.caption.setText(
             f"Nine 4-TM units plus the pore module (TM37-38), after "
             f"Guo & MacKinnon 2017 Figure 3. Residue ranges are in "
-            f"**{topology.numbering}** numbering. "
+            f"{topology.numbering} numbering. "
             + (f"{len(unresolved)} helices are drawn dashed because "
                f"{topology.structure} does not model them — they are kept in "
                f"the diagram so the helix numbering is not silently shifted. "

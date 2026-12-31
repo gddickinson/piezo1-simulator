@@ -108,23 +108,26 @@ class DockManager:
         """Return every panel to its shipped place, visible and docked."""
         if self._default_state is None:
             return
-        for dock in self.docks.values():
+        for dock in list(self.docks.values()):
             dock.setFloating(False)
             dock.show()
         self.window.restoreState(self._default_state)      # type: ignore[attr-defined]
-        for dock in self.docks.values():
+        for dock in list(self.docks.values()):
             dock.show()
 
+    # A copy of the docks in each of these: hiding the second panel puts it
+    # back in the rail and takes its dock out of the dictionary mid-loop.
+
     def show_all(self) -> None:
-        for dock in self.docks.values():
+        for dock in list(self.docks.values()):
             dock.show()
 
     def hide_all(self) -> None:
-        for dock in self.docks.values():
+        for dock in list(self.docks.values()):
             dock.hide()
 
     def float_all(self, floating: bool = True) -> None:
-        for dock in self.docks.values():
+        for dock in list(self.docks.values()):
             dock.setFloating(floating)
 
     # ------------------------------------------------------------ persistence

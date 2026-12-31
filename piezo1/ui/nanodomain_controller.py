@@ -42,6 +42,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..parameters import PARAMETERS as _P
+from .overlay_state import refuse
 
 __all__ = ["NanodomainController", "NAME", "SHELL_CONCENTRATIONS",
            "SCENE_MULTIPLE", "MIN_SHELL_A", "SOURCE_COLOR", "NEAR_COLOR",
@@ -170,7 +171,7 @@ class NanodomainController:
                 f"nanodomain failed: {type(exc).__name__}: {exc}")
             return
         if current <= 0.0:
-            self.win._set_status(self.closed_line())
+            refuse(self.win, "Calcium nanodomain", self.closed_line())
             return
 
         fraction = _P.value("nanodomain.calcium_current_fraction")
@@ -249,8 +250,8 @@ class NanodomainController:
     def closed_line(self) -> str:
         """Why a shut structure draws nothing, said as the result it is."""
         return ("calcium nanodomain: this structure carries no current, so the "
-                "nanodomain is exactly zero and nothing is drawn — that is "
-                "Round 34's result, not a failure: no deposited human PIEZO1 "
+                "nanodomain is exactly zero and nothing is drawn. That is a "
+                "result, not a failure: no deposited human PIEZO1 "
                 "entry conducts. Load 11ZC, the one possibly-open entry, to see "
                 "one. A current is deliberately NOT borrowed here, as the "
                 "report does: a cloud drawn around a shut channel reads as "

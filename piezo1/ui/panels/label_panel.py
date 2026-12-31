@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 )
 
 from ..labels import LABEL_STYLES, Label, ResidueAnchor
+from ..theme import tone
 
 __all__ = ["LabelPanel", "DEFAULT_SET"]
 
@@ -47,7 +48,7 @@ class LabelPanel(QWidget):
                       "follows that residue when you turn the model or "
                       "load another entry.")
         note.setWordWrap(True)
-        note.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(note, "muted", "font-size:11px;")
         layout.addWidget(note)
 
         row = QHBoxLayout()
@@ -88,7 +89,7 @@ class LabelPanel(QWidget):
 
         self.status = QLabel()
         self.status.setWordWrap(True)
-        self.status.setStyleSheet("color:#8a919e; font-size:11px;")
+        tone(self.status, "muted", "font-size:11px;")
         layout.addWidget(self.status)
 
     # ------------------------------------------------------------- the set
@@ -111,12 +112,17 @@ class LabelPanel(QWidget):
             return
         style = self.style_combo.currentText() or "plain"
         structure = getattr(self._win, "structure", None)
+        added = 0
         for res in residues:
-            self._store().add(self._set,
+            added += self._store().add(
+                              self._set,
                               Label(self._default_text(res, structure),
                                     ResidueAnchor(int(res)), style=style))
+        repeated = len(residues) - added
         self.status.setText(
-            f"Added {len(residues)} label{'s' if len(residues) > 1 else ''}.")
+            f"Added {added} label{'s' if added != 1 else ''}."
+            + (f" {repeated} residue{'s' if repeated != 1 else ''} already "
+               f"carried that label." if repeated else ""))
         self.refresh()
 
     @staticmethod

@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 )
 
 from .amino_acids import CLASS_NOTES, rows
+from .theme import tone
 
 __all__ = ["AminoAcidDialog"]
 
@@ -41,7 +42,7 @@ class AminoAcidDialog(QDialog):
             "them under Colour by ▸ Residue type. Hydropathy is "
             "Kyte-Doolittle: positive is apolar, negative is polar.")
         note.setWordWrap(True)
-        note.setStyleSheet("color:#8a919e; font-size:11px;")
+        tone(note, "muted", "font-size:11px;")
         layout.addWidget(note)
 
         self.table = QTableWidget(0, len(_HEADERS))
@@ -80,7 +81,7 @@ class AminoAcidDialog(QDialog):
             "what the side chain <i>is</i>; Kyte-Doolittle scores how it "
             "partitions between water and oil.")
         caveat.setWordWrap(True)
-        caveat.setStyleSheet("color:#8a919e; font-size:10px;")
+        tone(caveat, "muted", "font-size:10px;")
         layout.addWidget(caveat)
 
     def _fill(self) -> None:

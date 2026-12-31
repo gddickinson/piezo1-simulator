@@ -65,7 +65,10 @@ class Accordion(QScrollArea):
                     open: bool = False) -> QToolButton:
         """Add a section, and return the header that opens it."""
         header = QToolButton()
-        header.setText(title)
+        # Named, so the theme styles it as a heading and not as a button.
+        header.setObjectName("sectionHeader")
+        # An ampersand would be read as a shortcut marker and not drawn.
+        header.setText(title.replace("&", "&&"))
         header.setCheckable(True)
         header.setChecked(open)
         header.setMinimumHeight(HEADER_HEIGHT)

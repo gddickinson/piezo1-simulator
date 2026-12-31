@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (
 )
 
 from ..residue_paint import STYLES
+from ..theme import tone
 
 __all__ = ["SelectionPanel"]
 
@@ -51,7 +52,7 @@ class SelectionPanel(QWidget):
         hint = QLabel("Select residues — click one in the 3-D view, or pick a "
                       "domain, site or variant — then keep them here.")
         hint.setWordWrap(True)
-        hint.setStyleSheet("color:#8a919e; font-size:10px;")
+        tone(hint, "muted", "font-size:10px;")
         layout.addWidget(hint)
 
         self.keep_button = QPushButton("Keep as a named group")
@@ -70,8 +71,7 @@ class SelectionPanel(QWidget):
         # gives no sign that clicking in the 3-D view did anything.
         self.live = QLabel()
         self.live.setWordWrap(True)
-        self.live.setStyleSheet(
-            "color:#f2d479; font-size:10px; padding:2px 0;")
+        tone(self.live, "warn", "font-size:10px; padding:2px 0;")
         layout.addWidget(self.live)
 
         self.list = QListWidget()

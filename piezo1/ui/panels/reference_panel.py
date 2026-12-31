@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from ..theme import tone
 
 __all__ = ["ReferencePanel"]
 
@@ -40,7 +41,7 @@ class ReferencePanel(QWidget):
             "page as an image first — this reads images, not PDFs. Nothing "
             "you open is copied into the project.")
         note.setWordWrap(True)
-        note.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(note, "muted", "font-size:11px;")
         layout.addWidget(note)
 
         self.open_button = QPushButton("Open an image\u2026")
@@ -84,13 +85,13 @@ class ReferencePanel(QWidget):
 
         self.status = QLabel()
         self.status.setWordWrap(True)
-        self.status.setStyleSheet("color:#8a919e; font-size:11px;")
+        tone(self.status, "muted", "font-size:11px;")
         layout.addWidget(self.status)
 
     @staticmethod
     def _caption(text: str) -> QLabel:
         label = QLabel(text)
-        label.setStyleSheet("color:#9aa3b2; font-size:11px;")
+        tone(label, "muted", "font-size:11px;")
         return label
 
     def _overlay(self):

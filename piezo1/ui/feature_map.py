@@ -417,3 +417,32 @@ def features_in(group: str) -> tuple[Feature, ...]:
 def paths() -> tuple[str, ...]:
     """Every feature path, for the find box and the prose guard."""
     return tuple(_BY_PATH)
+
+
+#: Words a reader might type that are not in a feature's own name or summary:
+#: what the thing is called in the literature, in the lab, or on the button
+#: inside it. Searching for "yoda", "snap" or "screenshot" used to find
+#: nothing while all three features existed.
+KEYWORDS = {
+    "annotate.sites": "yoda yoda1 agonist gate latch pocket binding site",
+    "annotate.variants": "mutation mutant r2456h disease clinvar gof lof "
+                         "pathogenic",
+    "annotate.sequences": "fasta residue numbering motif alignment blast",
+    "annotate.topology": "membrane helices tm diagram cartoon schematic",
+    "learn.save_image": "screenshot png picture export figure capture",
+    "learn.tutorials": "tour walkthrough teaching lesson demo snap snap-tag",
+    "tags.fusion": "snap snap-tag halotag tag label dye construct",
+    "tags.geometry": "snap snap-tag halotag linker reach distance tag",
+    "tags.labelling": "halotag dye kinetics labelling jf549 snap-tag",
+    "measure.dome_and_modes": "curvature morph flatten normal modes anm "
+                              "animation movie",
+    "measure.pore": "conductance bottleneck radius gate permeation wetting",
+    "measure.prs": "allostery coupling path perturbation",
+    "compare.overlay": "superpose align rmsd morph fit second structure",
+    "structure.model": "open load pdb cif entry completeness alphafold",
+    "structure.companions": "two structures side by side multiple",
+    "structure.density": "map cryo-em mrc emdb mesh",
+    "learn.assistant": "claude ai chat ask question llm",
+    "learn.paper_library": "pdf paper import read drop",
+    "tags.sites_panel": "drug docking cavity druggable candidate",
+}

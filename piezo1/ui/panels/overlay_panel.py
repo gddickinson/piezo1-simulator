@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QGroupBox,
                              QWidget)
 
 from ...render.representations import Style
+from ..theme import follow, ink
 
 __all__ = ["OverlayPanel"]
 
@@ -116,6 +117,7 @@ class OverlayPanel(QWidget):
         self.result_label = QLabel("no overlay")
         self.result_label.setWordWrap(True)
         self.result_label.setTextFormat(Qt.TextFormat.RichText)
+        follow(self.result_label)
         box.addWidget(self.result_label)
         box.addStretch(1)
 
@@ -129,7 +131,7 @@ class OverlayPanel(QWidget):
 
     def set_result(self, result, error: str = "") -> None:
         if error:
-            self.result_label.setText(f"<span style='color:#f26d6d'>{error}</span>")
+            self.result_label.setText(f"<span style='color:{ink('bad')}'>{error}</span>")
             return
         if result is None:
             self.result_label.setText("no overlay")
@@ -147,10 +149,10 @@ class OverlayPanel(QWidget):
                        if blades is not None else
                        "blades: too few shared to measure")
                     + (f"<br><b>splay {splay:.1f}×</b>" if splay else
-                       "<br><span style='color:#f2a65a'>no splay ratio — the "
+                       f"<br><span style='color:{ink('warn')}'>no splay ratio — the "
                        "pore modules did not superpose</span>"))
             if result.meta.get("cross_paralogue"):
-                text += ("<br><span style='color:#7f8798'>"
+                text += (f"<br><span style='color:{ink('muted')}'>"
                          + str(result.meta.get("correspondence", "")) +
                          "</span>")
             self.result_label.setText(text)
@@ -166,14 +168,14 @@ class OverlayPanel(QWidget):
                 f"{result.meta.get('target_length', 0)} in this entry"
                 + (f" · identity {identity:.0%}" if identity is not None
                    else "")
-                + "<br><span style='color:#7f8798'>correspondence found by "
+                + f"<br><span style='color:{ink('muted')}'>correspondence found by "
                   "shape; no residue numbers used</span>")
             return
         text = (f"<b>RMSD {result.rmsd:.2f} Å</b> over {result.n_common} "
                 f"common C-alphas<br>max deviation "
                 f"{result.meta.get('max_deviation', 0.0):.1f} Å")
         if result.reordered:
-            text += (f"<br><span style='color:#f2a65a'>protomers rematched "
+            text += (f"<br><span style='color:{ink('warn')}'>protomers rematched "
                      f"{result.protomer_order}</span> — by chain label this "
                      f"would have been {result.rmsd_by_label:.1f} Å")
         self.result_label.setText(text)

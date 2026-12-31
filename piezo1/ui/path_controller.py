@@ -32,6 +32,7 @@ confident route between two arbitrary places, which is precisely the failure
 from __future__ import annotations
 
 import numpy as np
+from .overlay_state import refuse
 
 __all__ = ["AllostericPathController", "path_endpoints", "alternative_cost",
            "NAME", "PATH_COLOR", "WEAK_COLOR", "NODE_COLOR", "TUBE_RADIUS",
@@ -152,7 +153,7 @@ class AllostericPathController:
             return
         refusal = self.refusal()
         if refusal:
-            self.win._set_status(refusal)
+            refuse(self.win, "Allosteric path", refusal)
             return
         if self.result is None:
             self.pending = True

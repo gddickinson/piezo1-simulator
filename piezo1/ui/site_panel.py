@@ -25,11 +25,12 @@ through :class:`DrugSiteController`. This widget sorts and displays them.
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox,
                              QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                              QPushButton, QTableWidget, QTableWidgetItem,
                              QVBoxLayout, QWidget)
+from .theme import tone
 
 __all__ = ["SitePanel", "COLUMNS", "SORTS"]
 
@@ -121,7 +122,7 @@ class SitePanel(QWidget):
         #: The selected row's own caveat. Always visible, never collapsible.
         self.caveat_label = QLabel("")
         self.caveat_label.setWordWrap(True)
-        self.caveat_label.setStyleSheet("color: #d08a30;")
+        tone(self.caveat_label, "warn")
         layout.addWidget(self.caveat_label)
 
         self.cavity_button = QPushButton("Show this cavity on the model")

@@ -116,9 +116,19 @@ class LabelStore:
     def __init__(self) -> None:
         self._sets: dict[str, LabelSet] = {}
 
-    def add(self, set_name: str, label: Label) -> None:
-        self._sets.setdefault(set_name, LabelSet(set_name)).labels.append(
-            label)
+    def add(self, set_name: str, label: Label) -> bool:
+        """Add a label. False when this anchor already carries the same text.
+
+        Pressing "Label the selection" twice used to stack a second copy of
+        each label exactly on the first, which draws as thickened text that
+        no single Remove clears.
+        """
+        group = self._sets.setdefault(set_name, LabelSet(set_name))
+        if any(x.text == label.text and x.anchor == label.anchor
+               for x in group.labels):
+            return False
+        group.labels.append(label)
+        return True
 
     def sets(self) -> list[LabelSet]:
         return list(self._sets.values())

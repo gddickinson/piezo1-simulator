@@ -14,6 +14,7 @@ from .help_topics_paper import PAPER
 from .help_topics_family import FAMILY
 from .help_topics_explore import EXPLORE
 from .help_topics_views import VIEWS
+from .theme import ink
 
 __all__ = ["TOPICS", "DOC_LINKS", "SHORTCUTS", "topic_html"]
 
@@ -314,19 +315,23 @@ _GETTING_STARTED = """
 channel; <b>11ZC</b> is flattened and possibly open.</li>
 <li>Drag to rotate. Press <b>R</b> to reframe, <b>space</b> to spin.</li>
 <li>Click any atom to identify it.</li>
-<li>In <b>Physics</b>, press <i>Measure dome</i> — you should get about 9.7 nm
-for a curved structure.</li>
+<li>In <b>[[Measure ▸ Dome and modes]]</b>, press <i>Measure dome</i> — you
+should get about 9.7 nm for a curved structure.</li>
 <li>In <b>[[Measure ▸ Pore profile]]</b>, press <i>Compute pore profile</i>. On 8YEZ the
-bottleneck is 0.95 Å and the verdict is non-conductive.</li>
+bottleneck is 0.93 Å and the verdict is non-conductive.</li>
 <li>Compute normal modes in <b>Measure</b>, then stay there to
 scan coupling to the gate.</li>
 </ol>
 
 <h3>Panels</h3>
-<p>Every panel is a dock. Drag its title bar to move it to any edge, drag it out
-of the window to float it as an independent window, or close it and bring it
-back from <b>View ▸ Panels</b>. <b>View ▸ Reset layout</b> (Ctrl+R) restores the
-arrangement the application ships with.</p>
+<p>The rail down the right-hand edge chooses which of the six groups the
+panel shows, one at a time; inside a panel each section opens and closes by
+its heading. <b>View ▸ Panels ▸ Open a second panel beside this one…</b>
+keeps a second group on screen — an annotation beside a measurement. The
+panel is a dock: drag its title bar to another edge, drag it out of the
+window to float it, or close it and bring it back from <b>View ▸ Panels</b>.
+<b>View ▸ Reset layout</b> (Ctrl+R) restores the arrangement the application
+ships with. <b>Ctrl+F</b> finds any feature by name.</p>
 
 <h3>If something is missing</h3>
 <p>Structures, sequences and the hydrophobic-gating grid are downloaded, not
@@ -460,10 +465,10 @@ TOPICS: list[tuple[str, str]] = [
 def topic_html(title: str, body: str) -> str:
     """Wrap a topic in styling that matches the dark theme."""
     return f"""<html><head><style>
-      body {{ color:#c8ccd4; font-size:13px; line-height:1.5; }}
-      h2 {{ color:#7aa7ff; font-size:16px; margin-bottom:2px; }}
-      h3 {{ color:#e8ecf3; font-size:13px; margin-top:14px; margin-bottom:2px; }}
-      b {{ color:#f0f3f8; }}
-      tt {{ color:#f2a65a; }}
+      body {{ color:{ink('body')}; font-size:13px; line-height:1.5; }}
+      h2 {{ color:{ink('link')}; font-size:16px; margin-bottom:2px; }}
+      h3 {{ color:{ink('strong')}; font-size:13px; margin-top:14px; margin-bottom:2px; }}
+      b {{ color:{ink('strong')}; }}
+      tt {{ color:{ink('warn')}; }}
       li {{ margin-bottom:4px; }}
     </style></head><body>{body}</body></html>"""

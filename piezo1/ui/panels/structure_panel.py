@@ -16,62 +16,12 @@ from PyQt6.QtWidgets import (
 )
 
 from ...io.registry import StructureRecord, load_registry
-from ...render.representations import LIGAND_STYLES, ColorBy
-from ...render.representations import STYLE_LABELS as _STYLE_LABELS
-from ...structure.full_length import DISPLAY_MODES as FILL_MODES
+from ..theme import follow, ink, tone
 
 __all__ = ["StructurePanel", "FILTERS"]
 
-#: The catalogue is 21 entries and one combo of 21 is a list to scroll, not a
-#: choice to make. Each filter is a *field of the record*, and its options are
-#: read from the data rather than written here — a new state or a second PIEZO2
-#: entry appears in the box without anyone remembering to add it.
-#:
-#: ``protein`` is first because it is the one that changes what you are looking
-#: at rather than which view of it: PIEZO2 is a different molecule, and it was
-#: reachable only by knowing that 6KG7 is the one mouse entry that is not
-#: PIEZO1.
-FILTERS = (
-    ("protein", "Protein", "PIEZO1 or the PIEZO2 paralogue (6KG7). Measured\n"
-                           "from each file's own residue names, not curated."),
-    ("species", "Species", "Which numbering the deposited residue numbers use.\n"
-                           "The human↔mouse offset is not constant."),
-    ("state", "State", "Curved, flattened, intermediate — or a fragment of\n"
-                       "the molecule rather than the whole trimer."),
-    ("gating", "Gating", "What the pore is doing. Every deposited human entry\n"
-                         "is closed; 11ZC is the only possibly-open one."),
-)
-
-#: (label, Style) in menu order, from the Qt-free table that owns it, so
-#: a style cannot exist in the renderer and be missing from this menu.
-STYLE_LABELS = [(label, style) for style, label in _STYLE_LABELS]
-
-#: What a mode's colours mean, where the colours alone do not say. Shown on
-#: the entry itself: twenty residue colours need a key, and the five classes
-#: are that key.
-COLOR_NOTES = {
-    "Residue type": (
-        "Amino-acid identity. Hue gives the side-chain class — orange "
-        "hydrophobic, green polar, red acidic, blue basic, purple glycine "
-        "and proline — and the shade says which member of the class. "
-        "Selenomethionine takes methionine's colour; anything that is not an "
-        "amino acid is grey."),
-}
-
-COLOR_LABELS = [
-    ("Domain", ColorBy.DOMAIN),
-    ("Chain / protomer", ColorBy.CHAIN),
-    ("Secondary structure", ColorBy.SECONDARY),
-    ("B-factor", ColorBy.BFACTOR),
-    ("AlphaFold pLDDT", ColorBy.PLDDT),
-    ("Measured or predicted", ColorBy.PROVENANCE),
-    ("Hydrophobicity (Kyte-Doolittle)", ColorBy.HYDROPHOBICITY),
-    ("Residue type", ColorBy.RESIDUE),
-    ("Element", ColorBy.ELEMENT),
-    ("Computed value", ColorBy.VALUE),
-    ("Uniform", ColorBy.UNIFORM),
-]
-
+from .structure_tables import (COLOR_LABELS, COLOR_NOTES, FILL_MODES,
+                               FILTERS, LIGAND_STYLES, STYLE_LABELS)
 
 class StructurePanel(QWidget):
     """Pick a structure and control how it is drawn."""
@@ -100,6 +50,8 @@ class StructurePanel(QWidget):
         # Two filters per row: four rows of one combo each would push the
         # entry chooser off the bottom of a normally-sized dock.
         self.filter_combos: dict[str, QComboBox] = {}
+        #: The entry on screen, which a filter change must not replace.
+        self._shown_pdb = ""
         for left, right in zip(FILTERS[::2], FILTERS[1::2]):
             row = QWidget()
             line = QHBoxLayout(row)
@@ -120,7 +72,6 @@ class StructurePanel(QWidget):
         self.species_combo = self.filter_combos["species"]
 
         self.structure_combo = QComboBox()
-        self.structure_combo.setMinimumWidth(260)
         self.structure_combo.setToolTip(
             "The curated PIEZO catalogue, narrowed by the filters above.\n"
             "Each entry states its gating state, resolved residue range,\n"
@@ -129,7 +80,7 @@ class StructurePanel(QWidget):
         form.addRow("Entry", self.structure_combo)
 
         self.count = QLabel("")
-        self.count.setStyleSheet("color: #7f8798; font-size: 11px;")
+        tone(self.count, "muted", "font-size: 11px;")
         form.addRow("", self.count)
 
         # Which model to build from the chosen entry. It sits with the entry
@@ -149,7 +100,8 @@ class StructurePanel(QWidget):
         self.detail.setWordWrap(True)
         self.detail.setTextFormat(Qt.TextFormat.RichText)
         self.detail.setOpenExternalLinks(True)
-        self.detail.setStyleSheet("color: #9aa3b2; font-size: 11px;")
+        tone(self.detail, "muted", "font-size: 11px;")
+        follow(self.detail)
         form.addRow(self.detail)
         layout.addWidget(box)
 
@@ -195,7 +147,7 @@ class StructurePanel(QWidget):
         self.entity_layout = QVBoxLayout(self.entity_box)
         self.entity_summary = QLabel("no structure loaded")
         self.entity_summary.setWordWrap(True)
-        self.entity_summary.setStyleSheet("color:#8a919e;")
+        tone(self.entity_summary, "muted")
         self.entity_layout.addWidget(self.entity_summary)
         self.entity_checks: dict = {}
         form.addRow(self.entity_box)
@@ -287,7 +239,14 @@ class StructurePanel(QWidget):
 
         total = len(self.registry.available())
         self.count.setText(f"{len(self._records)} of {total} downloaded entries")
-        if self._records:
+        shown = next((i for i, r in enumerate(self._records)
+                      if r.pdb == self._shown_pdb), -1)
+        if shown >= 0:
+            # The entry on screen still matches, so a filter only shortens
+            # the list. Loading the first match instead threw away the view,
+            # the measurements and the modes for narrowing a menu.
+            self._point_at(shown)
+        elif self._records:
             self._on_structure(0)
         else:
             # Leaving the previous structure's details on screen under an empty
@@ -301,9 +260,40 @@ class StructurePanel(QWidget):
         if not (0 <= index < len(self._records)):
             return
         rec = self._records[index]
+        self._describe(rec)
+        self.structure_requested.emit(rec.pdb)
+
+    def _point_at(self, index: int) -> None:
+        """Put the chooser on a row without asking for it to be loaded."""
+        self.structure_combo.blockSignals(True)
+        self.structure_combo.setCurrentIndex(index)
+        self.structure_combo.blockSignals(False)
+        self._describe(self._records[index])
+
+    def show_loaded(self, pdb: str) -> None:
+        """Name the entry now on screen, however it came to be loaded.
+
+        A restored session loads without going through the chooser, which
+        then went on naming the entry before it — and choosing that entry
+        again did nothing, because the chooser was already on it.
+        """
+        self._shown_pdb = pdb
+        if not any(r.pdb == pdb for r in self._records):
+            if not any(r.pdb == pdb for r in self.registry.available()):
+                return
+            for combo in self.filter_combos.values():
+                combo.blockSignals(True)
+                combo.setCurrentIndex(0)
+                combo.blockSignals(False)
+            self._repopulate()
+            return
+        self._point_at(next(i for i, r in enumerate(self._records)
+                            if r.pdb == pdb))
+
+    def _describe(self, rec: StructureRecord) -> None:
         rng = rec.residue_range
         span = f"{rng[0]}–{rng[1]}" if rng else "n/a"
-        doi = (f' · <a style="color:#7aa7ff" href="https://doi.org/{rec.doi}">DOI</a>'
+        doi = (f' · <a style="color:{ink("link")}" href="https://doi.org/{rec.doi}">DOI</a>'
                if rec.doi else "")
         lig = ", ".join(rec.ligands) if rec.ligands else "none"
         self.detail.setText(
@@ -312,7 +302,6 @@ class StructurePanel(QWidget):
             f"ligands: {lig}<br>"
             f"<i>{rec.note}</i><br>{rec.citation()}{doi}"
         )
-        self.structure_requested.emit(rec.pdb)
 
     def select(self, pdb: str) -> None:
         """Show ``pdb``, clearing the filters if they are hiding it.
@@ -439,7 +428,11 @@ class StructurePanel(QWidget):
         from ...core.entities import EntityClass
 
         for widget in self.entity_checks.values():
+            # Unparented at once, not merely removed: deleteLater leaves the
+            # widget alive and visible until the event loop next runs, and
+            # the new row for the same category was drawn on top of it.
             self.entity_layout.removeWidget(widget)
+            widget.setParent(None)
             widget.deleteLater()
         self.entity_checks = {}
 

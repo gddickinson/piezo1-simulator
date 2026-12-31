@@ -6,6 +6,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QDialog, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from .sequence_key import key_entries, mode_note
+from .theme import ink, tone
 
 __all__ = ["SequenceKeyDialog"]
 
@@ -27,7 +28,7 @@ class SequenceKeyDialog(QDialog):
         outer.setContentsMargins(10, 10, 10, 10)
         self.note = QLabel()
         self.note.setWordWrap(True)
-        self.note.setStyleSheet("color:#aeb6c3; font-size:11px;")
+        tone(self.note, "soft", "font-size:11px;")
         outer.addWidget(self.note)
 
         area = QScrollArea()
@@ -52,7 +53,7 @@ class SequenceKeyDialog(QDialog):
                               annotations=annotations)
         if not entries:
             label = QLabel("This scheme draws every residue the same.")
-            label.setStyleSheet("color:#c3cad8; font-size:11px;")
+            tone(label, "soft", "font-size:11px;")
             self._layout.addWidget(label)
             self._rows.append(label)
         for entry in entries:
@@ -63,11 +64,11 @@ class SequenceKeyDialog(QDialog):
                 f'<td bgcolor="{entry.colour}">&nbsp;&nbsp;&nbsp;&nbsp;</td>'
                 f'<td>&nbsp;&nbsp;</td>'
                 f'<td><b>{entry.label}</b>'
-                + (f'<br><span style="color:#8a919e;">{entry.detail}</span>'
+                + (f'<br><span style="color:{ink("muted")};">{entry.detail}</span>'
                    if entry.detail else "")
                 + '</td></tr></table>')
             label.setTextFormat(Qt.TextFormat.RichText)
-            label.setStyleSheet("color:#c3cad8; font-size:11px;")
+            tone(label, "soft", "font-size:11px;")
             self._layout.addWidget(label)
             self._rows.append(label)
         self._layout.addStretch(1)

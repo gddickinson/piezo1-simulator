@@ -36,6 +36,7 @@ from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QFontMetrics
 from PyQt6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QPlainTextEdit,
                              QPushButton, QSizePolicy, QVBoxLayout)
+from .theme import tone
 
 __all__ = ["StatusMessage", "StatusLog", "HISTORY_LIMIT", "MINIMUM_WIDTH"]
 
@@ -167,7 +168,7 @@ class StatusLog(QDialog):
         row = QHBoxLayout()
         note = QLabel("Newest first. The status bar shortens long messages to "
                       "fit; nothing is lost here.")
-        note.setStyleSheet("color:#8a919e;")
+        tone(note, "muted")
         note.setWordWrap(True)
         row.addWidget(note, 1)
         for label, slot in (("Copy", self._copy), ("Refresh", self.refresh),
@@ -202,7 +203,10 @@ def install(window, bar) -> StatusMessage:
     bar.addWidget(message, 1)
 
     button = QPushButton("⋯")
-    button.setFixedWidth(26)
+    # The theme pads buttons by 12 px a side, which left a 26 px button no
+    # room for its own label: it drew blank.
+    button.setStyleSheet("padding: 2px 0; font-weight: bold;")
+    button.setFixedWidth(30)
     button.setToolTip("Show the full message and the history (long messages "
                       "are shortened to fit the status bar)")
     button.setFlat(True)

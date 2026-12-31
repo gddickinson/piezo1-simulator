@@ -30,18 +30,19 @@ from PyQt6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QPushButton,
                              QWidget)
 
 from .exhibit_chart import ChartView
+from .theme import tone
 
 __all__ = ["FigurePane", "ChartPane", "SimulationPane", "ModelPane",
            "note_label"]
 
-NOTE_STYLE = "color:#8a919e;"
-CAVEAT_STYLE = "color:#d9a441;"
+NOTE_STYLE = "muted"
+CAVEAT_STYLE = "warn"
 
 
 def note_label(text: str, style: str = NOTE_STYLE) -> QLabel:
     label = QLabel(text)
     label.setWordWrap(True)
-    label.setStyleSheet(style)
+    tone(label, style)
     label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
     return label
 
@@ -87,7 +88,7 @@ class FigurePane(QWidget):
                 f"{self.exhibit.rebuild}\n\n"
                 f"Figures under docs/img are regenerable outputs; a missing "
                 f"one is not an error.")
-            self.image.setStyleSheet(NOTE_STYLE)
+            tone(self.image, NOTE_STYLE)
             self.image.setWordWrap(True)
             return
         if path.suffix.lower() == ".gif":
@@ -186,7 +187,7 @@ class SimulationPane(QWidget):
             slider.setValue(self._to_slider(control, control.start()))
             readout = QLabel()
             readout.setMinimumWidth(120)
-            readout.setStyleSheet(NOTE_STYLE)
+            tone(readout, NOTE_STYLE)
             self._sliders[control.key] = slider
             self._readouts[control.key] = readout
             grid.addWidget(label, row, 0)

@@ -282,8 +282,13 @@ nobody deposited.</p>"""),
         shows="The core with the C-alpha positions of human Piezo1 and Piezo2 "
               "gain-of-function disease mutants as red spheres.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="domain",
-                    try_this="Open the Variants tab and filter to GoF: each "
-                             "one carries the paper it came from."),
+                    # The measure counts these and says they are marked in
+                    # gold, so the step has to mark them: without this the
+                    # sentence described a picture that was not drawn.
+                    highlight=M.gain_of_function_positions(),
+                    try_this="Open [[Annotate ▸ Variants]] and filter to "
+                             "GoF: each one carries the paper it came "
+                             "from."),
         measure=M.disease_map,
         body="""
 <p>If the gate were the whole machine, the disease mutations would sit at the
