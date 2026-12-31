@@ -4,6 +4,50 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## A test drive finds the key over the scale bar and three overstated paper claims (2026-12-30)
+
+George asked for a drive of every option with the screen actually looked at, and for the
+paper figures to match the papers. Nine scripted screens were rendered on 6B3R and read as
+images rather than asserted from attributes, and each replication's prose was checked against
+the two PDFs.
+
+**The colour key hid the scale bar.** Both draw in the bottom-left, so switching the key on
+covered "5 nm (50 A)" entirely. `HudOverlay.bottom_left_reserved()` now names the band the bar
+occupies (MARGIN + 2.2 text heights + 6 px) and `ViewKeyOverlay._place` starts above it.
+
+**The rail drew "Tags  ligands".** Qt reads a single `&` as a mnemonic marker and drops it from
+what it paints. The rail's six buttons and the panel dock's title now double it — the convention
+`menus_groups.py:32` already used for the menu bar, so these were the two places the redesign
+missed. `TaskRail.action_for()` and `task_panels.dock_title()` exist so a test can see them.
+
+**`inner_gate` overstated the electrophysiology.** It said "Mutating either to alanine slows
+inactivation". Saotome 2018 reports significantly slower inactivation for F2494A alone, states
+"The M2493A mutant did not show altered permeation properties", and finds only the double mutant
+non-functional. All three now appear.
+
+**Two numbers that read as contradictions.** `hydrophobic_belt` said "25 helices in all" while
+the dome reports 26 TM helices on the same structure; the 25 are those in the seven resolved
+transmembrane units, and it now says so. `pharmacology` printed "GsMTx4 Kd 155.0 nM" beside the
+review's Yoda1 EC50 26.6 uM; that 155 nM is a bilayer-partitioning Kd (Bae 2011) against the
+review's tabulated ~2 uM potency, so the assay is named and the two no longer invite comparison.
+
+**Confirmed against the PDFs**, and left alone: pore bottleneck 0.81 A against the paper's
+"minimum van der Waals radius less than 1 A"; 1,502 modelled residues per protomer plus 16 UNK
+in each auxiliary chain, giving the status bar's 4,554; 26 TM helices against "at least 26";
+38 TM helices per subunit with 36 in nine THUs, from the Wu review's Figure 1 caption
+("38-transmembrane topology model"); Yoda1 EC50 26.6 uM. Figure 3g-i stays `not_recreatable`:
+it is patch clamp, and the gating model is fitted to published rates.
+
+`tests/test_paper_claims.py` (5) pins the claims, `tests/test_ui_view_key_placement.py` (5) the
+placement and both ampersands. `test_ui_rail.py` compared raw action text and went stale with the
+escaping; it now uses the project's own `menu_index.plain()`, as `test_ui_shell.py` already did.
+quick, science, ui and render all pass.
+
+Two docs, `CONCLUSION.md` and `ROADMAP_COMPLETED.md`, had stray keystrokes prepended to their
+titles (`c#`, `id re#`) from outside this work; reverted.
+
+---
+
 ## Claude in the viewer, by two routes, and a structural aligner (2026-12-29)
 
 **Both routes to Claude are built, and the user picks.** The question was
