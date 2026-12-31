@@ -151,6 +151,10 @@ _ANNOTATE = (
        "each comes from."),
     _f("annotate.variants", "Variants", "Annotate", "panel",
        "Curated disease and laboratory variants, with their reported effect."),
+    _f("annotate.labels", "Labels", "Annotate", "panel",
+       "Text anchored to a residue, with a leader line, for tutorials and "
+       "for images to put in a talk. A label follows its residue through a "
+       "rotation and through a change of entry."),
     _f("annotate.sequences", "Sequences", "Annotate", "window",
        "The amino-acid sequence of the entry, with the human and mouse "
        "numbering side by side and the offset between them.",

@@ -27,6 +27,7 @@ from .morph_controller import MorphController
 from .overlay_controller import OverlayController
 from .panels.analysis_panel import AnalysisPanel
 from .panels.annotation_panel import AnnotationPanel
+from .panels.label_panel import LabelPanel
 from .panels.measure_panel import MeasurePanel
 from .panels.overlay_panel import OverlayPanel
 from .panels.physics_panel import PhysicsPanel
@@ -58,6 +59,13 @@ class PanelsMixin:
         self.annotation_panel = AnnotationPanel("human")
         self.annotation_panel.residues_selected.connect(self._highlight)
         self.annotation_panel.focus_requested.connect(self._focus_residues)
+
+        # The label store is the window's, not the panel's: the paper
+        # figures write into the same one.
+        from .labels import LabelStore
+        self.label_store = LabelStore()
+        self.label_panel = LabelPanel(self)
+        self.label_panel.labels_changed.connect(self.refresh_labels)
 
         self.measure_panel = MeasurePanel()
         self.measure_panel.measurements_changed.connect(self._refresh_measurements)

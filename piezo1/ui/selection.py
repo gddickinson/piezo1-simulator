@@ -196,6 +196,20 @@ class SelectionMixin:
         self._set_status("measure mode: click atoms to pick" if on
                          else "measure mode off")
 
+    def refresh_labels(self) -> None:
+        """Redraw the anchored labels against the structure now loaded.
+
+        Called when a label changes and when a structure is loaded: an
+        anchor the new entry has no residue for is dropped, not drawn at
+        the origin.
+        """
+        store = getattr(self, "label_store", None)
+        if store is None:
+            return
+        self.viewport.set_overlay_annotations(
+            store.drawn(getattr(self, "structure", None)))
+        self.viewport.update()
+
     def _refresh_measurements(self) -> None:
         """Push labels and picked-atom markers into the viewport."""
         if self.viewport.scene is None or self.structure is None:

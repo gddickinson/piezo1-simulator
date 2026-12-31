@@ -133,6 +133,7 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
     # made out of whatever a domain, site, variant or click selected.
     win.selection_panel = SelectionPanel(win)
     annotate.add_section("Selections", win.selection_panel)
+    annotate.add_section("Labels", win.label_panel)
     annotate.add_footer(win.annotation_panel.info)
     annotate.add_launcher(
         "Sequences",
