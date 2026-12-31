@@ -310,6 +310,11 @@ _LEARN = (
        "The shipped guide: what each part of the viewer is for, and what its "
        "results must not be read as.", shortcut="F1",
        menu_label="Feature guide…"),
+    _f("learn.paper_view", "Read a figure in 3-D", "Learn", "window",
+       "Set the viewer up for one published panel — its structure, style, "
+       "colours, labels and camera — then turn, zoom and recolour it. Each "
+       "figure says how close the recreation is.",
+       menu_label="Read a figure in 3-D\u2026"),
     _f("learn.save_image", "Save the view as an image", "Learn", "menu",
        "Write the viewport to a PNG, labels and scale bar included, at up "
        "to four times screen resolution for a slide.",

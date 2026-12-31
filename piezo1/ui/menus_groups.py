@@ -407,6 +407,10 @@ def _learn_menu(win, menu, _action) -> None:
             "own key. You choose which, and see what is sent.")
 
     menu.addSeparator()
+    _action(menu, "&Read a figure in 3-D\u2026", win._show_paper_view, "",
+            "Set the viewer up for one published panel, then explore it with\n"
+            "every normal control. Each figure says how close it is.")
+
     _action(menu, "&Save the view as an image\u2026", win._save_view_image, "",
             "Write the viewport to a PNG — labels, scale bar and colour key\n"
             "included — at up to four times screen resolution, for a slide.")

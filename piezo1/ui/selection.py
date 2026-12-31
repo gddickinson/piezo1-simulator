@@ -196,6 +196,15 @@ class SelectionMixin:
         self._set_status("measure mode: click atoms to pick" if on
                          else "measure mode off")
 
+    def _show_paper_view(self) -> None:
+        """Open the figure chooser, keeping one instance."""
+        from .paper_view import PaperViewDialog
+
+        if getattr(self, "_paper_view_dialog", None) is None:
+            self._paper_view_dialog = PaperViewDialog(self)
+        self._paper_view_dialog.show()
+        self._paper_view_dialog.raise_()
+
     def _save_view_image(self) -> None:
         """Ask where to put it, then write it at twice screen resolution."""
         from PyQt6.QtWidgets import QFileDialog
