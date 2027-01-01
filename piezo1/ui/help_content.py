@@ -418,11 +418,38 @@ def _hazards_topic() -> str:
 
 
 _LEARN = """
-<h2>Learn: five tutorials, two replicated papers and an assistant</h2>
+<h2>Learn: thirteen tutorials, three worksheets, a glossary and a lesson
+builder</h2>
 
 <p>Everything that teaches rather than measures is in one menu. Each entry
-below opens with what it is for, because they overlap: all five tutorials and
+below opens with what it is for, because they overlap: every tutorial and
 both paper walk-throughs move the same camera and run the same analyses.</p>
+
+<h3>Where to start — Learn &rarr; Where do I start?</h3>
+<p>Four doors: meet the protein, learn the controls, bring your own data, or
+go straight to the measurements. Each opens the part of this application that
+answers it, so nobody has to guess which of the menus above is theirs.</p>
+
+<h3>Guided investigations — Learn &rarr; Guided investigations</h3>
+<p>A question, the steps in this viewer that answer it, and a worksheet
+carrying your answer beside the one the application measured. A row stays
+empty until you have run that measurement <b>on the entry the row is about</b>,
+so a sheet comparing two structures cannot hold one structure twice. Every
+sheet keeps at least one line the application will not answer at all. Saves as
+Markdown to print, or CSV with the usual provenance header.</p>
+
+<h3>Build a lesson — Learn &rarr; Build a lesson</h3>
+<p>Your own order over the tutorials, their chapters, the investigations and
+the glossary, each part with your note and your estimate in minutes. It runs
+part by part in this window, prints as a handout and saves as one small file.
+The file holds <b>references, not content</b>: a lesson taught next year
+teaches next year's numbers, and one naming something a build does not have is
+refused whole rather than opened with gaps.</p>
+
+<h3>Glossary — Learn &rarr; Glossary</h3>
+<p>Every term this application uses in one list, each with a plain sentence,
+its source, and a button that shows you the thing on the model. Hovering a
+glossary word in any prose here does the same.</p>
 
 <h3>Tutorials — Learn &rarr; Tutorials (F2 starts the chosen one)</h3>
 <p>Step-by-step packs, each a sequence of camera positions and measurements

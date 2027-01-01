@@ -544,8 +544,9 @@ desktop application.
 ## Installing
 
 No install: the [web version](https://gddickinson.github.io/piezo1-simulator/)
-runs in a browser. It has the 3-D structure, the dome, the motions and the
-variants, but not the tutorials or the tags.
+runs in a browser. It has the 3-D structure, the dome, the motions, the
+variants, and now every tutorial's text and every worksheet to print — but
+not the measurements those steps end on, and not the tags.
 
 For the full viewer you need [conda](https://conda-forge.org/download/) and
 git. Then:
@@ -598,6 +599,36 @@ itself the first time you run the viewer.
 | **The full mechanism** | The detailed tour, with the physics and the tests that failed | 13 |
 | **Paper: Wu 2026** | A review read with the structures behind its claims | 7 |
 | **Paper: Saotome 2018** | The first Piezo1 core model, figure by figure | 16 |
+| **Learn the viewer** | One chapter per control, with a check you answer by doing it | 10 |
+| **What PIEZO1 does in the body** | A red cell in a capillary, a lymphatic vessel, an artery reading its flow — and what the coordinates can and cannot say about each | 7 |
+
+### Guided investigations: a question, the steps, a worksheet
+
+**Learn ▸ Guided investigations** turns the viewer into an exercise. Each one
+is a question — "Is this channel open, and how would I know?", "What does it
+cost the membrane to flatten this channel?", "How much of this structure was
+actually seen?" — broken into steps that each end in a number you write down,
+beside the number the application measured.
+
+The worksheet fills only from measurements you have actually run, and only
+from the entry the row is about: a row naming 7WLU stays empty while 7WLT is
+on screen, and the status line says so, so you cannot subtract a structure
+from itself. Every sheet keeps at least one line the application will not
+answer — the verdict, the sign of a difference, which of your own
+measurements a missing loop would change. Save it as Markdown to print, or as
+CSV with the entry, the numbering and the parameter state in its header.
+
+### Build a lesson
+
+**Learn ▸ Build a lesson** puts the 13 tutorials, each of their chapters, the
+3 investigations and every glossary term in one list — 140 parts — and lets
+you arrange your own, with your note on each part and your estimate in
+minutes. It runs part by part in the window, prints as a handout, and saves as
+one small file a colleague can open.
+
+A lesson holds **references, not content**, so it teaches whatever the build
+it opens on measures; a file naming something a build does not have is refused
+whole, with the names, rather than opened with gaps.
 
 ### Read a paper in 3-D
 

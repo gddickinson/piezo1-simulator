@@ -4,6 +4,69 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Twenty-four upgrades for students and scientists, built and driven (2027-01-01)
+
+A review of the viewer from a newcomer's side produced 24 upgrades; all 24 are
+in. They fall into five groups, and what each one is for matters more than the
+list.
+
+**Two things were wrong rather than missing.** An opened file was numbered by
+the catalogue record rather than by its own sequence, so a colleague's model
+could land a variant on a real, wrong residue; it is now numbered from the
+coordinates. And Find answered only the words the menus use, so "colour
+blind", "movie" and "glossary" found nothing; it now learns everyday words,
+the File and Help menus, and residue numbers. Any PDB entry can be fetched by
+code.
+
+**Teaching.** "Learn the viewer" is one chapter per control with a check the
+reader answers by doing it, not by recognising an answer. A start screen asks
+which of four things you came for. A glossary answers a hover anywhere in the
+prose and shows you the thing on the model. A physiology tutorial starts from
+the body — a red cell in a capillary, a lymphatic vessel, an artery reading
+its own flow — and at each step asks what the coordinates can say: 46
+directional variants, 31 of them resolved in 7WLT at 1.1 to 10.2 nm from the
+gate, and a closing step that gives the boundary as a number too (46 carry a
+direction, 184 do not). Its citations are pinned to references.json rather
+than typed, and a test forbids a number in its prose at all.
+
+**Exercises, not just demonstrations.** Three guided investigations each pose
+a question, break it into steps, and produce a worksheet carrying the reader's
+answer beside the application's. The design decision that matters: a row is
+filled only from the entry it is about, so a sheet comparing 7WLT with 7WLU
+cannot hold one structure twice and let somebody subtract a number from
+itself, and every sheet keeps a line the application will not answer. A lesson
+builder puts all 140 parts — tutorials, their chapters, the investigations,
+the glossary — in a teacher's own order with their notes, and saves as
+references rather than content, so a lesson taught next year teaches next
+year's numbers and a file naming something a build lacks is refused whole.
+
+**Your own data.** A table of residues and values colours the model; a pasted
+mutation list comes back as a placed report with the unplaceable ones and
+their reasons; a tag planner and a dye-to-dye distance tool; patch-clamp
+summaries; your own trajectory played; every result table exports as CSV with
+its provenance.
+
+**Investigating and sharing.** Two structures side by side, the lateral route
+and its side portals, a storyboard that becomes a captioned movie, and a
+project file that carries a whole working session. Undo and redo, colour-blind
+safe colours and larger text. The browser build now carries every tutorial's
+text and every worksheet, with each measured sentence marked rather than
+filled in, because that site computes nothing. macOS builds an ordinary
+double-clickable app (419 MB, with a --self-test the build script runs before
+it claims success); the Windows script is written and is marked unverified,
+since nobody here has run it.
+
+Everything was driven in the real window, not only tested: the investigation
+worksheet filling from 7WLT (4.92 nm deep, 255.9 nm² excess) and then from
+7WLU (2.48 nm, 378.6 nm²) with the rows about the absent entry staying empty;
+the lesson saved, reopened from disk and taught part by part; the physiology
+tutorial's seven measurements read off the panel. New tests:
+test_physiology.py, test_investigations.py, test_lessons.py,
+test_packaging.py, and 246 checks in learn.test.mjs rendering the web Learn
+page in node without a browser.
+
+---
+
 ## On the lateral route the lining is judged on the route (2027-01-01)
 
 **George's decision, and it trades one wrong call for others.** The wetting score was read on the whole
