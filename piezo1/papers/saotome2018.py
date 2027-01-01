@@ -26,7 +26,7 @@ EM_ONLY = ("the electron density map and the particle images; this project "
 
 FIGURES = (
     PaperFigure(
-        key="1de", label="Figure 1d,e", status="recreated",
+        key="1de", panel="saotome2018.1d", label="Figure 1d,e", status="recreated",
         title="The core is three copies of one 1,502-residue chain",
         shows="Side and top views of the Piezo1 core in cartoon, one colour "
               "per domain, with the cap removed in the top view to show the "
@@ -86,7 +86,7 @@ boundaries, and the topology window draws it.</p>
 <p>Where the paper's dotted lines are, this project's model has gaps, and the
 Completeness selector decides whether AlphaFold fills them.</p>"""),
     PaperFigure(
-        key="2d", label="Figure 2d", status="recreated",
+        key="2d", panel="saotome2018.2d", label="Figure 2d", status="recreated",
         title="The blade is one four-helix unit, repeated",
         shows="Models of Piezo repeats A, B and C superposed, showing that "
               "the blade is built from one recurring fold.",
@@ -123,7 +123,7 @@ helices, then a helix lying along the inner leaflet.</p>
 <p>The viewer isolates one so the arrangement is visible without the other
 eight in front of it.</p>"""),
     PaperFigure(
-        key="3ab", label="Figure 3a,b", status="recreated",
+        key="3ab", panel="saotome2018.3a", label="Figure 3a,b", status="recreated",
         title="Ions reach the pore sideways, under the cap",
         shows="Cartoon of the channel with the pore surface and arrows for "
               "the lateral entryways beneath the cap.",
@@ -160,7 +160,7 @@ coordinates.</p>"""),
 <p>This is the panel a reader checks first, and the one most easily
 reproduced: a radius against a height, computed from the atoms.</p>"""),
     PaperFigure(
-        key="3d", label="Figure 3d", status="recreated",
+        key="3d", panel="saotome2018.3d", label="Figure 3d", status="recreated",
         title="The residues lining the path, and the plug that is not in the file",
         shows="Expanded view of the pore with its lining residues labelled, "
               "and the unassigned 'cytosolic plug' density below them.",
@@ -186,7 +186,7 @@ sequence.</p>
 <p>That lump is the honest limit of the figure: it is in the map and not in
 the model, so nothing here can draw it.</p>"""),
     PaperFigure(
-        key="3e", label="Figure 3e", status="recreated",
+        key="3e", panel="saotome2018.3e", label="Figure 3e", status="recreated",
         title="M2493 and F2494 close the path to 4.3 Å",
         shows="Top-down view of the constriction formed by M2493 and F2494.",
         scene=Scene(structure=ENTRY, style="sticks", color_by="element",
@@ -208,7 +208,7 @@ the model, so nothing here can draw it.</p>"""),
 and watched inactivation slow — structure first, then the experiment that
 tests it.</p>"""),
     PaperFigure(
-        key="3f", label="Figure 3f", status="recreated",
+        key="3f", panel="saotome2018.3f", label="Figure 3f", status="recreated",
         title="A second constriction at P2536 and E2537, below the gate",
         shows="Top-down view of the cytosolic constriction formed by P2536 "
               "and E2537.",
@@ -240,7 +240,7 @@ by a proline and a glutamate at the cytosolic mouth.</p>"""),
                "so producing a trace would be reporting its own input",
         needs=("whole-cell patch clamp", "a cell")),
     PaperFigure(
-        key="4bc", label="Figure 4b,c", status="recreated",
+        key="4bc", panel="saotome2018.4b", label="Figure 4b,c", status="recreated",
         title="The anchor holds the inner helix at 4.8 Å, across subunits",
         shows="Interdomain contacts of the anchor domain with the inner helix "
               "and the CTD, including E2133 and R2482.",
@@ -258,7 +258,7 @@ gate feels it.</p>
 <p>Mutations at E2133 change single-channel conductance and selectivity in
 earlier work, which is why the contact is worth a figure.</p>"""),
     PaperFigure(
-        key="4d", label="Figure 4d and Extended Data Figure 6e,f",
+        key="4d", panel="saotome2018.4d", label="Figure 4d and Extended Data Figure 6e,f",
         status="analogue",
         title="A lipid pocket between repeats B and C, with no lipid in the file",
         shows="A strong density peak read as a lipid head group, sandwiched "

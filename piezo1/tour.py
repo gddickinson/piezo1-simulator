@@ -110,6 +110,11 @@ class TourStep:
     model_file: str = ""
     numbering: str = "human"
     marks: tuple[ChainMark, ...] = field(default_factory=tuple)
+    #: Key of a catalogued published panel, from
+    #: :mod:`piezo1.papers.panels`. The step's picture is then that
+    #: panel's rebuild — the same entry, view, framing, colours, side
+    #: chains and labels the comparison window draws beside the print.
+    panel: str = ""
 
     def image_path(self):
         """Absolute path to the figure, or ``None`` if it is not there.

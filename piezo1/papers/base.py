@@ -124,6 +124,14 @@ class PaperFigure:
     needs: tuple[str, ...] = field(default_factory=tuple)
     #: Prose for the step: the paper's claim, then what to look at.
     body: str = ""
+    #: Key of the catalogued panel whose recipe rebuilds this figure, from
+    #: :mod:`piezo1.papers.panels`. When set, both routes that show a
+    #: figure — this window and the walk-through — set the viewer up from
+    #: that recipe, so the picture a reader meets in a tutorial is the one
+    #: the comparison window draws beside the print, and not an earlier,
+    #: looser setting of the same topic. A figure covering several panels
+    #: names the one its recipe is for.
+    panel: str = ""
 
     def __post_init__(self) -> None:
         if self.status not in STATUSES:
@@ -212,6 +220,7 @@ def walk_through(paper: Paper) -> list[TourStep]:
             show=scene.show,
             run=scene.run,
             try_this=scene.try_this,
+            panel=figure.panel,
             measure=figure.measure,
         ))
     return steps

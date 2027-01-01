@@ -145,3 +145,40 @@ def test_extraction_reports_a_missing_pdf_rather_than_writing_nothing(
     with pytest.raises(ExtractionError):
         extract_panels(tmp_path / "not_here.pdf", "saotome2018",
                        out_dir=tmp_path)
+
+
+# -------------------------------------------- the picture beside the panel
+
+def test_the_live_pane_holds_the_view_as_it_is_after_the_setup(window, qapp):
+    """The pane must not show the picture from before the panel.
+
+    Setting a panel up schedules a redraw; grabbing in the same turn of
+    the event loop returns what was on screen before it. The pane is
+    filled from `viewport_image()`, which repaints first.
+    """
+    from piezo1.ui.panel_compare import PanelCompareDialog
+    dialog = PanelCompareDialog(window)
+    panel = panel_by_key("saotome2018.3d")
+    dialog.chooser.setCurrentIndex(dialog.panels.index(panel))
+    dialog.apply_selected()
+    qapp.processEvents()
+    pixmap = dialog.live.view.pixmap()
+    assert pixmap is not None and not pixmap.isNull()
+    # Cropped to the panel's printed proportions, within a pixel.
+    assert abs(pixmap.width() / pixmap.height()
+               - panel.crop.aspect) < 0.02
+    dialog.restore()
+    dialog.close()
+
+
+def test_a_tutorial_step_rebuilds_the_panel_its_figure_names(window):
+    """The tutorial shows the same rebuild as the comparison window."""
+    from piezo1.papers.base import walk_through
+    from piezo1.papers.saotome2018 import SAOTOME2018
+    step = next(s for s in walk_through(SAOTOME2018) if s.key == "3d")
+    assert step.panel == "saotome2018.3d"
+    window.tour.apply(step)
+    assert window.panel_setup.current is not None
+    assert window.panel_setup.current.key == step.panel
+    # The viewer's marker spheres are not drawn over the panel's sticks.
+    assert not window.selected_residues

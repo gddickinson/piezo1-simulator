@@ -4,6 +4,32 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## The rebuild reaches the pane and the tutorial, not just the window (2026-12-31)
+
+Two places were showing an older picture than the one *Set the viewer up for this panel* puts
+on screen.
+
+**The comparison pane held the picture from before the panel.** Setting a panel up schedules a
+redraw and returns, so grabbing the viewport in the same turn of the event loop returns what was
+there before — the window looked right and the pane beside the printed panel did not.
+`viewport_image()` repaints first, and the pane is filled again at the next turn of the loop
+(and 2.5 s later for a panel whose pore profile is still being computed on its worker thread).
+
+**The tutorial route set the viewer up its own, looser way.** A catalogued figure may now name
+the panel whose recipe rebuilds it, `PaperFigure.panel`, carried into `TourStep.panel` by
+`walk_through()`; eight of Saotome 2018's figures name one (1d, 2d, 3a, 3d, 3e, 3f, 4b, 4d).
+Both routes that show a figure — Learn ▸ Read a paper in 3-D and the walk-through — then apply
+that recipe, and the step's own isolate, zoom and camera stand aside, as does the scene's
+background and label set: they would undo the entry, framing and labels the recipe just set.
+The step's highlight goes too, because the viewer's marker spheres were drawn over the very side
+chains the panel shows, and on Figure 3d they hid the pore.
+
+Checked by rendering Figure 3d, 1d,e and 4b,c through the tutorial route and setting each beside
+its published crop: the same entry, framing, pale-cyan pore, domain colours, sticks and labels
+the comparison window draws. 2 new ui tests.
+
+---
+
 ## Your copy of the panel, beside our picture of it: 17 of 24 built (2026-12-31)
 
 "The paper figures you are creating still do not match the figures in the papers." They

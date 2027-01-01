@@ -57,6 +57,7 @@ class TourController:
         self._own_for = None            # the structure they were measured on
         self._opened = ""               # the model file on screen, if any
         self._marks: list[str] = []     # scene batches drawn for chain marks
+        self._panelled = False          # a published panel is set up
 
     # ------------------------------------------------------------- one step
 
@@ -69,6 +70,7 @@ class TourController:
         # The previous step's sentence described the previous step's picture.
         win._set_status(f"tutorial step: {step.title}")
         self._take_down()
+        self._restore_panel()
         win._highlight([], "")
         self._load(step)
         self._dress(step)
@@ -82,14 +84,41 @@ class TourController:
                 next(i for i, (key, _) in enumerate(LIGAND_STYLES)
                      if key == step.ligand_style))
         self._label_pairs(step)
-        self._isolate(step)
-        self._close_up(step)
+        if self._panel(step):
+            # The panel's recipe has framed, coloured and labelled the
+            # picture already, and its close-up is the published one: the
+            # step's own isolate and zoom would undo it. The highlight
+            # goes too — the published panel draws those residues as side
+            # chains, and the viewer's marker spheres drawn over them hid
+            # the pore they line.
+            win._highlight([], "")
+        else:
+            self._isolate(step)
+            self._close_up(step)
         if step.run:
             self._trigger(step.run)
         if self._waiting(step):
             self._poll(step, time.monotonic())
         else:
             self._finish(step)
+
+    def _panel(self, step) -> bool:
+        """Rebuild the published panel this step names. True if one was.
+
+        The same recipe the comparison window uses, so the picture in a
+        tutorial is the picture a reader can hold against the print.
+        """
+        key = str(getattr(step, "panel", "") or "")
+        setup = getattr(self.win, "panel_setup", None)
+        if not key or setup is None:
+            return False
+        from ..papers.panels import panel_by_key
+        panel = panel_by_key(key)
+        if panel is None or not panel.buildable:
+            return False
+        setup.apply(panel)
+        self._panelled = True
+        return True
 
     def _load(self, step) -> None:
         """Put the step's structure up, or reframe it if it is already there."""
@@ -346,6 +375,13 @@ class TourController:
         if mask.any():
             # Generous margin: a close-up with no surroundings is a texture.
             self._frame(mask, step)
+
+    def _restore_panel(self) -> None:
+        """Put back what a panelled step changed, before the next one."""
+        setup = getattr(self.win, "panel_setup", None)
+        if getattr(self, "_panelled", False) and setup is not None:
+            setup.restore()
+        self._panelled = False
 
     def _take_down(self) -> None:
         self.win.focus_view.clear()

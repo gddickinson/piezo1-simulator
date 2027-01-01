@@ -17,6 +17,7 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QImage, QPainter, QPixmap
 from PyQt6.QtWidgets import (
+    QApplication,
     QComboBox,
     QFileDialog,
     QFrame,
@@ -226,6 +227,9 @@ class PanelCompareDialog(QWidget):
         message = self.win.panel_setup.apply(panel)
         self.win._set_status(message)
         self.refresh_live()
+        # Again once the window has painted, so the pane cannot hold a
+        # picture taken while the new entry was still being drawn.
+        QTimer.singleShot(0, self.refresh_live)
         # The pore profile is computed on a worker thread, as every
         # calculation in this application is, so a panel that shows the pore
         # surface is not finished drawing when apply() returns. Rather than
@@ -236,10 +240,24 @@ class PanelCompareDialog(QWidget):
         extra = unplaced_note(panel.recipe) if panel.recipe else ""
         self.note.setText(f"{panel.fidelity} {extra}".strip())
 
+    def viewport_image(self) -> QImage:
+        """The viewport as the reader sees it now, overlays included.
+
+        ``repaint()`` first, and not ``update()``: setting a panel up
+        schedules a redraw and returns, so grabbing in the same turn of
+        the event loop hands back the picture from *before* the panel —
+        which is what the comparison showed while the window itself
+        showed the new one.
+        """
+        viewport = self.win.viewport
+        QApplication.processEvents()
+        viewport.repaint()
+        return viewport.grab().toImage()
+
     def refresh_live(self) -> None:
-        """Grab the viewport as the reader sees it, overlays included."""
+        """Put the viewport's picture in the right-hand pane."""
         panel = self.selected()
-        image = self.win.viewport.grab().toImage()
+        image = self.viewport_image()
         if panel is not None:
             image = crop_to_aspect(image, panel.crop.aspect)
         self.live.set_image(image)
@@ -259,8 +277,7 @@ class PanelCompareDialog(QWidget):
         if not path:
             return
         left = QImage(str(panel_image_path(panel)))
-        right = crop_to_aspect(self.win.viewport.grab().toImage(),
-                               panel.crop.aspect)
+        right = crop_to_aspect(self.viewport_image(), panel.crop.aspect)
         pair = side_by_side(left, right)
         ok = not pair.isNull() and pair.save(path)
         self.note.setText(f"Saved {path}" if ok

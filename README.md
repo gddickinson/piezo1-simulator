@@ -648,6 +648,14 @@ set the viewer up for it.
 background and the camera, so the comparison is where looking starts rather
 than a mode to escape from.
 
+The same rebuilds are what **Learn ▸ Read a paper in 3-D** and the paper's
+walk-through tutorial show: eight of Saotome 2018's catalogued figures name
+the panel whose recipe rebuilds them — 1d, 2d, 3a, 3d, 3e, 3f, 4b and 4d — so
+the picture a tutorial step puts on screen is the one the comparison window
+draws beside the print, not a looser setting of the same topic. On those steps
+the viewer's own marker spheres stay off, because the panel draws those
+residues as side chains.
+
 A step also chooses its **completeness**: the steps that show you the protein
 load the AlphaFold-filled model, and the steps that measure something load the
 deposited coordinates, because filling changes the answer — the flattened 11ZC

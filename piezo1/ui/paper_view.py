@@ -79,18 +79,24 @@ class PaperViewController:
         # figure than the older one, for the same figure.
         self.win.tour.apply(self._step_for(figure))
 
-        if scene.background is not None:
-            self._set_background(tuple(scene.background))
+        # A figure that names a published panel has just been rebuilt from
+        # that panel's recipe, which carries its own background, camera and
+        # labels — the ones drawn beside the printed panel in the
+        # comparison window. The scene's looser versions would undo them.
+        rebuilt = bool(getattr(figure, "panel", ""))
+        if not rebuilt:
+            if scene.background is not None:
+                self._set_background(tuple(scene.background))
 
-        if scene.labels:
-            for label in scene.labels:
-                self.win.label_store.add(FIGURE_SET, label)
-            self.win.refresh_labels()
+            if scene.labels:
+                for label in scene.labels:
+                    self.win.label_store.add(FIGURE_SET, label)
+                self.win.refresh_labels()
 
-        self._set_camera(scene)
-        # Last, because the tour's close-up chooses a camera of its own
-        # and a stored orientation is the figure's claim about the view.
-        self._set_camera(scene)
+            self._set_camera(scene)
+            # Last, because the tour's close-up chooses a camera of its own
+            # and a stored orientation is the figure's claim about the view.
+            self._set_camera(scene)
         self.win._set_status(f"{figure.label}: {self.fidelity_note()}")
 
     @staticmethod
@@ -113,6 +119,9 @@ class PaperViewController:
             return
         self.win.label_store.clear(FIGURE_SET)
         self.win.refresh_labels()
+        setup = getattr(self.win, "panel_setup", None)
+        if setup is not None and setup.current is not None:
+            setup.restore()
         self._set_background(state["background"])
         self.win.structure_panel.set_state(style=state["style"] or None,
                                            color_by=state["color_by"] or None)
