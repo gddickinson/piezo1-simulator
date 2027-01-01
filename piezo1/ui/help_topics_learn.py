@@ -13,8 +13,7 @@ from __future__ import annotations
 __all__ = ["LEARN"]
 
 LEARN = """
-<h2>Learn: thirteen tutorials, three worksheets, a glossary and a lesson
-builder</h2>
+<h2>Learn: thirteen tutorials, three worksheets, a glossary, a lesson builder</h2>
 
 <p>Everything that teaches rather than measures is in one menu. Each entry
 below opens with what it is for, because they overlap: every tutorial and
