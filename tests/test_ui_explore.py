@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import QApplication, QLabel  # noqa: E402
 from piezo1.config import STRUCTURE_DIR  # noqa: E402
 from piezo1.parameters import PARAMETERS  # noqa: E402
 from piezo1.ui.exhibits import ChartData, Series, empty_chart, registry  # noqa: E402
+from piezo1.ui.markers import render_text  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -171,7 +172,7 @@ def test_every_exhibit_selects_and_carries_its_warning(window, qapp):
             qapp.processEvents()
             warnings = [t for t in labels(opened) if t.startswith("NOT THIS:")]
             assert warnings, f"{analysis}/{items[row].title}: no warning shown"
-            assert items[row].not_this in warnings[0]
+            assert render_text(items[row].not_this) in warnings[0]
             assert opened._pane is not None and opened._pane.isVisible()
         opened.close()
 

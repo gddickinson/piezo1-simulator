@@ -253,3 +253,19 @@ def test_clearing_removes_every_batch_it_added(drawn):
     drawn.clear()
     assert drawn.win.viewport.scene.batches == {}
     assert drawn.model is None and drawn.pose is None
+
+
+def test_a_tag_choice_made_with_no_tag_drawn_says_what_is_missing():
+    """Each ticked itself, drew nothing, and sent the reader in a circle."""
+    from types import SimpleNamespace
+
+    from piezo1.ui.fusion_controller import NEEDS_TAGS, FusionController
+
+    said = []
+    fusion = FusionController(SimpleNamespace(_set_status=said.append))
+    fusion.set_atoms(True)
+    fusion.set_dyes(True)
+    fusion.set_envelope(True)
+    fusion.set_fold_style("sticks")
+    fusion.rotate_tags()
+    assert said == [NEEDS_TAGS] * 5

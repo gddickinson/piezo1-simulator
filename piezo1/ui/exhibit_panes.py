@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QPushButton,
                              QWidget)
 
 from .exhibit_chart import ChartView
+from .markers import render_text
 from .theme import tone
 
 __all__ = ["FigurePane", "ChartPane", "SimulationPane", "ModelPane",
@@ -40,7 +41,7 @@ CAVEAT_STYLE = "warn"
 
 
 def note_label(text: str, style: str = NOTE_STYLE) -> QLabel:
-    label = QLabel(text)
+    label = QLabel(render_text(text))
     label.setWordWrap(True)
     tone(label, style)
     label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)

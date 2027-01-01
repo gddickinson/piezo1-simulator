@@ -153,9 +153,9 @@ IMPORTED: tuple[Exhibit, ...] = (
     # ----------------------------------------------- the prediction record -
     Exhibit(
         analysis="prediction_record", kind="chart",
-        title="Five pre-registered tests, against the line of no effect",
-        what="Each round's Cliff's delta and p, drawn against zero — the "
-             "central claim's whole record in one picture.",
+        title="Three tests of this score, against the line of no effect",
+        what="Each round's Cliff's delta and p, drawn against zero. The "
+             "forest plot below adds the two tests of other predictors.",
         basis="record", plot="record_effects",
         not_this="Not a result awaiting more data. The feasibility analysis "
                  "found no dataset that could exist would settle it."),

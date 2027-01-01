@@ -37,6 +37,13 @@ again at 0, and with no map open both stayed ticked.
 **pLDDT colouring painted a deposited entry's B-factors in confidence bands.** A plain entry has no
 prediction; it is drawn grey, and the status line says why.
 
+**The HaloTag entries sent the reader in a circle.** With no tag drawn, *Show tag structure* ticked
+itself and drew nothing, and *Turn tag orientation* then asked for the tag structure to be shown.
+Each now says that *Show modelled tags* is what is missing.
+
+**Explore.** The prediction-record chart was titled five tests and drew the three that test this
+score; it says three, and points to the forest plot for the other two. Notes render their markers.
+
 **Prose.** The README described panels that no longer exist and put the overlays under View; the
 keyboard table drew raw `[[...]]` markers.
 

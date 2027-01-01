@@ -49,6 +49,9 @@ TAG_ATOM_SCALE = 0.5
 
 NAME = "halotag"
 
+#: Said whenever a choice about the tags is made while none is drawn.
+NEEDS_TAGS = "stored: it shows once Show modelled tags is ticked"
+
 #: How the tag's real fold may be drawn once it is shown at all. Keys other
 #: than the default name a :class:`~piezo1.render.representations.Style`, so
 #: the fold is restyled by the same machinery as the channel and cannot drift
@@ -145,20 +148,24 @@ class FusionController:
 
     def set_envelope(self, on: bool) -> None:
         self.show_envelope = bool(on)
-        if self.visible:
-            self._draw()
+        self._redraw_or_explain(on)
 
     def set_dyes(self, on: bool) -> None:
         self.show_dyes = bool(on)
-        if self.visible:
-            self._draw()
+        self._redraw_or_explain(on)
 
     def set_atoms(self, on: bool) -> None:
         """Swap between the radius-of-gyration sphere and the real fold."""
         self.show_atoms = bool(on)
         self.spin = None
+        self._redraw_or_explain(on)
+
+    def _redraw_or_explain(self, on: bool) -> None:
+        """Redraw, or say why ticking this has changed nothing on screen."""
         if self.visible:
             self._draw()
+        elif on:
+            self.win._set_status(NEEDS_TAGS)
 
     def set_fold_style(self, key: str) -> None:
         """Choose how the fold is drawn — cartoon, sticks, or the atom cloud.
@@ -173,7 +180,9 @@ class FusionController:
         self.fold_style = key
         if self.visible and self.show_atoms:
             self._draw()
-        elif self.visible:
+        elif not self.visible:
+            self.win._set_status(NEEDS_TAGS)
+        else:
             self.win._set_status(
                 "fold style stored — it applies once the tag structure is "
                 "shown ([[Tags & ligands ▸ HaloTag fusion]] → Show tag structure)")
@@ -186,7 +195,10 @@ class FusionController:
         the fold spin while the channel, the anchor and every reported distance
         stay put is not.
         """
-        if not self.visible or not self.show_atoms:
+        if not self.visible:
+            self.win._set_status(NEEDS_TAGS)
+            return
+        if not self.show_atoms:
             self.win._set_status("show the tag structure first")
             return
         from ..structure.fusion_pose import SPIN_SAMPLES

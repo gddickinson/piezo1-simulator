@@ -290,3 +290,21 @@ def test_the_keyboard_table_shows_no_raw_markers(qapp):
     table = HelpDialog().findChildren(QTableWidget)[0]
     for row in range(table.rowCount()):
         assert "[[" not in table.item(row, 1).text()
+
+
+def test_an_exhibit_note_shows_no_raw_markers(qapp):
+    from piezo1.ui.exhibit_panes import note_label
+
+    assert note_label("open [[Annotate ▸ Domains]]").text() == \
+        "open Annotate ▸ Domains"
+
+
+def test_the_record_chart_names_as_many_tests_as_it_draws():
+    """It was titled five and drew the three that test this score."""
+    from piezo1.analysis.prediction_record import VALIDATION_RECORD
+    from piezo1.ui.exhibit_catalogue_family import IMPORTED
+
+    chart = next(e for e in IMPORTED
+                 if e.analysis == "prediction_record" and e.kind == "chart")
+    assert len(VALIDATION_RECORD) == 3
+    assert chart.title.startswith("Three tests")
