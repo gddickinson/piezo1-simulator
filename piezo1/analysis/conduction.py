@@ -104,6 +104,9 @@ class ConductionVerdict:
     reasons: list = field(default_factory=list)
     #: The side entrance's loop spacing (Angstrom) and nearer published state.
     entrance: tuple = (float("nan"), "")
+    #: The measured side openings (:class:`piezo1.analysis.portals.SidePortals`)
+    #: on a lateral route, ``None`` on the axial one, where they are not used.
+    portals: object = None
 
     @property
     def hydrophobic_gate(self) -> bool:
@@ -128,6 +131,17 @@ class ConductionVerdict:
         if self.reasons:
             text += " (" + " + ".join(self.reasons) + ")"
         return text
+
+    def portal_note(self) -> str:
+        """What the openings the route uses measure. Empty on the axial route."""
+        if self.portals is None:
+            return ""
+        if self.portals.refused:
+            return f"side openings not measured ({self.portals.refused})"
+        entry, exit_ = self.portals.entry, self.portals.exit
+        return (f"widest sphere through the cap gates {entry.radius:.2f} A and "
+                f"through the intracellular portals {exit_.radius:.2f} A "
+                f"(steric ceilings, {self.portals.numbering} numbering)")
 
     def entrance_note(self) -> str:
         """What the lateral route leaves out. Empty where it does not apply."""
@@ -162,6 +176,8 @@ class ConductionVerdict:
         parts = [RULE]
         if self.path is not None:
             parts.append(self.path.caveat())
+        if self.portal_note():
+            parts.append(self.portal_note())
         if self.entrance_note():
             parts.append(self.entrance_note())
         return " · ".join(parts)
@@ -191,8 +207,39 @@ def _narrowest(structure, path) -> float:
                      radius_at(structure, path.profile, heights).min()))
 
 
-def conduction_verdict(structure, profile, pathway: str = "axial", grid=None
-                       ) -> ConductionVerdict:
+def _portal_reasons(portals, pathway_uses: dict) -> list:
+    """Refusals the measured openings force, with the number that forces each.
+
+    The criterion is the one the axial route already applies along the pore:
+    a sphere the size of a water molecule must fit. An opening narrower than
+    that cannot pass a hydrated ion either, whatever the radius between the
+    two openings is. A measurement that was refused forces nothing — an
+    unknown is not a closure — and says so in the note instead.
+    """
+    from .hydration import WATER_RADIUS_NM
+
+    if portals is None or portals.refused:
+        return []
+    water = WATER_RADIUS_NM * 10.0
+    reasons = []
+    for name, (aperture, label) in pathway_uses.items():
+        if aperture is None:
+            continue
+        if not aperture.open_to_bulk:
+            reasons.append(
+                f"the {label} are sealed: no path out of the vestibule "
+                f"wider than the {aperture.grid_step:.2f} A search step "
+                f"between z = {aperture.band[0]:.1f} and "
+                f"{aperture.band[1]:.1f} A")
+        elif aperture.radius < water:
+            reasons.append(
+                f"the {label} pass only a {aperture.radius:.2f} A sphere, "
+                f"below the {water:.2f} A radius of a water molecule")
+    return reasons
+
+
+def conduction_verdict(structure, profile, pathway: str = "axial", grid=None,
+                       portals=True) -> ConductionVerdict:
     """Apply the rule above to one structure.
 
     ``pathway="axial"`` makes the two profiles the same object, so the answer
@@ -218,14 +265,28 @@ def conduction_verdict(structure, profile, pathway: str = "axial", grid=None
         entrance = (side_entrance(structure)
                     if path.dropped_entry else (float("nan"), ""))
 
+    measured = None
+    if not path.is_axial and portals:
+        from .portals import side_portals
+
+        measured = side_portals(structure)
+
     verdict = ConductionVerdict(
         conductive=False, wetting=wetting, axis_wetting=whole, path=path,
-        steric_radius=steric, entrance=entrance)
+        steric_radius=steric, entrance=entrance, portals=measured)
     if not getattr(wetting, "available", False):
         verdict.reasons.append(
             getattr(wetting, "verdict", "wetting unavailable"))
         return verdict
 
+    if measured is not None:
+        # Only the openings this route actually uses: a route that keeps the
+        # axial entry is not answerable for the cap gates.
+        verdict.reasons.extend(_portal_reasons(measured, {
+            "entry": (measured.entry if path.dropped_entry else None,
+                      "cap gates"),
+            "exit": (measured.exit if path.dropped_exit else None,
+                     "intracellular portals")}))
     if verdict.hydrophobic_gate:
         verdict.reasons.append(
             f"hydrophobic gate: the lining would dewet (score "

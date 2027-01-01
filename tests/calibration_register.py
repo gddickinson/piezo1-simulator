@@ -494,6 +494,19 @@ CALIBRATED = {
     "drug_site_selectivity.selectivity_report":
         "test_drug_site_selectivity.py::test_a_candidate_with_too_little_readable_lining_gets_none",
 
+    # lateral_portal / portals: the side openings, calibrated on a tiled
+    # sphere with a hole whose radius trigonometry gives.
+    "lateral_portal.aperture_through":
+        "test_lateral_portal.py::test_a_hole_of_known_radius_is_measured_to_within_the_grid_step",
+    "lateral_portal.portal_aperture":
+        "test_lateral_portal.py::test_each_path_leaves_through_the_wall_it_was_asked_about",
+    "portals.side_portals":
+        "test_lateral_portal.py::test_the_side_openings_of_each_entry",
+    "portals.band_geometry":
+        "test_lateral_portal.py::test_a_band_is_bounded_by_its_residues_and_leaves_room_for_the_mouth",
+    "portals.band_heights":
+        "test_lateral_portal.py::test_a_band_is_bounded_by_its_residues_and_leaves_room_for_the_mouth",
+
     # parameter_effect
     "parameter_effect.measure_effect":
         "test_parameter_effect.py::test_a_parameter_with_no_effect_is_reported_as_such",

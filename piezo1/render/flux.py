@@ -157,6 +157,8 @@ def timebase_for_structure(structure, profile=None, grid=None,
             pass
         if not path.is_axial or path.refused:
             reason += " · " + path.caveat()
+        if decision.portal_note():
+            reason += " · " + decision.portal_note()
         return timebase(0.0, conducting=False, reason=reason)
 
     try:
@@ -181,8 +183,11 @@ def timebase_for_structure(structure, profile=None, grid=None,
         caveat = (f"rate from the model's {modelled:.0f} pS, "
                   f"{modelled / published:.1f}x the measured {published:.0f} pS")
     if not path.is_axial:
-        # The entrance first: a shut one is the strongest reason to doubt this.
-        caveat = " · ".join(t for t in (decision.entrance_note(), caveat,
+        # The entrance first: a shut one is the strongest reason to doubt
+        # this, and it is the comparison with the paper's own two spacings.
+        # Then the measured apertures, which say how wide the way out is.
+        caveat = " · ".join(t for t in (decision.entrance_note(),
+                                        decision.portal_note(), caveat,
                                         path.caveat()) if t)
 
     # `.current` is in amperes; the time base is stated in picoamperes.

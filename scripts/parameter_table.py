@@ -183,6 +183,43 @@ P = [
          source_note="HOLE's convention for a permeant cation",
          description="Radius a pore must exceed to pass an ion sterically."),
 
+    # ------------------------------------------------- lateral portals ---
+    dict(key="portal.grid_step", name="Portal grid step", value=0.75, unit="A",
+         minimum=0.25, maximum=2.0, kind="method",
+         category="Lateral portals", citation="method_choice",
+         source_note="the flood fill resolves an aperture to about this; "
+                     "0.5 and 1.0 A give the same answer to within 0.13 A on "
+                     "the synthetic hole the search is calibrated against",
+         description="Spacing of the grid the escape path is flooded on."),
+    dict(key="portal.wall_margin", name="Portal wall margin", value=12.0,
+         unit="A", minimum=2.0, maximum=40.0, kind="method",
+         category="Lateral portals", citation="method_choice",
+         source_note="MANDATORY: how far past the bounding residues a sphere "
+                     "must travel to count as out. PIEZO1's blades stand "
+                     "103-119 A from the axis, so a larger radius lets the "
+                     "path leave between blade helices and reports a blade "
+                     "residue as the lining of the cap gate",
+         description="Distance past the vestibule wall that counts as out."),
+    dict(key="portal.band_pad", name="Portal band padding", value=4.0,
+         unit="A", minimum=0.0, maximum=20.0, kind="method",
+         category="Lateral portals", citation="method_choice",
+         source_note="a portal's mouth is wider than the residues named as "
+                     "its edge, so a band cut exactly at them measures the "
+                     "wall rather than the gap",
+         description="Extra height searched beyond the bounding residues."),
+    dict(key="portal.start_radius", name="Portal start radius", value=4.0,
+         unit="A", minimum=1.0, maximum=15.0, kind="method",
+         category="Lateral portals", citation="method_choice",
+         source_note="cells this close to the axis are inside the vestibule, "
+                     "so a path that starts in one starts where the ions are",
+         description="How close to the axis a path may start."),
+    dict(key="portal.ceiling", name="Portal search ceiling", value=12.0,
+         unit="A", minimum=2.0, maximum=40.0, kind="method",
+         category="Lateral portals", citation="method_choice",
+         source_note="an opening this wide is not a portal and the number "
+                     "stops being informative; reported as the ceiling",
+         description="Largest aperture the binary search distinguishes."),
+
     # ------------------------------------------------------- hydration ----
     dict(key="hydration.energy_threshold", name="Dewetting energy threshold",
          value=2.6, unit="kJ/mol", minimum=0.5, maximum=20.0, kind="empirical",
@@ -194,17 +231,32 @@ P = [
          category="Hydrophobic gating", citation="rao2019heuristic",
          source_note="optimal cutoff from their ROC analysis, AUROC 0.91",
          description="Sum-of-distances above which a channel is called closed."),
+    # The value and citation are the resource's own, restored in Round 94:
+    # this table had drifted to CHAP's general default of 0.35 nm while the
+    # committed parameters.json, which is what every recorded number was
+    # computed with, carries Rao et al.'s 0.45 nm. A rebuild of the resource
+    # from a drifted table changes a science parameter silently.
     dict(key="hydration.kernel_bandwidth", name="Hydrophobicity bandwidth",
-         value=0.35, unit="nm", minimum=0.05, maximum=2.0, kind="method",
-         category="Hydrophobic gating", citation="klesse2019chap",
-         source_note="CHAP's default; the landscape was built with it, so "
-                     "changing it indexes the grid with a different coordinate",
+         value=0.45, unit="nm", minimum=0.05, maximum=2.0, kind="method",
+         category="Hydrophobic gating", citation="rao2019heuristic",
+         source_note="the width Rao et al. used for the landscape and the "
+                     "cutoff; CHAP's general default is 0.35",
          description="Gaussian kernel width along the pore axis."),
     dict(key="hydration.water_radius", name="Water molecule radius", value=0.15,
          unit="nm", minimum=0.05, maximum=0.5, kind="physical",
          category="Hydrophobic gating", citation="rao2019heuristic",
          source_note="below this a pore is shut sterically and the wetting "
                      "question does not arise", description="Water radius."),
+    # Restored to the table in Round 94: it was in parameters.json but not
+    # here, so any rebuild of the resource silently dropped it and every
+    # wetting score stopped computing. The values are the resource's own.
+    dict(key="hydration.lining_margin", name="Pore-lining margin", value=5.5,
+         unit="A", minimum=1.0, maximum=15.0, kind="method",
+         category="Hydrophobic gating", citation="klesse2019chap",
+         source_note="CHAP's instructions for the heuristic score "
+                     "(-pm-pl-margin 0.55 nm); its general default is 7.5 A",
+         description="How far beyond the pore surface a residue's centre may "
+                     "lie and still line the pore."),
     dict(key="hydration.max_radius", name="Scored pore radius limit", value=7.0,
          unit="A", minimum=1.0, maximum=20.0, kind="method",
          category="Hydrophobic gating", citation="klesse2019chap",

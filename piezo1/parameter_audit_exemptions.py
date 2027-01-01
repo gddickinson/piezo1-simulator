@@ -394,6 +394,15 @@ EXEMPT = {
         "never depends on it",
     ("structure/pore.py", None, "min_separation"):
         "how far apart two reported constrictions must be; presentation",
+    ("structure/lateral_portal.py", "_clearance_grid", "neighbours"):
+        "how many nearest atom centres the Apollonius distance is taken over; "
+        "the nearest SURFACE is among them for any protein radii (1.52-1.80 A), "
+        "so the answer does not depend on it",
+    ("structure/lateral_portal.py", "PortalAperture", "bulk_radius"):
+        "a dataclass placeholder: every caller sets it, from the registered "
+        "portal.wall_margin and the wall being crossed",
+    ("structure/lateral_portal.py", "PortalAperture", "grid_step"):
+        "as for bulk_radius; the value used comes from portal.grid_step",
     ("physics/kinetics.py", None, "peak_open_probability"): "search bracket",
     ("physics/anm.py", None, "mode"): "display amplitude",
 }

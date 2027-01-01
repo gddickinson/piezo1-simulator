@@ -399,6 +399,71 @@
    "description": "Radius a pore must exceed to pass an ion sterically."
   },
   {
+   "key": "portal.grid_step",
+   "name": "Portal grid step",
+   "value": 0.75,
+   "unit": "A",
+   "minimum": 0.25,
+   "maximum": 2.0,
+   "kind": "method",
+   "category": "Lateral portals",
+   "citation": "method_choice",
+   "source_note": "the flood fill resolves an aperture to about this; 0.5 and 1.0 A give the same answer to within 0.13 A on the synthetic hole the search is calibrated against",
+   "description": "Spacing of the grid the escape path is flooded on."
+  },
+  {
+   "key": "portal.wall_margin",
+   "name": "Portal wall margin",
+   "value": 12.0,
+   "unit": "A",
+   "minimum": 2.0,
+   "maximum": 40.0,
+   "kind": "method",
+   "category": "Lateral portals",
+   "citation": "method_choice",
+   "source_note": "MANDATORY: how far past the bounding residues a sphere must travel to count as out. PIEZO1's blades stand 103-119 A from the axis, so a larger radius lets the path leave between blade helices and reports a blade residue as the lining of the cap gate",
+   "description": "Distance past the vestibule wall that counts as out."
+  },
+  {
+   "key": "portal.band_pad",
+   "name": "Portal band padding",
+   "value": 4.0,
+   "unit": "A",
+   "minimum": 0.0,
+   "maximum": 20.0,
+   "kind": "method",
+   "category": "Lateral portals",
+   "citation": "method_choice",
+   "source_note": "a portal's mouth is wider than the residues named as its edge, so a band cut exactly at them measures the wall rather than the gap",
+   "description": "Extra height searched beyond the bounding residues."
+  },
+  {
+   "key": "portal.start_radius",
+   "name": "Portal start radius",
+   "value": 4.0,
+   "unit": "A",
+   "minimum": 1.0,
+   "maximum": 15.0,
+   "kind": "method",
+   "category": "Lateral portals",
+   "citation": "method_choice",
+   "source_note": "cells this close to the axis are inside the vestibule, so a path that starts in one starts where the ions are",
+   "description": "How close to the axis a path may start."
+  },
+  {
+   "key": "portal.ceiling",
+   "name": "Portal search ceiling",
+   "value": 12.0,
+   "unit": "A",
+   "minimum": 2.0,
+   "maximum": 40.0,
+   "kind": "method",
+   "category": "Lateral portals",
+   "citation": "method_choice",
+   "source_note": "an opening this wide is not a portal and the number stops being informative; reported as the ceiling",
+   "description": "Largest aperture the binary search distinguishes."
+  },
+  {
    "key": "hydration.energy_threshold",
    "name": "Dewetting energy threshold",
    "value": 2.6,
@@ -438,19 +503,6 @@
    "description": "Gaussian kernel width along the pore axis."
   },
   {
-   "key": "hydration.lining_margin",
-   "name": "Pore-lining margin",
-   "value": 5.5,
-   "unit": "A",
-   "minimum": 1.0,
-   "maximum": 15.0,
-   "kind": "method",
-   "category": "Hydrophobic gating",
-   "citation": "klesse2019chap",
-   "source_note": "CHAP's instructions for the heuristic score (-pm-pl-margin 0.55 nm); its general default is 7.5 A",
-   "description": "How far beyond the pore surface a residue's centre may lie and still line the pore."
-  },
-  {
    "key": "hydration.water_radius",
    "name": "Water molecule radius",
    "value": 0.15,
@@ -462,6 +514,19 @@
    "citation": "rao2019heuristic",
    "source_note": "below this a pore is shut sterically and the wetting question does not arise",
    "description": "Water radius."
+  },
+  {
+   "key": "hydration.lining_margin",
+   "name": "Pore-lining margin",
+   "value": 5.5,
+   "unit": "A",
+   "minimum": 1.0,
+   "maximum": 15.0,
+   "kind": "method",
+   "category": "Hydrophobic gating",
+   "citation": "klesse2019chap",
+   "source_note": "CHAP's instructions for the heuristic score (-pm-pl-margin 0.55 nm); its general default is 7.5 A",
+   "description": "How far beyond the pore surface a residue's centre may lie and still line the pore."
   },
   {
    "key": "hydration.max_radius",

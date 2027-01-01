@@ -167,14 +167,18 @@ def test_the_lateral_route_opens_the_intermediate_structure(intermediate):
     assert lateral.profile.radius.min() / 10.0 >= WATER_RADIUS_NM
 
 
-def test_the_caveat_says_the_portal_is_not_modelled(intermediate):
+def test_the_caveat_says_the_current_is_an_upper_bound(intermediate):
     """The one thing a lateral current must never be read as.
 
-    The truncated end slice becomes the mouth and its radius is the pore's,
-    not the portal's — which this project does not measure. So the current is
-    an upper bound, and the sentence saying so cannot be optional.
+    The truncated end slice becomes the mouth and the access resistance is
+    computed from the pore's radius there, not the opening's — the opening's
+    width is now measured (piezo1.analysis.portals, 3.34-6.16 A across the
+    four entries) but is not carried into the current. So the current is an
+    upper bound, and the sentence saying so cannot be optional.
     """
     structure, profile = intermediate
     caveat = conduction_path(structure, profile, "lateral").caveat()
-    assert "NOT modelled" in caveat
     assert "upper bound" in caveat
+    assert "access resistance" in caveat
+    assert "portals" in caveat, (
+        "the caveat must point at the module that measures the opening")

@@ -91,6 +91,14 @@ CHECKING_MODULES = (
     "analysis.family_motifs",
     "analysis.piezo3",
     "analysis.piezo3_channel",
+    # Round 94. The aperture search decides whether the lateral conduction
+    # route may be believed on a given entry, which makes it an instrument in
+    # the strict sense: it can report a plausible width for an opening that is
+    # not there, and it did — before the exit radius was tied to the wall being
+    # crossed it escaped between the blades and called a blade residue the
+    # lining of the cap gate.
+    "structure.lateral_portal",
+    "analysis.portals",
     "dead_code",
 )
 

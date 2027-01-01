@@ -30,12 +30,15 @@ so every recorded number is reproduced bit for bit and no claim moves. The
 lateral options truncate the path at the curated endpoints, which is the
 smallest change that lets the model represent the route the paper describes.
 
-**What a lateral option does not do.** It does not model the portal. The
-truncated end slice becomes the mouth, and the Hall access resistance is then
-computed from a radius that is the *pore's* at that height, not the portal's -
-which this project does not measure. A lateral result is therefore an upper
-bound on how much the portal restricts the current, and
-:meth:`ConductionPath.caveat` says so wherever it is shown.
+**What a lateral option does not do.** It does not carry the portal's width
+into the current. :mod:`piezo1.analysis.portals` measures that width - the
+widest sphere that can leave the vestibule sideways, 3.34 to 6.16 A across the
+four entries - and a band with no way out refuses the route outright. What
+remains unmodelled is the access resistance: the truncated end slice becomes
+the mouth, and the Hall term is computed from the *pore's* radius at that
+height rather than the portal's. A lateral current is therefore still an upper
+bound on how much the opening restricts it, and :meth:`ConductionPath.caveat`
+says so wherever it is shown.
 """
 
 from __future__ import annotations
@@ -98,8 +101,11 @@ class ConductionPath:
             parts.append(f"{self.dropped_exit} slices below the cytoplasmic "
                          f"constriction")
         return (f"lateral pathway: {' and '.join(parts)} excluded — the "
-                f"portal itself is NOT modelled, so the mouth radius is the "
-                f"pore's at that height and the current is an upper bound")
+                f"opening's own width is measured separately "
+                f"(piezo1.analysis.portals) and can refuse the route, but "
+                f"the mouth radius the access resistance uses is still the "
+                f"pore's at that height, not the portal's, so the current is "
+                f"an upper bound")
 
     def summary(self) -> str:
         r = np.asarray(self.profile.radius, dtype=float)
