@@ -123,3 +123,34 @@ def test_the_readme_tells_a_reader_which_file_to_double_click():
     assert "PIEZO1 Viewer.app" in text
     assert "PIEZO1 Viewer.exe" in text
     assert "right-click" in text.lower()
+
+
+def test_the_launcher_imports_the_package_rather_than_being_it():
+    """A frozen entry script runs as __main__ with no package around it.
+
+    Pointing the spec at piezo1/ui/app.py built an app that died on launch
+    with "attempted relative import with no known parent package", which no
+    test of the source tree can see: the import works there.
+    """
+    text = (ROOT / "packaging" / "launch.py").read_text()
+    assert "from piezo1.ui.app import main" in text
+    spec = (ROOT / "packaging" / "piezo1.spec").read_text()
+    assert "launch.py" in spec
+    assert 'ui" / "app.py"' not in spec
+
+
+def test_both_build_scripts_check_the_bundle_before_calling_it_built():
+    """A missing resource breaks the app on somebody else's computer."""
+    mac = (ROOT / "packaging" / "build_macos.sh").read_text()
+    win = (ROOT / "packaging" / "build_windows.ps1").read_text()
+    for name, text in (("build_macos.sh", mac), ("build_windows.ps1", win)):
+        assert "--self-test" in text, f"{name} never runs the self-test"
+
+
+def test_the_self_test_fails_when_something_is_missing():
+    """It must be able to say no, or it says nothing."""
+    text = (ROOT / "packaging" / "launch.py").read_text()
+    assert "return 1 if problems else 0" in text
+    for signal in ("parameters", "annotation", "shaders", "menus did not "
+                   "build"):
+        assert signal in text, f"the self-test never checks {signal}"

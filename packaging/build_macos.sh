@@ -38,6 +38,13 @@ PYTHONPATH="$scratch${PYTHONPATH:+:$PYTHONPATH}" \
   packaging/piezo1.spec
 
 echo
+echo "checking the bundle is whole (no display needed)..."
+"$out/PIEZO1 Viewer.app/Contents/MacOS/PIEZO1 Viewer" --self-test || {
+  echo "the built app is MISSING something — see the PROBLEM lines above" >&2
+  exit 1
+}
+
+echo
 echo "built: $out/PIEZO1 Viewer.app"
 echo "first run on another Mac: right-click the app, choose Open, then Open"
 echo "again — it is not signed, and Gatekeeper refuses a double-click."

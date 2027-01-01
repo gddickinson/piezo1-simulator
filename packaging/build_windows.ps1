@@ -45,5 +45,12 @@ try {
 }
 
 Write-Host ""
+Write-Host "checking the bundle is whole (no display needed)..."
+& "$out\PIEZO1 Viewer\PIEZO1 Viewer.exe" --self-test
+if ($LASTEXITCODE -ne 0) {
+  Write-Error "the built app is MISSING something - see the PROBLEM lines above"
+  exit 1
+}
+
 Write-Host "built: dist\PIEZO1 Viewer\PIEZO1 Viewer.exe"
 Write-Host "Move the whole 'PIEZO1 Viewer' folder, not the .exe on its own."
