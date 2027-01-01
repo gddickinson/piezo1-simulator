@@ -394,6 +394,9 @@ EXEMPT = {
         "never depends on it",
     ("structure/pore.py", None, "min_separation"):
         "how far apart two reported constrictions must be; presentation",
+    ("analysis/frame_measures.py", "measure_frame", "frame"):
+        "which frame of the trajectory this is: an index the caller passes, "
+        "reported back in the row, not a quantity",
     ("structure/lateral_portal.py", "_clearance_grid", "neighbours"):
         "how many nearest atom centres the Apollonius distance is taken over; "
         "the nearest SURFACE is among them for any protein radii (1.52-1.80 A), "

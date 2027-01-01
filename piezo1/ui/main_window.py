@@ -55,6 +55,7 @@ from .planar_membrane_controller import PlanarMembraneController
 from .pocket_controller import PocketController
 from .pore_controller import PoreSurfaceController
 from .own_data import OwnDataController
+from .trajectory_controller import TrajectoryController
 from .undo import UndoStack
 from .potential_controller import ElectrostaticColourController
 from .preferences import PreferencesMixin
@@ -189,6 +190,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.constraint_colour = ConstraintColourController(self)
         # The reader's own table, joined to the entry by residue number.
         self.own_data = OwnDataController(self)
+        self.own_simulation = TrajectoryController(self)
         self.session = SessionController(self)
         self.presentation = PresentationController(self)
         self._build_menu()
@@ -326,6 +328,11 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # The reader's table is kept — it is their file, not a measurement of
         # the old entry — but the check against the coordinates is not.
         self.own_data.reset()
+        # A trajectory is frames of the atoms it was loaded against, so it
+        # cannot survive a different structure: its coordinates would be
+        # applied to other atoms and the model would move into nonsense while
+        # looking as though it had worked.
+        self.own_simulation.reset()
         # The marks belong to the entry they were made on: a label's anchor is
         # a world coordinate in its frame and a measurement's indices are its
         # atoms, so the stack starts again rather than offering to restore

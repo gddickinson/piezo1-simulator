@@ -158,6 +158,30 @@ _STRUCTURE = (
        "scale is fitted to your table; a residue the table does not mention "
        "is mid-grey rather than low.",
        menu_label="Colour by my own table"),
+    _f("structure.own_simulation", "Play a simulation of your own", "Structure",
+       "menu",
+       "Read frames of your own simulation of the structure on screen — a "
+       "multi-model PDB or mmCIF, or a .npy/.npz of coordinates — and play "
+       "them as written: not superposed on each other and not interpolated.",
+       menu_label="Play a simulation of your own\u2026"),
+    _f("structure.own_simulation_play", "Play the simulation", "Structure",
+       "menu",
+       "Step through the loaded frames in order, looping, twelve a second. "
+       "That rate is the viewer's: the file carries no time step, so the "
+       "clock counts frames and not seconds.",
+       menu_label="Play the simulation"),
+    _f("structure.own_simulation_step", "Next frame", "Structure", "menu",
+       "Show the next frame of the loaded simulation; Ctrl+Left steps back.",
+       menu_label="Next frame"),
+    _f("structure.own_simulation_back", "Previous frame", "Structure", "menu",
+       "Show the previous frame of the loaded simulation.",
+       menu_label="Previous frame"),
+    _f("structure.own_simulation_measure", "Measure every frame", "Structure",
+       "menu",
+       "Each frame's pore bottleneck and membrane dome, measured through the "
+       "same functions a deposited entry goes through, with a refusal in "
+       "place of a number for any frame whose axis could not be found.",
+       menu_label="Measure every frame\u2026"),
     _f("structure.electrostatics", "Colour by electrostatics", "Structure",
        "menu", "Colours the surface by its computed charge, which is a model "
        "of the field and not a measurement of it.",

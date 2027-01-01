@@ -23,6 +23,7 @@ from .feature_map import GROUPS
 from .menus_learn import (build_compare_menu, build_learn_menu,
                           build_tags_menu)
 from .menus_own_data import build_own_data_menu
+from .menus_simulation import build_simulation_menu
 
 __all__ = ["build_group_menus"]
 
@@ -132,6 +133,7 @@ def _structure_menu(win, menu, _action) -> None:
                 "a low contour of the same map, and the status line says\n"
                 "which one drew the picture.")
     build_own_data_menu(win, menu, _action)
+    build_simulation_menu(win, menu, _action)
     _action(menu, "Colour by evolutionary c&onstraint", win.constraint_colour.show, "",
             checkable=True, checked=False,
             tip="How much 174 PIEZO1 orthologues have refused to change each\n"

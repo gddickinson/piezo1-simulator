@@ -73,6 +73,8 @@ SHORTCUTS = [
     ("Ctrl+Z", "Undo the last mark you made — selection, label, measurement"),
     ("Ctrl+Shift+Z", "Redo it"),
     ("Ctrl+Shift+O", "Fetch any PDB entry by its four-character code"),
+    ("Ctrl+Right / Ctrl+Left",
+     "Next / previous frame of a simulation you loaded"),
     ("Ctrl+S / Ctrl+L", "Save / load a session"),
     ("Ctrl+E", "Export an analysis report"),
     ("Ctrl+Shift+S", "Sequence window"),

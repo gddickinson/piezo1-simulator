@@ -67,6 +67,20 @@ KEYWORDS = {
                            "variant list my file open my numbers",
     "structure.own_table_colour": "colour by my data paint my values my table "
                                   "csv column my own numbers heat map",
+    "structure.own_simulation": "my simulation my trajectory play my md "
+                                "molecular dynamics frames multi-model "
+                                "multimodel trajectory file load my frames "
+                                "gromacs amber namd openmm xtc dcd movie of "
+                                "my simulation animate my coordinates",
+    "structure.own_simulation_play": "play the simulation animate frames "
+                                     "playback run the movie start stop",
+    "structure.own_simulation_step": "next frame step forward frame by frame "
+                                     "advance one frame",
+    "structure.own_simulation_back": "previous frame step back go back a frame",
+    "structure.own_simulation_measure": "measure every frame pore over time "
+                                        "dome over time per frame measurements "
+                                        "trajectory analysis curve csv of "
+                                        "frames radius against frame",
     "learn.guide": "help manual documentation guide instructions what does "
                    "this do how does this work getting started where do i "
                    "start explain",
