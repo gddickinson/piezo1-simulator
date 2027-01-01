@@ -46,6 +46,15 @@ KEYWORDS = {
     "tags.fusion": "snap snap-tag halotag tag label dye construct",
     "tags.geometry": "snap snap-tag halotag linker reach distance tag",
     "tags.labelling": "halotag dye kinetics labelling jf549 snap-tag",
+    "tags.site_planner": "plan a tag where to put a tag insertion site "
+                         "insert tag site residue exposure solvent "
+                         "accessibility buried radius of gyration room "
+                         "clash snap snap-tag halotag gfp linker reach "
+                         "gating survives which state",
+    "tags.dye_distance": "fret dye distance distribution smfret donor "
+                         "acceptor labelled pair expected measured overlap "
+                         "my measurement compare histogram linker reach "
+                         "dye to dye",
     "measure.dome_and_modes": "curvature morph flatten normal modes anm "
                               "animation movie tension force stretch "
                               "mechanics how it opens membrane",

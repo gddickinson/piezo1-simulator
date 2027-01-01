@@ -12,6 +12,8 @@ independently is worse than none: it manufactures findings. Every entry maps
 
 from __future__ import annotations
 
+from calibration_register_family import FAMILY_CALIBRATED
+
 __all__ = ["CALIBRATED"]
 
 #: instrument -> the test that drives it against a known answer.
@@ -76,6 +78,30 @@ CALIBRATED = {
         "test_site_controls.py::test_the_registered_min_pool_is_what_decides_acceptance",
     "site_controls.unmatched_drug_band_null":
         "test_site_controls.py::test_a_pool_too_small_for_the_draw_is_refused_not_resampled",
+    # --- tag_distance: the expected dye-to-dye distribution, pinned to the
+    # C-alpha separation the coordinates already hold, and an overlap
+    # statistic driven to 1, to 0 and to between.
+    "tag_distance.dye_body":
+        "test_tag_distance.py::test_the_dye_body_is_the_registered_radius_and_reach",
+    "tag_distance.dye_cloud":
+        "test_tag_distance.py::test_a_zero_reach_cloud_is_the_attachment_point_itself",
+    "tag_distance.expected_distances":
+        "test_tag_distance.py::"
+        "test_a_zero_length_tether_reproduces_the_c_alpha_separation_exactly",
+    "tag_distance.histogram_overlap":
+        "test_tag_distance.py::"
+        "test_the_overlap_is_one_against_itself_and_zero_against_a_disjoint_one",
+    "tag_distance.shared_histogram":
+        "test_tag_distance.py::"
+        "test_both_samples_are_binned_on_one_set_of_edges_each_summing_to_one",
+    "tag_distance.compare_with_measured":
+        "test_tag_distance.py::"
+        "test_a_measurement_identical_to_the_expectation_overlaps_completely",
+    "tag_distance.distances_across_states":
+        "test_tag_distance.py::"
+        "test_every_state_is_reported_and_the_same_residue_pairs_across_protomers",
+    "tag_distance.calibration":
+        "test_tag_distance.py::test_the_register_names_tests_that_exist",
     "site_mechanics.site_mechanics":
         "test_site_mechanics.py::test_a_pocket_on_the_gate_scores_above_a_pocket_on_the_blade_tip",
     "site_mechanics.size_matched_null":
@@ -131,100 +157,6 @@ CALIBRATED = {
         "test_homology.py::test_nine_are_reviewed_and_the_tenth_is_a_real_paralogue",
     "homology.unreviewed_family":
         "test_homology.py::test_nine_are_reviewed_and_the_tenth_is_a_real_paralogue",
-
-    # --- family_constraint: replication on boundaries the census did not choose
-    "family_constraint.domain_constraint":
-        "test_family_constraint.py::test_the_pore_machinery_is_the_most_constrained_on_our_boundaries",
-    "family_constraint.paralogue_asymmetry":
-        "test_family_constraint.py::test_our_identities_reproduce_the_census_where_it_matters",
-    "family_constraint.blade_gradient":
-        "test_family_constraint.py::test_the_distal_blade_finding_is_a_property_of_the_bands_not_the_blades",
-    "family_constraint.constraint_on_structure":
-        "test_family_constraint.py::test_the_track_is_refused_on_an_entry_it_cannot_be_read_on",
-    "family_constraint.compare_with_own_conservation":
-        "test_family_constraint.py::test_our_own_conservation_and_the_census_agree",
-    "family_constraint.census_domain_constraint": "test_family_findings.py",
-    "family_constraint.selection_track": "test_family_findings.py",
-
-    # --- constraint_mechanics: a correlation, with the null that makes it one
-    "constraint_mechanics.circular_shift_null":
-        "test_constraint_mechanics.py::test_the_shift_null_is_centred_on_zero_for_an_unrelated_feature",
-    "constraint_mechanics.partial_spearman":
-        "test_constraint_mechanics.py::test_the_partial_correlation_removes_a_correlation_that_is_only_burial",
-    "constraint_mechanics.couple":
-        "test_constraint_mechanics.py::test_the_verdict_says_no_when_nothing_survives",
-    "constraint_mechanics.align_track_to_features":
-        "test_constraint_mechanics.py::test_the_track_lines_up_with_the_feature_table_through_the_alignment",
-
-    # --- core_periphery: a ratio, with the case where its denominator fails
-    "core_periphery.compare":
-        "test_family_structure.py::test_a_pair_whose_pore_modules_do_not_superpose_is_refused_a_splay_ratio",
-    "core_periphery.core_residues":
-        "test_family_structure.py::test_the_core_and_periphery_sets_do_not_overlap",
-    "core_periphery.periphery_residues":
-        "test_family_structure.py::test_the_core_and_periphery_sets_do_not_overlap",
-    "core_periphery.correspondence":
-        "test_family_structure.py::test_an_entry_against_itself_gives_a_zero_core_and_no_splay",
-    # The fit with its transform kept. Calibrated on a known answer the
-    # instrument cannot fake: the same pair must fit the same either way
-    # round, because a rigid fit on one residue set is symmetric — and it did
-    # not, until the core stopped being selected in whichever numbering the
-    # mobile happened to be in.
-    "core_periphery.core_fit":
-        "test_family_structure.py::test_the_same_pair_fits_the_same_either_way_round",
-
-    # --- equivalent_positions: the register, not the distance
-    "equivalent_positions.locate":
-        "test_family_structure.py::test_the_control_shows_the_whole_core_superposes_not_just_these_two",
-    "equivalent_positions.alignment_agrees":
-        "test_family_structure.py::test_this_projects_own_alignment_pairs_the_same_residues_as_the_census",
-    "equivalent_positions.map_position":
-        "test_family_structure.py::test_the_claimed_pairs_land_within_one_residue_after_a_core_fit",
-
-    # --- disease_geography: a Fisher test, against a hand-computable table
-    "disease_geography.fisher_exact_greater":
-        "test_family_constraint.py::test_fisher_exact_matches_a_table_computed_by_hand",
-    "disease_geography.pore_module_enrichment":
-        "test_family_constraint.py::test_the_partition_difference_follows_the_disputed_band",
-    "disease_geography.both_partitions":
-        "test_family_constraint.py::test_the_partition_difference_follows_the_disputed_band",
-    "disease_geography.boundary_disagreement":
-        "test_family_constraint.py::test_the_two_partitions_now_agree_element_by_element",
-    "disease_geography.constraint_classifier":
-        "test_family_constraint.py::test_the_constraint_score_still_classifies_against_a_different_negative_set",
-    "disease_geography.pathogenic_positions":
-        "test_family_constraint.py::test_pathogenic_positions_exclude_truncating_variants",
-    "disease_geography.pore_module_residues":
-        "test_family_constraint.py::test_the_partition_difference_follows_the_disputed_band",
-    "disease_geography.population_positions": "test_family_constraint.py",
-    "disease_geography.census_comparison": "test_family_findings.py",
-
-    # --- family_motifs: an absence, with a positive control beside it
-    "family_motifs.motif_scan":
-        "test_family_findings.py::test_the_absent_motif_search_has_a_control_that_finds_something",
-    "family_motifs.control_motif":
-        "test_family_findings.py::test_the_absent_motif_search_has_a_control_that_finds_something",
-    "family_motifs.deep_windows":
-        "test_family_findings.py::test_what_is_conserved_to_family_depth_is_the_pore_machinery",
-
-    # --- piezo3: a paralogue with no experiment behind it
-    "piezo3.census_to_model":
-        "test_family_structure.py::test_the_two_piezo3_records_are_mapped_by_alignment_not_by_an_offset",
-    "piezo3.model_to_census":
-        "test_family_structure.py::test_the_two_piezo3_records_are_mapped_by_alignment_not_by_an_offset",
-    "piezo3.kept_positions":
-        "test_family_structure.py::test_piezo3_keeps_the_human_residue_at_all_nine_pore_positions",
-    "piezo3.fold_comparison":
-        "test_family_structure.py::test_the_piezo3_fold_agrees_with_piezo1_at_the_core_and_not_the_blades",
-    "piezo3.template_survey":
-        "test_family_structure.py::test_the_worm_template_is_measurably_worse_than_a_paralogue_one",
-    "piezo3.best_paralogue_template":
-        "test_family_structure.py::test_the_worm_template_is_measurably_worse_than_a_paralogue_one",
-    "piezo3.load_model": "test_family_structure.py",
-    "piezo3_channel.build_channel":
-        "test_family_structure.py::test_the_assembled_channel_says_how_much_of_itself_it_borrowed",
-    "piezo3_channel.measure_channel":
-        "test_family_structure.py::test_the_comparison_entry_reproduces_this_projects_own_dome_number",
 
     # crosscheck: re-derivations of physics results
     "crosscheck.dome_curvature_by_cap_geometry":
@@ -474,6 +406,10 @@ CALIBRATED = {
 
 }
 
+#: Two more blocks of entries, each split into its own module at the
+#: 500-line limit. Merged rather than kept apart, so there is still exactly one
+#: register and the guard in ``test_calibration.py`` reads all of it.
 from calibration_register_more import CALIBRATED_MORE  # noqa: E402
 
+CALIBRATED.update(FAMILY_CALIBRATED)
 CALIBRATED.update(CALIBRATED_MORE)

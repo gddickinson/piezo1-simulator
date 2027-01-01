@@ -19,6 +19,7 @@ from parameter_table_figures import FIGURE_PARAMETERS
 from parameter_table_family import FAMILY_PARAMETERS
 from parameter_table_homology import HOMOLOGY_PARAMETERS
 from parameter_table_tags import TAG_PARAMETERS
+from parameter_table_tagplan import TAG_PLANNER_PARAMETERS
 from parameter_table_docking import DOCKING_PARAMETERS
 from parameter_table_sites import SITE_PARAMETERS
 from parameter_table_align import ALIGN_PARAMETERS
@@ -232,11 +233,12 @@ P = [
          category="Hydrophobic gating", citation="rao2019heuristic",
          source_note="optimal cutoff from their ROC analysis, AUROC 0.91",
          description="Sum-of-distances above which a channel is called closed."),
-    # The value and citation are the resource's own, restored in Round 94:
-    # this table had drifted to CHAP's general default of 0.35 nm while the
-    # committed parameters.json, which is what every recorded number was
-    # computed with, carries Rao et al.'s 0.45 nm. A rebuild of the resource
-    # from a drifted table changes a science parameter silently.
+    # This table said 0.35 nm (CHAP's general default) while the committed
+    # resource every calculation actually reads said 0.45 nm, so a rebuild of
+    # parameters.json would have moved the live value and changed every wetting
+    # score. docs/SCIENCE.md and docs/WETTING_METHOD.md both document 0.45 nm
+    # as the width in use, so the resource was right and this entry was stale;
+    # restored rather than letting a rebuild decide it.
     dict(key="hydration.kernel_bandwidth", name="Hydrophobicity bandwidth",
          value=0.45, unit="nm", minimum=0.05, maximum=2.0, kind="method",
          category="Hydrophobic gating", citation="rao2019heuristic",
@@ -248,9 +250,10 @@ P = [
          category="Hydrophobic gating", citation="rao2019heuristic",
          source_note="below this a pore is shut sterically and the wetting "
                      "question does not arise", description="Water radius."),
-    # Restored to the table in Round 94: it was in parameters.json but not
-    # here, so any rebuild of the resource silently dropped it and every
-    # wetting score stopped computing. The values are the resource's own.
+    # Restored to the table from the committed resource: it was in
+    # parameters.json and not here, so any rebuild of the resource dropped it
+    # and `hydration.pore_facing_residues` then raised "unknown parameter",
+    # stopping every wetting score. The values are the resource's own.
     dict(key="hydration.lining_margin", name="Pore-lining margin", value=5.5,
          unit="A", minimum=1.0, maximum=15.0, kind="method",
          category="Hydrophobic gating", citation="klesse2019chap",
@@ -414,6 +417,7 @@ P = [
 ]
 
 P += TAG_PARAMETERS
+P += TAG_PLANNER_PARAMETERS
 P += FIGURE_PARAMETERS
 P += HOMOLOGY_PARAMETERS
 P += FAMILY_PARAMETERS

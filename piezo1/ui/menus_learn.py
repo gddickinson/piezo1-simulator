@@ -89,6 +89,28 @@ def build_tags_menu(win, menu, _action) -> None:
             "Where a C-terminal HaloTag would sit: accessible volume, distance\n"
             "to the pore exit and clearance. Draw it with\n"
             "[[Tags & ligands ▸ HaloTag fusion]].")
+
+    _action(menu, "&Plan a tag at a residue…", win.show_tag_site_planner, "",
+            "Name a residue (human numbering) and get, for EVERY deposited\n"
+            "state at once: how exposed it is, how far it sits from the\n"
+            "membrane mid-plane and from the pore axis, whether the entry\n"
+            "resolves it or leaves it in a gap, and how much room a tag of\n"
+            "the radius of gyration you enter has there.\n"
+            "Every state, because the question a tag plan has to survive is\n"
+            "gating: room in the curved state and none in the flattened one\n"
+            "is a site that fights the conformational change.\n"
+            "PLACEMENT IS A MODEL — no structure of any PIEZO1-tag fusion\n"
+            "exists, and what is measured is where a sphere fits.")
+
+    _action(menu, "&Dye-to-dye distances…", win.show_dye_distances, "",
+            "Two labelled sites, and the dye-to-dye distance distribution\n"
+            "each deposited state implies — from the modelled tag placement\n"
+            "and the linker's reach — beside a measured distribution you\n"
+            "load from your own CSV or TSV.\n"
+            "The overlap, the median shift and the spread difference are all\n"
+            "reported, in Angstrom, so what does not agree is as visible as\n"
+            "what does. An expected distribution from a model is NOT a\n"
+            "prediction of a measurement it was tuned against.")
     menu.addSeparator()
     from .menus_styles import build_halotag_menu
     build_halotag_menu(win, menu, _action)

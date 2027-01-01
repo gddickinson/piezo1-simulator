@@ -49,6 +49,11 @@ CHECKING_MODULES = (
     "analysis.site_controls",
     "analysis.site_mechanics",
     "analysis.site_distance_control",
+    # The dye-to-dye distance instrument. It is a checking instrument in the
+    # strict sense: it exists to decide whether a measured distribution and a
+    # modelled one agree, and it returns a plausible envelope for any pair of
+    # residues and any tether, so an uncalibrated one manufactures agreement.
+    "analysis.tag_distance",
     "analysis.drug_sites",
     # The docking block: the instrument that can produce a plausible number
     # for any box anywhere, which is why it is registered here.

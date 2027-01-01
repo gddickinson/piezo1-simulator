@@ -271,4 +271,51 @@ MEASURED: tuple[Exhibit, ...] = (
                  "excluded before detection, no PIEZO structure with a bound "
                  "modulator exists, and the detector may split one cavity "
                  "across several pockets."),
+    # ------------------------------------------- tags: planner and distances
+    Exhibit(
+        analysis="tag_site", kind="chart",
+        title="Room for the tag in each deposited state, in nm^3",
+        what="The clash-free envelope a sphere of the stated radius of "
+             "gyration has on a fully extended tether, measured in every "
+             "state the catalogue holds, because the question a tag has to "
+             "survive is gating.",
+        basis="modelled", plot="tag_site_volume",
+        not_this="Not where a tag is, and not evidence that one would fold "
+                 "or label. No structure of any PIEZO1-tag fusion exists. "
+                 "Only the tag body is clash-tested and not the tether's "
+                 "path, so a buried site can show a large bar that no linker "
+                 "could reach through; the linker length is UNVERIFIED."),
+    Exhibit(
+        analysis="tag_site", kind="chart",
+        title="How exposed the site is, against the 0.25 buried/exposed cut",
+        what="Relative solvent accessibility of the named residue in the "
+             "assembled trimer, state by state, with the registry's exposure "
+             "convention drawn as a line.",
+        basis="measured", plot="tag_site_exposure",
+        not_this="Not a prediction that an exposed site can be labelled. "
+                 "The line is a convention, not a threshold any measurement "
+                 "fixes, and accessibility is computed on the deposited "
+                 "coordinates with no tag present."),
+    Exhibit(
+        analysis="dye_distance", kind="chart",
+        title="The expected distribution beside the one you loaded",
+        what="Both distributions on the bin edges the overlap statistic "
+             "used, one expected curve per state and the measured sample "
+             "drawn on the first state's edges.",
+        basis="modelled", plot="dye_distance_histograms",
+        not_this="Not a prediction of the measurement beside it. Every "
+                 "accessible dye position is weighted equally and the tether "
+                 "is fully extended, so the expected spread is an upper "
+                 "bound; the dye radius is UNVERIFIED."),
+    Exhibit(
+        analysis="dye_distance", kind="chart",
+        title="Expected median and 5-95% interval in every state",
+        what="Per state: the expected median, both ends of the 5-95% "
+             "interval, and the bare C-alpha separation a zero-length tether "
+             "would give, with the measured median as a line when one is "
+             "loaded.",
+        basis="modelled", plot="dye_distance_intervals",
+        not_this="Not a measurement of any labelled channel. The intervals "
+                 "come from a sphere-on-a-tether model of the dye, not from "
+                 "photons."),
 )

@@ -20,24 +20,22 @@ of tutorial entries, while CI passed. A family names what its members are
 drawn from instead, and the reverse check asks only that an entry belongs to
 one.
 
-Qt-free on purpose: the quick tier tests it without a display.
+Qt-free on purpose: the quick tier tests it without a display. What a row
+*is* — the two records, the six group names and the row builder — moved to
+:mod:`piezo1.ui.feature_types` at the 500-line limit and is re-exported
+here, so this is still the one file anything else imports.
 """
 
 from __future__ import annotations
 
 from .feature_keywords import KEYWORDS
 from .feature_map_later import _COMPARE, _LEARN, _TAGS
-from .feature_map_row import SEPARATOR, Family, Feature, _f
+from .feature_types import (GROUPS, SEPARATOR, Family, Feature,
+                            feature_row as _f)
 
 __all__ = ["Feature", "Family", "FEATURES", "FAMILIES", "GROUPS",
            "HOUSEKEEPING", "KEYWORDS", "SEPARATOR", "feature_by_path",
            "features_in", "feature_by_key", "paths"]
-
-#: The six task groups, in the order the rail and the menu bar show them.
-GROUPS = ("Structure", "Annotate", "Measure", "Compare", "Tags & ligands",
-          "Learn")
-
-
 
 # --------------------------------------------------------------- Structure
 

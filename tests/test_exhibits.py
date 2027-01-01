@@ -27,11 +27,12 @@ from piezo1.parameters import PARAMETERS
 from piezo1.ui.exhibit_models import SIMULATIONS, Context, run_simulation
 from piezo1.ui.exhibit_plots import BUILDERS, build_chart
 from piezo1.ui.exhibit_plots_family import FAMILY_BUILDERS
+from piezo1.ui.exhibit_plots_tags import TAG_BUILDERS
 from piezo1.ui.exhibits import BASES, KINDS, ChartData, exhibits_for, registry
 
 ROOT = Path(__file__).resolve().parents[1]
 
-ALL_BUILDERS = dict(BUILDERS) | dict(FAMILY_BUILDERS)
+ALL_BUILDERS = dict(BUILDERS) | dict(FAMILY_BUILDERS) | dict(TAG_BUILDERS)
 
 
 def _all_exhibits():
@@ -326,7 +327,9 @@ def test_a_control_range_lies_inside_the_registered_bounds():
 def test_every_analysis_explored_is_one_the_project_can_run():
     from piezo1.analysis.report import ANALYSES
 
-    extra = {"variant_structures"}          # built in the GUI, not in ANALYSES
+    # Built in the GUI, not in ANALYSES: each takes arguments no registry
+    # analysis takes — a residue number, a pair of them, a loaded file.
+    extra = {"variant_structures", "tag_site", "dye_distance"}
     unknown = set(registry()) - set(ANALYSES) - extra
     assert not unknown, f"exhibits for analyses that do not exist: {unknown}"
 

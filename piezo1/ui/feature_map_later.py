@@ -8,7 +8,7 @@ menus has one — is stated and enforced there, over the whole list.
 
 from __future__ import annotations
 
-from .feature_map_row import Feature, _f
+from .feature_types import Feature, feature_row as _f
 
 __all__ = ["_COMPARE", "_TAGS", "_LEARN"]
 
@@ -74,6 +74,20 @@ _TAGS = (
        "How much of the tag population is labelled over time, for the "
        "confinement parameters this project could not measure.",
        menu_label="HaloTag labelling…"),
+    _f("tags.site_planner", "Plan a tag at a residue", "Tags & ligands",
+       "menu",
+       "Name a residue and get, for every deposited state at once, how "
+       "exposed it is, how far it sits from the membrane mid-plane and the "
+       "pore axis, whether the entry resolves it or leaves it in a gap, and "
+       "how much room a tag of the radius of gyration you enter has there. "
+       "Placement is a model: no structure of any PIEZO1-tag fusion exists.",
+       menu_label="Plan a tag at a residue\u2026"),
+    _f("tags.dye_distance", "Dye-to-dye distances", "Tags & ligands", "menu",
+       "The expected dye-to-dye distance distribution for two labelled sites "
+       "in each state, from the modelled tag placement and the linker's "
+       "reach, beside a measured distribution read from your own file. The "
+       "overlap, the median shift and the spread difference are all reported.",
+       menu_label="Dye-to-dye distances\u2026"),
     _f("tags.modulators", "Modulators", "Tags & ligands", "menu",
        "The known PIEZO1 modulators, their potencies, and how many of them "
        "have a site from a bound structure rather than a guess.",
