@@ -12,7 +12,21 @@ from __future__ import annotations
 
 from PyQt6.QtGui import QActionGroup
 
-__all__ = ["build_flux_settings", "build_component_menu", "build_pore_opacity_menu", "OPACITIES"]
+__all__ = ["add_clear_drawn", "build_flux_settings", "build_component_menu",
+           "build_pore_opacity_menu", "OPACITIES"]
+
+
+def add_clear_drawn(win, menu, _action) -> None:
+    """The one entry that removes every drawing, however it was put up."""
+    from .clear_drawn import clear_drawn
+
+    _action(menu, "Remove everything &drawn", lambda: clear_drawn(win), "",
+            tip="Take every drawing off the structure: the ion animation,\n"
+                "contacts, surfaces, pockets, paths, density, modelled tags\n"
+                "and the constraint and electrostatic colouring. Works\n"
+                "however a drawing got there, tutorials included.\n"
+                "Your labels, measurements, selection and computed results\n"
+                "are kept.")
 
 
 def build_flux_settings(win, parent, _action) -> None:

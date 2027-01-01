@@ -256,6 +256,9 @@ QToolButton#sectionHeader {{ background: {c['panel']}; border: none;
     border-bottom: 1px solid {c['border']}; padding: 4px 6px;
     text-align: left; }}
 QToolButton#sectionHeader:hover {{ background: {c['button_hover']}; }}
+QToolButton#drawToggle {{ padding: 3px 8px; text-align: left; }}
+QToolButton#drawToggle:checked {{ background: {c['accent']};
+    color: {c['accent_text']}; border: 1px solid {c['accent']}; }}
 QToolTip {{ background: {c['panel']}; color: {c['text']};
     border: 1px solid {c['accent']}; padding: 4px; }}
 """ + _tone_rules(c is LIGHT)

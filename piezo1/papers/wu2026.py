@@ -27,12 +27,11 @@ ENTRY = "8YEZ"
 
 FIGURES = (
     PaperFigure(
-        key="1a", label="Figure 1a", status="recreated",
+        key="1a", panel="wu2026.1a", label="Figure 1a", status="recreated",
         title="The review's structure panel is 8YEZ, and so is this",
         shows="The structure of human Piezo1, rendered by the RCSB from "
               "PDB 8YEZ.",
         scene=Scene(structure=ENTRY, style="cartoon", color_by="chain",
-                    fill="full",
                     orientation=axis_view("extracellular", distance=520.0),
                     fidelity=(
                         "The camera looks down the three-fold axis from "
@@ -43,9 +42,10 @@ FIGURES = (
                         "right-hand panels are the same model from the "
                         "side and from the cytosol. Colour and zoom are "
                         "this viewer's, not the RCSB's."),
-                    try_this="Set Completeness back to 'deposited' and watch "
-                             "the blade tips disappear: the review's picture "
-                             "is the deposited one."),
+                    try_this="Set Completeness to the full-length model and "
+                             "watch the blade tips appear: they are AlphaFold's "
+                             "prediction, and the review's picture leaves "
+                             "them out."),
         measure=W.architecture,
         body="""
 <p>This is the one panel of the review that is a structure rather than a
@@ -54,11 +54,11 @@ the paper and the model on screen are the same coordinates.</p>
 <p>Everything else in the review is written about structures; this is the one
 you can turn.</p>"""),
     PaperFigure(
-        key="1b", label="Figure 1b", status="analogue",
+        key="1b", panel="wu2026.1b", label="Figure 1b", status="analogue",
         title="38 transmembrane helices per subunit, counted not drawn",
         shows="A 38-transmembrane topology model of a single Piezo1 subunit.",
         scene=Scene(structure=ENTRY, style="cartoon",
-                    color_by="hydrophobicity", fill="full",
+                    color_by="hydrophobicity",
                     try_this="Ctrl+Shift+T opens the topology diagram, where "
                              "each four-helix repeat can be boxed and "
                              "selected on the model."),
@@ -70,7 +70,7 @@ trimer, is what makes PIEZO1 strange: most of the protein is membrane.</p>
 is a different object from the review's — but the count behind it is checked
 against the curated domain table.</p>"""),
     PaperFigure(
-        key="2", label="Figure 2", status="analogue",
+        key="2", panel="wu2026.2", label="Figure 2", status="analogue",
         title="Closed and open are solved; inactivated is not",
         shows="The gating cycle: closed, open and inactivated states, with "
               "the blades flattening and the inner helix compressing.",
@@ -88,7 +88,7 @@ a current that decays.</p>
 trajectory, and the frames in between are not states anybody has
 observed.</p>"""),
     PaperFigure(
-        key="3", label="Figure 3", status="not_recreatable",
+        key="3", panel="wu2026.3", label="Figure 3", status="not_recreatable",
         title="Where Piezo1 acts in the body",
         shows="A summary of physiological and cellular functions across "
               "tissues: vascular, musculoskeletal, neural, sensory, immune "
@@ -98,7 +98,7 @@ observed.</p>"""),
                "viewer that drew a kidney would be lying about its sources",
         needs=("the literature the review cites",)),
     PaperFigure(
-        key="4", label="Figure 4", status="recreated",
+        key="4", panel="wu2026.4", label="Figure 4", status="recreated",
         title="The review's disease variants, placed on the model",
         shows="Mutations and dysregulation of Piezo1 in genetic, "
               "cardiovascular, infectious, autoimmune and malignant disease.",

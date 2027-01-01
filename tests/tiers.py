@@ -246,6 +246,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_ion_flux.py",
             "test_render_impostors.py",
             "test_render_pixels_styles.py",
+            "test_ui_clear_drawn.py",
             "test_ui_load_hygiene.py",
             "test_ui_options.py",
             "test_ui_papers.py",

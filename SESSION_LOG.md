@@ -4,6 +4,20 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## A button removes everything drawn, and the Wu figures can be compared (2027-01-01)
+
+**Drawings could be removed, but nothing showed it.** A pressed toggle in Structure ▸ Draw on the structure
+looked the same as the rest, so the way to remove a drawing (press again) was invisible. A toggle that is
+on is now filled, and *Remove everything drawn* takes every drawing off however it was put up. Three
+related faults: a refused ion animation left its sentence over the model; loading another entry removed
+the drawings but left their toggles on; the candidate-site cavity had no off switch.
+
+**Compare was never enabled for Wu et al. 2026** because no panel of that paper was catalogued. Its
+printed figures are now 9 panels, 7 with a recipe. The three entries this project added have no printed
+counterpart, and the button's tooltip says so. Extracting from the other paper's PDF is refused, by DOI.
+In the comparison window the viewer's half was drawn at half height on a Retina screen, and wide panels
+were cut off at both sides. Figures 1a and 1b now load the deposited model, as printed.
+
 ## The wetting score follows the published definition and no longer depends on slices (2027-01-01)
 
 **The cause was ours, not the method's.** Each residue took the radius and hydrophobicity of whichever

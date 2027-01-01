@@ -52,6 +52,30 @@ def _load(pdf_path):
     return doc
 
 
+def _check_paper(doc, paper: str, name: str) -> None:
+    """Refuse a PDF that is another catalogued paper.
+
+    Crop boxes cut from the wrong file come out as pictures of something,
+    saved under the right name, and nothing on screen would say so. Only a
+    first page carrying another catalogued paper's DOI is refused: a copy
+    with no DOI on it is taken at the reader's word.
+    """
+    from ..papers import PAPERS
+
+    text = "".join(doc.getAllText(0).text().split()).lower()
+    dois = {p.key: p.doi.lower() for p in PAPERS}
+    if not paper or dois.get(paper, "") in text:
+        return
+    for other in PAPERS:
+        if other.key != paper and dois[other.key] in text:
+            wanted = next((p for p in PAPERS if p.key == paper), None)
+            raise ExtractionError(
+                f"{name} is {other.authors.split(',')[0]} {other.year}, "
+                f"not the paper this panel is from"
+                + (f" ({wanted.authors.split(',')[0]} {wanted.year})."
+                   if wanted else "."))
+
+
 def page_image(doc, page: int, width: int = PAGE_WIDTH):
     """Render a 1-based page to a ``QImage`` `width` pixels across."""
     index = int(page) - 1
@@ -90,6 +114,7 @@ def extract_panels(pdf_path, paper: str = "", width: int = PAGE_WIDTH,
     if not panels:
         raise ExtractionError(f"no panels catalogued for {paper!r}")
     doc = _load(pdf_path)
+    _check_paper(doc, paper, Path(pdf_path).name)
     written: list[Path] = []
     cache: dict[int, object] = {}
     for panel in panels:

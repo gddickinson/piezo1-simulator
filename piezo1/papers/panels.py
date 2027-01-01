@@ -112,7 +112,8 @@ class PanelRecipe:
     background: str = "white"
 
     #: Colour. ``paper_domains`` is the Saotome palette from
-    #: :mod:`piezo1.render.figure_style`; ``white`` leaves everything the
+    #: :mod:`piezo1.render.figure_style`; ``chain`` gives each protomer its
+    #: own colour; ``white`` leaves everything the
     #: ghost grey so only the sticks and the named domains carry colour.
     colours: str = "paper_domains"
     #: Grow each coloured domain to the ends of the helices it sits in,
@@ -224,7 +225,9 @@ class Panel:
 
 def _registry() -> dict[str, Panel]:
     from .panels_saotome2018 import SAOTOME2018_PANELS
-    return {panel.key: panel for panel in SAOTOME2018_PANELS}
+    from .panels_wu2026 import WU2026_PANELS
+    return {panel.key: panel
+            for panel in SAOTOME2018_PANELS + WU2026_PANELS}
 
 
 def all_panels() -> list[Panel]:

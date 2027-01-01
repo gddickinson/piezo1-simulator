@@ -24,10 +24,17 @@ appear as a labelled button that opens the window they always opened.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QPushButton, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QLabel,
+    QPushButton,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..accordion import Accordion
 from ..feature_map import GROUPS, features_in
+from ..theme import tone
 from .selection_panel import SelectionPanel
 
 __all__ = ["GroupPanel", "build_group_panels"]
@@ -60,18 +67,37 @@ class GroupPanel(Accordion):
         return button
 
     def add_toggles(self, title: str, actions: dict[str, object], *,
-                    open: bool = False) -> None:
-        """A section of toggles, each driving a real menu action."""
+                    open: bool = False, clear=None, hint: str = "") -> None:
+        """A section of toggles, each driving a real menu action.
+
+        `clear` is the action that removes all of them, shown as a button
+        above the list, and `hint` a line saying how the toggles work.
+        """
         holder = QWidget()
         box = QVBoxLayout(holder)
         box.setContentsMargins(8, 4, 8, 8)
         box.setSpacing(2)
+        if hint:
+            line = QLabel(hint)
+            line.setWordWrap(True)
+            tone(line, "muted", "font-size:11px;")
+            box.addWidget(line)
+        if clear is not None:
+            remove = QPushButton(clear.text().replace("&", ""))
+            remove.setToolTip(clear.toolTip())
+            remove.clicked.connect(clear.trigger)
+            box.addWidget(remove)
+            self._launchers[remove.text()] = remove
         for label, action in actions.items():
             button = QToolButton()
             button.setDefaultAction(action)      # one action, two views
             button.setToolButtonStyle(
                 Qt.ToolButtonStyle.ToolButtonTextOnly)
             button.setCheckable(action.isCheckable())
+            # Named so the theme can fill it while it is on: unstyled, a
+            # pressed toggle looked the same as the rest and nothing on
+            # screen said that pressing it again would remove the drawing.
+            button.setObjectName("drawToggle")
             box.addWidget(button)
             self._controls[label] = button
         self.add_section(title, holder, open=open)
@@ -120,7 +146,10 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
     # choosing a structure, and the two were already a screenful apart.
     structure.add_section("Rendering", win.render_style_panel)
     structure.add_toggles("Draw on the structure",
-                          _toggles(win, DRAWN_ON_THE_STRUCTURE))
+                          _toggles(win, DRAWN_ON_THE_STRUCTURE),
+                          clear=win.actions_by_label["Remove everything drawn"],
+                          hint="A filled button is on. Press it again to "
+                               "remove that one.")
 
     # ------------------------------------------------------------- Annotate
     annotate = panels["Annotate"]

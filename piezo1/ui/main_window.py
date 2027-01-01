@@ -44,6 +44,7 @@ from .hybrid_controller import HybridController
 from .interaction_controller import InteractionController
 from .ion_flux_controller import IonFluxController
 from .markers import render_text
+from .clear_drawn import untick_cleared
 from .menu_index import index_actions
 from .menus import build_menus, make_settings
 from .micelle_controller import MicelleController
@@ -302,6 +303,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # The morph holds a displacement field plus a base coordinate array,
         # both of the old entry.
         self.morph_controller.reset()
+        untick_cleared(self)
 
     def _reload_for_fill(self, _mode: str) -> None:
         """Rebuild the current entry at the newly chosen completeness."""

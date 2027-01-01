@@ -22,6 +22,7 @@ from PyQt6.QtCore import QTimer
 from ..render.representations import LIGAND_STYLES
 from ..tour import DEFAULT_GHOST_REST
 from ..tutorials import SHOWS
+from .tour_marks import TourMarks
 
 __all__ = ["TourController"]
 
@@ -46,7 +47,7 @@ GHOSTED_MARGIN = 9.0
 WHOLE_MODEL_MARGIN = 1.06
 
 
-class TourController:
+class TourController(TourMarks):
     """Applies a tour step to the window and collects its measurement."""
 
     def __init__(self, window) -> None:
@@ -398,29 +399,7 @@ class TourController:
             if action is not None:
                 action.setChecked(False)
         self._shown.clear()
-        scene = self.win.viewport.scene
-        for name in self._marks:
-            if scene is not None:
-                scene.remove(name)
-        self._marks.clear()
-
-    def _draw_marks(self, marks) -> None:
-        """Whole chains as solid spheres: how a tag stands out from a blade."""
-        st, scene = self.win.structure, self.win.viewport.scene
-        if st is None or scene is None:
-            return
-        for i, mark in enumerate(marks):
-            mask = np.isin(st.chain, mark.chains)
-            n = int(mask.sum())
-            if not n:
-                continue
-            name = f"tutorial:mark{i}"
-            scene.spheres(name).upload(
-                st.xyz[mask], st.vdw_radii()[mask],
-                np.tile(np.float32(mark.color), (n, 1)),
-                np.zeros(n, np.float32))
-            self._marks.append(name)
-        self.win.viewport.update()
+        self.clear_marks()
 
     def _menu_entry(self, key: str):
         from .model_actions import find_menu_action

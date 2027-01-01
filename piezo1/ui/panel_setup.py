@@ -329,8 +329,6 @@ class PanelSetup:
         elif recipe.colours == "electrostatic":
             # Figure 1c is a potential map, and the viewer has one: a
             # screened Coulomb sum on the paper's own +/-20 kBT/e scale.
-            # Left unhandled, the panel drew a chain-coloured surface,
-            # which is the one thing 1c is not.
             win._clear_paper_colours()
             potential = getattr(win, "electrostatics", None)
             if potential is not None:
@@ -343,8 +341,10 @@ class PanelSetup:
             win._clear_paper_colours()
             view.uniform_color = tuple(recipe.uniform_rgb or (1.0, 1.0, 1.0))
             view.color_by = ColorBy.UNIFORM
-        elif recipe.colours == "white":
+        elif recipe.colours in ("white", "chain"):
             win._clear_paper_colours()
+            if recipe.colours == "chain":
+                view.color_by = ColorBy.CHAIN
         view.ghost_chains = tuple(recipe.keep_chains)
         keep = self._kept_residues(recipe)
         view.ghost_residues = frozenset(keep) if keep is not None else None

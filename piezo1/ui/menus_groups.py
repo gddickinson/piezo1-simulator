@@ -43,9 +43,9 @@ def build_group_menus(win, bar, _action) -> dict:
 
 def _structure_menu(win, menu, _action) -> None:
     """What is drawn, and what is drawn on top of it."""
-    from .menus_flux import build_component_menu
+    from . import menus_flux as flux
     from .menus_styles import build_component_style_menu
-    build_component_menu(win, menu, _action)
+    flux.build_component_menu(win, menu, _action)
     build_component_style_menu(win, menu, _action)
 
     from .emphasis import EMPHASES
@@ -65,9 +65,8 @@ def _structure_menu(win, menu, _action) -> None:
                 "A pore the wetting model calls shut shows no ions at all -\n"
                 "which is 17 of the 19 deposited entries on the default\n"
                 "AXIAL pathway, because PIEZO1's axis is closed at both ends.")
-    from .menus_flux import build_flux_settings, build_pore_opacity_menu
-    build_flux_settings(win, menu, _action)
-    build_pore_opacity_menu(win, menu, _action)
+    flux.build_flux_settings(win, menu, _action)
+    flux.build_pore_opacity_menu(win, menu, _action)
 
     _action(menu, "&Contacts", win.contacts.show, "",
             checkable=True, checked=False,
@@ -250,6 +249,7 @@ def _structure_menu(win, menu, _action) -> None:
                 "as measured. The seam is marked, and the status line gives the\n"
                 "75 A by which the two models disagree away from it.")
 
+    flux.add_clear_drawn(win, menu, _action)
     _action(menu, "Remove e&xtra structures", win.clear_companions, "",
             tip="Drop everything except the primary structure. Whether "
                 "loading keeps or replaces what is on screen is an option: "

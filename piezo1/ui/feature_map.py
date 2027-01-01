@@ -184,6 +184,10 @@ _STRUCTURE = (
        "menu", "What the full-length model is made of, residue by residue, "
        "and how much of it is prediction.",
        menu_label="Full-length model numbers…"),
+    _f("structure.clear_drawn", "Remove everything drawn", "Structure",
+       "menu", "Take every drawing off the structure at once, however it was "
+       "put there. Labels, measurements and results are kept.",
+       menu_label="Remove everything drawn"),
     _f("structure.companions", "Extra structures", "Structure", "menu",
        "Draw more than one entry in the shared frame. Analyses always run on "
        "the primary.", menu_label="Remove extra structures"),

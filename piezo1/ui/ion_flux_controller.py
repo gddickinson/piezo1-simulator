@@ -114,13 +114,16 @@ class IonFluxController:
             for key in list(getattr(scene, "batches", {})):
                 if key.startswith(NAME):
                     scene.remove(key)
+        self._clear_readout()
+        self._positions = np.zeros((0,), dtype=float)
+        self._path = np.zeros((0, 3), dtype=float)
+        self._arc = np.zeros((0,), dtype=float)
+
+    def _clear_readout(self) -> None:
         hud = getattr(self.win.viewport, "hud", None)
         if hud is not None:
             hud.set_readout("ion_flux", "")
             hud.set_clock("")
-        self._positions = np.zeros((0,), dtype=float)
-        self._path = np.zeros((0, 3), dtype=float)
-        self._arc = np.zeros((0,), dtype=float)
 
     # -------------------------------------------------------------- setup
 
@@ -150,6 +153,9 @@ class IonFluxController:
         if not self._timebase.conducting:
             refuse(self.win, "Ion flux animation",
                    f"no ions are drawn: {self._timebase.reason}")
+            # The toggle is off again, so nothing would take the readout
+            # down: it stayed over the model for as long as it was loaded.
+            self._clear_readout()
             return False
 
         # The stream is drawn over the part of the pore the chosen pathway
@@ -191,8 +197,6 @@ class IonFluxController:
         if hud is None:
             return
         hud.set_readout("ion_flux", self._timebase.statement())
-        if not self._timebase.conducting:
-            hud.set_clock("no ions drawn", self._timebase.reason)
         self._set_status(self._timebase.statement())
 
     def _set_status(self, text: str) -> None:

@@ -34,6 +34,7 @@ from PyQt6.QtWidgets import (
 
 from ..papers import PAPERS, STATUSES, status_counts, walk_through
 from .markers import render_html
+from .panel_compare import offer_comparison
 from .theme import ink, theme_events, tone
 
 __all__ = ["PaperWindow"]
@@ -92,11 +93,6 @@ class PaperWindow(QMainWindow):
         self.show_button = QPushButton("&Show this figure")
         self.show_button.clicked.connect(self._emit_figure)
         self.compare_button = QPushButton("&Compare with the printed panel…")
-        self.compare_button.setToolTip(
-            "Your own copy of the published panel beside this viewer's\n"
-            "picture of the same coordinates, at the same height and the\n"
-            "panel's printed proportions. Available for the figures that\n"
-            "name a catalogued panel.")
         self.compare_button.clicked.connect(self._emit_compare)
         self.walk_button = QPushButton("&Read it as a walk-through")
         self.walk_button.clicked.connect(self._emit_walk)
@@ -189,7 +185,7 @@ class PaperWindow(QMainWindow):
                 parts.append(f"<p><b>Try this:</b> {scene.try_this}</p>")
         self.detail.setHtml(render_html("".join(parts)))
         self.show_button.setEnabled(figure.scene is not None)
-        self.compare_button.setEnabled(bool(getattr(figure, "panel", "")))
+        offer_comparison(self.compare_button, figure)
 
     # -------------------------------------------------------------- actions
 

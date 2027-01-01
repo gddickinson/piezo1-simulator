@@ -34,12 +34,24 @@ from .panels_marks import unplaced_note
 from .theme import tone
 
 __all__ = ["PanelCompareDialog", "side_by_side", "crop_to_aspect",
-           "on_paper"]
+           "offer_comparison", "on_paper"]
 
 #: Height both pictures are drawn at in the window. Big enough to read a
 #: residue label in the published panel, small enough for two of them plus
 #: the controls on a laptop screen.
 PANE_HEIGHT = 420
+
+
+def offer_comparison(button, figure) -> None:
+    """Enable a Compare button for a printed figure; otherwise say why not."""
+    printed = bool(getattr(figure, "panel", ""))
+    button.setEnabled(printed)
+    button.setToolTip(
+        "Your own copy of the published panel beside this viewer's\n"
+        "picture, at the same height and the panel's printed proportions."
+        if printed else
+        "There is no printed panel catalogued for this entry, so there is\n"
+        "nothing to set beside it.")
 
 
 def crop_to_aspect(image, aspect: float):
@@ -112,6 +124,7 @@ class _Pane(QFrame):
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.view.setMinimumSize(320, PANE_HEIGHT)
         self.view.setWordWrap(True)
+        self._source = QPixmap()
         layout.addWidget(self.view, 1)
 
     def set_image(self, image) -> None:
@@ -119,10 +132,30 @@ class _Pane(QFrame):
             return
         pixmap = (image if isinstance(image, QPixmap)
                   else QPixmap.fromImage(image))
-        self.view.setPixmap(pixmap.scaledToHeight(
-            PANE_HEIGHT, Qt.TransformationMode.SmoothTransformation))
+        # A grab on a high-density screen carries that density, and was drawn
+        # at half the height of the published panel beside it.
+        pixmap.setDevicePixelRatio(1.0)
+        self._source = pixmap
+        self._fit()
+
+    def _fit(self) -> None:
+        """The picture at the pane's height, or its width if that is less."""
+        if self._source.isNull():
+            return
+        density = self.devicePixelRatioF()
+        scaled = self._source.scaled(
+            int(self.view.width() * density), int(PANE_HEIGHT * density),
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation)
+        scaled.setDevicePixelRatio(density)
+        self.view.setPixmap(scaled)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._fit()
 
     def set_message(self, text: str) -> None:
+        self._source = QPixmap()
         self.view.setPixmap(QPixmap())
         self.view.setText(text)
 
@@ -217,6 +250,8 @@ class PanelCompareDialog(QWidget):
         self.apply_button.setEnabled(panel.buildable)
         self.note.setText(panel.fidelity if panel.buildable
                           else f"Not rebuilt here: {panel.reason}.")
+        if not panel.buildable:
+            self.live.set_message(f"Nothing to show here: {panel.reason}.")
 
     def _show_published(self, panel) -> None:
         path = panel_image_path(panel)
@@ -249,7 +284,7 @@ class PanelCompareDialog(QWidget):
         self._panel_changed(index)
         if setup and self.panels[index].buildable:
             self.apply_selected()
-        else:
+        elif self.panels[index].buildable:
             self.refresh_live()
         return True
 

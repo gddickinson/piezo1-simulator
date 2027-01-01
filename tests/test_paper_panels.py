@@ -23,10 +23,10 @@ from piezo1.papers.panels import (
 )
 
 
-def test_the_catalogue_holds_24_panels_of_which_17_are_buildable():
+def test_the_catalogue_holds_33_panels_of_which_24_are_buildable():
     panels = all_panels()
-    assert len(panels) == 24
-    assert sum(1 for p in panels if p.buildable) == 17
+    assert len(panels) == 33
+    assert sum(1 for p in panels if p.buildable) == 24
 
 
 def test_every_key_is_unique_and_names_its_paper_and_panel():
@@ -53,7 +53,7 @@ def test_a_buildable_panel_says_how_its_rebuild_differs():
 
 def test_a_panel_the_viewer_cannot_build_says_why_rather_than_guessing():
     refused = [p for p in all_panels() if p.recipe is None]
-    assert len(refused) == 7
+    assert len(refused) == 9
     for panel in refused:
         assert panel.reason, panel.key
         assert not panel.buildable
@@ -94,3 +94,23 @@ def test_the_panel_image_is_looked_for_outside_the_repository():
     path = panel_image_path(panel_by_key("saotome2018.1d"))
     assert path.name == "saotome2018.1d.png"
     assert "ref/papers/figures" in path.as_posix()
+
+
+def test_every_printed_figure_of_the_review_names_a_catalogued_panel():
+    """None did, so the Compare button never came on for this paper."""
+    from piezo1.papers.wu2026 import WU2026
+
+    for figure in WU2026.figures:
+        if figure.label.startswith("Figure"):
+            assert panel_by_key(figure.panel) is not None, figure.key
+        else:
+            assert not figure.panel, figure.key
+
+
+def test_figure_4_draws_the_residues_the_review_names():
+    """Recipes are in mouse numbering; the review says R2456 and R2488."""
+    from piezo1.core.sequence import load_numbering_map
+
+    table = load_numbering_map()
+    sticks = panel_by_key("wu2026.4").recipe.sticks
+    assert [table.convert(m, "mouse") for m in sticks] == [2456, 2488]

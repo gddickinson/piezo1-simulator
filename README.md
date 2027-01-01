@@ -644,7 +644,8 @@ any of its three chains, so Figure 3f's Y1412 and five of Figure 4e's twenty
 side chains could not be drawn from it at all. Where a panel does name a
 residue the loaded entry does not model, the status line says which.
 
-17 of the 24 panels are built this way. The other 7 say what is missing — a
+17 of Saotome 2018's 24 panels are built this way, and 7 of the 9 from
+Wu et al. 2026. The other 9 say what is missing — a
 detergent micelle density, a 2-D particle stack, patch-clamp traces — rather
 than showing an approximation. Every built panel carries one sentence under the
 pictures saying how the rebuild differs from the print, and the differences

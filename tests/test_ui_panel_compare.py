@@ -345,3 +345,59 @@ def test_figure_4d_says_the_density_map_is_missing_rather_than_dropping_it(
     if window.density.map is None:
         assert "density map" in message
     window.panel_setup.restore()
+
+
+def test_a_high_density_grab_is_drawn_as_tall_as_the_printed_panel(qapp):
+    """On a Retina screen the viewer's half came out at half the height."""
+    from piezo1.ui.panel_compare import _Pane
+
+    sizes = []
+    for density in (1.0, 2.0):
+        pane = _Pane("x")
+        pane.resize(600, 460)
+        pane.show()
+        qapp.processEvents()
+        image = QImage(800, 800, QImage.Format.Format_RGB32)
+        image.setDevicePixelRatio(density)
+        pane.set_image(image)
+        shown = pane.view.pixmap()
+        sizes.append(shown.height() / shown.devicePixelRatio())
+        wide = QImage(4000, 800, QImage.Format.Format_RGB32)
+        pane.set_image(wide)
+        shown = pane.view.pixmap()
+        assert shown.width() / shown.devicePixelRatio() <= pane.view.width()
+    assert sizes[0] == sizes[1]
+
+
+def test_the_review_s_figures_can_be_compared(window):
+    from piezo1.ui.paper_window import PaperWindow
+
+    papers = PaperWindow()
+    papers.chooser.setCurrentIndex(papers.chooser.findData("wu2026"))
+    enabled = {}
+    for row in range(papers.tree.topLevelItemCount()):
+        item = papers.tree.topLevelItem(row)
+        papers.tree.setCurrentItem(item)
+        enabled[item.data(0, Qt.ItemDataRole.UserRole)] = \
+            papers.compare_button.isEnabled()
+    assert enabled == {"1a": True, "1b": True, "2": True, "3": True,
+                       "4": True, "pharm": False, "bilayer": False,
+                       "dock": False}
+    assert "no printed panel" in papers.compare_button.toolTip()
+    papers.close()
+
+
+def test_the_other_paper_s_pdf_is_refused():
+    from types import SimpleNamespace
+
+    from piezo1.papers.saotome2018 import SAOTOME2018
+    from piezo1.ui.panel_extract import ExtractionError, _check_paper
+
+    def doc(text):
+        return SimpleNamespace(
+            getAllText=lambda _page: SimpleNamespace(text=lambda: text))
+
+    with pytest.raises(ExtractionError, match="Saotome"):
+        _check_paper(doc(f"doi:{SAOTOME2018.doi}"), "wu2026", "a.pdf")
+    _check_paper(doc(f"doi:{SAOTOME2018.doi}"), "saotome2018", "a.pdf")
+    _check_paper(doc("no doi here"), "wu2026", "a.pdf")

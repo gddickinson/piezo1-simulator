@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 )
 
 from ..papers import PAPERS
+from .panel_compare import offer_comparison
 from .theme import tone
 
 __all__ = ["PaperViewController", "PaperViewDialog", "FIDELITY_UNSTATED",
@@ -229,10 +230,6 @@ class PaperViewDialog(QDialog):
         self.apply_button.clicked.connect(self.apply_selected)
         row.addWidget(self.apply_button)
         self.compare_button = QPushButton("Compare with the printed panel…")
-        self.compare_button.setToolTip(
-            "Your own copy of the published panel beside this viewer's\n"
-            "picture of the same coordinates, at the same height and the\n"
-            "panel's printed proportions.")
         self.compare_button.clicked.connect(self.compare_selected)
         row.addWidget(self.compare_button)
         self.restore_button = QPushButton("Put my view back")
@@ -248,7 +245,7 @@ class PaperViewDialog(QDialog):
     def _figure_changed(self, *_args) -> None:
         """Only a figure that names a published panel can be compared."""
         figure = self.selected()
-        self.compare_button.setEnabled(bool(getattr(figure, "panel", "")))
+        offer_comparison(self.compare_button, figure)
 
     def compare_selected(self) -> None:
         """Open the side-by-side comparison on this figure's panel."""
