@@ -192,6 +192,25 @@ EXEMPT = {
         "determines this number.",
     ("structure/fusion.py", "AccessibleVolume", "n_before_clash"):
         "counter, initialised to zero",
+    # The tag planner and the dye-distance instrument. Every one of these is a
+    # count measured from the solved envelope or a setting the caller chose,
+    # initialised to zero so a refusal result reads as "nothing measured"
+    # rather than carrying a plausible number. A registered parameter here
+    # would be an overridable default for something nobody chooses.
+    ("analysis/tag_distance.py", "DyeCloud", "n_before_clash"):
+        "counter, initialised to zero; measured from the envelope before the "
+        "clash test, the same field structure/fusion.AccessibleVolume carries",
+    ("analysis/tag_distance.py", "DyeCloud", "thinned_from"):
+        "counter, initialised to zero; how many clash-free positions the "
+        "envelope held before it was thinned to tagdist.max_cloud_points",
+    ("analysis/tag_sites.py", "SiteInState", "accessible_positions"):
+        "counter, initialised to zero; the number of clash-free grid positions "
+        "measured for this site, and zero is the real answer for a site with "
+        "no room at all",
+    ("analysis/tag_sites.py", "SitePlan", "linker_residues"):
+        "the linker the plan was run at, recorded with the result. It is "
+        "resolved from fusion.linker_residues at call time; the zero is "
+        "'not yet recorded' on a directly constructed plan",
     ("physics/charge.py", None, "ELEMENTARY_CHARGE"):
         "SI-definitional since the 2019 redefinition; a unit conversion between "
         "amperes and ions per second, not a measured quantity that could be "

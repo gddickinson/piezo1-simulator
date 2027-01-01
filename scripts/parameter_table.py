@@ -19,6 +19,7 @@ from parameter_table_figures import FIGURE_PARAMETERS
 from parameter_table_family import FAMILY_PARAMETERS
 from parameter_table_homology import HOMOLOGY_PARAMETERS
 from parameter_table_tags import TAG_PARAMETERS
+from parameter_table_tagplan import TAG_PLANNER_PARAMETERS
 from parameter_table_docking import DOCKING_PARAMETERS
 from parameter_table_sites import SITE_PARAMETERS
 from parameter_table_align import ALIGN_PARAMETERS
@@ -194,11 +195,17 @@ P = [
          category="Hydrophobic gating", citation="rao2019heuristic",
          source_note="optimal cutoff from their ROC analysis, AUROC 0.91",
          description="Sum-of-distances above which a channel is called closed."),
+    # This table said 0.35 nm (CHAP's general default) while the committed
+    # resource every calculation actually reads said 0.45 nm, so a rebuild of
+    # parameters.json would have moved the live value and changed every wetting
+    # score. docs/SCIENCE.md and docs/WETTING_METHOD.md both document 0.45 nm
+    # as the width in use, so the resource was right and this entry was stale;
+    # restored to 0.45 in Round 103 rather than letting a rebuild decide it.
     dict(key="hydration.kernel_bandwidth", name="Hydrophobicity bandwidth",
-         value=0.35, unit="nm", minimum=0.05, maximum=2.0, kind="method",
-         category="Hydrophobic gating", citation="klesse2019chap",
-         source_note="CHAP's default; the landscape was built with it, so "
-                     "changing it indexes the grid with a different coordinate",
+         value=0.45, unit="nm", minimum=0.05, maximum=2.0, kind="method",
+         category="Hydrophobic gating", citation="rao2019heuristic",
+         source_note="the width Rao et al. used for the landscape and the "
+                     "cutoff; CHAP's general default is 0.35",
          description="Gaussian kernel width along the pore axis."),
     dict(key="hydration.water_radius", name="Water molecule radius", value=0.15,
          unit="nm", minimum=0.05, maximum=0.5, kind="physical",
@@ -210,6 +217,17 @@ P = [
          category="Hydrophobic gating", citation="klesse2019chap",
          source_note="CHAP restricts the score to residues lining the narrow "
                      "part (0.7 nm)", description="Widest slice that is scored."),
+    # Present in the committed resource and missing from this table until
+    # Round 103, so every rebuild of parameters.json silently dropped it and
+    # `hydration.pore_facing_residues` then raised "unknown parameter". Restored
+    # with exactly the values the resource held.
+    dict(key="hydration.lining_margin", name="Pore-lining margin", value=5.5,
+         unit="A", minimum=1.0, maximum=15.0, kind="method",
+         category="Hydrophobic gating", citation="klesse2019chap",
+         source_note="CHAP's instructions for the heuristic score "
+                     "(-pm-pl-margin 0.55 nm); its general default is 7.5 A",
+         description="How far beyond the pore surface a residue's centre may "
+                     "lie and still line the pore."),
 
     # ---------------------------------------------------------- hybrid ----
     dict(key="hybrid.plddt_confident", name="AlphaFold confidence threshold",
@@ -446,6 +464,7 @@ P = [
 ]
 
 P += TAG_PARAMETERS
+P += TAG_PLANNER_PARAMETERS
 P += FIGURE_PARAMETERS
 P += HOMOLOGY_PARAMETERS
 P += FAMILY_PARAMETERS
