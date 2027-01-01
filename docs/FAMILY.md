@@ -307,7 +307,7 @@ AlphaFold model of the zebrafish protein — human piezo3 has been the pseudogen
 against a runner-up of 0.068 with no other entry's identification moving.
 
 Run through the pipeline (`python -m piezo1.cli piezo3`), it gives dome
-R = 10.8 nm and a 0.37 Å bottleneck against 7WLT's 9.7 nm and 0.73 Å, measured
+R = 10.8 nm and a 0.39 Å bottleneck against 7WLT's 9.7 nm and 0.86 Å, measured
 by the identical route. **Neither number is evidence about piezo3**: 96% of the
 assembled trimer's departure from planarity is the template's arrangement, and
 the protomer is a prediction whose blades this project has just measured to sit

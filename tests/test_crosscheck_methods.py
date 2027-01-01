@@ -145,13 +145,12 @@ def test_pca_routes_agree_exactly():
     assert "1.000000" in check.note, "the two PC1 directions must coincide"
 
 
-def test_brute_force_never_beats_the_optimiser_by_much(structure_by_id):
+def test_brute_force_never_beats_the_pipeline(structure_by_id):
     """The informative direction: brute force can only match or beat a local search.
 
-    A random search finding a *larger* clearance means the pattern search stopped
-    short. On 8YEZ it finds 0.978 A against the pipeline's 0.930 A — a 5.2% gap,
-    which is under-convergence rather than a wrong answer. The test bounds it, so
-    a real regression in the optimiser would show up as the gap widening.
+    A random search finding a *larger* clearance means the pipeline stopped
+    short. It did once: 0.978 A against 0.930 A on 8YEZ. The pipeline's search
+    is exhaustive now, so sampling can only come out level or below.
     """
     from piezo1.analysis.crosscheck_methods import check_pore_radius
     from piezo1.structure.frame import apply_frame, canonical_transform
@@ -169,8 +168,7 @@ def test_brute_force_never_beats_the_optimiser_by_much(structure_by_id):
 
     check = check_pore_radius(framed, axis, profile)
     assert check.agrees
-    # Brute force should be the larger of the two, and not by much.
-    assert check.alternative >= check.primary - 0.02
+    assert check.alternative <= check.primary + 0.0015
     assert check.relative < 0.10
 
 

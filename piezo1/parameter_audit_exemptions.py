@@ -378,6 +378,17 @@ EXEMPT = {
     ("analysis/ensemble.py", "StructureEnsemble", "n_protomers"): "structural fact",
     ("structure/morph.py", None, "max_bond_jump"):
         "a diagnostic threshold for reporting bond distortion, not an input",
+    ("analysis/paired_variant.py", "measure", "offset"):
+        "zero means the slices fall where the pipeline puts them; other values "
+        "only test how far the answer depends on that",
+    ("analysis/paired_variant.py", "compare", "offset"):
+        "as for measure()",
+    ("structure/pore.py", None, "SEARCH_TOLERANCE"):
+        "numerical tolerance on the sphere search; below the last digit "
+        "printed, and not a physical quantity",
+    ("structure/geometry.py", None, "FLAT_DOME_RADIUS"):
+        "decides when a caution is printed beside a radius; the radius itself "
+        "never depends on it",
     ("structure/pore.py", None, "min_separation"):
         "how far apart two reported constrictions must be; presentation",
     ("physics/kinetics.py", None, "peak_open_probability"): "search bracket",

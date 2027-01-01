@@ -88,3 +88,13 @@ def test_flat_state_is_measurably_flatter(curved_structure, flat_structure):
                         _tm_surface(flat_structure, "mouse"))
     assert flat.radius_of_curvature > curved.radius_of_curvature * 1.4
     assert flat.dome_depth < curved.dome_depth
+
+
+def test_a_flat_dome_says_its_radius_reads_low(curved_structure, flat_structure):
+    """7WLU reads 18.4 nm for a published 117; a curved dome needs no warning."""
+    from piezo1.analysis.report import analysis_dome
+
+    assert "caution" not in analysis_dome(curved_structure, "mouse")
+    flat = analysis_dome(flat_structure, "mouse")
+    assert flat["radius_of_curvature_nm"] > 14.0
+    assert "reads low" in flat["caution"]

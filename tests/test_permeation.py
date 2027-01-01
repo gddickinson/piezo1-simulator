@@ -66,7 +66,7 @@ def test_pnp_agrees_with_the_independent_series_formula(open_profile):
 
     `series_conductance` integrates 1/(sigma A) in closed form; `solve_pnp`
     discretises drift-diffusion and iterates a potential. At low voltage they
-    must coincide, and on 11ZC they do to 1.5%.
+    must coincide, and on 11ZC they do to 0.1%.
     """
     result = solve_pnp(open_profile)
     series = series_conductance(np.asarray(open_profile.z) * 1e-10,
@@ -254,12 +254,11 @@ def test_the_answer_is_dominated_by_two_unmeasured_parameters(open_profile):
     assert min(values) < 30.0 < max(values), (
         "the published range should sit inside the span, which is what makes "
         "agreement tuning rather than prediction")
-    # The documents quote this span as 16-92 pS (README, SCIENCE.md, the UI).
-    # They said 16-94 until the 2026-12 citation audit recomputed it; pin the
-    # quoted numbers so the prose cannot drift from the solver again.
-    assert round(min(values)) == 16 and round(max(values)) == 92, (
+    # The documents quote this span as 17-94 pS (README, SCIENCE.md, the UI).
+    # Pinned so the prose cannot drift from the solver.
+    assert round(min(values)) == 17 and round(max(values)) == 94, (
         f"the sweep now spans {min(values):.1f}-{max(values):.1f} pS; update "
-        "every document that quotes 16-92 pS")
+        "every document that quotes 17-94 pS")
 
 
 def test_calcium_permeates_but_carries_little_of_the_current(open_profile):

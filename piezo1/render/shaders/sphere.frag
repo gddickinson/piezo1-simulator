@@ -15,8 +15,7 @@ uniform float u_fog_far;
 uniform float u_fog_strength;
 uniform float u_ambient;
 uniform float u_shininess;
-uniform int u_outline;
-// 0 standard, 1 matte, 2 illustrative (flat colour, dark silhouette).
+// 0 standard, 1 matte, 2 illustrative (flat colour; outline.frag adds the lines).
 uniform int u_shading;
 // Per-batch opacity. 1.0 for every molecular representation; the pore
 // probe spheres are drawn translucent so the lining stays visible
@@ -62,13 +61,12 @@ void main()
     float facing = max(dot(normal, view_dir), 0.0);
     vec3 color;
     if (u_shading == 2) {
-        // Illustrative: two flat tones and a dark edge, the convention of
-        // Goodsell's Illustrate and of PDB-101 figures. It survives being
-        // printed in black and white, which lit shading does not.
+        // Illustrative: two flat tones, the convention of Goodsell's
+        // Illustrate and of PDB-101 figures. With the dark edge drawn by
+        // outline.frag it survives being printed in black and white, which
+        // lit shading does not.
         float tone = wrap > 0.55 ? 1.0 : 0.76;
-        // A hard edge, not a ramp: the point of this mode is that the
-        // whole picture is three tones, so a photocopy keeps it.
-        color = base * tone * (facing < 0.22 ? 0.18 : 1.0);
+        color = base * tone;
     } else {
         color = base * (u_ambient + (1.0 - u_ambient) * wrap);
         if (u_shading == 0) {

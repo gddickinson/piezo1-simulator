@@ -13,9 +13,9 @@ located from the curated ``hydrophobic_gate`` residues rather than assumed —
 isoform's numbering:
 
 - the global bottleneck lies **beyond the gate** — at the cytoplasmic
-  constriction in 16, above it in the cap in 2;
+  constriction in 15, above it in the cap in 3;
 - it lies **at the transmembrane gate in none** of them;
-- the narrowest point *within* the gate is 2.4–4.7 Å, at or above the 1.5 Å
+- the narrowest point *within* the gate is 2.4–7.1 Å, at or above the 1.5 Å
   water radius the steric criterion uses, in every entry.
 
 That is not a defect of the wetting heuristic — it is a property of the

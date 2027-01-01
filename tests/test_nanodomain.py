@@ -124,7 +124,7 @@ def test_it_stays_saturated_across_the_whole_accessible_envelope():
 
 
 def test_it_survives_the_conductance_being_uncertain():
-    """Round 33's conductance spans 16-92 pS across unmeasured parameters."""
+    """Round 33's conductance spans 17-94 pS across unmeasured parameters."""
     for scale in (16 / 41.0, 1.0, 92 / 41.0):
         nano = Nanodomain(current_A=CURRENT_A * scale, calcium_fraction=0.05,
                           distance_m=3.95e-9)

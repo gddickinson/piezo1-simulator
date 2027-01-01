@@ -239,7 +239,8 @@ def analysis_dome(st: Structure, species: str, **kw) -> dict:
             "c3_angle_deg": dome.notes["c3_angle_deg"],
             "c3_rmsd_A": dome.notes["c3_rmsd"],
             "reference": "closed-state R_c = 10.2 nm "
-                         "(Haselwandter & MacKinnon 2018)"}
+                         "(Haselwandter & MacKinnon 2018)",
+            **({"caution": dome.caution} if dome.caution else {})}
 
 
 def analysis_pore(st: Structure, species: str, step: float | None = None,

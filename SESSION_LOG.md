@@ -4,6 +4,41 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## The pore search is exhaustive, Illustrative draws outlines from depth, flat domes carry a caution (2027-01-01)
+
+**The pore search stopped short; now it cannot.** It stepped along two fixed directions from one
+start. Clearance has a ridge wherever the nearest atom changes, and on a ridge neither direction
+climbs. Clearance changes by at most the distance the probe moves, so `_optimise_slice` now drops
+only squares that cannot hold a better point and quarters the rest: the true maximum to 0.001 A, in
+the same 1.4 s per entry. Over the 27 trimer entries the bottleneck rises by 0.00-0.20 A (8YEZ 0.95
+to 1.02, 9VEE 0.80 to 1.00). No entry crosses the 1.6 A line. The viewer and the command line,
+which used different frames, had read 0.93 and 0.95 A for 8YEZ; both now read 1.018.
+
+**What moved with it.** Wetting score of 8YEZ 0.82 to 0.98; conductance of 11ZC 41.0 to 41.7 pS and
+its span 16-92 to 17-94 pS; offset from Guo & MacKinnon's radii 0.62 to 0.70 A; the narrowest point
+lies above the gate in 3 entries rather than 2 (6BPZ). Documents, help, claims, figures and tests
+carry the new values. Dated records (this log, ROADMAP_COMPLETED, VALIDATION*) keep theirs.
+
+**Two conclusions turned out to rest on slice position.** The wetting score sums over 1 A slices and
+moves by 0.33-0.62 on wild-type entries when they are shifted by less than 1 A.
+(1) R2456H was "not distinguishable"; at the default slices it is now outside the wild-type range on
+wetting score, but the rule fires at 5 of 8 shifts, so it is recorded as unsettled.
+(2) By the lateral route 8IXN, a curved entry, now conducts at 7.9 pS (score 0.47 against 0.55). It is
+refused at 6 of 8 shifts, and 8IXO, the intermediate-open entry, at 5 of 8. The old search flipped
+both too. The remedy is a score that does not depend on slice position. Not done: it changes a
+published method's sampling, and it should not be chosen by looking at these answers.
+
+**Illustrative.** The line was a test on the surface normal, which a flat ribbon face passes all at
+once near edge-on. `render/outline.py` draws the solids again into a depth texture and darkens
+pixels in front of a depth step. Window depth is linear across a flat face, so its second
+difference is zero at any tilt.
+
+**Flat domes.** The radius stays on screen. Above 14 nm it says the sphere fit reads low, with the
+two published comparisons (8IXO 16.5 for 32 nm, 7WLU 18.4 for 117).
+
+**Found and not changed.** `feasibility.ceiling` is documented as 59 variants and computes 34, on the
+previous commit too.
+
 ## Every control driven again, the Claude panel live: what was wrong and what changed (2026-12-31)
 
 Every menu action, panel control, right-click entry, tutorial step and Explore exhibit was driven

@@ -449,9 +449,9 @@ the published values. If one drifts, the suite fails.
 | Dome radius of curvature (7WLT, curved) | **9.7 nm** | 10.2 nm | Guo & MacKinnon 2017 |
 | Half-activation tension T₅₀ | **2.71 mN/m** | 2.7 ± 0.1 mN/m | Lewis & Grandl 2015 |
 | Footprint decay length (round trip) | **14.00 nm** | 14 nm | Haselwandter & MacKinnon 2018 |
-| Pore bottleneck, closed (8YEZ) | **0.95 Å** | closed | Rao et al. 2019 criterion |
+| Pore bottleneck, closed (8YEZ) | **1.02 Å** | closed | Rao et al. 2019 criterion |
 | Pore bottleneck, flat and possibly open (11ZC) | **3.3 Å** | conducting in the model | Vaisey & MacKinnon 2026 |
-| Single-channel conductance | 41 pS | 25–30 pS | Coste et al. 2012; Shi et al. 2020 |
+| Single-channel conductance | 42 pS | 25–30 pS | Coste et al. 2012; Shi et al. 2020 |
 | Idealised dome mid-plane area | **397 nm²** | 400 nm² | Guo & MacKinnon 2017, Fig 7—S1 |
 | Idealised dome projected area | **277 nm²** | 280 nm² | Guo & MacKinnon 2017, Fig 7—S1 |
 | Area released on complete flattening | **121 nm²** | 120 nm² | Guo & MacKinnon 2017 |
@@ -461,7 +461,7 @@ the published values. If one drifts, the suite fails.
 The conductance is the one that does **not** agree, and it is reported that way
 rather than tuned. Two of its inputs — the in-pore diffusivity and the
 effective ion radius — have never been measured, and across their plausible
-ranges the answer spans 16–92 pS. Agreement would have been fitting, not
+ranges the answer spans 17–94 pS. Agreement would have been fitting, not
 prediction.
 
 ### The gating motion
@@ -688,7 +688,7 @@ residues as side chains.
 A step also chooses its **completeness**: the steps that show you the protein
 load the AlphaFold-filled model, and the steps that measure something load the
 deposited coordinates, because filling changes the answer — the flattened 11ZC
-pore bottleneck reads 3.27 Å deposited and 1.94 Å filled. **Colour by →
+pore bottleneck reads 3.30 Å deposited and 1.95 Å filled. **Colour by →
 Measured or predicted** shows the split: grey measured, orange the outer blade,
 teal the internal gaps.
 

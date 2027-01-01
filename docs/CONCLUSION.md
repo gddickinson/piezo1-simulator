@@ -31,9 +31,9 @@ These are measured, reproduced, and guarded against drift by `make verify`.
 | Half-activation tension T₅₀ | **2.71 mN/m** | 2.7 ± 0.1 mN/m (Lewis & Grandl 2015) | 0.4% |
 | Membrane tension at κ = 20 k_BT, λ = 14 nm | **0.42 mN/m** | 0.42 mN/m | exact |
 | Decay length recovered by the solver | **13.998 nm** | 14.0 nm by construction | 0.01% |
-| Closed-state pore bottleneck (8YEZ) | **0.95 Å** | — | too narrow for a hydrated ion |
+| Closed-state pore bottleneck (8YEZ) | **1.02 Å** | — | too narrow for a hydrated ion |
 | Flattened-state bottleneck (11ZC) | **3.3 Å** | — | conductive |
-| Wetting score, closed 8YEZ | **0.82** | Rao 2019 cutoff 0.55 | predicted to dewet |
+| Wetting score, closed 8YEZ | **0.98** | Rao 2019 cutoff 0.55 | predicted to dewet |
 
 Three results are the project's own rather than reproductions:
 
@@ -136,7 +136,7 @@ the predictor could not be validated, and most of it is not PIEZO1-specific:
   oblate spheroid instead of a sphere and the radius of curvature runs to
   **14.99 nm**. The spheroid fits *better*. What limits that number is the
   choice of shape, not the scatter of the points.
-- **The permeation model overestimates conductance.** It gives about 41 pS
+- **The permeation model overestimates conductance.** It gives about 42 pS
   against a published 25–30. Reported, not tuned.
 - **Everything coarse-grained is coarse-grained.** The interactive dynamics are
   elastic-network modes, not molecular dynamics.

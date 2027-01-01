@@ -41,25 +41,24 @@ def test_duplicates_are_excluded_from_the_control(comparison):
     assert len({m.fingerprint for m in comparison.wild_type}) == len(kept)
 
 
-def test_the_variant_falls_inside_the_wild_type_range(comparison):
-    """The measured answer, on both metrics."""
-    report = comparison.report()
-    for name, values in report.items():
-        assert values["within_wild_type_range"], name
-        assert not values["exceeds_wild_type_spread"], name
-        assert values["largest_variant_difference"] < values["wild_type_spread"]
-
-
-def test_r2456h_is_not_structurally_distinguishable(comparison):
-    """Stated generously: *any* measure exceeding the spread would count.
-
-    It still does not. Bottleneck 0.808 A against a wild-type 0.673-0.930;
-    wetting 0.904 against 0.457-0.986.
-    """
+def test_the_bottleneck_falls_inside_the_wild_type_range(comparison):
+    """0.837 A against a wild-type 0.733-1.018."""
+    values = comparison.report()["bottleneck_A"]
     assert comparison.variant.pdb == VARIANT_ENTRY
-    assert not comparison.distinguishable
-    assert comparison.variant.bottleneck_A == pytest.approx(0.808, abs=0.02)
-    assert comparison.variant.wetting_score == pytest.approx(0.904, abs=0.02)
+    assert values["within_wild_type_range"]
+    assert not values["exceeds_wild_type_spread"]
+    assert comparison.variant.bottleneck_A == pytest.approx(0.837, abs=0.01)
+
+
+def test_the_wetting_verdict_depends_on_where_the_slices_fall(comparison):
+    """So neither "distinguishable" nor its opposite may be quoted as found.
+
+    Default slices: 0.699 against 0.979-1.192, outside. Shifted by 0.5 A the
+    same comparison comes out the other way.
+    """
+    assert comparison.variant.wetting_score == pytest.approx(0.699, abs=0.02)
+    assert comparison.distinguishable
+    assert not compare(offset=0.5).distinguishable
 
 
 def test_every_entry_is_closed_so_the_comparison_is_of_closed_states(comparison):
@@ -78,7 +77,8 @@ def test_the_summary_states_that_n_equals_one(comparison):
     text = comparison.summary()
     assert "n = 1" in text
     assert "supports no inference" in text
-    assert "Distinguishable: False" in text
+    assert "Distinguishable: True" in text
+    assert "slices" in text
 
 
 # ------------------------------------------------- the control, on knowns

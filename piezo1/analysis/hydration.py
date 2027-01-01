@@ -271,7 +271,7 @@ class WettingPrediction:
     **Two independent ways to be shut, kept apart on purpose.** The Rao
     heuristic answers "would water dewet here?", not "does water fit here?".
     Those are different questions, and PIEZO1 has structures that separate
-    them: 7WLU and 8IXO have 0.098 nm bottlenecks — far too narrow for a water
+    them: 7WLU and 8IXO have 0.099 nm bottlenecks — far too narrow for a water
     molecule — but hydrophilic linings, so their Σd is small and the heuristic
     alone would call them conductive. Reporting a single merged verdict would
     hide that; :attr:`hydrophobic_gate` and :attr:`sterically_occluded` are

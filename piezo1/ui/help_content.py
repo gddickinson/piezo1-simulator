@@ -319,7 +319,7 @@ channel; <b>11ZC</b> is flattened and possibly open.</li>
 <li>In <b>[[Measure ▸ Dome and modes]]</b>, press <i>Measure dome</i> — you
 should get about 9.7 nm for a curved structure.</li>
 <li>In <b>[[Measure ▸ Pore profile]]</b>, press <i>Compute pore profile</i>. On 8YEZ the
-bottleneck is 0.93 Å and the verdict is non-conductive.</li>
+bottleneck is 1.02 Å and the verdict is non-conductive.</li>
 <li>Compute normal modes in <b>Measure</b>, then stay there to
 scan coupling to the gate.</li>
 </ol>

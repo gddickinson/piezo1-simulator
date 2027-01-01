@@ -258,3 +258,76 @@ def test_a_map_surface_and_its_micelle_shell_both_draw(context):
     assert shell_brightness < opaque_brightness, (
         "a see-through shell lets the dark background through: "
         f"{shell_brightness:.1f} against {opaque_brightness:.1f}")
+
+
+def _grey(context, scene) -> np.ndarray:
+    fbo = context.simple_framebuffer(SIZE)
+    fbo.use()
+    scene.render()
+    return np.frombuffer(fbo.read(components=3), np.uint8).reshape(
+        SIZE[1], SIZE[0], 3).astype(int).sum(axis=2)
+
+
+def _tilted_face(context, degrees: float, shading: int = 2):
+    """A 30 A square turned almost edge-on, filling a band of the picture."""
+    scene = _scene(context)
+    scene.settings.background = (1.0, 1.0, 1.0, 1.0)
+    scene.settings.depth_cue = False
+    view = scene.camera.matrices()[0][:3, :3]
+    right, up, out = view[0], view[1], view[2]
+    t = np.radians(degrees)
+    tilted = np.cos(t) * up + np.sin(t) * out
+    normal = np.cross(right, tilted)
+    corners = np.array([a * 15 * right + b * 15 * tilted
+                        for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
+                       np.float32)
+    scene.mesh("face").upload(
+        corners, np.repeat(normal[None].astype(np.float32), 4, axis=0),
+        np.full((4, 3), 0.8, np.float32),
+        np.array([[0, 1, 2], [0, 2, 3]], np.uint32))
+    scene.camera.frame(corners * 0.5)
+    scene.shading = shading
+    return scene
+
+
+@pytest.mark.parametrize("degrees", [0.0, 60.0, 80.0])
+def test_a_flat_face_is_outlined_not_painted_black(context, degrees):
+    """It was black all over once within 13 degrees of edge-on.
+
+    The outline came from the angle of the surface, and on a flat ribbon face
+    every pixel has the same one.
+    """
+    grey = _grey(context, _tilted_face(context, degrees))
+    face = grey < 760
+    dark = grey < 250
+    assert face.sum() > 500
+    assert dark.sum() < 0.25 * face.sum(), (
+        f"{dark.sum()} of {face.sum()} pixels are outline at {degrees} degrees")
+
+
+def test_overlapping_atoms_are_separated_by_a_line(context):
+    """The line is drawn inside the molecule too, not only round the outside."""
+    scene = _scene(context)
+    scene.settings.depth_cue = False
+    view = scene.camera.matrices()[0][:3, :3]
+    xyz = np.array([-8.0 * view[2], 8.0 * view[2]], np.float32)
+    scene.spheres("atoms").upload(xyz, np.array([9.0, 4.0], np.float32),
+                                  np.full((2, 3), 0.8, np.float32),
+                                  np.zeros(2, np.float32))
+    _frame(scene, xyz)
+    scene.shading = 2
+    grey = _grey(context, scene)
+    middle = grey[SIZE[1] // 2]
+    lit = np.flatnonzero(middle > 250)
+    inside = middle[lit[0]:lit[-1] + 1]
+    assert (inside < 250).any(), "the front atom has no line against the back one"
+
+
+def test_outlines_leave_the_frame_as_they_found_it(context):
+    """The extra pass must not leak state into the modes that lack it."""
+    scene = _tilted_face(context, 30.0, shading=0)
+    before = _grey(context, scene)
+    scene.shading = 2
+    _grey(context, scene)
+    scene.shading = 0
+    assert np.array_equal(before, _grey(context, scene))

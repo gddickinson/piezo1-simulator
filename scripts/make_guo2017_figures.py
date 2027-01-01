@@ -209,7 +209,7 @@ def figure_6b(structure) -> Path:
                  fontsize=8)
     _stamp(fig, "6b",
            "Our profiler is an independent Apollonius implementation; the "
-           "published radii came from HOLE. The ~0.6 A systematic offset is "
+           "published radii came from HOLE. The ~0.7 A systematic offset is "
            "reported rather than absorbed.")
     fig.tight_layout(rect=(0, 0.05, 1, 0.97))
     path = OUT / "figure_6b_pore.png"

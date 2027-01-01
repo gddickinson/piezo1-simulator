@@ -17,6 +17,7 @@ import numpy as np
 
 from ..config import RenderSettings
 from .camera import Camera
+from .outline import OutlinePass
 from .primitives import (
     Batch,
     CylinderBatch,
@@ -58,6 +59,7 @@ class Scene:
         self.radius_scale = 1.0
         #: How everything is lit; see `style_spec.SHADING_MODES`.
         self.shading = 0
+        self._outline: OutlinePass | None = None
         self.viewport = (0, 0, 100, 100)
         self._configure_state()
 
@@ -139,10 +141,9 @@ class Scene:
             "u_fog_far": float(min(d + r * 1.5, far)),
             "u_fog_strength": 0.55 if self.settings.depth_cue else 0.0,
             "u_radius_scale": float(self.radius_scale),
-            "u_outline": 0,
-            # 0 standard, 1 matte (no specular), 2 illustrative (flat with a
-            # dark silhouette). One uniform read by every lit shader, so a
-            # scene cannot be half in one mode.
+            # 0 standard, 1 matte (no specular), 2 illustrative (two flat
+            # tones; `OutlinePass` adds the lines). One uniform read by every
+            # lit shader, so a scene cannot be half in one mode.
             "u_shading": int(self.shading),
         }
 
@@ -165,19 +166,9 @@ class Scene:
                        if getattr(self.batches[n], "transparent", False)]
 
         self.ctx.disable(moderngl.BLEND)
-        for name in opaque:
-            batch = self.batches[name]
-            if batch.visible and batch.count:
-                # Impostor batches declare `cull = False`: their bounding quad
-                # is oriented by the geometry rather than by the camera, so
-                # culling discards it outright. See `CylinderBatch`.
-                if getattr(batch, "cull", True):
-                    self.ctx.enable(moderngl.CULL_FACE)
-                else:
-                    self.ctx.disable(moderngl.CULL_FACE)
-                batch.set_uniforms(uniforms)
-                batch.render()
-        self.ctx.enable(moderngl.CULL_FACE)
+        self._draw_opaque(opaque, uniforms)
+        if int(self.shading) == 2:
+            self._draw_outlines(opaque, uniforms)
 
         if transparent:
             self.ctx.enable(moderngl.BLEND)
@@ -191,6 +182,30 @@ class Scene:
             self.ctx.depth_mask = True
             self.ctx.enable(moderngl.CULL_FACE)
             self.ctx.disable(moderngl.BLEND)
+
+    def _draw_opaque(self, names: list[str], uniforms: dict) -> None:
+        for name in names:
+            batch = self.batches[name]
+            if batch.visible and batch.count:
+                # Impostor batches declare `cull = False`: their bounding quad
+                # is oriented by the geometry rather than by the camera, so
+                # culling discards it outright. See `CylinderBatch`.
+                if getattr(batch, "cull", True):
+                    self.ctx.enable(moderngl.CULL_FACE)
+                else:
+                    self.ctx.disable(moderngl.CULL_FACE)
+                batch.set_uniforms(uniforms)
+                batch.render()
+        self.ctx.enable(moderngl.CULL_FACE)
+
+    def _draw_outlines(self, opaque: list[str], uniforms: dict) -> None:
+        """Lines and dots are left out: outlining a one-pixel mark hides it."""
+        solids = [n for n in opaque
+                  if not isinstance(self.batches[n], (LineBatch, PointBatch))]
+        if self._outline is None:
+            self._outline = OutlinePass(self.ctx, self.library)
+        self._outline.draw(lambda: self._draw_opaque(solids, uniforms),
+                           uniforms, self.viewport)
 
     # ---------------------------------------------------------------- utils
 
@@ -206,4 +221,7 @@ class Scene:
 
     def release(self) -> None:
         self.clear()
+        if self._outline is not None:
+            self._outline.release()
+            self._outline = None
         self.library.release()

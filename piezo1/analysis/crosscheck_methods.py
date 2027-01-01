@@ -7,11 +7,10 @@ to come from somewhere else.
 
 Each of these deliberately swaps out the part most likely to be wrong:
 
-* **pore radius** — the pipeline maximises Apollonius clearance with a coarse
-  polar grid followed by a shrinking pattern search. That is a *local* optimiser
-  on a piecewise-smooth surface, and the failure mode is a local maximum. Here
-  the same clearance is maximised by dense uniform random sampling, which has no
-  notion of a basin and cannot get stuck in one.
+* **pore radius** — the pipeline maximises Apollonius clearance by branch
+  and bound. Its failure mode is a wrong bound, which would discard the square
+  holding the answer. Here the same clearance is maximised by dense uniform
+  random sampling, which discards nothing.
 
 * **SASA** — the pipeline uses Shrake–Rupley with a fixed golden-spiral point
   set. A bad point set is invisible to a test that uses the same point set. Here
@@ -30,8 +29,9 @@ approximation that can be named, and the round is worth running either way.
 
 **Measured (Round 37).** Three of the four agree: SASA to 0.1%, PC1 exactly
 (|cos| = 1.000000, eigenvalue identical), and the pore bottleneck to 5.2% —
-where the random search finds the *larger* value, which is the informative sign,
-since a brute-force search can only match or beat a local optimiser.
+where the random search found the *larger* value. That was a real fault: the
+pipeline's local search stopped short. Since the exhaustive search replaced it
+the random value is the smaller, by 1.6% on 7WLT and 3.9% on 8YEZ.
 
 Conservation correlates at **0.817** and its residual is a **named bias in the
 alternative, not in the pipeline**. Anchoring by maximum exact matches is a
@@ -59,7 +59,7 @@ __all__ = ["pore_radius_by_random_search", "sasa_by_monte_carlo",
 
 
 # --------------------------------------------------------------------------
-# Pore radius without the pattern-search optimiser
+# Pore radius without the branch-and-bound search
 # --------------------------------------------------------------------------
 
 def pore_radius_by_random_search(structure, axis, z: float, leash: float = 8.0,
@@ -70,8 +70,8 @@ def pore_radius_by_random_search(structure, axis, z: float, leash: float = 8.0,
     Identical *definition* to the pipeline — maximise the Apollonius clearance
     over probe centres tethered within ``leash`` of the axis — and a completely
     different *search*. Uniform random sampling of the disc converges slowly but
-    has no basin structure to be trapped by, so a local-maximum bug in the
-    pattern search shows up as a random search finding something larger.
+    discards nothing, so a pipeline that stops short shows up as a random search
+    finding something larger. It did until 2027-01-01.
     """
     from scipy.spatial import cKDTree
 
@@ -120,9 +120,9 @@ def check_pore_radius(structure, axis, profile, tolerance: float = 0.08
         quantity="pore bottleneck radius",
         primary=float(profile.bottleneck_radius), alternative=alternative,
         unit="A", tolerance=tolerance,
-        primary_route="polar grid then shrinking pattern search",
+        primary_route="branch and bound over the disc, to 0.001 A",
         alternative_route="20k uniform random probe centres on the disc",
-        note="same clearance definition, no basin structure to get trapped in")
+        note="same clearance definition, nothing discarded on the way")
 
 
 # --------------------------------------------------------------------------

@@ -276,8 +276,11 @@ class PhysicsPanel(QWidget):
             self.dome_label.setText("Could not measure — need three protomers.")
             return
         rc = dome.radius_of_curvature / 10.0
+        caution = (f"<span style='color:{ink('warn')}'>{dome.caution}</span>"
+                   f"<br>" if dome.caution else "")
         self.dome_label.setText(
             f"<b>radius of curvature {rc:.1f} nm</b><br>"
+            f"{caution}"
             f"dome depth {dome.dome_depth / 10:.1f} nm · "
             f"footprint radius {dome.footprint_radius / 10:.1f} nm<br>"
             f"dome area {dome.dome_area / 100:.0f} nm² · "

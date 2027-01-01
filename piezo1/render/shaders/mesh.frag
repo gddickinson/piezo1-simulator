@@ -40,7 +40,7 @@ void main()
     vec3 color;
     if (u_shading == 2) {
         float tone = wrap > 0.55 ? 1.0 : 0.76;
-        color = v_color * tone * (facing < 0.22 ? 0.18 : 1.0);
+        color = v_color * tone;
     } else {
         color = v_color * (u_ambient + (1.0 - u_ambient) * wrap);
         if (u_shading == 0) {

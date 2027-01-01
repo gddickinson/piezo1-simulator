@@ -30,6 +30,10 @@ from .superpose import SymmetryAxis
 
 __all__ = ["PoreProfile", "pore_profile", "PoreSlice"]
 
+#: How far below the true largest sphere a reported radius may fall, Angstrom.
+#: Numerical, not scientific: a tenth of the last digit the viewer prints.
+SEARCH_TOLERANCE = 0.001
+
 
 @dataclass
 class PoreSlice:
@@ -133,49 +137,58 @@ def _clearance(point: np.ndarray, tree: cKDTree, radii: np.ndarray,
 def _optimise_slice(z: float, axis_point: np.ndarray, e1: np.ndarray,
                     e2: np.ndarray, direction: np.ndarray, tree: cKDTree,
                     radii: np.ndarray, leash: float, search: float,
-                    coarse: int = 7, refine_steps: int = 40
+                    tolerance: float = SEARCH_TOLERANCE
                     ) -> tuple[float, np.ndarray, np.ndarray]:
     """Largest fitting sphere in one plane, with the probe tethered to the axis.
 
-    A coarse polar grid inside the leash finds the basin, then a shrinking
-    local search refines it. Gradient methods are avoided because the clearance
-    function is piecewise-smooth — its gradient jumps whenever the nearest atom
-    changes — and a derivative-free refinement is both simpler and more robust.
+    Branch and bound, so the answer is the global maximum to ``tolerance``.
+    Moving the probe by x changes its clearance by at most x, so a square
+    whose centre has clearance v holds nothing better than v plus its
+    half-diagonal. Squares that cannot beat the best point so far are dropped
+    and the rest are quartered. A local search is not enough: the clearance
+    has a ridge wherever the nearest atom changes, and stepping along fixed
+    directions stalls on it.
     """
     origin = axis_point + direction * z
+    near = np.asarray(tree.query_ball_point(origin, leash + search), dtype=int)
+    if not len(near):
+        return search, origin, np.zeros(0, dtype=int)
 
-    # Coarse polar sampling, including the axis itself.
-    offsets = [np.zeros(2)]
-    for ring in range(1, coarse + 1):
-        rr = leash * ring / coarse
-        n_theta = max(6, int(2 * np.pi * rr / 1.5))
-        for t in np.linspace(0, 2 * np.pi, n_theta, endpoint=False):
-            offsets.append(np.array([rr * np.cos(t), rr * np.sin(t)]))
-    offsets = np.array(offsets)
+    # No point on the leash clears more than the axis does plus the leash, so
+    # an atom further off than that can never be the one that limits it.
+    gap = np.linalg.norm(tree.data[near] - origin, axis=1) - radii[near]
+    near = near[gap <= gap.min() + 2.0 * leash]
+    rel = tree.data[near] - origin
+    atoms = np.stack([rel @ e1, rel @ e2], axis=1)
+    height2 = (rel @ direction) ** 2
+    r = radii[near]
 
-    best_val, best_off = -np.inf, np.zeros(2)
-    for off in offsets:
-        p = origin + off[0] * e1 + off[1] * e2
-        val, _ = _clearance(p, tree, radii, search)
-        if val > best_val:
-            best_val, best_off = val, off
+    def clearance(points: np.ndarray) -> np.ndarray:
+        flat2 = ((points[:, None, :] - atoms[None, :, :]) ** 2).sum(axis=2)
+        return np.minimum((np.sqrt(flat2 + height2) - r).min(axis=1), search)
 
-    # Local refinement by shrinking pattern search.
-    step = leash / coarse
-    for _ in range(refine_steps):
-        improved = False
-        for d in ((step, 0), (-step, 0), (0, step), (0, -step)):
-            cand = best_off + np.array(d)
-            if np.linalg.norm(cand) > leash:
-                continue
-            p = origin + cand[0] * e1 + cand[1] * e2
-            val, _ = _clearance(p, tree, radii, search)
-            if val > best_val:
-                best_val, best_off, improved = val, cand, True
-        if not improved:
-            step *= 0.5
-            if step < 0.02:
-                break
+    half = leash / 8.0
+    ticks = np.arange(-leash + half, leash, 2.0 * half)
+    cells = np.stack(np.meshgrid(ticks, ticks), axis=-1).reshape(-1, 2)
+    quarters = np.array([[-1, -1], [-1, 1], [1, -1], [1, 1]], dtype=float)
+    best_val, best_off = float(clearance(np.zeros((1, 2)))[0]), np.zeros(2)
+    while len(cells):
+        # A square straddling the leash is judged at the nearest allowed
+        # point, which is no further from its allowed part than its centre is.
+        norm = np.linalg.norm(cells, axis=1)
+        reach = half * np.sqrt(2.0)
+        inside = norm <= leash + reach
+        cells, norm = cells[inside], norm[inside]
+        if not len(cells):
+            break
+        points = cells * np.minimum(1.0, leash / np.maximum(norm, 1e-12))[:, None]
+        values = clearance(points)
+        i = int(np.argmax(values))
+        if values[i] > best_val:
+            best_val, best_off = float(values[i]), points[i]
+        cells = cells[values + reach > best_val + tolerance]
+        half *= 0.5
+        cells = (cells[:, None, :] + half * quarters).reshape(-1, 2)
 
     centre = origin + best_off[0] * e1 + best_off[1] * e2
     _, touching = _clearance(centre, tree, radii, search)

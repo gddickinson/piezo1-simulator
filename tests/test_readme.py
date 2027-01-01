@@ -194,7 +194,7 @@ def test_the_conductance_disagreement_is_not_presented_as_agreement(text):
     two of its inputs have never been measured. Quoting it as a success would
     be the project's own worst failure mode."""
     flowed = " ".join(text.split())
-    assert "16–92 pS" in flowed or "16-92 pS" in flowed, (
+    assert "17–94 pS" in flowed or "17-94 pS" in flowed, (
         "the README quotes a conductance without the range its unmeasured "
         "inputs span")
 

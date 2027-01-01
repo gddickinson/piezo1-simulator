@@ -33,7 +33,7 @@ So the potential is solved in the **electroneutral limit** instead
 (:func:`_ohmic_potential`): current continuity,
 :math:`\\nabla\\cdot(\\sigma A\\nabla\\phi) = 0`, with the local conductivity set
 by the local concentrations. That converges, and it agrees with the independent
-closed-form :func:`series_conductance` to 1.5% (41.0 vs 40.4 pS on 11ZC). The
+closed-form :func:`series_conductance` to 0.1% (both 41.7 pS on 11ZC). The
 Poisson machinery is kept, and :func:`debye_length` is reported on every result,
 because the honest statement is that a continuum treatment of a 3-angstrom pore
 is at the edge of its validity — not that it was never attempted.
@@ -53,7 +53,7 @@ sets a local Donnan potential (:func:`~piezo1.physics._pnp_kernels
 and the resulting concentration gradients drive a diffusion current that gives
 the pore a **reversal potential** — which is what selectivity is measured as.
 With ``X = 0`` and identical baths the extra terms are analytically zero, and
-the arithmetic path is the untouched one, so the 41.0 pS below cannot move.
+the arithmetic path is the untouched one, so the 41.7 pS below cannot move.
 
 **Gating comes from Round 19, not from here.** A pore wide enough to pass an ion
 still carries no current if it has dewetted, because the ion's hydration shell is
@@ -62,10 +62,10 @@ rather than the first, because 8YEZ is shut both sterically and by dewetting
 while 7WLU is shut only sterically, and collapsing that would hide the
 comparison this round exists to make.
 
-**What it gives, against what was measured.** 41.0 pS for the possibly-open 11ZC against
+**What it gives, against what was measured.** 41.7 pS for the possibly-open 11ZC against
 a published 25-30 pS — high by about half. Sweeping the two *unmeasured*
 confinement parameters over plausible ranges (in-pore diffusivity 0.25-1.0 of
-bulk, ion radius 1.0-2.0 A) moves it across **16-92 pS**, which straddles the
+bulk, ion radius 1.0-2.0 A) moves it across **17-94 pS**, which straddles the
 measurement. The model can therefore be made to agree, but only by choosing
 values for two things nobody has measured, so agreement would be tuning rather
 than prediction. All-atom MD remains a non-goal.

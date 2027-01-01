@@ -161,7 +161,7 @@ def analysis_permeation(st: Structure, species: str, step: float | None = None,
         out["fixed_charge"] = _charged_pore(st, profile, axis, species, wetting)
     out["note"] = ("continuum model of an atomic-scale pore; the in-pore "
                    "diffusivity and ion radius are unmeasured and the result "
-                   "spans 16-92 pS across their plausible ranges")
+                   "spans 17-94 pS across their plausible ranges")
     return out
 
 
@@ -391,7 +391,10 @@ def analysis_paired_variant(st: Structure, species: str, **kw) -> dict:
         "distinguishable": result.distinguishable,
         "summary": result.summary(),
         "note": ("n = 1. This says what the deposited structures show, not what "
-                 "R2456H does. Every entry is closed, and R2456H's phenotype is "
+                 "R2456H does. The wetting score moves with where the 1 A "
+                 "slices fall: over eight positions the variant is called "
+                 "distinguishable at 5 and not at 3, so that verdict is not "
+                 "settled. Every entry is closed, and R2456H's phenotype is "
                  "slowed inactivation, which a closed structure need not show."),
     }
 

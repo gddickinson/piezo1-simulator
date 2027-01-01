@@ -47,7 +47,7 @@ MEASURED: tuple[Exhibit, ...] = (
         basis="measured", plot="permeation_conductance",
         not_this="Landing in the published band would be tuning rather than "
                  "prediction: the in-pore diffusivity and the ion radius are "
-                 "unmeasured and span 16-92 pS between them."),
+                 "unmeasured and span 17-94 pS between them."),
 
     # ------------------------------------------- fluctuation vs B-factors --
     Exhibit(
@@ -222,12 +222,12 @@ MEASURED: tuple[Exhibit, ...] = (
                  "nothing — n = 1, and the band is three entries wide."),
     Exhibit(
         analysis="paired_variant", kind="chart",
-        title="R2456H's wetting score, inside the wild-type range",
-        what="The same comparison on the hydrophobic-gating score, which "
-             "spreads more than twice as far among wild-type entries.",
+        title="R2456H's wetting score, against the wild-type range",
+        what="The same comparison on the hydrophobic-gating score.",
         basis="measured", plot="paired_wetting",
-        not_this="The spread is what makes a single pair interpretable, and "
-                 "it is wide enough to hide a real difference."),
+        not_this="Not a settled difference. Shift the slices by up to 1 A and "
+                 "the wild-type scores range over 0.68-1.35, around the "
+                 "variant's 0.68-0.74."),
 
     # ------------------------------------------------ candidate drug sites --
     Exhibit(

@@ -168,7 +168,7 @@ def _conductance_curve(values: dict, ctx: Context) -> ChartData:
              "channel: the profile is the measured one with a floor applied. "
              "Two of the three controls — the in-pore diffusivity and the ion "
              "radius — are the inputs nothing has measured, and are the ones "
-             "the window's own caveat says span 16-92 pS between them. The "
+             "the window's own caveat says span 17-94 pS between them. The "
              "bath is a condition you would choose in a recording.")
 
 

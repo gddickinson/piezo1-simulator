@@ -51,7 +51,7 @@ def _load(pdb: str) -> Structure:
 def main() -> int:
     checks = []
 
-    print("pore radius — pattern search vs brute force")
+    print("pore radius — branch and bound vs brute force")
     structure = _load("8YEZ")
     framed = apply_frame(structure, canonical_transform(structure))
     blocks, _ = protomer_blocks(framed)

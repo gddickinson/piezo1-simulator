@@ -218,8 +218,8 @@ STRUCTURAL: tuple[Exhibit, ...] = (
        "Superpose the variant on the pore module",
        "8YFG fitted on the pore module of the entry on screen, so the "
        "comparison is made where the difference is claimed to be.", "measured",
-       "n = 1. The wild-type entries differ among themselves by more than the "
-       "variant differs from them, which is the result."),
+       "n = 1. On bottleneck radius the wild-type entries differ among "
+       "themselves by more than the variant differs from them."),
     _e("paired_variant", "highlight_r2456",
        "Mark the substituted position",
        "R2456, in this entry's numbering.", "curated",

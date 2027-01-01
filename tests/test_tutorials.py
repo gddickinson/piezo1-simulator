@@ -77,7 +77,7 @@ def test_modes_step_reads_symmetry_as_the_array_the_solver_returns():
 def test_a_step_that_reports_a_number_measures_it_on_the_deposited_entry():
     """Filling changes the answer, so a measured step must not be filled.
 
-    On 11ZC the pore bottleneck reads 3.27 Å as deposited and 1.94 Å once the
+    On 11ZC the pore bottleneck reads 3.30 Å as deposited and 1.95 Å once the
     prediction is spliced in — a step quoting the second under prose written
     for the first would be wrong on screen, in front of a room.
     """
@@ -100,7 +100,7 @@ def test_the_alphafold_steps_name_the_completeness_they_need():
 def test_a_step_that_reports_a_number_measures_it_on_the_deposited_entry():
     """Filling changes the answer, so a measured step must not be filled.
 
-    On 11ZC the pore bottleneck reads 3.27 Å as deposited and 1.94 Å once the
+    On 11ZC the pore bottleneck reads 3.30 Å as deposited and 1.95 Å once the
     prediction is spliced in — a step quoting the second under prose written
     for the first would be wrong on screen, in front of a room.
     """

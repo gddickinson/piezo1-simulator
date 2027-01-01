@@ -172,7 +172,7 @@ def timebase_for_structure(structure, profile=None, grid=None,
         return timebase(0.0, conducting=False, reason=f"permeation failed: {exc}")
 
     # The solver's conductance is a recorded DISAGREEMENT with the measurement
-    # (about 41 pS against a published 25-30), reported rather than tuned. The
+    # (about 42 pS against a published 25-30), reported rather than tuned. The
     # animation therefore runs faster than a real channel by that factor, and
     # says so — a stream calibrated to a number 1.5x too large is exactly the
     # kind of confident wrong picture Round 50 audited for.

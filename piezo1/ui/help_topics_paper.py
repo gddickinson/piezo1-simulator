@@ -63,7 +63,7 @@ itself.</p>
 
 <h3>Where the numbers differ, and why</h3>
 <p><b>Figure 6b, the pore profile.</b> The same three residues constrict, in the
-same order, and the closed verdict agrees — but our radii are about 0.6&nbsp;Å
+same order, and the closed verdict agrees — but our radii are about 0.7&nbsp;Å
 wider than the published ones throughout. Guo &amp; MacKinnon used HOLE; this
 project's profiler is an independent implementation. A systematic offset between
 two pore algorithms is expected, and it is reported rather than absorbed. If it

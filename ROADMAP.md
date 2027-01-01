@@ -119,11 +119,11 @@ downloaded entry nothing compares.*
       does not, that is the result and it gets reported. Zero fixed charge must
       reproduce today's numbers **exactly**, so the change is visible,
       reversible, and cannot silently move the existing conductance claim.
-      **Yes, in direction; no, in value.** P_Cl/P_Na = 0.021 curated and 0.207
-      geometric against a published 0.14, from an uncharged baseline of 0.904
+      **Yes, in direction; no, in value.** P_Cl/P_Na = 0.023 curated and 0.233
+      geometric against a published 0.14, from an uncharged baseline of 0.917
       — the two routes bracket the measurement tenfold apart rather than
       reproducing it, and the curated route only gets there at an in-pore
-      concentration of 13.9 M, which is flagged as outside the continuum
+      concentration of 13.3 M, which is flagged as outside the continuum
       model's validity. An explicitly zero charge reproduces the neutral pore
       bit for bit. Finding this required correcting an **inverted drift sign**
       in the Scharfetter-Gummel flux that no test could see while every

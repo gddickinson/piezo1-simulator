@@ -83,8 +83,7 @@ void main()
     vec3 color;
     if (u_shading == 2) {
         float tone = wrap > 0.55 ? 1.0 : 0.76;
-        color = base * tone
-              * (max(dot(normal, view_dir), 0.0) < 0.22 ? 0.18 : 1.0);
+        color = base * tone;
     } else {
         color = base * (u_ambient + (1.0 - u_ambient) * wrap);
         if (u_shading == 0) color += vec3(0.9, 0.93, 1.0) * spec * 0.30;

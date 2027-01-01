@@ -135,7 +135,8 @@ class PresentationController:
                 hud.set_readout(
                     "dome",
                     f"dome R_c {dome.radius_of_curvature / 10:.1f} nm "
-                    f"(published closed 10.2 nm)")
+                    + ("(reads low: too flat for a sphere fit)"
+                       if dome.caution else "(published closed 10.2 nm)"))
 
         if "pore" in enabled and win.analysis.pore is not None:
             text = f"pore bottleneck {win.analysis.pore.bottleneck_radius:.2f} Å"

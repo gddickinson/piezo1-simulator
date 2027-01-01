@@ -16,12 +16,14 @@ wild-type spread and making the variant look more distinct than it is. They are
 excluded by coordinate fingerprint rather than by name, so a future duplicate is
 caught automatically.
 
-**Measured answer: R2456H is not distinguishable.** Its bottleneck radius and
-wetting score both fall *inside* the wild-type range, and its largest difference
-from any wild-type entry is smaller than the largest difference between two
-wild-type entries — on both metrics. Which is not surprising once stated: every
-deposited human structure is closed, and R2456H is a gating variant whose
-phenotype is slowed inactivation. A closed structure need not show it.
+**Measured answer: inside the wild-type range on bottleneck radius, unsettled on
+wetting score.** With the default slices the variant scores 0.70 and the wild
+types 0.98-1.19, so the rule below calls it distinguishable. Shift the slices
+(``offset``) and the wild types range over 0.68-1.35 while the variant stays at
+0.68-0.74; the rule then fires at 5 of 8 positions. A verdict that depends on
+where the slices fall is not a finding about the variant. Every deposited human
+structure is closed, and R2456H's phenotype is slowed inactivation, so a closed
+structure need not show it.
 """
 
 from __future__ import annotations
@@ -101,7 +103,8 @@ class PairedComparison:
     def distinguishable(self) -> bool:
         """True only if the variant exceeds the wild-type spread on some measure.
 
-        Deliberately generous: *any* measure would do. It is still false.
+        Deliberately generous: *any* measure would do. On R2456H the answer
+        depends on slice position; see the module docstring.
         """
         return any(v["exceeds_wild_type_spread"] for v in self.report().values())
 
@@ -117,13 +120,18 @@ class PairedComparison:
                 f"difference {values['largest_variant_difference']:.3f})")
         return (f"{self.variant.pdb} against {len(self.wild_type)} independent "
                 f"wild-type entries; " + "; ".join(parts)
-                + f". Distinguishable: {self.distinguishable}. "
+                + f". Distinguishable: {self.distinguishable}, "
+                f"with the slices where they are. "
                 f"n = 1 — this supports no inference about R2456H, only a "
                 f"statement about what the structures show.")
 
 
-def measure(pdb: str) -> StructuralMetrics | None:
-    """Pore and wetting metrics for one entry, in the canonical frame."""
+def measure(pdb: str, offset: float = 0.0) -> StructuralMetrics | None:
+    """Pore and wetting metrics for one entry, in the canonical frame.
+
+    ``offset`` shifts every slice along the axis, in Angstrom, to show how far
+    the answer depends on where they fall.
+    """
     from ..core.structure import Structure
     from ..io.registry import load_registry
     from ..structure.frame import apply_frame, canonical_transform
@@ -139,7 +147,11 @@ def measure(pdb: str) -> StructuralMetrics | None:
     raw = Structure.from_file(record.path)
     framed = apply_frame(raw, canonical_transform(raw))
     blocks, _ = protomer_blocks(framed)
-    profile = pore_profile(framed, detect_c3_axis(blocks))
+    axis = detect_c3_axis(blocks)
+    profile = pore_profile(framed, axis)
+    if offset:
+        profile = pore_profile(framed, axis,
+                               z_min=float(profile.z[0]) + offset)
 
     grid = load_grid()
     if not grid.available:
@@ -154,20 +166,20 @@ def measure(pdb: str) -> StructuralMetrics | None:
 
 
 def compare(variant: str = VARIANT_ENTRY,
-            wild_type=WILD_TYPE_CANDIDATES) -> PairedComparison | None:
+            wild_type=WILD_TYPE_CANDIDATES, offset: float = 0.0) -> PairedComparison | None:
     """Measure the variant against the independent wild-type entries.
 
     Duplicates are removed by coordinate fingerprint, not by name: two entries
     with identical atoms contribute one comparison, and adding the second would
     narrow the control spread with a difference of exactly zero.
     """
-    variant_metrics = measure(variant)
+    variant_metrics = measure(variant, offset)
     if variant_metrics is None:
         return None
 
     seen, kept, duplicates = {}, [], []
     for pdb in wild_type:
-        metrics = measure(pdb)
+        metrics = measure(pdb, offset)
         if metrics is None:
             continue
         if metrics.fingerprint in seen:

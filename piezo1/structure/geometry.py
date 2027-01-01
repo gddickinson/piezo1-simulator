@@ -166,6 +166,12 @@ def spherical_cap_area(radius: float, height: float) -> float:
     return float(2.0 * np.pi * radius * max(height, 0.0))
 
 
+#: Radius, in Angstrom, above which the sphere fit is known to read low. Every
+#: curved entry measures 12.5 nm or less, in line with the published 10-14 nm;
+#: 8IXO reads 16.5 nm for a published 32 and 7WLU 18.4 nm for 117.
+FLAT_DOME_RADIUS = 140.0
+
+
 @dataclass
 class DomeGeometry:
     """Quantitative description of the membrane dome formed by one channel."""
@@ -191,9 +197,19 @@ class DomeGeometry:
         """Area released to the bilayer if the dome flattened completely."""
         return self.dome_area - self.projected_area
 
+    @property
+    def caution(self) -> str:
+        """What to say beside the radius of a flat dome, else an empty string."""
+        if self.radius_of_curvature <= FLAT_DOME_RADIUS:
+            return ""
+        return ("too flat for a sphere fit, which reads low here: it gives "
+                "16.5 nm for a published 32 (8IXO) and 18.4 nm for 117 (7WLU)")
+
     def summary(self) -> str:
         return (
-            f"radius of curvature {self.radius_of_curvature / 10:.1f} nm | "
+            f"radius of curvature {self.radius_of_curvature / 10:.1f} nm"
+            f"{' (reads low: too flat for a sphere fit)' if self.caution else ''}"
+            f" | "
             f"dome depth {self.dome_depth / 10:.1f} nm | "
             f"footprint radius {self.footprint_radius / 10:.1f} nm | "
             f"dome area {self.dome_area / 100:.0f} nm^2 | "

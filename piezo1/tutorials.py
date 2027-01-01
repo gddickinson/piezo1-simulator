@@ -9,7 +9,7 @@ the short ones: at most nine steps, one idea each, one thing to try.
 AlphaFold-filled model** (``fill="full"``), because the deposited entries stop
 part-way down each blade and a reader cannot see what is absent. A step that
 reports a number does not: filling changes the measurement — the flattened
-11ZC bottleneck reads 3.27 Å deposited and 1.94 Å filled — and the number on
+11ZC bottleneck reads 3.30 Å deposited and 1.95 Å filled — and the number on
 screen has to be the one the structure supports.
 
 They are made of the same :class:`~piezo1.tour.TourStep` and keep its rule:

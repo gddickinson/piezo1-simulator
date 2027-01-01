@@ -137,3 +137,43 @@ def test_lining_numbers_and_names_are_parallel(human_structure, human_profile):
     assert informative > 20, (
         f"only {informative} slices touch more than one kind of residue, so "
         f"this test would pass on the old mispairing too")
+
+
+@pytest.mark.parametrize("fixture", ["human_structure", "flat_structure"])
+def test_no_slice_is_narrower_than_a_dense_search_finds(fixture, request):
+    """The reported radius is the largest sphere, not a local optimum.
+
+    The search used to step along two fixed directions from one start. The
+    clearance has a ridge wherever the nearest atom changes, and on a ridge
+    neither direction climbs, so it stopped early: 8YEZ read 0.95 A for
+    1.02 A. The reference here is brute force, a 0.1 A grid over the disc.
+    """
+    st = request.getfixturevalue(fixture)
+    axis = _axis(st)
+    keep = st.mask_protein() & ~st.hetero
+    xyz = st.xyz[keep].astype(float)
+    vdw = st.vdw_radii()[keep].astype(float)
+    profile = pore_profile(st, axis)
+    d = axis.direction / np.linalg.norm(axis.direction)
+    u = np.cross(d, [1.0, 0.0, 0.0] if abs(d[0]) < 0.9 else [0.0, 1.0, 0.0])
+    u /= np.linalg.norm(u)
+    w = np.cross(d, u)
+    leash = profile.meta["leash"]
+    g = np.arange(-leash, leash + 0.05, 0.1)
+    a, b = (v.ravel() for v in np.meshgrid(g, g))
+    inside = np.hypot(a, b) <= leash
+    plane = a[inside, None] * u + b[inside, None] * w
+
+    for i in np.argsort(profile.radius)[:6]:
+        origin = axis.point + d * profile.z[i]
+        near = np.linalg.norm(xyz - origin, axis=1) < 2 * leash + 6
+        best = np.full(len(plane), np.inf)
+        for c, r in zip(xyz[near], vdw[near], strict=True):
+            np.minimum(best, np.linalg.norm(plane + origin - c, axis=1) - r,
+                       out=best)
+        assert profile.radius[i] >= best.max() - 0.003, (
+            f"z = {profile.z[i]:.1f}: {profile.radius[i]:.3f} A reported, "
+            f"{best.max():.3f} A fits")
+        # And it is a real sphere: nothing overlaps it at the stated centre.
+        gap = (np.linalg.norm(xyz - profile.centers[i], axis=1) - vdw).min()
+        assert profile.radius[i] == pytest.approx(max(gap, 0.0), abs=1e-6)

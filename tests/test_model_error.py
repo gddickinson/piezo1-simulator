@@ -197,9 +197,9 @@ def test_spring_model_spread_is_modest(curved_structure, flat_structure):
 def test_pore_conventions_coincide_at_the_carbon_radius(curved_structure):
     """A null with a mechanism, not a null from a broken check.
 
-    7WLT's bottleneck is carbon-lined, so a uniform probe at carbon's 1.7 A
-    reproduces the Apollonius answer exactly. Moving the probe off 1.7 shifts
-    the answer by exactly the offset, which proves the check is live rather than
+    7WLT's bottleneck is mostly carbon-lined, so a uniform probe at carbon's 1.7 A
+    reproduces the Apollonius answer to 0.02 A. Moving the probe off 1.7 shifts
+    the uniform answer by exactly the offset, which proves the check is live rather than
     silently returning the same number.
     """
     from piezo1.analysis.model_error import pore_convention_error
@@ -208,9 +208,11 @@ def test_pore_conventions_coincide_at_the_carbon_radius(curved_structure):
 
     axis = detect_c3_axis(protomer_blocks(curved_structure)[0])
     same = pore_convention_error(curved_structure, axis, uniform_radius=1.7)
-    assert same.spread == pytest.approx(0.0, abs=1e-6)
+    assert same.spread < 0.03
+    at_carbon = list(same.values.values())[1]
 
     for radius in (1.4, 2.0):
         shifted = pore_convention_error(curved_structure, axis,
                                         uniform_radius=radius)
-        assert shifted.spread == pytest.approx(abs(1.7 - radius), abs=0.02)
+        assert list(shifted.values.values())[1] - at_carbon == pytest.approx(
+            1.7 - radius, abs=0.005)

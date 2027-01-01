@@ -64,7 +64,7 @@ ALLOWED = {
     99.8: "Round 7's between-position variance share, in VALIDATION.md",
     25: "published conductance range low (Shi 2020)",
     30: "published conductance range high (Coste 2012)",
-    41: "the model's conductance, pinned in test_permeation.py",
+    42: "the model's conductance, pinned in test_permeation.py",
     0.9: "the dome bootstrap half-width, from published_interval",
     2019: "a citation year (Rao)", 2017: "a citation year (Guo & MacKinnon)",
     2015: "a citation year (Lewis & Grandl)", 2010: "a citation year (Coste)",

@@ -277,12 +277,11 @@ def pore_convention_error(structure, axis, step: float | None = None,
                     float(uniform.bottleneck_radius)},
         unit="A", reference="Apollonius (per-atom vdW)",
         note=(f"probe {uniform_radius} A vs carbon's 1.70 A. On 7WLT the two "
-              f"conventions agree EXACTLY at 1.70 because the bottleneck "
-              f"lining is carbon; away from it the gap is just the offset "
-              f"(0.30 A at both 1.40 and 2.00). So this is not a fixed "
-              f"systematic error but a restatement of the probe radius, and "
-              f"the Apollonius refinement buys nothing at a carbon-lined "
-              f"constriction"))
+              f"conventions agree to 0.02 A at 1.70 because the bottleneck "
+              f"lining is mostly carbon; away from it the uniform answer "
+              f"moves by exactly the offset (0.30 A at both 1.40 and 2.00). "
+              f"So this is not a fixed systematic error but a restatement of "
+              f"the probe radius"))
 
 
 # --------------------------------------------------------------------------

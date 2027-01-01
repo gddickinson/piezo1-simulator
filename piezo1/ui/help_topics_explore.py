@@ -89,9 +89,10 @@ sits inside both, which is the result.</li>
 <li><b>Guo &amp; MacKinnon 2017.</b> Figure 7c as arithmetic — flatten the
 idealised dome and watch the released area and the bending energy — and Figure
 7d's tension response with the area change on a slider.</li>
-<li><b>R2456H against wild type.</b> One bar inside a band. The band is three
-independent wild-type entries, and it is wide enough to hide a real
-difference.</li>
+<li><b>R2456H against wild type.</b> One bar and a band of three independent
+wild-type entries. The bottleneck sits inside the band. The wetting score sits
+below it, but that changes with where the slices along the pore fall, so it is
+not a settled difference.</li>
 </ul>
 
 <p>An analysis whose exhibits are all charts of a result it could not produce

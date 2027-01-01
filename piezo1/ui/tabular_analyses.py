@@ -31,7 +31,7 @@ CAVEATS = {
     "permeation": (
         "Continuum model of an atomic-scale pore. The in-pore diffusivity and "
         "the ion radius are UNMEASURED, and the computed conductance spans "
-        "16-92 pS across their plausible ranges, so agreement with the "
+        "17-94 pS across their plausible ranges, so agreement with the "
         "published 25-30 pS would be tuning rather than prediction. The "
         "SELECTIVITY block reports two routes to the pore's fixed charge that "
         "bracket the measured P_Cl/P_Na tenfold apart rather than reproducing "
@@ -89,7 +89,8 @@ CAVEATS = {
     "paired_variant": (
         "n = 1. Only one deposited variant entry resolves its own mutation, so "
         "this is the single structural comparison available. It says what the "
-        "structures show, not what R2456H does."),
+        "structures show, not what R2456H does. The wetting verdict changes "
+        "with where the slices fall, at 3 of 8 positions, so it is not settled."),
     "liu2025": (
         "A REPLICATION AUDIT of Liu et al. 2025, not a result about PIEZO1. "
         "Six panels reproduce from coordinates, seven have an ANALOGUE that "

@@ -200,7 +200,7 @@ def test_matched_radius_opposite_verdict(closed, grid):
 def test_steric_and_hydrophobic_closure_are_reported_separately(grid):
     """A limitation found by testing more than the two structures asked for.
 
-    7WLU and 8IXO have 0.098 nm bottlenecks — far too narrow for water — but
+    7WLU and 8IXO have 0.099 nm bottlenecks — far too narrow for water — but
     hydrophilic linings, so the Rao score alone calls them open. The heuristic
     answers "would water dewet here?", not "does water fit here?". Merging the
     two into one verdict would hide that, so both are exposed.

@@ -98,15 +98,15 @@ dewetted, because the hydration shell the ion must shed into is not there.</p>
 <p>When the pore is shut the report lists <b>every</b> mechanism, not the first.
 That distinction is real: <b>8YEZ</b> is shut both sterically <i>and</i> by a
 hydrophobic gate, while <b>7WLU</b> is shut only sterically.</p>
-<p>For the open <b>11ZC</b> the model gives <b>41 pS</b> against a published
+<p>For the open <b>11ZC</b> the model gives <b>42 pS</b> against a published
 <b>25–30 pS</b>. Two things temper that. The in-pore diffusivity and the ion
 radius are <b>unmeasured</b>, and across their plausible ranges the answer spans
-<b>16–92 pS</b> — so the model can be made to agree, but that would be tuning.
+<b>17–94 pS</b> — so the model can be made to agree, but that would be tuning.
 And the Debye length in 150 mM (5.7–8.1 Å) <i>exceeds</i> the open pore radius
 (3.3 Å), so the double layers overlap and a continuum treatment of this pore is
 at the edge of its validity. The potential is therefore solved in the
 electroneutral limit, which agrees with an independent closed-form check to
-1.5%.</p>
+0.1%.</p>
 <p><b>Selectivity, added in Round 81.</b> Every current above was computed for
 an electrically <i>neutral</i> pore: the solver had taken a fixed-charge
 argument since it was written and nothing had ever supplied one. It now does,
@@ -115,13 +115,13 @@ published protocol — 150/30 mM NaCl, reversal potential inverted through GHK �
 against Coste et al.'s measured <b>P_Cl/P_Na = 0.14</b>.</p>
 <p>The charge makes the model <b>cation-selective</b>, which is the direction
 the measurement has. It does not reproduce the value: the curated pore residues
-give <b>0.021</b> and every group that reaches the lumen gives <b>0.207</b>,
+give <b>0.023</b> and every group that reaches the lumen gives <b>0.233</b>,
 bracketing 0.14 rather than landing on it. Three things are reported beside
 that and none should be skipped. The <i>uncharged</i> pore already sits at
-0.9035, because chloride is nearly twice sodium's radius and loses more
+0.9169, because chloride is nearly twice sodium's radius and loses more
 cross-section at a 3.3 Å bottleneck than it gains in mobility — so part of the
 preference for cations is size, not charge. The curated route only reaches
-0.021 at an in-pore concentration of <b>13.9 M</b>, past anything a solution
+0.023 at an in-pore concentration of <b>13.3 M</b>, past anything a solution
 could hold; the result carries that flag rather than being clipped. And the two
 routes are net negative and net <i>positive</i> respectively, so they disagree
 about what kind of thing the pore is, not merely by how much.</p>
@@ -140,13 +140,13 @@ did not give it.</p>
 transmembrane gate from the curated <tt>hydrophobic_gate</tt> residues and
 asking where the profile is actually pinched: in <b>none</b> of the 18 entries
 whose gate can be located is the narrowest point <i>at</i> the gate. It is
-below it, at the cytoplasmic constriction, in 16, and above it in the cap in
-2. The gate itself measures <b>2.4–4.7 Å</b> everywhere — at or above the
+below it, at the cytoplasmic constriction, in 15, and above it in the cap in
+3. The gate itself measures <b>2.4–7.1 Å</b> everywhere — at or above the
 1.5 Å water radius the steric test uses. The status line now names the
 constriction and quotes the gate's radius beside it.</p>
 <p><b>8IXO is the case that makes the point.</b> It is Liu et al. 2025's
-intermediate-<i>open</i> S2472E structure. Its gate is 3.52 Å; its lining
-clears the hydrophobicity cutoff at 0.31; and the V2476 side-chain diagonal
+intermediate-<i>open</i> S2472E structure. Its gate is 3.58 Å; its lining
+clears the hydrophobicity cutoff at 0.43; and the V2476 side-chain diagonal
 measures <b>14.2 Å</b> against <b>7.7 Å</b> on the curved 7WLT, reproducing the
 7 &rarr; 14 Å dilation that paper reports. It is still refused — on a
 <b>0.98 Å</b> neck at E2537, the vertical constriction the same paper says
@@ -184,19 +184,22 @@ both on the truncated profile collapses the score to zero everywhere, and the
 verdict then rests on a residual radius that turns out to be the cap gate
 rather than the transmembrane gate.</p>
 <p>Composed correctly, the states separate in the order Liu et al.'s Figure 5D
-puts them: <b>curved refused</b> in 15 of 16 entries, <b>flattened 9.2 pS</b>,
-<b>intermediate 40.1 pS</b>, against their ~0, ~10 and ~20 Na&#8314; per
+puts them: <b>curved refused</b> in 14 of 16 entries, <b>flattened 10.2 pS</b>,
+<b>intermediate 40.5 pS</b>, against their ~0, ~10 and ~20 Na&#8314; per
 microsecond. The flattened state conducting is not an error &mdash; its
-transmembrane gate is dilated while its cap gate is shut. The one curved entry
-that slips through is 3JAC, at 4.8&nbsp;&#8491; with 346 unnamed residues, so
-nothing in it is narrow &mdash; a coverage artefact rather than a state.</p>
+transmembrane gate is dilated while its cap gate is shut. Two curved entries
+slip through. 3JAC is 4.8&nbsp;&#8491; with 346 unnamed residues, so nothing in
+it is narrow &mdash; a coverage artefact rather than a state. <b>8IXN</b> scores
+0.47 against the 0.55 cutoff; that call, and 8IXO's, change when the slices
+along the pore are shifted by a fraction of an &aring;ngstr&ouml;m, so neither
+is firm.</p>
 <p>The portal is still <b>not modelled</b> &mdash; the truncated end slice
 becomes the mouth and its radius is the pore's, not the portal's &mdash; so a
 lateral current is an <b>upper bound</b>.</p>
 <p><b>Structure &rarr; Ion flux voltage</b> sweeps the four transmembrane potentials
 of their Figure 5A. At 0 V the current is zero and nothing animates, which is
 the correct picture rather than a failure. Across the four, the slope on 8IXO
-is <b>40.1 pS against their 20 pS</b> — twice, which is the same overestimate
+is <b>40.5 pS against their 20 pS</b> — twice, which is the same overestimate
 this solver already carries against the measured unitary conductance.</p>
 <p>What the animation still is not: their Figure 5 has explicit ions with
 trajectories, and this has a concentration field. The particles are a rate made

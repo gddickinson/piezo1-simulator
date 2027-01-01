@@ -89,7 +89,7 @@ def test_figure_mode_turns_the_page_white_and_back(window, qapp):
     assert window.viewport.settings.background[:3] == (1.0, 1.0, 1.0)
     assert window.render_preset_key() == "paper"
     assert window.shading_mode() == 1, (
-        "a hard outline on a white page puts black patches on every ribbon")
+        "the paper preset is matte; Illustrative is a separate choice")
     panel.screen_button.click()
     qapp.processEvents()
     assert window.viewport.settings.background[:3] != (1.0, 1.0, 1.0)

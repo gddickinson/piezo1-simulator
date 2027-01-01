@@ -705,12 +705,12 @@ Measured on the closed human structure 8YEZ:
 
 | Feature | z (Å) | Radius (Å) | Lining |
 |---|---|---|---|
-| Transmembrane hydrophobic gate | −17.7 | **3.01** | 2449, 2450, 2451 |
-| CTD constriction 1 | −46.2 | **1.24** | M2467 |
-| CTD constriction 2 | −55.2 | **0.76** | 2509, 2514 |
+| Transmembrane hydrophobic gate | −17.7 | **3.11** | 2449, 2450, 2451 |
+| CTD constriction 1 | −46.7 | **1.24** | M2467 |
+| CTD constriction 2 | −54.7 | **1.02** | 2509, 2511, 2514 |
 
-The global bottleneck is 0.76 Å, so the structure is not conductive — correct
-for a closed channel. The flat 11ZC gives 3.25 Å and conducts in the model. Its
+The global bottleneck is 1.02 Å, so the structure is not conductive — correct
+for a closed channel. The flat 11ZC gives 3.30 Å and conducts in the model. Its
 authors (Vaisey & MacKinnon 2026) suggest its pore may be opening but, at 6 Å and
 backbone-only, do not call it open; nor should we.
 
@@ -718,6 +718,12 @@ These constrictions were found from coordinates alone. That they coincide with
 the residues independently curated from the literature as the hydrophobic gate
 (I2447/V2450/F2454) and the CTD constrictions (M2467/F2468, P2510/E2511) is a
 mutual validation of the profiler and the annotation.
+
+**The search is exhaustive, to 0.001 Å.** Moving the probe by *x* changes its
+clearance by at most *x*, so each square of the disc has an upper bound and only
+squares that cannot win are dropped. The earlier search stepped along two fixed
+directions and stalled on ridges, where the nearest atom changes: over 27
+entries it read the bottleneck 0.00–0.20 Å too narrow (8YEZ 0.95 for 1.02 Å).
 
 Note that HOLE cannot be used here: it has no Apple-Silicon build, and
 MDAnalysis's `hole2` wrapper is an empty stub as of 2.10.
@@ -745,23 +751,28 @@ with the wrong coordinate.
 
 | Structure | State | Bottleneck (nm) | Σd | Verdict |
 |---|---|---|---|---|
-| 8YEZ | closed, human | 0.095 | **0.82** | non-conductive (steric + hydrophobic) |
-| 7WLT | curved, mouse | 0.073 | **1.38** | non-conductive (steric + hydrophobic) |
-| 7WLU | flattened | 0.098 | 0.11 | non-conductive (steric only) |
-| 8IXO | intermediate | 0.098 | 0.30 | non-conductive (steric only) |
+| 8YEZ | closed, human | 0.102 | **0.98** | non-conductive (steric + hydrophobic) |
+| 7WLT | curved, mouse | 0.086 | **1.15** | non-conductive (steric + hydrophobic) |
+| 7WLU | flattened | 0.099 | 0.14 | non-conductive (steric only) |
+| 8IXO | intermediate | 0.099 | 0.43 | non-conductive (steric only) |
 | 11ZC | flat | 0.330 | **0.00** | conductive |
+
+**Σd moves with where the 1 Å slices fall.** Shifting them in eight steps of
+0.125 Å takes 8YEZ from 0.75 to 1.08, 8ZU3 from 0.68 to 1.12 and 8ZU8 from 0.73
+to 1.35. All stay above the 0.55 cutoff, but a difference of a few tenths
+between two entries is not a result.
 
 **That the closed call is chemistry and not narrowness is shown by control, not
 asserted.** Holding every radius fixed and replacing the hydrophobicity scale
-with a uniform hydrophilic value takes 8YEZ from Σd = 0.82 to **0.00**. The
-sharpest single comparison: 8YEZ's F2451 and V2454 sit at **0.325 nm** and are
+with a uniform hydrophilic value takes 8YEZ from Σd = 0.98 to **0.00**. The
+sharpest single comparison: 8YEZ's I2451 and F2454 sit at **0.33 nm** and are
 called dewetted, while 11ZC's bottleneck at **0.330 nm** is called wet. The
-flagged residues — F2451, V2454, R2467, F2468 — are the curated hydrophobic
+flagged residues — I2451, F2454, M2467, F2468 — are the curated hydrophobic
 gate and cytoplasmic constrictions, which the heuristic never sees.
 
 **A limitation, stated because it changes how the number should be used.** The
 heuristic answers "would water dewet here?", not "does water fit here?". 7WLU
-and 8IXO have 0.098 nm bottlenecks — narrower than a water molecule's 0.15 nm —
+and 8IXO have 0.099 nm bottlenecks — narrower than a water molecule's 0.15 nm —
 yet hydrophilic linings, so Σd alone calls them open. That is correct behaviour
 for a hydrophobic-gate detector, since a hydrophobic gate is by definition a
 blockage *without* steric occlusion. Steric and hydrophobic closure are
@@ -952,7 +963,8 @@ it verifies a literal is *declared* to correspond to a registered parameter,
 and a declaration is not a wire.
 
 All five `pore.*` parameters were wired end to end; overriding `pore.step`
-moves the bottleneck to 0.7649 Å and the default is unchanged. `analysis_pore`
+moved the bottleneck to 0.7649 Å and left the default unchanged (with today's
+exhaustive search, 0.964 Å at 0.25 Å spacing against 1.018 Å at 1.0 Å). `analysis_pore`
 had been sampling at 1.5 Å while the registry advertised 1.0 Å, and now uses the
 registered value.
 
@@ -1321,9 +1333,9 @@ limitation is quantified below rather than asserted.
 | Quantity | Value | Basis |
 |---|---|---|
 | Published unitary conductance | 25–30 pS | Coste 2010; Shi 2020 |
-| Model, open structure (11ZC) | **41.0 pS** | this project |
-| Independent closed-form check | 40.4 pS | series resistance, no solver |
-| Range over unmeasured confinement parameters | **16–92 pS** | this project |
+| Model, open structure (11ZC) | **41.7 pS** | this project |
+| Independent closed-form check | 41.7 pS | series resistance, no solver |
+| Range over unmeasured confinement parameters | **17–94 pS** | this project |
 | Calcium share of current at 2 mM | < 5% | this project |
 | Debye length, 150 mM | 5.7–8.1 Å | standard |
 | Open bottleneck radius | 3.3 Å | measured on 11ZC |
@@ -1332,7 +1344,7 @@ limitation is quantified below rather than asserted.
 The Debye length exceeds the pore radius, so the double layers from opposite
 walls overlap and the pore has no electroneutral core for a Gummel iteration to
 relax onto. The potential is solved in the electroneutral limit instead — current
-continuity — which converges and matches the independent closed form to 1.5%.
+continuity — which converges and matches the independent closed form to 0.1%.
 Any continuum result for a pore this narrow should be read with that in mind.
 
 **Which mechanism shuts which structure.** The two ways of being closed are
@@ -1341,12 +1353,12 @@ different questions, and the structures separate them:
 | Structure | Bottleneck | Wetting score | Blocked by |
 |---|---|---|---|
 | 11ZC (open) | 3.30 Å | 0.00 | nothing — conducts |
-| 8YEZ (curved) | 0.95 Å | 0.82 | **two** mechanisms: sterically *and* hydrophobic gate |
-| 7WLU (flattened) | 0.98 Å | 0.11 | **one**: sterically only |
+| 8YEZ (curved) | 1.02 Å | 0.98 | **two** mechanisms: sterically *and* hydrophobic gate |
+| 7WLU (flattened) | 0.99 Å | 0.14 | **one**: sterically only |
 
 **The agreement is not a prediction.** The computed conductance is high by about
 half, and sweeping the two unmeasured confinement parameters — in-pore
-diffusivity and the ion radius used for steric exclusion — moves it from 16 to
+diffusivity and the ion radius used for steric exclusion — moves it from 17 to
 94 pS, straddling the measurement. The model can be made to agree by choosing
 values nobody has measured, which is tuning rather than prediction. Both are
 registered `unverified`.
@@ -1416,9 +1428,9 @@ bisection, inverted through the GHK voltage equation. Coste et al. 2015 report
 
 | Route | Charges | Net | Conductance | P_Cl/P_Na | Peak in-pore |
 |---|---|---|---|---|---|
-| none (baseline) | 0 | 0 | 40.1 pS | **0.9035** | 0.15 M |
-| curated pore residues | 6 | −6 e | 29.6 pS | **0.0214** | 13.9 M |
-| every ionisable group reaching the lumen | 46 | +8 e | 4.1 pS | **0.2066** | 9.7 M |
+| none (baseline) | 0 | 0 | 41.7 pS | **0.9169** | 0.15 M |
+| curated pore residues | 6 | −6 e | 30.3 pS | **0.0231** | 13.3 M |
+| every ionisable group reaching the lumen | 47 | +9 e | 5.6 pS | **0.2331** | 9.2 M |
 | measured (Coste 2015) | — | — | 25–30 pS | 0.14 | — |
 
 **The direction is right and the number is not.** Both routes make the model
@@ -1427,12 +1439,12 @@ the published ratio about tenfold apart — so the charge does something real an
 the model does not pin down how much. Three things stop this being read as
 agreement:
 
-- *The uncharged pore is already cation-selective*, at 0.9035. Chloride's crystal
+- *The uncharged pore is already cation-selective*, at 0.9169. Chloride's crystal
   radius is nearly twice sodium's, so at a 3.3 Å bottleneck it loses more
   cross-section than it gains in mobility. Part of PIEZO1's preference for
   cations is size, before any charge is involved.
 - *The curated route is outside the model's validity.* Six carboxylates in a
-  3.3 Å lumen demand a counterion concentration of **13.9 M**, above any
+  3.3 Å lumen demand a counterion concentration of **13.3 M**, above any
   packing a solution could reach. The result is flagged, not clipped: the model
   really does say that, which is how one knows to stop believing it there.
 - *The two routes disagree in kind, not just in value.* The curated set is net
@@ -1460,12 +1472,12 @@ phenotype. It could not be done, for three measured reasons.
 
 | Entry | Named for | Direction | Resolves its own mutation? | Bottleneck | Conducts? |
 |---|---|---|---|---|---|
-| 8YEZ | wild type | — | — | 0.93 Å | no |
-| 8ZU3 | wild type + MDFIC | — | — | 0.67 Å | no |
-| 8ZU8 | A1988V | GoF | **no** — A1988 unmodelled | 0.86 Å | no |
-| 8YFC | A1988V + MDFIC | GoF | **no** — A1988 unmodelled | 0.67 Å | no |
-| 8YFG | R2456H + MDFIC | GoF | **yes** — HIS, vs ARG elsewhere | 0.81 Å | no |
-| 9VMX | E756del + MDFIC | GoF | **no** — E756 unmodelled | 0.67 Å | no |
+| 8YEZ | wild type | — | — | 1.02 Å | no |
+| 8ZU3 | wild type + MDFIC | — | — | 0.73 Å | no |
+| 8ZU8 | A1988V | GoF | **no** — A1988 unmodelled | 0.87 Å | no |
+| 8YFC | A1988V + MDFIC | GoF | **no** — A1988 unmodelled | 0.73 Å | no |
+| 8YFG | R2456H + MDFIC | GoF | **yes** — HIS, vs ARG elsewhere | 0.84 Å | no |
+| 9VMX | E756del + MDFIC | GoF | **no** — E756 unmodelled | 0.73 Å | no |
 
 1. **Every deposited human structure is closed.** All conductances are exactly
    zero, so no *difference* in conductance exists to compare.
@@ -1497,7 +1509,7 @@ twos cancel.
 
 | Quantity | Value | Basis |
 |---|---|---|
-| Unitary current | 2.46 pA | Round 33, possibly-open 11ZC |
+| Unitary current | 2.50 pA | Round 33, possibly-open 11ZC |
 | Calcium share of that current | 5% | **UNVERIFIED** — swept |
 | Tag distance | 3.95 nm (envelope 1.74–7.89) | Round 31, modelled |
 | Screening length λ | 148 nm | from D and buffering |
@@ -1538,7 +1550,7 @@ exists.
 |---|---|---|---|---|---|
 | Dome radius of curvature | sphere **9.45 nm** | oblate spheroid, apex **14.99 nm** | **5.54 nm (59%)** | 0.92 nm | **model, 6×** |
 | Gating overlap | inverse_square 0.912 | uniform 0.890 / inverse_sixth 0.937 | 0.047 (5.2%) | — | modest |
-| Pore bottleneck | Apollonius 0.731 Å | uniform 1.7 Å probe 0.731 Å | **0.000 Å** | — | neither |
+| Pore bottleneck | Apollonius 0.861 Å | uniform 1.7 Å probe 0.841 Å | **0.020 Å** | — | neither |
 
 **The dome is the important one.** The spheroid fits *better* than the sphere
 (geometric rmse 5.24 Å against 6.18 Å, as it must with an extra parameter) and
@@ -1550,10 +1562,10 @@ comparison (10.2 nm, Haselwandter & MacKinnon) is itself a sphere-based
 quantity, so the sphere remains the right comparator for the literature — but
 the interval on it understates the real uncertainty.
 
-**The pore result is a null with a mechanism.** The two conventions agree
-exactly at a 1.70 Å probe because 7WLT's bottleneck lining is carbon; away from
-1.70 the gap is exactly the offset. Per-atom radii buy nothing at a carbon-lined
-constriction.
+**The pore result is close to a null, with a mechanism.** The two conventions
+agree to 0.02 Å at a 1.70 Å probe because 7WLT's bottleneck lining is mostly
+carbon; at 1.40 and 2.00 Å the uniform answer shifts by exactly the 0.30 Å
+offset. Per-atom radii buy 0.02 Å at this constriction.
 
 Every figure here is a **lower bound**: two models disagreeing bounds model
 error from below, two agreeing does not bound it from above.
@@ -1709,11 +1721,17 @@ it is measured against how much wild-type entries differ among *themselves*.
 
 | Measure | R2456H (8YFG) | Wild type (8YEZ, 8ZU3, 8ZU8) | WT spread | Largest variant difference |
 |---|---|---|---|---|
-| Bottleneck radius | **0.808 Å** | 0.673–0.930 Å | 0.257 | **0.135** |
-| Wetting score | **0.904** | 0.457–0.986 | 0.529 | **0.446** |
+| Bottleneck radius | **0.837 Å** | 0.733–1.018 Å | 0.285 | **0.181** |
+| Wetting score | **0.699** | 0.979–1.192 | 0.212 | **0.493** |
 
-**R2456H falls inside the wild-type range on both measures**, and differs from
-wild type by less than wild-type entries differ from each other.
+**R2456H falls inside the wild-type range on bottleneck radius. On wetting score
+the comparison is not settled.** With the slices where the software puts them
+the variant scores lower than all three wild-type entries, by more than they
+differ among themselves. Shifting the slices by up to 1 Å changes that: the
+variant stays at 0.68–0.74, the wild types range over 0.68–1.35, and the rule
+calls the variant distinguishable at 5 of 8 positions. The earlier "inside the
+range on both measures" came from a pore search that stopped short, and
+depended on slice position in the same way.
 
 8YFC and 9VMX are excluded from the control by coordinate fingerprint: they are
 byte-identical to 8ZU3, and including them would have added zero-difference
@@ -1853,13 +1871,13 @@ tuning.
 ### Figure 6b: the same constrictions, systematically wider
 
 The three residues the paper names constrict in the same order and the closed
-verdict agrees, but our radii are **0.62 Å wider on average**:
+verdict agrees, but our radii are **0.70 Å wider on average**:
 
 | residue (mouse) | published (HOLE) | this project |
 |---|---|---|
-| M2493 | 0.3 Å | 0.83 Å |
-| P2536 | 0.4 Å | 1.02 Å |
-| E2537 | 0.1 Å | 0.82 Å |
+| M2493 | 0.3 Å | 0.96 Å |
+| P2536 | 0.4 Å | 1.11 Å |
+| E2537 | 0.1 Å | 0.84 Å |
 
 Guo & MacKinnon used HOLE; this project's profiler is an independent
 Apollonius implementation. A systematic offset between two pore algorithms is
@@ -1929,7 +1947,7 @@ demonstrably opened.
 | D2326–E2383 cap-gate loops | 4.8 → 12.8 Å | 5.7 → 11.4 Å |
 | Y2464 spring linker, compressed | 17 Å | 16.6 Å |
 | mid-plane curvature radius, four states | 10–12 / 14 / 32 / 117 nm | 9.7 / 11.2 / 16.5 / **18.4** nm |
-| slope conductance, intermediate | ~20 pS (CG-MD) | 40.1 pS (continuum) |
+| slope conductance, intermediate | ~20 pS (CG-MD) | 40.5 pS (continuum) |
 
 `physics/conduction_path.py` makes the route selectable. **`axial` is the
 default and returns the same profile object**, so every number recorded before
@@ -1949,12 +1967,16 @@ Figure 5D puts them:
 
 | state | our slope conductance, lateral route | their Na⁺ per µs at −0.5 V |
 |---|---|---|
-| curved (closed) | refused, 15 of 16 | ~0 |
-| flattened (7WLU) | 9.2 pS | ~10 |
-| intermediate (8IXO) | 40.1 pS | ~20 |
+| curved (closed) | refused, 14 of 16 | ~0 |
+| flattened (7WLU) | 10.2 pS | ~10 |
+| intermediate (8IXO) | 40.5 pS | ~20 |
 
-The one curved entry that slips through is 3JAC, at 4.8 Å with 346 unnamed
-residues — a coverage artefact rather than a state. The portal itself is still
+Two curved entries slip through. 3JAC is 4.8 Å with 346 unnamed residues — a
+coverage artefact rather than a state. 8IXN scores 0.47 against the 0.55 cutoff
+and is called conducting at 7.9 pS, which Liu et al. do not find. **That call,
+and 8IXO's, depend on slice position**: over eight shifts of 0.125 Å, 8IXN is
+refused at 6 and 8IXO at 5, while 7WLT is refused and 7WLU passed at all
+eight. The portal itself is still
 not modelled, so a lateral current remains an upper bound.
 
 The curvature row is the one disagreement. Our sphere fit reproduces Guo &
