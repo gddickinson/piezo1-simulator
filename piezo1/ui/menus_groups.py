@@ -112,8 +112,8 @@ def _structure_menu(win, menu, _action) -> None:
                 "Drawn in a box around your selection, or the view's centre\n"
                 "when nothing is selected: a whole map at a low contour is an\n"
                 "opaque shell that hides what it is evidence about.")
-    _action(menu, "Show the whole map as a &solid surface", 
-            lambda: win.density.show_solid(sigma=win.density.sigma), "",
+    _action(menu, "Show the whole map as a &solid surface",
+            win.density.toggle_solid, "",
             checkable=True, checked=False,
             tip="The whole map at the current contour as a solid surface,\n"
                 "the way a cryo-EM paper's first figure shows it (Saotome\n"
@@ -121,8 +121,8 @@ def _structure_menu(win, menu, _action) -> None:
                 "eighth of the triangles, which is the difference between a\n"
                 "figure that turns and one that does not. The contour is the\n"
                 "same sigma dial as the wire mesh.")
-    _action(menu, "Show the detergent m&icelle shell", win.density.show_micelle,
-            "", checkable=True, checked=False,
+    _action(menu, "Show the detergent m&icelle shell",
+            win.density.toggle_micelle, "", checkable=True, checked=False,
             tip="The map at 0.8 sigma, drawn see-through: at that contour the\n"
                 "surface encloses the disordered material around the\n"
                 "transmembrane region, which published panels label as the\n"

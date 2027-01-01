@@ -14,7 +14,7 @@ __all__ = ["ASSISTANT"]
 ASSISTANT = """
 <h2>Asking Claude</h2>
 
-<p><b>Analysis &gt; Ask Claude…</b> (Ctrl+Shift+K) answers questions about
+<p><b>Learn &gt; Ask Claude…</b> (Ctrl+Shift+K) answers questions about
 PIEZO1, about what is on screen, and about this viewer. Two routes are
 offered. They are different things, so the panel makes you pick rather than
 choosing for you.</p>
@@ -22,10 +22,10 @@ choosing for you.</p>
 <h3>Claude Code on this machine</h3>
 <p>Runs the <code>claude</code> command you already have, in this project's
 folder. No API key: it uses your own Claude account. Because it runs in the
-repository, it reads <code>INTERFACE.md</code>, the module it needs and the
-tests that hold it — so <i>add a tutorial for the paper I am reading</i> is a
-request it can carry out, and <b>it can change this project's files</b>. The
-panel says so above the box; you are the one who chose this route. If
+repository, it can read <code>INTERFACE.md</code>, the module it needs and the
+tests that hold it. <b>It changes nothing unless you tick Let it change this
+project's files</b>, which a request like <i>add a tutorial for the paper I am
+reading</i> needs. The box is off each time the viewer starts. If
 <code>claude</code> is not found, the panel says where it looked and names the
 <code>PIEZO1_CLAUDE_CLI</code> variable you can point at your install — a
 viewer started from the Finder inherits a short PATH.</p>
@@ -44,8 +44,11 @@ characters everywhere it is shown back to you.</p>
 <p><b>What will be sent</b> prints the briefing in full before anything is
 sent: which entry is loaded and at what resolution, which numbering it uses,
 how it is drawn and coloured, what is selected, which tutorial step is open,
-and the lists of tutorials and catalogued papers this viewer offers. That is
-all of it — no coordinates, no file contents, no identity. The briefing is
+the lists of tutorials and catalogued papers this viewer offers, the standing
+instructions, and the last six questions and answers, so that a follow-up makes
+sense — <b>New conversation</b> drops those. That is all the viewer sends: no
+coordinates, no computed results, no file contents, no identity. Claude Code
+can read the project's files for itself. The briefing is
 built from the live registries, so it cannot describe a viewer that no longer
 exists, and it is read at the moment you press <b>Ask Claude</b> rather than
 when the panel opened.</p>

@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from .overlay_state import untick
+
 __all__ = ["SURFACE_COLOURS", "MICELLE_SIGMA", "MICELLE_OPACITY",
            "MAX_TRIANGLES", "DensityFigureMixin"]
 
@@ -47,6 +49,13 @@ MICELLE_OPACITY = 0.28
 #: this the reader is told the count and asked to coarsen, rather than
 #: being handed a frozen window.
 MAX_TRIANGLES = 1_200_000
+
+
+#: The menu entry for each batch, so its tick can follow what is drawn.
+SURFACE_LABELS = {
+    "density_solid": "Show the whole map as a solid surface",
+    "density_micelle": "Show the detergent micelle shell",
+}
 
 
 class DensityFigureMixin:
@@ -106,13 +115,37 @@ class DensityFigureMixin:
         return self.show_solid(sigma=sigma, colour=colour, step=step,
                                opacity=MICELLE_OPACITY)
 
-    def clear_surfaces(self) -> None:
+    # A menu entry hands its slot the tick. Connected straight to the two
+    # methods above it was read as a contour: the micelle was drawn at 1.0
+    # sigma rather than 0.8, unticking drew it again at 0, and neither
+    # surface could be taken down.
+
+    def toggle_solid(self, on: bool) -> None:
+        """The menu entry for the whole-map surface, on and off."""
+        self._toggle(on, self.SOLID,
+                     lambda: self.show_solid(sigma=self.sigma))
+
+    def toggle_micelle(self, on: bool) -> None:
+        """The menu entry for the micelle shell, on and off."""
+        self._toggle(on, self.MICELLE, self.show_micelle)
+
+    def _toggle(self, on: bool, name: str, draw) -> None:
+        if not on:
+            self._remove(name)
+        elif not draw():
+            # The status line already says why; the tick must not claim it.
+            untick(self.win, SURFACE_LABELS[name])
+
+    def _remove(self, name: str) -> None:
         scene = self.win.viewport.scene
-        if scene is None:
-            return
-        for name in (self.SOLID, self.MICELLE):
+        if scene is not None:
             scene.remove(name)
-        self.win.viewport.update()
+            self.win.viewport.update()
+
+    def clear_surfaces(self) -> None:
+        for name in (self.SOLID, self.MICELLE):
+            self._remove(name)
+            untick(self.win, SURFACE_LABELS[name])
 
     # ------------------------------------------------------------- drawing
 

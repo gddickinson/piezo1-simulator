@@ -18,7 +18,7 @@ from ..config import RESOURCE_DIR
 from ..core.structure import Structure
 
 __all__ = ["hydrophobicity_colors", "potential_colors", "hex_to_rgb", "chain_colors", "domain_colors", "bfactor_colors",
-           "plddt_band_colors",
+           "plddt_band_colors", "has_prediction",
            "plddt_colors", "value_colors", "uniform_color", "SEQUENCE_COLORS",
            "DomainPalette", "load_domain_palette", "PLDDT_BANDS",
            "PROVENANCE_COLORS", "provenance_colors"]
@@ -264,8 +264,11 @@ def plddt_colors(structure: Structure) -> np.ndarray:
     """
     out = plddt_band_colors(structure.b_factor)
     predicted = _predicted(structure)
-    if predicted is not None:
-        out[~predicted] = PROVENANCE_COLORS["measured"]
+    if predicted is None:
+        # Nothing here is a prediction, so nothing here has a pLDDT: a plain
+        # cryo-EM entry was banded on its B-factors until the 2026-12-31 review.
+        predicted = np.zeros(structure.n_atoms, dtype=bool)
+    out[~predicted] = PROVENANCE_COLORS["measured"]
     return out
 
 
@@ -298,6 +301,12 @@ def _predicted(structure: Structure):
     if str(structure.name).upper().startswith("AF-"):
         return _np.ones(structure.n_atoms, dtype=bool)
     return None
+
+
+def has_prediction(structure: Structure) -> bool:
+    """Whether any atom here came from AlphaFold, so has a pLDDT at all."""
+    predicted = _predicted(structure)
+    return predicted is not None and bool(predicted.any())
 
 
 def provenance_colors(structure: Structure) -> np.ndarray:

@@ -15,12 +15,14 @@ import pytest
 
 from piezo1.assistant import (
     MODELS,
+    SYSTEM_PROMPT,
     ApiBackend,
     CliBackend,
     Reply,
     ViewerState,
     backends,
     build_briefing,
+    earlier_turns,
 )
 from piezo1.assistant.api import API_URL, API_VERSION, KEY_ENV, MAX_TOKENS
 from piezo1.assistant.cli import EXECUTABLE_ENV, find_executable, project_root
@@ -93,12 +95,46 @@ def test_the_cli_route_runs_in_this_repository(monkeypatch, tmp_path):
 def test_the_cli_route_passes_the_question_and_reports_what_came_back(
         monkeypatch, tmp_path):
     script = tmp_path / "claude"
-    script.write_text("#!/bin/sh\nprintf 'saw: %s' \"$2\"\n")
+    script.write_text("#!/bin/sh\nprintf 'args: %s' \"$*\"; cat\n")
     script.chmod(0o755)
     monkeypatch.setenv(EXECUTABLE_ENV, str(script))
     reply = CliBackend().send("where is the gate?", "# briefing\n- 6B3R\n")
     assert reply.ok
-    assert "where is the gate?" in reply.text and "6B3R" in reply.text
+    args, _, prompt = reply.text.partition("# briefing")
+    assert "where is the gate?" in prompt and "6B3R" in prompt
+    assert "where is the gate?" not in args, "readable in the process list"
+    assert SYSTEM_PROMPT[:40] in args
+
+
+def test_the_cli_route_may_edit_only_once_it_is_allowed_to():
+    """Non-interactively every unapproved edit is refused, so a route that
+    promised edits and passed no permission could not make one."""
+    backend = CliBackend()
+    assert "acceptEdits" not in backend.command("claude")
+    backend.allow_edits = True
+    assert backend.command("claude")[-2:] == ["--permission-mode",
+                                              "acceptEdits"]
+
+
+def test_a_follow_up_carries_the_last_few_turns():
+    assert earlier_turns([]) == ""
+    turns = [(f"question {i}", f"answer {i}") for i in range(9)]
+    text = earlier_turns(turns)
+    assert "question 8" in text and "answer 3" in text
+    assert "question 2" not in text, "the briefing would grow without limit"
+    assert len(earlier_turns([("q", "x" * 50_000)])) < 7_000
+
+
+@pytest.mark.parametrize("stop, ok, truncated", [
+    ("end_turn", True, False), ("max_tokens", True, True),
+    ("refusal", False, False)])
+def test_an_api_answer_that_stopped_early_says_so(stop, ok, truncated):
+    payload = {"content": [{"type": "thinking", "thinking": ""},
+                           {"type": "text", "text": "the gate"}],
+               "stop_reason": stop}
+    reply = ApiBackend(api_key=FAKE_KEY, opener=_fake_opener(payload)).send(
+        "where?", "")
+    assert (reply.ok, reply.truncated) == (ok, truncated)
 
 
 def test_the_cli_route_reports_a_failure_rather_than_raising(monkeypatch,

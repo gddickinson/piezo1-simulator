@@ -30,9 +30,10 @@ __all__ = ["ApiBackend", "KEY_ENV", "API_URL", "API_VERSION", "MAX_TOKENS"]
 API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2023-06-01"
 KEY_ENV = "ANTHROPIC_API_KEY"
-#: Long enough for an explanation with a worked example, short enough that a
-#: runaway answer cannot quietly cost the user a fortune.
-MAX_TOKENS = 4000
+#: The ceiling on one answer **and the thinking before it**: on Opus 5.6 and
+#: Sonnet 5.6 thinking cannot be turned off and is counted here, so the 4,000
+#: this used to be could be spent before the answer was finished.
+MAX_TOKENS = 16000
 
 
 class ApiBackend(Backend):
@@ -78,7 +79,8 @@ class ApiBackend(Backend):
         where = "the environment" if not self.api_key else "this panel"
         return Availability(True, (
             f"Key from {where}, {_masked(key)}. Each question is one billed "
-            f"call to {self.model}, up to {MAX_TOKENS} tokens of answer."))
+            f"call to {self.model}, up to {MAX_TOKENS:,} tokens of thinking and "
+            "answer."))
 
     # ------------------------------------------------------------ the call
 
@@ -121,11 +123,17 @@ class ApiBackend(Backend):
         text = "".join(block.get("text", "")
                        for block in payload.get("content", [])
                        if block.get("type") == "text").strip()
+        stop = payload.get("stop_reason") or "no reason given"
+        if stop == "refusal":
+            # HTTP 200 with whatever was written before it stopped, which is
+            # not an answer and must not be shown as one.
+            return Reply(error="Claude declined to answer this question.",
+                         backend=self.key, model=self.model)
         if not text:
-            stop = payload.get("stop_reason", "no reason given")
             return Reply(error=f"The API returned no text ({stop}).",
                          backend=self.key, model=self.model)
-        return Reply(text=text, backend=self.key, model=self.model)
+        return Reply(text=text, backend=self.key, model=self.model,
+                     truncated=stop == "max_tokens")
 
 
 def _masked(key: str) -> str:

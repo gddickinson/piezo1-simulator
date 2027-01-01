@@ -439,6 +439,11 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
     def closeEvent(self, event) -> None:
         if self.settings.value("options/remember_layout", True, type=bool):
             self.docks.save(self.settings)
+        # A child window is not told when this one closes. Only worth holding
+        # the exit for when the question may be changing files.
+        asking = getattr(self, "_assistant_window", None)
+        if asking is not None and asking.may_be_editing:
+            asking.close()
         self.physics.cleanup()
         self.analysis.cleanup()
         self.overlay.cleanup()

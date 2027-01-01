@@ -21,12 +21,13 @@ FEATURES: tuple[str, ...] = (
     "figures, each rebuilt from the coordinates or refused with its reason",
     "[[Annotate ▸ Topology diagram]] (Ctrl+Shift+T) — one protomer's membrane "
     "topology after Guo & MacKinnon 2017 Figure 3",
-    "View ▸ Isolate the selection (Ctrl+I) — a site alone, its "
+    "[[View ▸ Isolate the selection]] (Ctrl+I) — a site alone, its "
     "neighbours within 12 Å as a faint translucent backbone",
-    "Help > the tutorial menu, and F2 to start the chosen one",
-    "Options > Parameters… (Ctrl+P) — every registered number with its unit, "
+    "[[Learn ▸ Start the chosen tutorial]] (F2) — the tutorials listed above, "
+    "chosen in the Learn panel",
+    "[[Options ▸ Parameters…]] (Ctrl+P) — every registered number with its unit, "
     "bounds and citation",
-    "File > Export an analysis report (Ctrl+E)",
+    "[[File ▸ Export analysis report…]] (Ctrl+E)",
 )
 
 
@@ -59,9 +60,11 @@ def viewer_state(win) -> ViewerState:
     step = tour.current_step() if tour is not None else None
     if step is not None:
         state.tutorial_step = getattr(step, "title", "")
-    tutorial = getattr(tour, "chooser", None)
-    if tutorial is not None:
-        state.tutorial = tutorial.currentText()
+        # Only with a step running: the chooser always shows some tutorial's
+        # name, and naming it told Claude one was open when none was.
+        chooser = getattr(tour, "chooser", None)
+        if chooser is not None:
+            state.tutorial = chooser.currentText()
 
     from ..tutorials import TUTORIALS
     state.tutorials = tuple(f"{t.key} — {t.title}" for t in TUTORIALS)

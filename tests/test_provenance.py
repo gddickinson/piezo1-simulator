@@ -12,7 +12,8 @@ import pytest
 
 from piezo1.config import STRUCTURE_DIR
 from piezo1.core.structure import Structure
-from piezo1.render.colormaps import (PROVENANCE_COLORS, plddt_band_colors,
+from piezo1.render.colormaps import (PROVENANCE_COLORS, has_prediction,
+                                     plddt_band_colors,
                                      plddt_colors, provenance_colors)
 from piezo1.structure.full_length import build_full_length, predicted_mask
 
@@ -73,6 +74,14 @@ def test_plddt_bands_only_the_predicted_half():
     assert (colors[~predicted] == MEASURED).all()
     assert (colors[predicted]
             == plddt_band_colors(built.b_factor[predicted])).all()
+
+
+def test_a_deposited_entry_has_no_plddt_to_colour_by():
+    """Its B-factor column is a B-factor, and 8YEZ's runs 45-95."""
+    entry = _require("8YEZ")
+    assert (plddt_colors(entry) == MEASURED).all()
+    assert not has_prediction(entry)
+    assert has_prediction(_require("AF-Q92508-F1-model_v6"))
 
 
 def test_an_alphafold_entry_is_still_banded_everywhere():

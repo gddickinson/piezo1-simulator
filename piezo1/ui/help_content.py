@@ -61,7 +61,8 @@ SHORTCUTS = [
     ("Click an atom", "Identify it and mark it in gold — chain, residue, "
                       "domain, any annotation. Dragging to rotate never picks, "
                       "however the drag ends. Press Start picking in the "
-                      "[[Measure ▸ Distances and angles]] to measure between clicks instead"),
+                      "[[Measure ▸ Distances and angles]] section to measure "
+                      "between clicks instead"),
     # Keys — the viewport, which must have focus (click it once)
     ("R", "Reset the camera to frame the model"),
     ("O", "Switch between perspective and orthographic projection"),
@@ -435,9 +436,9 @@ cryo-EM map this application does not read.</p>
 panels reproduced printed in the menu tooltip rather than claimed here.</p>
 
 <h3>Ask Claude — Learn &rarr; Ask Claude</h3>
-<p>An assistant with the loaded structure, the computed numbers and the list of
-what the viewer can do in front of it. It is told what is on screen; it is not
-given the ability to change it. What is sent is shown before it is sent.</p>
+<p>An assistant told which structure is loaded, how it is drawn and what the
+viewer can do. It is not sent computed numbers or coordinates, and it cannot
+change what is on screen. What is sent can be read before it is sent.</p>
 """
 
 TOPICS: list[tuple[str, str]] = [

@@ -4,6 +4,48 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Every control driven again, the Claude panel live: what was wrong and what changed (2026-12-31)
+
+Every menu action, panel control, right-click entry, tutorial step and Explore exhibit was driven
+in the real window, the Claude panel against the real `claude` command, and the calculations
+against separate derivations. Each fix below has a test.
+
+**The Claude panel promised edits it could not make.** `claude -p` refuses every edit nobody has
+approved, and the panel passed no permission, so "add a tutorial for my paper" always failed. *Let
+it change this project's files* is now a box, off each time the viewer starts; ticked, the command
+runs with `acceptEdits`. A dropped paper is somebody else's text and is always read without it.
+
+**It forgot things.** Reopening the panel erased a remembered API key, because restoring the tick
+stored the still-empty field. A follow-up question could not see the one before; the last six turns
+now go with it, and *New conversation* drops them. Text typed while waiting was cleared with the
+answer.
+
+**It misdirected.** The briefing put the tutorials under Help, and Claude repeated that. Menu paths
+in `FEATURES` are now markers, checked by test. The standing instructions were never sent on the
+command-line route, and a tutorial was reported open when none was.
+
+**Smaller, same panel.** Answers are drawn as Markdown. The prompt goes on standard input, not in
+the process list. The API ceiling is 16,000 tokens, because thinking is counted in it, and a
+truncated or declined answer says so. Quitting waits for a question only when it may be editing.
+
+**A paper's quotation is now looked for in the paper.** `verify()` only asked that one was present.
+
+**The two whole-map surfaces could not be switched off.** Their menu entries handed the tick to a
+function expecting a contour: the micelle was drawn at 1.0 sigma rather than 0.8, unticking drew it
+again at 0, and with no map open both stayed ticked.
+
+**pLDDT colouring painted a deposited entry's B-factors in confidence bands.** A plain entry has no
+prediction; it is drawn grey, and the status line says why.
+
+**Prose.** The README described panels that no longer exist and put the overlays under View; the
+keyboard table drew raw `[[...]]` markers.
+
+**Found and not changed.** (1) The pore search stops in a local optimum: a multistart search finds
+the bottleneck 0.00-0.15 A wider over eight entries (8YEZ 0.95 to 1.02, 6B3R 0.70 to 0.84). No
+conducting call changes, but recorded numbers would. (2) *Illustrative* shading paints a flat ribbon
+face seen edge-on solid black; outlines there need a depth pass, not a normal test. (3) `piezo1
+report` with no `--analyses` takes 4.5 minutes and prints nothing until it ends.
+
 ## Every rebuilt panel reviewed beside its panel: four defects behind the differences (2026-12-31)
 
 All 17 buildable panels were rendered beside their crops and read one at a time.

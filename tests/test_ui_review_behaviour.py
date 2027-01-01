@@ -279,3 +279,14 @@ def test_the_topology_caption_is_not_markdown(qapp):
     from piezo1.ui import topology_window
 
     assert "**{topology.numbering}**" not in inspect.getsource(topology_window)
+
+
+def test_the_keyboard_table_shows_no_raw_markers(qapp):
+    """The guide's pages render [[menu paths]]; the table drew the brackets."""
+    from PyQt6.QtWidgets import QTableWidget
+
+    from piezo1.ui.help_dialog import HelpDialog
+
+    table = HelpDialog().findChildren(QTableWidget)[0]
+    for row in range(table.rowCount()):
+        assert "[[" not in table.item(row, 1).text()

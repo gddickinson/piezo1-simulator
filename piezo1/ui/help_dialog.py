@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (QDialog, QHBoxLayout, QHeaderView, QLabel,
                              QVBoxLayout, QWidget)
 
 from ..config import PROJECT_ROOT
-from .markers import render_html
+from .markers import render_html, render_text
 from .help_content import DOC_LINKS, SHORTCUTS, TOPICS, topic_html
 from .theme import theme_events, tone
 
@@ -120,7 +120,7 @@ class HelpDialog(QDialog):
         table.horizontalHeader().setStretchLastSection(True)
         for i, (key, action) in enumerate(SHORTCUTS):
             table.setItem(i, 0, QTableWidgetItem(key))
-            table.setItem(i, 1, QTableWidgetItem(action))
+            table.setItem(i, 1, QTableWidgetItem(render_text(action)))
         table.resizeColumnsToContents()
         # Wrapped, or the Action column is cut off at whatever width the
         # window happens to have.

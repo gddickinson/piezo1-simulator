@@ -10,8 +10,10 @@ Two consequences the panel states plainly rather than hiding:
 
 - **it needs Claude Code installed**, and it uses the user's own account, so
   no key is pasted anywhere;
-- **it can change files in this project.** The panel says so above the box
-  and the user is the one who chose this route; nothing here hides an edit.
+- **it can read this project, and edit it only when allowed.** Run
+  non-interactively, ``claude`` refuses every edit nobody has approved, so a
+  route that merely promised edits could not make one. The panel has a box for
+  it, off by default; ticked, the command runs with ``acceptEdits``.
 
 No key, no token accounting and no model choice live here: the executable
 owns all three.
@@ -25,6 +27,7 @@ import subprocess
 from pathlib import Path
 
 from .base import TIMEOUT_S, Availability, Backend, Reply
+from .briefing import SYSTEM_PROMPT
 
 __all__ = ["CliBackend", "project_root", "find_executable"]
 
@@ -72,9 +75,10 @@ class CliBackend(Backend):
     key = "cli"
     label = "Claude Code on this machine"
     summary = ("Runs the `claude` command you already have, in this project's "
-               "folder. No API key, your own account, and it can read — and "
-               "change — the project's files, so \"add a tutorial for my "
-               "paper\" actually works. Needs Claude Code installed.")
+               "folder. No API key, your own account, and it can read the "
+               "project's files. Tick the box below to let it change them "
+               "too, which \"add a tutorial for my paper\" needs. Needs "
+               "Claude Code installed.")
     needs_key = False
     sees_repository = True
 
@@ -97,7 +101,17 @@ class CliBackend(Backend):
                 "or change the project's files."))
         return Availability(True, (
             f"Found {executable}. It will run in {root}, where it can read "
-            "and change this project's files."))
+            + ("and change this project's files." if self.allow_edits else
+               "this project's files but has not been allowed to change "
+               "them.")))
+
+    def command(self, executable: str) -> list[str]:
+        """What is run. The prompt goes on standard input, not in here, where
+        every other process on the machine could read it."""
+        command = [executable, "-p", "--append-system-prompt", SYSTEM_PROMPT]
+        if self.allow_edits:
+            command += ["--permission-mode", "acceptEdits"]
+        return command
 
     def send(self, question: str, briefing: str) -> Reply:
         executable = find_executable()
@@ -107,7 +121,7 @@ class CliBackend(Backend):
         prompt = f"{briefing}\n\n# The question\n\n{question}\n"
         try:
             done = subprocess.run(
-                [executable, "-p", prompt],
+                self.command(executable), input=prompt,
                 cwd=str(root) if root else None,
                 capture_output=True, text=True, timeout=self.timeout_s,
                 check=False)

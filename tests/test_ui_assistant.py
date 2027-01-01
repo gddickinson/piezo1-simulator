@@ -167,3 +167,117 @@ def qt_process_events() -> None:
     app = QApplication.instance()
     if app is not None:
         app.processEvents()
+
+
+# ------------------------------------------------ found in the 2026-12-31 review
+
+def _finish(win):
+    from PyQt6.QtWidgets import QApplication
+    win._worker.wait(5000)
+    QApplication.processEvents()
+
+
+def test_a_remembered_key_survives_reopening_the_panel(qt_app, monkeypatch,
+                                                       tmp_path):
+    """Ticking the box on the way in stored the still-empty field."""
+    monkeypatch.setenv("PIEZO1_SETTINGS", str(tmp_path / "s.ini"))
+    monkeypatch.delenv(KEY_ENV, raising=False)
+    from piezo1.ui.assistant_window import AssistantWindow
+
+    first = AssistantWindow(state_provider=ViewerState)
+    first.key_edit.setText("sk-remember-me")
+    first.remember.setChecked(True)
+    for _ in range(2):
+        again = AssistantWindow(state_provider=ViewerState)
+        assert again.key_edit.text() == "sk-remember-me"
+        assert again.remember.isChecked()
+
+
+def test_editing_is_off_until_ticked_and_only_offered_where_it_works(window):
+    win, stub = window
+    assert win.edits.isVisibleTo(win) and not win.edits.isChecked()
+    win.edits.setChecked(True)
+    assert stub.allow_edits is True
+    win.route_buttons["api"].setChecked(True)
+    assert not win.edits.isVisibleTo(win)
+
+
+def test_a_follow_up_question_carries_the_conversation(window):
+    win, stub = window
+    for question in ("where is the gate?", "and in mouse?"):
+        win.question.setPlainText(question)
+        win._ask()
+        _finish(win)
+    assert "where is the gate?" not in stub.calls[0][1]
+    assert "where is the gate?" in stub.calls[1][1]
+    assert "the gate is M2493" in stub.calls[1][1]
+    win._new_conversation()
+    assert "where is the gate?" not in win.briefing()
+    assert win.transcript.toPlainText() == ""
+
+
+def test_what_was_typed_while_waiting_is_kept(window):
+    win, _ = window
+    win.question.setPlainText("first")
+    win._ask()
+    win.question.setPlainText("second, half typed")
+    _finish(win)
+    assert win.question.toPlainText() == "second, half typed"
+
+
+def test_changing_route_does_not_reopen_asking_mid_question(window):
+    import threading
+
+    win, stub = window
+    gate = threading.Event()
+    stub.send = lambda q, b: (gate.wait(5), stub.reply)[1]
+    win.question.setPlainText("slow")
+    win._ask()
+    win._route_changed()
+    assert not win.ask_button.isEnabled()
+    gate.set()
+    _finish(win)
+    assert win.ask_button.isEnabled()
+
+
+def test_only_a_question_that_may_edit_holds_up_quitting(window):
+    import threading
+
+    win, stub = window
+    gate = threading.Event()
+    stub.send = lambda q, b: (gate.wait(5), stub.reply)[1]
+    for allowed in (False, True):
+        gate.clear()
+        win.edits.setChecked(allowed)
+        win.question.setPlainText("slow")
+        win._ask()
+        assert win.may_be_editing is allowed
+        gate.set()
+        _finish(win)
+        assert not win.may_be_editing
+
+
+def test_markdown_is_rendered_and_html_in_an_answer_is_not(window):
+    win, stub = window
+    stub.reply = Reply(text="The **gate** is `M2493`.\n\n- one\n- two\n\n"
+                            "<b>raw</b> 5 < 6", backend="cli")
+    win.question.setPlainText("x")
+    win._ask()
+    _finish(win)
+    text = win.transcript.toPlainText()
+    assert "**" not in text and "gate" in text and "- one" not in text
+    assert "<b>raw</b>" in text and "5 < 6" in text
+
+
+def test_every_menu_path_the_briefing_gives_exists():
+    """Claude repeats these to the user, so a wrong one is a wrong answer."""
+    import re
+
+    from piezo1.ui.assistant_state import FEATURES
+    from piezo1.ui.feature_map import GROUPS
+
+    paths = re.findall(r"\[\[([^\]]+)\]\]", " ".join(FEATURES))
+    assert paths
+    tops = set(GROUPS) | {"File", "View", "Options", "Help"}
+    assert {p.split(" ▸ ")[0] for p in paths} <= tops
+    assert not any(" > " in f for f in FEATURES)

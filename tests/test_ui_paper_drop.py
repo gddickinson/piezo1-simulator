@@ -51,7 +51,7 @@ GOOD = {
     "doi": "10.1038/nature25453",
     "figures": [{"label": "Figure 1a", "shows": "The blade",
                  "pdb_id": "8YEZ", "residues": [2496],
-                 "passage": "Figure 1a shows the blade."}],
+                 "passage": "PIEZO1 adopts a curved trimeric blade."}],
 }
 
 
@@ -158,6 +158,36 @@ def test_a_dropped_pdf_is_not_copied_into_the_library(panel, tmp_path):
     panel.send()
     panel.wait_for_reply(5.0)
     assert not list(panel.library.root.glob("*.pdf"))
+
+
+def test_an_invented_quotation_is_dropped(panel, tmp_path):
+    record = json.loads(json.dumps(GOOD))
+    record["figures"][0]["passage"] = "The blade opens at 2 mN/m."
+    panel.backend.reply = json.dumps(record)
+    panel.accept_path(str(_pdf(tmp_path)))
+    panel.consent_check.setChecked(True)
+    panel.send()
+    panel.wait_for_reply(5.0)
+    assert "not in the text" in panel.dropped_label.text()
+
+
+def test_a_paper_is_never_read_by_an_agent_allowed_to_edit(panel, tmp_path):
+    """The text is somebody else's; permission given for the reader's own
+    questions does not extend to it."""
+    seen = []
+    send = type(panel.backend).send
+    type(panel.backend).send = lambda self, q, b="": (
+        seen.append(self.allow_edits), send(self, q, b))[1]
+    panel.backend.allow_edits = True
+    try:
+        panel.accept_path(str(_pdf(tmp_path)))
+        panel.consent_check.setChecked(True)
+        panel.send()
+        panel.wait_for_reply(5.0)
+    finally:
+        type(panel.backend).send = send
+    assert seen == [False]
+    assert panel.backend.allow_edits is True
 
 
 def test_what_was_dropped_in_verification_is_shown_to_the_reader(panel,

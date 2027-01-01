@@ -773,7 +773,7 @@ to centre the view on it; and to copy its label. It also carries the
 representation, colouring and view settings. It names any variant reported at
 that residue.
 
-Under **View ▸ Background** it changes the colour behind the structure: *Switch
+Under *View*, then *Background*, in that same menu it changes the colour behind the structure: *Switch
 between black and white* flips between the two colours figures are made on,
 five named colours run from midnight to white, and *Other colour…* opens the
 system colour picker for anything else. Whatever is chosen is also the
@@ -793,27 +793,30 @@ is the C2411–C2415 disulfide, which must come out at 2.04 Å.
 
 ### Panels
 
-Every panel is a dock. Drag it to any edge, tear it off into its own window, or
-close it and bring it back from **View → Panels**. `Ctrl+R` restores the
-shipped arrangement.
+The rail down the right-hand edge chooses which of the six groups the panel
+shows; inside a panel each section opens and closes by its heading. *View*, then
+*Panels*, then *Open a second panel beside this one…* keeps a second group on
+screen. Each panel is a dock: drag it to another edge, drag it out into its own
+window, or close it and bring it back from *View*, then *Panels*. `Ctrl+R`
+restores the shipped arrangement, and `Ctrl+F` finds any feature by name.
 
-- **Model** — choose a structure and how it is drawn.
-- **Annotation** — domains, functional sites and variants. Selecting one
+- **Structure** — choose a structure, how it is drawn, and what is drawn on it.
+- **Annotate** — domains, functional sites, variants and labels. Selecting one
   highlights it and explains it, with the PMID.
-- **Physics** — measure the dome, compute and animate normal modes, and colour
-  the structure either by how far each residue moves in a chosen mode or by the
-  whole mode set's predicted fluctuation.
-- **Analysis** — the pore profile with hydrophobicity drawn against it, pocket
-  detection, and per-residue conservation or mechanical coupling as colour
-  maps. Click the pore plot to select the residues lining it at that height.
-- **Measure** — click-to-measure distances, angles and dihedrals, with CSV
-  export.
+- **Measure** — distances, angles and dihedrals by clicking, with CSV export;
+  the dome, the normal modes, the pore profile with hydrophobicity drawn
+  against it, pockets, and per-residue maps. Click the pore plot to select the
+  residues lining it at that height.
+- **Compare** — a second entry superposed on the first, and the other PIEZOs.
+- **Tags & ligands** — modelled tag positions and candidate binding sites.
+- **Learn** — the tutorials, papers rebuilt in 3-D, Ask Claude and the feature
+  guide.
 
 ![Pore analysis](docs/img/app_pore.png)
 
 ### Drawing what was measured
 
-Seven results can be drawn on top of the structure from the **View** menu. None
+Seven results can be drawn on top of the structure from the **Structure** menu. None
 of them computes anything of its own — each reads the same result the panel or
 table shows, so a picture and a panel cannot be of different runs. Each also
 carries, on the status line, what it must *not* be read as, because a drawn

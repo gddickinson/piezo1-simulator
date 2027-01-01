@@ -12,7 +12,8 @@ So nothing here is trusted on the model's word:
 * a residue number must exist in that structure (by number; the
   prompt does not ask for a chain, so none is checked),
 * a DOI must look like a DOI or it is dropped — never constructed,
-* a figure must carry the passage it was read from,
+* a figure must carry the passage it was read from, and that passage must
+  be in the text that was sent,
 * and everything that survives is marked ``machine_read``, never
   ``recreated``.
 
@@ -212,11 +213,28 @@ def parse_reply(reply_text: str) -> dict:
 
 # ------------------------------------------------------- the honesty guards
 
-def verify(record: dict, known_ids, structure_for) -> tuple[dict, list]:
+def _squash(text: str) -> str:
+    """Letters and digits only, lower case.
+
+    A PDF's text layer breaks lines, hyphenates and spaces words in ways a
+    quotation does not copy, so only what survives all of that is compared.
+    """
+    return re.sub(r"[\W_]+", "", text).lower()
+
+
+def _quoted_from(passage: str, squashed: str) -> bool:
+    """Whether every part of a quotation, split at its ellipses, is there."""
+    parts = [_squash(p) for p in re.split(r"\.\.\.|…", passage)]
+    return any(parts) and all(p in squashed for p in parts)
+
+
+def verify(record: dict, known_ids, structure_for,
+           text: str | None = None) -> tuple[dict, list]:
     """Strip everything the application cannot confirm, and say what went.
 
     ``known_ids`` are the entries this application holds; ``structure_for``
-    loads one by id, returning ``None`` when it is not available.
+    loads one by id, returning ``None`` when it is not available. ``text`` is
+    what was sent; given it, a passage that is not in it is not a quotation.
     """
     dropped: list[str] = []
     clean = {key: record.get(key, "") for key in RECORD_KEYS}
@@ -239,6 +257,7 @@ def verify(record: dict, known_ids, structure_for) -> tuple[dict, list]:
     clean["doi_as_read"] = doi
     clean["doi_verified"] = False
 
+    squashed = None if text is None else _squash(text)
     figures = []
     for figure in record.get("figures") or []:
         if not isinstance(figure, dict):
@@ -258,6 +277,11 @@ def verify(record: dict, known_ids, structure_for) -> tuple[dict, list]:
         if not str(figure.get("passage") or "").strip():
             dropped.append(f"{label}: no passage was quoted for it, so it "
                            f"cannot be checked against the paper.")
+            continue
+        if squashed is not None and not _quoted_from(
+                str(figure["passage"]), squashed):
+            dropped.append(f"{label}: the passage quoted for it is not in the "
+                           f"text that was sent.")
             continue
         pdb = str(figure.get("pdb_id") or "").strip().upper()
         if not pdb:
@@ -312,7 +336,7 @@ def paper_from_reply(reply, text: str, path: str, known_ids,
         raise PaperReadError(str(getattr(reply, "error", "")
                                  or "Claude could not be reached."))
     record, dropped = verify(parse_reply(getattr(reply, "text", "")),
-                             known_ids, structure_for)
+                             known_ids, structure_for, text[:MAX_CHARS])
     return MachineReadPaper(
         title=str(record.get("title") or "").strip() or "Untitled",
         doi_as_read=record.get("doi_as_read", ""),

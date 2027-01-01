@@ -169,3 +169,55 @@ def test_with_no_selection_it_centres_on_the_view(win, blob):
     ctl = DensityController(win)
     ctl.load(blob)
     assert np.allclose(ctl.centre(), [3.0, 4.0, 5.0])
+
+
+# ---------------------------------------------- the two whole-map menu entries
+
+class _Action:
+    def __init__(self, checked=True):
+        self.checked = checked
+
+    def isChecked(self):
+        return self.checked
+
+    def setChecked(self, on):
+        self.checked = on
+
+    def blockSignals(self, on):
+        pass
+
+
+@pytest.fixture
+def surfaces(win, blob):
+    """A controller whose drawn surfaces can be listed, and its two ticks."""
+    from piezo1.ui.density_figure import SURFACE_LABELS
+
+    drawn = {}
+    win.actions_by_label = {v: _Action() for v in SURFACE_LABELS.values()}
+    win.viewport.scene.remove = lambda name: drawn.pop(name, None)
+    ctl = DensityController(win)
+    ctl._upload_mesh = lambda name, *rest: drawn.__setitem__(name, rest)
+    return ctl, drawn, win.actions_by_label
+
+
+@pytest.mark.parametrize("toggle, name, sigma", [
+    ("toggle_solid", "density_solid", "3 sigma"),
+    ("toggle_micelle", "density_micelle", "0.8 sigma")])
+def test_a_surface_is_drawn_at_its_contour_and_can_be_taken_down(
+        surfaces, win, blob, toggle, name, sigma):
+    """The tick itself was being used as the contour, on and off."""
+    ctl, drawn, _ = surfaces
+    ctl.load(blob)
+    getattr(ctl, toggle)(True)
+    assert list(drawn) == [name]
+    assert sigma in win.status
+    getattr(ctl, toggle)(False)
+    assert drawn == {}
+
+
+def test_with_no_map_neither_surface_stays_ticked(surfaces, win):
+    ctl, drawn, actions = surfaces
+    ctl.toggle_solid(True)
+    ctl.toggle_micelle(True)
+    assert drawn == {} and "density map" in win.status
+    assert not any(a.isChecked() for a in actions.values())

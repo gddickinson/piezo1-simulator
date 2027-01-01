@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from piezo1.ui.markers import render_text
 
 __all__ = ["ViewerState", "SYSTEM_PROMPT", "STARTERS", "CLI_STARTERS",
-           "build_briefing"]
+           "build_briefing", "earlier_turns"]
 
 SYSTEM_PROMPT = """\
 You are answering from inside the PIEZO1 Dynamic Structural Simulator, a PyQt
@@ -87,6 +87,25 @@ class ViewerState:
     papers: tuple[str, ...] = ()
     #: Menu entries worth naming back to the user.
     features: tuple[str, ...] = field(default_factory=tuple)
+
+
+#: How much of the conversation goes back with a follow-up question. Each call
+#: starts from nothing, so what is not sent is not remembered.
+MAX_TURNS = 6
+MAX_TURN_CHARS = 6000
+
+
+def earlier_turns(turns) -> str:
+    """The last few questions and answers, for a follow-up to refer to."""
+    if not turns:
+        return ""
+    lines = ["", "# Earlier in this conversation", ""]
+    for question, answer in list(turns)[-MAX_TURNS:]:
+        if len(answer) > MAX_TURN_CHARS:
+            answer = answer[:MAX_TURN_CHARS] + " […shortened]"
+        lines += [f"The user asked: {question}", "",
+                  f"You answered: {answer}", ""]
+    return "\n".join(lines)
 
 
 def build_briefing(state: ViewerState) -> str:

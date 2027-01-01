@@ -13,6 +13,8 @@ undone.
 
 from __future__ import annotations
 
+from copy import copy
+
 from PyQt6.QtCore import QThread, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -256,6 +258,10 @@ class PaperDropPanel(QWidget):
                 "No Claude backend is set up. Open Ask Claude first and "
                 "choose one.")
             return
+        # A paper is somebody else's text. It is never put in front of an
+        # agent holding permission to edit this project.
+        backend = copy(backend)
+        backend.allow_edits = False
         self.send_button.setEnabled(False)
         self.status.setText("Sent. Waiting for Claude\u2026")
         self._worker = _Read(backend, build_question(self._text), self)

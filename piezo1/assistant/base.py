@@ -65,6 +65,9 @@ class Reply:
     error: str = ""
     backend: str = ""
     model: str = ""
+    #: True when the answer stopped at the length limit. Shown, because half an
+    #: answer reads exactly like a whole one.
+    truncated: bool = False
 
     @property
     def ok(self) -> bool:
@@ -93,6 +96,9 @@ class Backend(ABC):
     needs_key: bool = False
     #: True if Claude can read — and change — the files of this project.
     sees_repository: bool = False
+    #: True once the user has said this route may edit the project's files.
+    #: Off unless asked for, and meaningless on a route that cannot see them.
+    allow_edits: bool = False
 
     @abstractmethod
     def availability(self) -> Availability:

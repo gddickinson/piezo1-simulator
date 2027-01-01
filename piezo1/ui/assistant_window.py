@@ -15,6 +15,7 @@ first.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtGui import QTextCursor, QTextDocument, QTextDocumentFragment
 from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -37,10 +38,12 @@ from ..assistant import (
     CLI_STARTERS,
     MODELS,
     STARTERS,
+    SYSTEM_PROMPT,
     Reply,
     ViewerState,
     backends,
     build_briefing,
+    earlier_turns,
 )
 from .menus import make_settings
 from .theme import ink, tone
@@ -83,6 +86,10 @@ class AssistantWindow(QMainWindow):
         self._state_provider = state_provider or ViewerState
         self.backends = {b.key: b for b in backends()}
         self._worker: _Ask | None = None
+        self._asked = ""
+        self._asked_with_edits = False
+        #: Questions answered so far, sent back with the next one.
+        self.turns: list[tuple[str, str]] = []
         self.settings = make_settings()
 
         central = QWidget()
@@ -129,6 +136,13 @@ class AssistantWindow(QMainWindow):
         self.availability = QLabel("")
         self.availability.setWordWrap(True)
         layout.addWidget(self.availability)
+        self.edits = QCheckBox("Let it change this project's files")
+        self.edits.setToolTip(
+            "Off, Claude Code can read this project but every edit is "
+            "refused. On, it edits files here without asking first. Not "
+            "remembered: it is off each time the viewer starts.")
+        self.edits.toggled.connect(self._edits_changed)
+        layout.addWidget(self.edits)
         return box
 
     def _build_key_row(self) -> QWidget:
@@ -161,6 +175,12 @@ class AssistantWindow(QMainWindow):
         self.starters.addItem("Starter questions…", "")
         self.starters.currentIndexChanged.connect(self._use_starter)
         row.addWidget(self.starters, 1)
+        self.new_button = QPushButton("&New conversation")
+        self.new_button.setToolTip(
+            "Clear the transcript, and stop sending the earlier questions "
+            "and answers with the next one.")
+        self.new_button.clicked.connect(self._new_conversation)
+        row.addWidget(self.new_button)
         self.show_button = QPushButton("&What will be sent")
         self.show_button.clicked.connect(self._show_briefing)
         row.addWidget(self.show_button)
@@ -187,20 +207,25 @@ class AssistantWindow(QMainWindow):
         model = str(self.settings.value(_SETTING_MODEL, MODELS[0][0]))
         index = self.model_box.findData(model)
         self.model_box.setCurrentIndex(max(index, 0))
-        remember = self.settings.value(_SETTING_REMEMBER, False, type=bool)
-        self.remember.setChecked(bool(remember))
-        if remember:
-            self.key_edit.setText(str(self.settings.value(_SETTING_KEY, "")))
+        # The key before the tick: ticking the box stores whatever the field
+        # holds, which was nothing, and erased the key it was about to read.
+        if self.settings.value(_SETTING_REMEMBER, False, type=bool):
+            key = str(self.settings.value(_SETTING_KEY, "") or "")
+            self.remember.blockSignals(True)
+            self.remember.setChecked(True)
+            self.remember.blockSignals(False)
+            self.key_edit.setText(key)
 
     def _route_changed(self) -> None:
         backend = self.backend
         self.settings.setValue(_SETTING_BACKEND, backend.key)
         self.key_row.setVisible(backend.needs_key)
+        self.edits.setVisible(backend.sees_repository)
         state = backend.availability()
         prefix = "" if state.ready else "⚠ "
         self.availability.setText(prefix + state.detail)
         tone(self.availability, "good" if state.ready else "warn")
-        self.ask_button.setEnabled(state.ready)
+        self.ask_button.setEnabled(state.ready and not self.busy)
         self._fill_starters(backend)
 
     def _fill_starters(self, backend) -> None:
@@ -213,10 +238,35 @@ class AssistantWindow(QMainWindow):
             self.starters.addItem(short, question)
         self.starters.blockSignals(False)
 
+    @property
+    def busy(self) -> bool:
+        return self._worker is not None and self._worker.isRunning()
+
+    @property
+    def may_be_editing(self) -> bool:
+        """A question is running on a route allowed to change files."""
+        return self.busy and self._asked_with_edits
+
+    def _edits_changed(self, on: bool) -> None:
+        self.backends["cli"].allow_edits = on
+        self._route_changed()
+
+    def _new_conversation(self) -> None:
+        if self.busy:
+            self.status.setText("Still waiting on the last question.")
+            return
+        self.turns.clear()
+        self.transcript.clear()
+        self.status.setText("")
+
     def _use_starter(self, _index: int) -> None:
         question = self.starters.currentData()
         if question:
             self.question.setPlainText(question)
+        # Back to the heading, or the same starter cannot be chosen twice.
+        self.starters.blockSignals(True)
+        self.starters.setCurrentIndex(0)
+        self.starters.blockSignals(False)
 
     def _key_changed(self) -> None:
         key = self.key_edit.text().strip()
@@ -241,7 +291,8 @@ class AssistantWindow(QMainWindow):
 
     def briefing(self) -> str:
         """The context block, built fresh from what is on screen now."""
-        return build_briefing(self._state_provider())
+        return build_briefing(self._state_provider()) + earlier_turns(
+            self.turns)
 
     def _show_briefing(self) -> None:
         backend = self.backend
@@ -251,14 +302,17 @@ class AssistantWindow(QMainWindow):
                       f"{backend.model}")
         self.transcript.append(
             f"<p style='color:{ink('muted')}'><b>What will be sent</b> to {where}, "
-            f"with your question:</p><pre>{_escape(self.briefing())}</pre>")
+            f"with your question:</p><pre>{_escape(self.briefing())}</pre>"
+            f"<p style='color:{ink('muted')}'>and these standing instructions:"
+            f"</p><pre style='white-space:pre-wrap'>"
+            f"{_escape(SYSTEM_PROMPT)}</pre>")
 
     def _ask(self) -> None:
         question = self.question.toPlainText().strip()
         if not question:
             self.status.setText("Type a question first.")
             return
-        if self._worker is not None and self._worker.isRunning():
+        if self.busy:
             self.status.setText("Still waiting on the last question.")
             return
         backend = self.backend
@@ -266,6 +320,8 @@ class AssistantWindow(QMainWindow):
             f"<p><b style='color:{ink('link')}'>You</b></p><p>{_escape(question)}</p>")
         self.status.setText(f"Asking {backend.label}…")
         self.ask_button.setEnabled(False)
+        self._asked = question
+        self._asked_with_edits = backend.sees_repository and backend.allow_edits
         self._worker = _Ask(backend, question, self.briefing(), self)
         self._worker.answered.connect(self._answered)
         self._worker.start()
@@ -273,10 +329,16 @@ class AssistantWindow(QMainWindow):
     def _answered(self, reply) -> None:
         if reply.ok:
             self.transcript.append(
-                f"<p><b style='color:{ink('good')}'>Claude</b></p>"
-                f"<pre style='white-space:pre-wrap'>{_escape(reply.text)}</pre>")
-            self.status.setText("")
-            self.question.clear()
+                f"<p><b style='color:{ink('good')}'>Claude</b></p>")
+            self._append_markdown(reply.text)
+            self.turns.append((self._asked, reply.text))
+            self.status.setText(
+                "The answer stopped at the length limit, so it is incomplete."
+                if reply.truncated else "")
+            # Only the question just answered: the next one may already be
+            # half typed.
+            if self.question.toPlainText().strip() == self._asked:
+                self.question.clear()
         else:
             self.transcript.append(
                 f"<p style='color:{ink('bad')}'><b>No answer:</b> "
@@ -284,22 +346,33 @@ class AssistantWindow(QMainWindow):
             self.status.setText(reply.error)
         self.ask_button.setEnabled(self.backend.availability().ready)
 
+    def _append_markdown(self, text: str) -> None:
+        """Claude answers in Markdown. Raw HTML in it stays text."""
+        answer = QTextDocument()
+        answer.setDefaultFont(self.transcript.font())
+        answer.setMarkdown(
+            text, QTextDocument.MarkdownFeature.MarkdownDialectGitHub
+            | QTextDocument.MarkdownFeature.MarkdownNoHTML)
+        cursor = self.transcript.textCursor()
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        cursor.insertBlock()
+        cursor.insertFragment(QTextDocumentFragment(answer))
+        self.transcript.setTextCursor(cursor)
+        self.transcript.ensureCursorVisible()
+
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt's name
         """A question in flight is waited for, not abandoned mid-write.
 
         The command-line route may be editing files in this project; killing
         it at an arbitrary moment is how a half-written module happens.
         """
-        if self._worker is not None and self._worker.isRunning():
+        if self.busy:
             self.status.setText(
                 "Waiting for the answer before closing — the command-line "
                 "route may be part-way through editing a file.")
-            QApplication.processEvents()
-            while self._worker.isRunning():
-                # Waited for in slices, so the window still repaints and the
-                # reader can see why it has not closed. The docstring used to
-                # promise this and the two-second wait did not keep it: a
-                # longer answer meant a QThread destroyed while running.
+            while self.busy:
+                # In slices, so the window still repaints and the reader can
+                # see why it has not closed.
                 self._worker.wait(100)
                 QApplication.processEvents()
         super().closeEvent(event)

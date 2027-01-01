@@ -32,6 +32,7 @@ from .briefing import (
     SYSTEM_PROMPT,
     ViewerState,
     build_briefing,
+    earlier_turns,
 )
 from .cli import CliBackend
 
@@ -39,6 +40,7 @@ __all__ = [
     "ApiBackend", "Availability", "Backend", "CliBackend", "CLI_STARTERS",
     "DEFAULT_MODEL", "MODELS", "Reply", "STARTERS", "SYSTEM_PROMPT",
     "TIMEOUT_S", "ViewerState", "backends", "build_briefing",
+    "earlier_turns",
 ]
 
 

@@ -65,6 +65,11 @@ def _off(window, message: str, action) -> None:
 def refuse(window, label: str, message: str) -> None:
     """Say why nothing was drawn, and put the toggle back."""
     window._set_status(message)
+    untick(window, label)
+
+
+def untick(window, label: str) -> None:
+    """Clear a toggle without running what it is connected to."""
     action = getattr(window, "actions_by_label", {}).get(label)
     if action is not None and action.isChecked():
         action.blockSignals(True)

@@ -9,6 +9,7 @@ protomers, whatever is currently visible.
 
 from __future__ import annotations
 
+from ..render.colormaps import has_prediction
 from ..render.representations import ColorBy, Style
 from .panels.structure_panel import COLOR_LABELS, STYLE_LABELS
 
@@ -52,6 +53,10 @@ class AppearanceMixin:
         self.view.rebuild()
         self.refresh_view_key()
         self.viewport.update()
+        if color is ColorBy.PLDDT and not has_prediction(self.view.structure):
+            self._set_status(
+                "nothing here was predicted, so there is no pLDDT to colour "
+                "by: grey is measured — B-factor has its own colouring")
 
     def _set_entities(self, visible) -> None:
         """Show or hide whole categories of content — lipid, detergent, the
