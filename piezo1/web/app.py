@@ -51,6 +51,12 @@ def claims():
     return data.claims()
 
 
+@app.get("/api/tutorials")
+def tutorials():
+    """The 13 built-in tutorials as prose and the 3 worksheets, with each step's entry and what it needs."""
+    return data.tutorials()
+
+
 @app.get("/api/parameters")
 def parameters():
     """The whole parameter registry with units, bounds, kinds and resolved citations."""
@@ -64,4 +70,5 @@ def engine_parameters():
 
 
 # GET paths (without the /api prefix) written to the static site as api/<path>.json.
-STATIC_ENDPOINTS = ["/info", "/structures", "/variants", "/claims", "/parameters", "/engine_parameters"]
+STATIC_ENDPOINTS = ["/info", "/structures", "/variants", "/claims", "/tutorials", "/parameters",
+                    "/engine_parameters"]

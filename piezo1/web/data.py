@@ -136,3 +136,61 @@ def info() -> dict:
                        "domains": len(_resource("domains.json")["domains"]),
                        "references": len(references())},
             "shipped": list(SHIPPED)}
+
+
+#: Prose-only fields of a tutorial step. The measured sentence a step ends on
+#: is *not* among them: it is computed by a Python function against a loaded
+#: structure, and this site has C-alpha traces of three entries and no
+#: analysis engine. Sending the prose without that number, and saying so on
+#: the page, is honest; sending a number this site did not compute would not
+#: be.
+STEP_FIELDS = ("key", "title", "body", "try_this", "structure")
+
+
+def tutorials() -> dict:
+    """Every built-in tutorial as prose, with what each step needs to run.
+
+    Each step carries ``needs``: the entry it is about and whether this site
+    ships that entry, and the name of the measurement the desktop application
+    runs there. The browser shows the teaching text and says plainly which
+    sentence it cannot finish.
+    """
+    from ..investigations import INVESTIGATIONS, worksheet_rows
+    from ..tutorials import TUTORIALS
+    from ..ui.markers import render_text
+
+    out = []
+    for tutorial in TUTORIALS:
+        steps = []
+        for step in tutorial.steps:
+            entry = step.structure or ""
+            steps.append({
+                "key": step.key, "title": step.title,
+                "body": render_text(step.body),
+                "try_this": render_text(step.try_this or ""),
+                "structure": entry,
+                "shipped": entry in SHIPPED,
+                "measures": bool(step.measure),
+                "runs": step.run or "",
+            })
+        out.append({"key": tutorial.key, "title": tutorial.title,
+                    "summary": render_text(tutorial.summary),
+                    "steps": steps})
+    sheets = []
+    for investigation in INVESTIGATIONS:
+        sheets.append({
+            "key": investigation.key, "question": investigation.question,
+            "aim": investigation.aim,
+            "entries": list(investigation.entries),
+            "closing": investigation.closing,
+            "rows": worksheet_rows(investigation),
+        })
+    return {"tutorials": out, "investigations": sheets,
+            "shipped": list(SHIPPED),
+            "caveat": "Each tutorial step ends on a number the desktop "
+                      "application measures on the entry it has loaded. This "
+                      "site ships C-alpha traces of three entries and no "
+                      "measurement engine, so those sentences are marked "
+                      "here rather than filled in. The worksheets are "
+                      "printable as they stand: their answers are meant to "
+                      "be measured, not read."}

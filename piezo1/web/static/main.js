@@ -2,7 +2,8 @@
 import { start, route, lazy, app, isStatic, $ } from './core.js';
 
 const PAGES = { 'home.js': ['home'], 'structure.js': ['structure'], 'dome.js': ['dome'], 'modes.js': ['modes'],
-  'variants.js': ['variants'], 'record.js': ['record'], 'about.js': ['about'] };
+  'variants.js': ['variants'], 'record.js': ['record'], 'learn.js': ['learn'],
+  'about.js': ['about'] };
 lazy(Object.fromEntries(Object.entries(PAGES).flatMap(([file, names]) => names.map(n => [n, () => import('./' + file)]))));
 
 route('notfound', () => { app().innerHTML = '<h1>Not found</h1><p><a href="#/">Back to the start</a></p>'; });

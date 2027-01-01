@@ -17,6 +17,7 @@ route('about', async () => {
     <tr><td>Modes</td><td>Reduced elastic network: Hessian, eigensolve, A/E labels, overlaps (node-tested against physics.anm)</td><td>Full ${st.modes.n_sites}-site 7WLT modes and the 7WLU superposition</td></tr>
     <tr><td>Variants</td><td>Filtering and mapping onto 8YEZ</td><td>Curated and ClinVar records as committed in resources/</td></tr>
     <tr><td>Record</td><td>Tables</td><td>The claims registry, with closed-form claims recomputed at build time</td></tr>
+    <tr><td>Learn</td><td>Reading the tutorials and printing the worksheets</td><td>The tutorials' prose and the worksheets' steps; the number each tutorial step ends on is measured by the desktop application and is marked, not filled in, here</td></tr>
   </tbody></table></div>
   <h2>What is left out</h2>
   <p>Most of the desktop application: the pore radius profile and wetting model, ion permeation and the flux animation, the

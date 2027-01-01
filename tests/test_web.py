@@ -190,6 +190,73 @@ def test_export_index_fixture_is_current():
 @needs_export
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 @pytest.mark.parametrize("test", sorted(p.name for p in STATIC.glob("*.test.mjs")))
-def test_js_engine(test):
-    r = subprocess.run(["node", str(STATIC / test)], capture_output=True, text=True)
+def test_js_engine(test, tmp_path):
+    # The Learn page is rendered against the payload the API serves right now,
+    # written here, rather than a committed fixture that could fall behind the
+    # tutorials it is meant to check.
+    payload = tmp_path / "tutorials.json"
+    payload.write_text(json.dumps(client.get("/api/tutorials").json()))
+    env = dict(os.environ, PIEZO1_TUTORIALS_JSON=str(payload))
+    r = subprocess.run(["node", str(STATIC / test)], capture_output=True,
+                       text=True, env=env)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+# ---------------------------------------------------------------- the tutorials
+# The site carries the desktop application's teaching text. The failure worth
+# guarding is a number: a step whose measured sentence was filled in here
+# would be a figure nothing on this site computed.
+
+def test_every_tutorial_and_worksheet_reaches_the_browser():
+    payload = client.get("/api/tutorials").json()
+    from piezo1.investigations import INVESTIGATIONS
+    from piezo1.tutorials import TUTORIALS
+
+    assert len(payload["tutorials"]) == len(TUTORIALS)
+    assert len(payload["investigations"]) == len(INVESTIGATIONS)
+    keys = [t["key"] for t in payload["tutorials"]]
+    assert keys == [t.key for t in TUTORIALS]
+    for served, built in zip(payload["tutorials"], TUTORIALS):
+        assert len(served["steps"]) == len(built.steps)
+
+
+def test_no_step_arrives_with_a_measured_number_in_it():
+    """The browser shows prose; the measured sentence is marked, not filled."""
+    payload = client.get("/api/tutorials").json()
+    for tutorial in payload["tutorials"]:
+        for step in tutorial["steps"]:
+            assert "measurement" not in step
+            assert set(step) == {"key", "title", "body", "try_this",
+                                 "structure", "shipped", "measures", "runs"}
+
+
+def test_each_step_says_whether_this_site_has_its_entry():
+    payload = client.get("/api/tutorials").json()
+    shipped = set(payload["shipped"])
+    assert shipped == {"8YEZ", "7WLT", "7WLU"}
+    for tutorial in payload["tutorials"]:
+        for step in tutorial["steps"]:
+            assert step["shipped"] == (step["structure"] in shipped)
+
+
+def test_no_marker_reaches_the_browser_unrendered():
+    """[[Measure ▸ Dome]] means nothing on a page with no menu bar."""
+    payload = client.get("/api/tutorials").json()
+    blob = json.dumps(payload)
+    assert "[[" not in blob and "]]" not in blob
+
+
+def test_the_worksheets_arrive_blank_and_keep_their_reader_only_rows():
+    payload = client.get("/api/tutorials").json()
+    for sheet in payload["investigations"]:
+        assert sheet["rows"], sheet["key"]
+        for row in sheet["rows"]:
+            assert row["your answer"] == ""
+            assert row["the viewer's answer"] == ""
+
+
+def test_the_learn_page_is_registered_and_reachable():
+    html = (STATIC / "index.html").read_text()
+    assert 'data-nav="learn"' in html
+    assert "'learn.js': ['learn']" in (STATIC / "main.js").read_text()
+    assert (STATIC / "learn.js").exists()

@@ -23,6 +23,10 @@ export function equal(name, got, want) {
   checks++;
   if (JSON.stringify(got) !== JSON.stringify(want)) { failures++; console.error(`FAIL ${name}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); }
 }
+export function ok(name, condition) {
+  checks++;
+  if (!condition) { failures++; console.error(`FAIL ${name}`); }
+}
 export function done(label) {
   console.log(`${label}: ${checks - failures}/${checks} checks passed`);
   if (failures) process.exit(1);
