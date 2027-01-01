@@ -120,12 +120,13 @@ def test_menus_exist_with_their_actions(window):
 
     menus = {plain(a.text()): a.menu()
              for a in window.menuBar().actions() if a.menu()}
-    # Ten since Round 95: the six task menus carry the same names as the rail,
-    # so there is exactly one "Measure" in the interface rather than one under
-    # View and another under a thirty-entry Analysis menu.
-    assert set(menus) == {"File", "View", "Structure", "Annotate", "Measure",
-                          "Compare", "Tags & ligands", "Learn", "Options",
-                          "Help"}
+    # Eleven: the six task menus carry the same names as the rail, so there
+    # is exactly one "Measure" in the interface rather than one under View
+    # and another under a thirty-entry Analysis menu; Edit holds Undo and
+    # Redo, where every desktop application keeps them.
+    assert set(menus) == {"File", "Edit", "View", "Structure", "Annotate",
+                          "Measure", "Compare", "Tags & ligands", "Learn",
+                          "Options", "Help"}
     labels = {name: [plain(x.text()) for x in menu.actions()]
               for name, menu in menus.items()}
     assert "Reset layout" in labels["View"]
