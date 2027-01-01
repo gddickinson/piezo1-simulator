@@ -182,3 +182,31 @@ def test_a_tutorial_step_rebuilds_the_panel_its_figure_names(window):
     assert window.panel_setup.current.key == step.panel
     # The viewer's marker spheres are not drawn over the panel's sticks.
     assert not window.selected_residues
+
+
+def test_the_paper_window_opens_the_comparison_on_the_figure_shown(window):
+    """Next to "Show this figure", for the figures that have a panel."""
+    from piezo1.ui.paper_view import PaperViewDialog
+
+    dialog = PaperViewDialog(window)
+    with_panel = next(i for i, figure in enumerate(dialog.figures)
+                      if figure.panel == "saotome2018.3d")
+    without = next(i for i, figure in enumerate(dialog.figures)
+                   if not figure.panel)
+
+    dialog.list.setCurrentRow(without)
+    assert not dialog.compare_button.isEnabled()
+
+    dialog.list.setCurrentRow(with_panel)
+    assert dialog.compare_button.isEnabled()
+    dialog.compare_button.click()
+    opened = window._panel_compare_window
+    assert opened is not None and opened.isVisible()
+    assert opened.selected().key == "saotome2018.3d"
+    # And the viewer was set up for it, not left on the previous panel.
+    assert window.panel_setup.current is not None
+    assert window.panel_setup.current.key == "saotome2018.3d"
+
+    window.panel_setup.restore()
+    opened.close()
+    dialog.close()

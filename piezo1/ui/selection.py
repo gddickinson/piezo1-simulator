@@ -272,15 +272,27 @@ class SelectionMixin:
         self._paper_view_dialog.show()
         self._paper_view_dialog.raise_()
 
-    def _show_panel_compare(self) -> None:
-        """Open the side-by-side comparison, keeping one instance."""
+    def _show_panel_compare(self, panel_key: str = "") -> None:
+        """Open the side-by-side comparison, keeping one instance.
+
+        `panel_key` opens it on one catalogued panel and sets the viewer
+        up for it — how the paper window hands over the figure the reader
+        is looking at.
+        """
         from .panel_compare import PanelCompareDialog
 
         if getattr(self, "_panel_compare_window", None) is None:
             self._panel_compare_window = PanelCompareDialog(self)
-        self._panel_compare_window.show()
-        self._panel_compare_window.raise_()
-        self._panel_compare_window.refresh_live()
+        window = self._panel_compare_window
+        window.show()
+        window.raise_()
+        # A menu action passes its checked state as the first argument, so
+        # the key is only a key when it is a string.
+        panel_key = panel_key if isinstance(panel_key, str) else ""
+        if panel_key:
+            window.show_panel(panel_key)
+        else:
+            window.refresh_live()
 
     def _save_view_image(self) -> None:
         """Ask where to put it, then write it at twice screen resolution."""

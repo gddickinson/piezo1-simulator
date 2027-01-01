@@ -218,6 +218,26 @@ class PanelCompareDialog(QWidget):
             return
         self.published.set_image(image)
 
+    def show_panel(self, key: str, setup: bool = True) -> bool:
+        """Open on this panel, setting the viewer up for it. True if it is
+        in the catalogue.
+
+        How the paper window hands a figure over: the reader is already
+        looking at that figure, so the comparison opens on it rather than
+        on whatever was chosen last.
+        """
+        index = next((i for i, panel in enumerate(self.panels)
+                      if panel.key == key), -1)
+        if index < 0:
+            return False
+        self.chooser.setCurrentIndex(index)
+        self._panel_changed(index)
+        if setup and self.panels[index].buildable:
+            self.apply_selected()
+        else:
+            self.refresh_live()
+        return True
+
     # ------------------------------------------------------------- actions
 
     def apply_selected(self) -> None:

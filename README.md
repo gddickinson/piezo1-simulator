@@ -648,6 +648,10 @@ set the viewer up for it.
 background and the camera, so the comparison is where looking starts rather
 than a mode to escape from.
 
+In that window, **Compare with the printed panel…** sits next to *Show this
+figure* and opens this comparison on the figure you are looking at, already
+set up. It is greyed out for a figure that names no catalogued panel.
+
 The same rebuilds are what **Learn ▸ Read a paper in 3-D** and the paper's
 walk-through tutorial show: eight of Saotome 2018's catalogued figures name
 the panel whose recipe rebuilds them — 1d, 2d, 3a, 3d, 3e, 3f, 4b and 4d — so

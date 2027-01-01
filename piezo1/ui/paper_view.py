@@ -216,6 +216,7 @@ class PaperViewDialog(QDialog):
                                   else f"{fig.label} — {fig.title}")
         self.list.itemDoubleClicked.connect(
             lambda _item: self.apply_selected())
+        self.list.currentRowChanged.connect(self._figure_changed)
         layout.addWidget(self.list, 1)
 
         self.note = QLabel()
@@ -227,14 +228,38 @@ class PaperViewDialog(QDialog):
         self.apply_button = QPushButton("Show this figure")
         self.apply_button.clicked.connect(self.apply_selected)
         row.addWidget(self.apply_button)
+        self.compare_button = QPushButton("Compare with the printed panel…")
+        self.compare_button.setToolTip(
+            "Your own copy of the published panel beside this viewer's\n"
+            "picture of the same coordinates, at the same height and the\n"
+            "panel's printed proportions.")
+        self.compare_button.clicked.connect(self.compare_selected)
+        row.addWidget(self.compare_button)
         self.restore_button = QPushButton("Put my view back")
         self.restore_button.clicked.connect(self.restore)
         row.addWidget(self.restore_button)
         layout.addLayout(row)
+        self._figure_changed()
 
     def selected(self):
         row = self.list.currentRow()
         return self.figures[row] if 0 <= row < len(self.figures) else None
+
+    def _figure_changed(self, *_args) -> None:
+        """Only a figure that names a published panel can be compared."""
+        figure = self.selected()
+        self.compare_button.setEnabled(bool(getattr(figure, "panel", "")))
+
+    def compare_selected(self) -> None:
+        """Open the side-by-side comparison on this figure's panel."""
+        figure = self.selected()
+        key = str(getattr(figure, "panel", "") or "")
+        if not key:
+            self.note.setText(
+                "This figure is not one of the catalogued panels, so there "
+                "is nothing to set beside it.")
+            return
+        self.win._show_panel_compare(key)
 
     def apply_selected(self) -> None:
         figure = self.selected()
