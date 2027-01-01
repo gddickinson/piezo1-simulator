@@ -175,5 +175,18 @@ def build_learn_menu(win, menu, _action) -> None:
             "Every figure of a catalogued paper, with what this project can "
             "rebuild from the coordinates and what it cannot.")
     menu.addSeparator()
+    _action(menu, "&Where to start\u2026", win._show_start_screen, "",
+            "The four doors the viewer opens with: new to PIEZO1, holding a\n"
+            "structure, holding a list of residues, reading a paper. Each\n"
+            "one opens the thing that answers it — a tutorial at the right\n"
+            "step, the file-opening chapter, the box where a residue number\n"
+            "selects that residue, or a paper's figures rebuilt here.")
+    _action(menu, "&Glossary\u2026", lambda: win._show_glossary(), "",
+            "Every term this viewer uses, each in one plain sentence with\n"
+            "the number it has, and a Show me that marks it on the model,\n"
+            "draws it, recolours by it, or takes you to the control that\n"
+            "measures it. Hovering a term in a tutorial step gives the same\n"
+            "sentence without opening this.")
+    menu.addSeparator()
     from .menus_styles import build_tutorial_menu
     build_tutorial_menu(win, menu, _action)

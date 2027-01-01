@@ -110,6 +110,11 @@ class TourStep:
     model_file: str = ""
     numbering: str = "human"
     marks: tuple[ChainMark, ...] = field(default_factory=tuple)
+    #: A question this step's reader answers by doing something in the viewer,
+    #: marked against the state that action changes. See
+    #: :mod:`piezo1.learn_checks`. ``None`` leaves the step unchecked, which is
+    #: what every step that only shows something should be.
+    check: object = None
     #: Key of a catalogued published panel, from
     #: :mod:`piezo1.papers.panels`. The step's picture is then that
     #: panel's rebuild — the same entry, view, framing, colours, side

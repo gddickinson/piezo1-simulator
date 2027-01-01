@@ -11,7 +11,18 @@ from __future__ import annotations
 
 import time
 
-__all__ = ["TourWaitingMixin"]
+from PyQt6.QtCore import QTimer
+
+#: How often the poll looks again while a step's computation runs.
+POLL_MS = 150
+
+#: How long a step waits for its computation before it gives up and says so.
+#: It lives here, with the poll that reads it: splitting the controller left
+#: it behind in the other file once, and the poll raised NameError the first
+#: time a chapter waited.
+GIVE_UP_S = 120.0
+
+__all__ = ["GIVE_UP_S", "TourWaitingMixin"]
 
 
 class TourWaitingMixin:

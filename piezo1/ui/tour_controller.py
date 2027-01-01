@@ -27,8 +27,6 @@ from .tour_waiting import TourWaitingMixin
 
 __all__ = ["TourController"]
 
-POLL_MS = 150
-GIVE_UP_S = 120.0
 #: The morph the tutorials play: curved to flattened, both in a lipid bilayer.
 MORPH = ("7WLT", "7WLU")
 
@@ -179,15 +177,13 @@ class TourController(TourWaitingMixin, TourMarks):
         self.win.tour_panel.set_measurement(step.report(self.collect()))
 
     def _highlight_group(self, needle: str) -> None:
-        residues: list[int] = []
-        for group in self.win.annotations.residue_groups:
-            if needle.lower() in group.label.lower():
-                residues.extend(group.residues)
-        for domain in self.win.annotations.domains:
-            if needle.lower() in domain.name.lower():
-                residues.extend(range(domain.start, domain.end + 1))
+        """Mark what a part's name covers, by the rule the glossary's show me
+        and a chapter's pick question resolve through as well."""
+        from ..named_residues import residues_matching
+
+        residues = residues_matching(self.win.annotations, needle)
         if residues:
-            self.win._highlight(sorted(set(residues)), f"tour: {needle}")
+            self.win._highlight(residues, f"tour: {needle}")
 
     # ------------------------------------------------------------- displays
 

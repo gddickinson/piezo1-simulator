@@ -1002,10 +1002,12 @@ which is suggestive and is **not evidence**: at δ = −0.25, **134** variants
 would be needed for 80% power, against the 34 available.
 
 **And 134 is out of reach, which is the stronger statement.** Round 47 costed
-the ceiling: 46 directional missense variants plus the 35 candidates Round 45's
-literature harvest found, times the 74% that survive the modelling gate, gives
-**59** — where the minimum detectable effect is 0.356 against the observed
-0.249, and power is **0.51**. Round 26's improvement was real and large (the
+the ceiling: 46 directional missense variants plus the 40 harvested
+candidates read by hand, times the 74% that survive the modelling gate, gives
+**63** — where the minimum detectable effect is 0.345 against the observed
+0.249, and power is **0.56**. (It was 59 on the 35 candidates read first;
+five more were read when two papers entered the corpus, and none of the five
+carries a direction.) Round 26's improvement was real and large (the
 requirement fell from over 800 variants to 134), and it still leaves the
 predictor a factor of two short of what any reachable dataset could resolve.
 

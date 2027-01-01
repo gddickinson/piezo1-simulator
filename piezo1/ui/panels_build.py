@@ -187,8 +187,15 @@ class PanelsMixin:
         self.storyboard_panel.load_requested.connect(self.storyboard.load)
 
         self.tour_panel = TourPanel()
+        # A step's question is marked against this window's own state, so the
+        # strip that asks it is given the window rather than a copy of it.
+        self.tour_panel.check.window = self
         self.tour = TourController(self)
         self.tour_panel.step_requested.connect(self.tour.run_step)
+        # Connected after the controller, and called after it: "you turned the
+        # model" must mean the reader turned it, not the step that just
+        # reframed the camera on a freshly loaded structure.
+        self.tour_panel.step_requested.connect(self.tour_panel.check.baseline)
         self.tour_panel.ghosting_changed.connect(
             self.tour.reapply_close_up)
 

@@ -10,7 +10,8 @@ because the files are already on disk:
 2. **The Ensembl CDS download was broken.** The content type was sent as a
    `;content-type=` query parameter, which Ensembl no longer honours; the plain
    URL now answers 415. Anyone who already had the file never noticed.
-3. **`feasibility.assess()` silently lowered its ceiling** from 59 to 34 when
+3. **`feasibility.assess()` silently lowered its ceiling** from its full
+   value to 34 when
    the open-access corpus is missing — a documented number changing with the
    cache state rather than reporting that it could not be computed.
 
@@ -59,16 +60,19 @@ def test_the_downloader_accepts_headers_at_all():
 
 def test_the_feasibility_ceiling_does_not_follow_the_download(monkeypatch,
                                                               tmp_path):
-    """59 on an empty clone as on a full one.
+    """The same number on an empty clone as on a full one.
 
     The ceiling used to re-scan the downloaded papers, so it read 34 with none
-    of them and 48 with part of them, from the same code.
+    of them and 48 with part of them, from the same code. It now counts the
+    verdicts that ship with the code, so it moves only when somebody reads
+    another candidate and writes one: 46 directional variants plus 40
+    verdicts, times the 0.74 that survive the modelling gate, is 63.
     """
     from piezo1 import config
     from piezo1.analysis.feasibility import assess
 
     monkeypatch.setattr(config, "PAPER_DIR", tmp_path)
-    assert assess(n_simulations=100).ceiling_n == 59
+    assert assess(n_simulations=100).ceiling_n == 63
 
 
 # --------------------------------- tests must skip, not fail, without data

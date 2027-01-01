@@ -100,6 +100,18 @@ _TAGS = (
 # ------------------------------------------------------------------- Learn
 
 _LEARN = (
+    _f("learn.start_screen", "Where to start", "Learn", "window",
+       "Four doors, shown the first time the viewer opens and reachable "
+       "afterwards: new to PIEZO1, holding a structure, holding a list of "
+       "residues, or reading a paper. Each one opens the thing that answers "
+       "it rather than a page about it.",
+       menu_label="Where to start\u2026"),
+    _f("learn.glossary", "Glossary", "Learn", "window",
+       "Every term the viewer uses, each in one plain sentence with the "
+       "number it has, and a Show me that marks it on the model, draws it, "
+       "or takes you to the control that measures it. The same sentence "
+       "appears on hovering the word in a tutorial step or in the guide.",
+       menu_label="Glossary\u2026"),
     _f("learn.tutorials", "Tutorials", "Learn", "panel",
        "The short tutorials and the full guided tour, every number computed "
        "as the step arrives rather than quoted."),

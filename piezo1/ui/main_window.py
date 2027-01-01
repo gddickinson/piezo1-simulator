@@ -43,6 +43,7 @@ from .gl_widget import ViewportWidget
 from .hybrid_controller import HybridController
 from .interaction_controller import InteractionController
 from .ion_flux_controller import IonFluxController
+from .learn_windows import LearnWindowsMixin
 from .markers import render_text
 from .clear_drawn import untick_cleared
 from .menu_index import index_actions
@@ -92,7 +93,7 @@ class MainWindow(WindowLifecycleMixin, AlignmentMixin, CompanionMixin,
                  RenderStyleMixin, EmphasisMixin,
                  FigurePanelMixin, PaperFigureMixin,
                  AppearanceMixin, PreferencesMixin, ReadabilityMixin,
-                 SelectionMixin,
+                 SelectionMixin, LearnWindowsMixin,
                  ResidueLookupMixin, MenuLookupMixin, FetchEntryMixin,
                  ContextMenuMixin, TaskPanelsMixin, QMainWindow):
     """Top-level window."""
@@ -211,11 +212,13 @@ class MainWindow(WindowLifecycleMixin, AlignmentMixin, CompanionMixin,
         self.docks.capture_default()
         if self.settings.value("options/remember_layout", True, type=bool):
             self.docks.restore(self.settings)
-        # Once only: somebody opening this for the first time sees where to
-        # start, and everybody else keeps the panels they arranged.
-        if not self.settings.value("tutorials/offered", False, type=bool):
-            self._show_tour_dock()
-            self.settings.setValue("tutorials/offered", True)
+        #: The four doors and the glossary, built on first use.
+        self._start_screen = None
+        self._glossary_window = None
+        self._install_glossary_tips()
+        # Once only: somebody opening this for the first time is asked what
+        # they are holding, and everybody else keeps the panels they arranged.
+        self._offer_start_screen()
 
         # After the docks and the HUD exist: it resizes both.
         self._apply_text_scale()
