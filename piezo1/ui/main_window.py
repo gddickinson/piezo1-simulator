@@ -69,6 +69,7 @@ from .figure_controller import FigureMixin as FigurePanelMixin
 from .figure_paper import PaperFigureMixin
 from .render_style_controller import RenderStyleMixin
 from .tabular_analyses import TabularAnalysisMixin
+from .tag_tools import TagToolsMixin
 from .task_panels import TaskPanelsMixin
 from .overlay_state import install_off_messages
 from .view_key_overlay import ViewKeyOverlay
@@ -80,7 +81,8 @@ __all__ = ["MainWindow", "PICK_HINTS"]
 
 class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
                  PanelsMixin,
-                 TabularAnalysisMixin, RenderStyleMixin, EmphasisMixin,
+                 TabularAnalysisMixin, TagToolsMixin,
+                 RenderStyleMixin, EmphasisMixin,
                  FigurePanelMixin, PaperFigureMixin,
                  AppearanceMixin, PreferencesMixin, SelectionMixin,
                  ResidueLookupMixin, FetchEntryMixin,

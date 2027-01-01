@@ -64,6 +64,29 @@ CAVEATS = {
         "which clears pLDDT 70. The seam fits to 2.4 A but the two models "
         "differ by 75 A overall, so a good local fit says nothing about the "
         "rest. Never average across the join."),
+    "tag_site": (
+        "PLACEMENT IS A MODEL. No structure of any PIEZO1-tag fusion exists, "
+        "and nothing here says where a tag is: it says where a sphere of the "
+        "stated radius of gyration fits without overlapping the channel, on a "
+        "fully extended tether of the stated length. Only the tag body is "
+        "clash-tested and not the tether's path, so a BURIED site can show a "
+        "large envelope no linker could reach through \u2014 read the exposure "
+        "column before the volume. Every approximation here errs towards a "
+        "LARGER envelope, so a site this calls roomy may not be. The "
+        "linker length is UNVERIFIED. The numbers are measured on the four "
+        "deposited gating states named in each row, NOT on the entry on "
+        "screen; the residue number is typed in human numbering and located in "
+        "each entry's own."),
+    "dye_distance": (
+        "AN EXPECTED DISTRIBUTION FROM A MODEL IS NOT A PREDICTION of a "
+        "measurement it was tuned against. Nothing here is fitted to the "
+        "loaded file, and the overlap statistic cannot tell you whether it "
+        "was. Each dye is a sphere of an UNVERIFIED radius on a fully extended "
+        "tether, and every accessible position is weighted equally, which a "
+        "real flexible linker does not do: the expected spread is an upper "
+        "bound. Read the median shift and the spread difference beside the "
+        "overlap. The numbers are measured on the deposited states named in "
+        "each row, not on the entry on screen."),
     "fusion": (
         "PLACEMENT IS A MODEL. There is no structure of the PIEZO1-HaloTag "
         "fusion; the tag body is a sphere of its radius of gyration and the "

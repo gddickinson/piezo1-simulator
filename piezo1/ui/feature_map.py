@@ -20,64 +20,21 @@ of tutorial entries, while CI passed. A family names what its members are
 drawn from instead, and the reverse check asks only that an entry belongs to
 one.
 
-Qt-free on purpose: the quick tier tests it without a display.
+Qt-free on purpose: the quick tier tests it without a display. What a row
+*is* — the two records, the six group names and the row builder — moved to
+:mod:`piezo1.ui.feature_types` at the 500-line limit and is re-exported
+here, so this is still the one file anything else imports.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 from .feature_keywords import KEYWORDS
+from .feature_types import (Family, Feature, GROUPS, SEPARATOR,
+                            feature_row as _f)
 
 __all__ = ["Feature", "Family", "FEATURES", "FAMILIES", "GROUPS",
            "HOUSEKEEPING", "KEYWORDS", "SEPARATOR", "feature_by_path",
            "features_in", "feature_by_key", "paths"]
-
-#: The six task groups, in the order the rail and the menu bar show them.
-GROUPS = ("Structure", "Annotate", "Measure", "Compare", "Tags & ligands",
-          "Learn")
-
-#: Between a group and a label in a feature's path. A marker reads
-#: ``[[Measure ▸ Pore profile]]``.
-SEPARATOR = " ▸ "
-
-
-@dataclass(frozen=True)
-class Feature:
-    """One thing the viewer can do, and where the user finds it."""
-
-    key: str
-    label: str
-    group: str
-    #: ``panel`` — a section of its group's panel; ``menu`` — an entry in its
-    #: group's menu; ``submenu`` — a named submenu holding a set of related
-    #: entries; ``window`` — opens a window of its own.
-    where: str
-    summary: str
-    shortcut: str = ""
-    #: The menu entry's text, when the feature is one. Carried without its
-    #: ``&`` so prose and tests can match on what the user reads.
-    menu_label: str = ""
-
-    @property
-    def path(self) -> str:
-        return f"{self.group}{SEPARATOR}{self.label}"
-
-
-@dataclass(frozen=True)
-class Family:
-    """A set of entries built at runtime, named by where its members come from."""
-
-    key: str
-    group: str
-    source: str
-    summary: str
-
-
-def _f(key, label, group, where, summary, shortcut="", menu_label=""):
-    return Feature(key=key, label=label, group=group, where=where,
-                   summary=summary, shortcut=shortcut, menu_label=menu_label)
-
 
 # --------------------------------------------------------------- Structure
 
@@ -352,6 +309,20 @@ _TAGS = (
        "How much of the tag population is labelled over time, for the "
        "confinement parameters this project could not measure.",
        menu_label="HaloTag labelling…"),
+    _f("tags.site_planner", "Plan a tag at a residue", "Tags & ligands",
+       "menu",
+       "Name a residue and get, for every deposited state at once, how "
+       "exposed it is, how far it sits from the membrane mid-plane and the "
+       "pore axis, whether the entry resolves it or leaves it in a gap, and "
+       "how much room a tag of the radius of gyration you enter has there. "
+       "Placement is a model: no structure of any PIEZO1-tag fusion exists.",
+       menu_label="Plan a tag at a residue\u2026"),
+    _f("tags.dye_distance", "Dye-to-dye distances", "Tags & ligands", "menu",
+       "The expected dye-to-dye distance distribution for two labelled sites "
+       "in each state, from the modelled tag placement and the linker's "
+       "reach, beside a measured distribution read from your own file. The "
+       "overlap, the median shift and the spread difference are all reported.",
+       menu_label="Dye-to-dye distances\u2026"),
     _f("tags.modulators", "Modulators", "Tags & ligands", "menu",
        "The known PIEZO1 modulators, their potencies, and how many of them "
        "have a site from a bound structure rather than a guess.",

@@ -417,8 +417,10 @@ def build_chart(name: str, data: dict) -> ChartData:
     ``TourStep.report`` catches too.
     """
     from .exhibit_plots_family import FAMILY_BUILDERS
+    from .exhibit_plots_tags import TAG_BUILDERS
 
-    builder = BUILDERS.get(name) or FAMILY_BUILDERS.get(name)
+    builder = (BUILDERS.get(name) or FAMILY_BUILDERS.get(name)
+               or TAG_BUILDERS.get(name))
     if builder is None:
         return empty_chart(f"no chart builder named {name!r}")
     try:
