@@ -145,14 +145,14 @@ below it, at the cytoplasmic constriction, in 15, and above it in the cap in
 1.5 Å water radius the steric test uses. The status line now names the
 constriction and quotes the gate's radius beside it.</p>
 <p><b>8IXO is the case that makes the point.</b> It is Liu et al. 2025's
-intermediate-<i>open</i> S2472E structure. Its gate is 3.58 Å; its lining
-clears the hydrophobicity cutoff at 0.43; and the V2476 side-chain diagonal
-measures <b>14.2 Å</b> against <b>7.7 Å</b> on the curved 7WLT, reproducing the
-7 &rarr; 14 Å dilation that paper reports. It is still refused — on a
-<b>0.98 Å</b> neck at E2537, the vertical constriction the same paper says
-<i>remains closed</i>, because <b>the lateral portals carry the current</b>.
-Our conduction model is one-dimensional and axial: it has no lateral portals in
-it, so it must pass through a constriction the real channel goes around. That
+intermediate-<i>open</i> S2472E structure. Its gate is 3.58 Å, and the V2476
+side-chain diagonal measures <b>14.2 Å</b> against <b>7.7 Å</b> on the curved
+7WLT, reproducing the 7 &rarr; 14 Å dilation that paper reports. It is still
+refused — on a <b>0.98 Å</b> neck at E2537, the vertical constriction the same
+paper says <i>remains closed</i>, because <b>the lateral portals carry the
+current</b>, and on a wetting score of 0.98 that comes from that neck and the
+cap. Our conduction model is one-dimensional and axial: it has no lateral portals
+in it, so it must pass through a constriction the real channel goes around. That
 is a stated limit of the model, not a property of the structures.</p>
 <p><b>And the two entries that do animate are the two weakest models.</b>
 <b>11ZC</b> is deposited at 6.0 Å with backbone atoms only — no side chains
@@ -183,23 +183,23 @@ different length; the steric criterion is read off the <i>route</i>. Evaluating
 both on the truncated profile collapses the score to zero everywhere, and the
 verdict then rests on a residual radius that turns out to be the cap gate
 rather than the transmembrane gate.</p>
-<p>Composed correctly, the states separate in the order Liu et al.'s Figure 5D
-puts them: <b>curved refused</b> in 14 of 16 entries, <b>flattened 10.2 pS</b>,
-<b>intermediate 40.5 pS</b>, against their ~0, ~10 and ~20 Na&#8314; per
-microsecond. The flattened state conducting is not an error &mdash; its
-transmembrane gate is dilated while its cap gate is shut. Two curved entries
-slip through. 3JAC is 4.8&nbsp;&#8491; with 346 unnamed residues, so nothing in
-it is narrow &mdash; a coverage artefact rather than a state. <b>8IXN</b> scores
-0.47 against the 0.55 cutoff; that call, and 8IXO's, change when the slices
-along the pore are shifted by a fraction of an &aring;ngstr&ouml;m, so neither
-is firm.</p>
+<p>Two of the three states then agree with Liu et al.'s Figure 5D: <b>curved
+refused</b> in 14 of 16 entries and <b>flattened 10.2 pS</b>, against their ~0 and
+~10 Na&#8314; per microsecond. The flattened state conducting is not an error
+&mdash; its transmembrane gate is dilated while its cap gate is shut. <b>The
+intermediate, 8IXO, does not agree</b>: they count ~20 and this refuses it. Its
+wetting score is 0.98 over the whole axis and 0.00 on the lateral route, so it is
+refused for residues that route avoids. Two curved entries slip through. 3JAC is
+4.8&nbsp;&#8491; with 346 unnamed residues, so nothing in it is narrow &mdash; a
+coverage artefact rather than a state. <b>8IXN</b> scores 0.40 against the 0.55
+cutoff, and the paper does not find it conducting.</p>
 <p>The portal is still <b>not modelled</b> &mdash; the truncated end slice
 becomes the mouth and its radius is the pore's, not the portal's &mdash; so a
 lateral current is an <b>upper bound</b>.</p>
 <p><b>Structure &rarr; Ion flux voltage</b> sweeps the four transmembrane potentials
 of their Figure 5A. At 0 V the current is zero and nothing animates, which is
-the correct picture rather than a failure. Across the four, the slope on 8IXO
-is <b>40.5 pS against their 20 pS</b> — twice, which is the same overestimate
+the correct picture rather than a failure. Across the four, the slope 8IXO
+would have if water filled it is <b>40.5 pS against their 20 pS</b> — twice, which is the same overestimate
 this solver already carries against the measured unitary conductance.</p>
 <p>What the animation still is not: their Figure 5 has explicit ions with
 trajectories, and this has a concentration field. The particles are a rate made

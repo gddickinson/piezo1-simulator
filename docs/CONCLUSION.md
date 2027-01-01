@@ -33,7 +33,7 @@ These are measured, reproduced, and guarded against drift by `make verify`.
 | Decay length recovered by the solver | **13.998 nm** | 14.0 nm by construction | 0.01% |
 | Closed-state pore bottleneck (8YEZ) | **1.02 Å** | — | too narrow for a hydrated ion |
 | Flattened-state bottleneck (11ZC) | **3.3 Å** | — | conductive |
-| Wetting score, closed 8YEZ | **0.98** | Rao 2019 cutoff 0.55 | predicted to dewet |
+| Wetting score, closed 8YEZ | **0.62** | Rao 2019 cutoff 0.55 | predicted to dewet |
 
 Three results are the project's own rather than reproductions:
 

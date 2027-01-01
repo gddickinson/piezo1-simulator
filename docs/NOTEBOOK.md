@@ -287,7 +287,7 @@ from piezo1.structure.superpose import detect_c3_axis
 
 prof = pore_profile(st, detect_c3_axis(blocks), step=1.0)
 pred = predict_wetting(st, prof, load_grid())
-pred.score            # 0.98 for closed 8YEZ; closed above 0.55
+pred.score            # 0.62 for closed 8YEZ; closed above 0.55
 pred.verdict          # 'non-conductive (sterically occluded + hydrophobic gate)'
 pred.dewetted[:3]     # the residues carrying the score, worst first
 ```

@@ -745,35 +745,41 @@ correctly, the extracted 1 RT contour gives a critical radius rising from
 **0.10 nm** at the hydrophilic end to **0.43 nm** at the hydrophobic end,
 reproducing the paper's "hydrophilic pores wet below 0.2 nm, hydrophobic ones
 can hold a barrier out to ~0.4 nm". Hydrophobicity is on the normalised
-Wimley–White scale CHAP uses, kernel-smoothed along the pore axis with their
-default 0.35 nm bandwidth; using a different scale would index the landscape
-with the wrong coordinate.
+Wimley–White scale CHAP uses, kernel-smoothed along the pore axis with the
+0.45 nm bandwidth Rao et al. used; using a different scale would index the
+landscape with the wrong coordinate. The score follows their definition: each
+pore-facing residue is read at its own height, and every subunit's copy counts.
+`WETTING_METHOD.md` gives the steps and what differed before 2027-01-01.
 
 | Structure | State | Bottleneck (nm) | Σd | Verdict |
 |---|---|---|---|---|
-| 8YEZ | closed, human | 0.102 | **0.98** | non-conductive (steric + hydrophobic) |
-| 7WLT | curved, mouse | 0.086 | **1.15** | non-conductive (steric + hydrophobic) |
-| 7WLU | flattened | 0.099 | 0.14 | non-conductive (steric only) |
-| 8IXO | intermediate | 0.099 | 0.43 | non-conductive (steric only) |
+| 8YEZ | closed, human | 0.102 | **0.62** | non-conductive (steric + hydrophobic) |
+| 7WLT | curved, mouse | 0.086 | **1.00** | non-conductive (steric + hydrophobic) |
+| 7WLU | flattened | 0.099 | 0.25 | non-conductive (steric only) |
+| 8IXO | intermediate | 0.098 | **0.98** | non-conductive (steric + hydrophobic) |
 | 11ZC | flat | 0.330 | **0.00** | conductive |
 
-**Σd moves with where the 1 Å slices fall.** Shifting them in eight steps of
-0.125 Å takes 8YEZ from 0.75 to 1.08, 8ZU3 from 0.68 to 1.12 and 8ZU8 from 0.73
-to 1.35. All stay above the 0.55 cutoff, but a difference of a few tenths
-between two entries is not a result.
+**Σd does not depend on where the 1 Å slices fall.** Three slice positions give
+the same score on all 27 trimer entries. On TRPV3 (6MHS), the published example,
+this code flags the same 3 residues in 4 copies as CHAP and scores 1.71 where
+Rao et al. report 1.4. That misses the ±0.3 set in advance by 0.01. The excess
+comes mostly from I674, where the pore is 0.077 nm here and 0.130 nm in CHAP's
+output; a brute-force search with CHAP's own atom radii gives 0.066 nm.
 
 **That the closed call is chemistry and not narrowness is shown by control, not
 asserted.** Holding every radius fixed and replacing the hydrophobicity scale
-with a uniform hydrophilic value takes 8YEZ from Σd = 0.98 to **0.00**. The
-sharpest single comparison: 8YEZ's I2451 and F2454 sit at **0.33 nm** and are
-called dewetted, while 11ZC's bottleneck at **0.330 nm** is called wet. The
-flagged residues — I2451, F2454, M2467, F2468 — are the curated hydrophobic
-gate and cytoplasmic constrictions, which the heuristic never sees.
+with a uniform hydrophilic value takes 8YEZ from Σd = 0.62 to **0.00**. The
+residues carrying the score on 8YEZ are M2467, P2510 and F2468, all at the
+cytoplasmic constriction, which the heuristic never sees annotated. The
+transmembrane gate is not among them: V2450 is called wet at 0.33 nm, and I2451
+and F2454 point away from the pore by CHAP's rule, so they are not scored.
+**8YEZ clears the 0.55 cutoff by only 0.07**, the least of the curated human
+entries (0.62–1.18).
 
 **A limitation, stated because it changes how the number should be used.** The
 heuristic answers "would water dewet here?", not "does water fit here?". 7WLU
-and 8IXO have 0.099 nm bottlenecks — narrower than a water molecule's 0.15 nm —
-yet hydrophilic linings, so Σd alone calls them open. That is correct behaviour
+has a 0.099 nm bottleneck — narrower than a water molecule's 0.15 nm — yet a
+hydrophilic lining, so Σd alone calls it open. That is correct behaviour
 for a hydrophobic-gate detector, since a hydrophobic gate is by definition a
 blockage *without* steric occlusion. Steric and hydrophobic closure are
 therefore reported as separate properties, and conduction requires neither.
@@ -1353,8 +1359,8 @@ different questions, and the structures separate them:
 | Structure | Bottleneck | Wetting score | Blocked by |
 |---|---|---|---|
 | 11ZC (open) | 3.30 Å | 0.00 | nothing — conducts |
-| 8YEZ (curved) | 1.02 Å | 0.98 | **two** mechanisms: sterically *and* hydrophobic gate |
-| 7WLU (flattened) | 0.99 Å | 0.14 | **one**: sterically only |
+| 8YEZ (curved) | 1.02 Å | 0.62 | **two** mechanisms: sterically *and* hydrophobic gate |
+| 7WLU (flattened) | 0.99 Å | 0.25 | **one**: sterically only |
 
 **The agreement is not a prediction.** The computed conductance is high by about
 half, and sweeping the two unmeasured confinement parameters — in-pore
@@ -1722,16 +1728,15 @@ it is measured against how much wild-type entries differ among *themselves*.
 | Measure | R2456H (8YFG) | Wild type (8YEZ, 8ZU3, 8ZU8) | WT spread | Largest variant difference |
 |---|---|---|---|---|
 | Bottleneck radius | **0.837 Å** | 0.733–1.018 Å | 0.285 | **0.181** |
-| Wetting score | **0.699** | 0.979–1.192 | 0.212 | **0.493** |
+| Wetting score | **1.181** | 0.620–1.065 | 0.445 | **0.561** |
 
-**R2456H falls inside the wild-type range on bottleneck radius. On wetting score
-the comparison is not settled.** With the slices where the software puts them
-the variant scores lower than all three wild-type entries, by more than they
-differ among themselves. Shifting the slices by up to 1 Å changes that: the
-variant stays at 0.68–0.74, the wild types range over 0.68–1.35, and the rule
-calls the variant distinguishable at 5 of 8 positions. The earlier "inside the
-range on both measures" came from a pore search that stopped short, and
-depended on slice position in the same way.
+**R2456H falls inside the wild-type range on bottleneck radius and above it on
+wetting score.** The variant scores 1.18, which is 0.12 beyond the nearest wild
+type and 0.56 from the furthest, where the wild types differ by 0.44. By the rule
+used here that is distinguishable, at every slice position. A higher score means
+a more firmly closed pore, which is not what a gain-of-function variant would
+suggest. With one variant structure and three wild types it supports no
+inference about the mutation.
 
 8YFC and 9VMX are excluded from the control by coordinate fingerprint: they are
 byte-identical to 8ZU3, and including them would have added zero-difference
@@ -1947,7 +1952,7 @@ demonstrably opened.
 | D2326–E2383 cap-gate loops | 4.8 → 12.8 Å | 5.7 → 11.4 Å |
 | Y2464 spring linker, compressed | 17 Å | 16.6 Å |
 | mid-plane curvature radius, four states | 10–12 / 14 / 32 / 117 nm | 9.7 / 11.2 / 16.5 / **18.4** nm |
-| slope conductance, intermediate | ~20 pS (CG-MD) | 40.5 pS (continuum) |
+| slope conductance, intermediate | ~20 pS (CG-MD) | 40.5 pS if water fills it (continuum) |
 
 `physics/conduction_path.py` makes the route selectable. **`axial` is the
 default and returns the same profile object**, so every number recorded before
@@ -1957,29 +1962,32 @@ it existed is reproduced bit for bit.
 which half is the whole question**. The hydrophobic gate is read off the
 complete axial profile, because Rao et al.'s cutoff is a sum over a whole
 channel's lining; steric occlusion is read off the route. Evaluating both on
-the truncated profile — as Round 84d did — collapses the score (1.35 → 0.13 on
+the truncated profile — as Round 84d did — collapses the score (1.00 → 0.17 on
 7WLT) so that no entry anywhere reaches the cutoff, and the verdict then rests
 on a residual radius that is the *cap gate* in 14 of 18 entries. Those Round
 84d lateral conductances are superseded.
 
-Under the corrected rule the states separate, and in the order Liu et al.'s
-Figure 5D puts them:
+Under that rule two of the three states agree with Liu et al.'s Figure 5D and
+the intermediate does not:
 
 | state | our slope conductance, lateral route | their Na⁺ per µs at −0.5 V |
 |---|---|---|
 | curved (closed) | refused, 14 of 16 | ~0 |
 | flattened (7WLU) | 10.2 pS | ~10 |
-| intermediate (8IXO) | 40.5 pS | ~20 |
+| intermediate (8IXO) | refused; 40.5 pS if water fills it | ~20 |
+
+**8IXO is refused for residues its own route avoids.** Its score is 0.98 on the
+full axis and 0.00 on the lateral route: M2493, P2536 and F2494 at the
+cytoplasmic neck and R2295 at the cap carry it. Reading the chemistry on the full
+axis was chosen because the cutoff was calibrated on whole channels, and it
+stays until that choice is made again on its merits.
 
 Two curved entries slip through. 3JAC is 4.8 Å with 346 unnamed residues — a
-coverage artefact rather than a state. 8IXN scores 0.47 against the 0.55 cutoff
-and is called conducting at 7.9 pS, which Liu et al. do not find. **That call,
-and 8IXO's, depend on slice position**: over eight shifts of 0.125 Å, 8IXN is
-refused at 6 and 8IXO at 5, while 7WLT is refused and 7WLU passed at all
-eight. The portal itself is still
-not modelled, so a lateral current remains an upper bound.
+coverage artefact rather than a state. 8IXN scores 0.40 against the 0.55 cutoff
+and is called conducting at 7.9 pS, which Liu et al. do not find. The portal
+itself is still not modelled, so a lateral current remains an upper bound.
 
-The curvature row is the one disagreement. Our sphere fit reproduces Guo &
+The curvature row disagrees too. Our sphere fit reproduces Guo &
 MacKinnon's 10.2 nm on the curved state, where it was calibrated, and saturates
 on the flat ones: fitting a sphere to a nearly flat surface is ill-conditioned,
 and under-estimating a large radius is how that fails. Recorded rather than

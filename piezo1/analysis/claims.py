@@ -233,7 +233,7 @@ CLAIMS: list[Claim] = [
           lambda: _selectivity("curated"), "slow",
           published="0.14 (Coste et al. 2015, mPiezo1)"),
     Claim("hydration.score_8yez", "Rao 2019 wetting score, closed 8YEZ",
-          0.979, 0.05, "", "docs/SCIENCE.md",
+          0.620, 0.01, "", "docs/SCIENCE.md",
           lambda: _wetting_score("8YEZ"), "medium"),
     Claim("hydration.score_11zc", "Rao 2019 wetting score, flat 11ZC",
           0.00, 0.01, "", "docs/SCIENCE.md",

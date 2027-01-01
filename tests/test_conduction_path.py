@@ -150,8 +150,8 @@ def test_the_lateral_route_opens_the_intermediate_structure(intermediate):
 
     8IXO's transmembrane gate has demonstrably dilated — the V2476 side-chain
     diagonal is 14.2 A against 7.7 A on the curved 7WLT — and the axial model
-    still refuses it, on constrictions Liu et al. report are bypassed. On their
-    route it conducts.
+    still refuses it, on constrictions Liu et al. report are bypassed. Judged on
+    their route alone, both radius and lining let it conduct.
     """
     grid = load_grid()
     if not grid.available:
@@ -179,8 +179,7 @@ def test_composing_the_verdict_on_the_truncated_profile_fails_to_separate():
 
     This keeps the broken composition as a *demonstration*: curved entries
     still pass it, which is the defect. The composed verdict in
-    `analysis.conduction` refuses them, and `test_conduction_verdict` checks
-    that against Liu et al.'s Figure 5D ordering.
+    `analysis.conduction` refuses them, and refuses 8IXO with them.
     """
     grid = load_grid()
     if not grid.available:
@@ -199,12 +198,12 @@ def test_composing_the_verdict_on_the_truncated_profile_fails_to_separate():
                               grid=grid).conductive:
             composed.append(pdb)
 
-    assert "8IXO" in naive and "8IXO" in composed
+    assert "8IXO" in naive
     assert len(naive) > 1, (
         "the broken composition no longer lets curved entries through, so this "
         "demonstration has stopped demonstrating anything")
-    assert composed == ["8IXO"], (
-        f"the composed verdict should refuse every curved entry; got {composed}")
+    assert composed == [], (
+        f"the composed verdict should refuse all four; got {composed}")
 
 
 def test_the_caveat_says_the_portal_is_not_modelled(intermediate):

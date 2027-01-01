@@ -48,13 +48,21 @@ def _stamp(fig, panel: str, caveat: str = "") -> None:
 
 def figure_iv(outdir: Path) -> Path:
     """Figure 5E: current-voltage, against their ~20 pS slope."""
-    fig, ax = plt.subplots(figsize=(5.2, 4.0))
+    fig, ax = plt.subplots(figsize=(5.6, 5.4))
     for state in STATES:
-        sweep = sweep_voltages(load_state(state), pathway="lateral")
+        structure = load_state(state)
+        sweep = sweep_voltages(structure, pathway="lateral")
+        refused = not sweep.conducts
+        if refused:
+            sweep = sweep_voltages(structure, pathway="lateral",
+                                   assume_wet=True)
         if not sweep.conducts:
             continue
-        ax.plot(sweep.voltages, sweep.currents_pA, "o-", label=
-                f"{state} ({sweep.slope_pS():.0f} pS)", color=COLORS[state])
+        ax.plot(sweep.voltages, sweep.currents_pA, ":o" if refused else "-o",
+                color=COLORS[state], mfc="white" if refused else COLORS[state],
+                label=f"{state} ({sweep.slope_pS():.0f} pS"
+                      + (" if wet; refused by wetting score)" if refused
+                         else ")"))
     published = np.array(VOLTAGES) * PUBLISHED["slope_conductance_pS"] * 1e12 * 1e-12
     ax.plot(VOLTAGES, published, "k--", lw=1.2,
             label=f"Liu et al. MD ({PUBLISHED['slope_conductance_pS']:.0f} pS)")
@@ -63,12 +71,13 @@ def figure_iv(outdir: Path) -> Path:
     ax.set_xlabel("Transmembrane potential (V)")
     ax.set_ylabel("Current (pA)")
     ax.set_title("Figure 5E — I–V through the pore, lateral pathway")
-    ax.legend(fontsize=7, frameon=False)
+    ax.legend(fontsize=7, frameon=False, loc="upper center",
+              bbox_to_anchor=(0.5, -0.14))
     _stamp(fig, "Figure 5E",
            "1-D continuum drift-diffusion, not molecular dynamics. No explicit "
            "ions, no water, and the lateral portal is excluded rather than "
            "modelled — so the current is an upper bound.")
-    fig.tight_layout(rect=(0, 0.07, 1, 0.96))
+    fig.tight_layout(rect=(0, 0.1, 1, 0.98))
     return _save(fig, outdir / "liu2025_5e_iv.png")
 
 

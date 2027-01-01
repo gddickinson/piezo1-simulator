@@ -22,9 +22,9 @@ almost nothing, because truncating the path also truncates the sum:
 ===========================  ============  ============
 score                        axial         lateral
 ===========================  ============  ============
-7WLT                         1.35          0.13
-6B3R                         2.05          0.22
-entries above the cutoff     13 of 18      **0 of 18**
+7WLT                         1.00          0.17
+6B3R                         1.51          0.00
+8IXO                         0.98          0.00
 ===========================  ============  ============
 
 With the chemistry disabled, the verdict rested entirely on whether a residual
@@ -40,13 +40,11 @@ cutoff's calibration is the reason the chemistry stays on the full axis, and it
 would be the reason whichever way the numbers came out. The agreement is
 reported below as a *check*, not as the derivation.
 
-**What the check found.** Across the catalogue, on the lateral route: 1 of 15
-curved entries conducts (3JAC, the 4.8 A entry with 346 unnamed residues), and
-all three non-curved states do. The ordering of the three matches Liu et al.'s
-Figure 5D, where curved passes ~0 Na+ in a microsecond, flattened ~10 and
-intermediate ~20 — including the part that would be easy to get wrong, that the
-*flattened* state conducts at all. It does, in their data and in ours, because
-its transmembrane gate is dilated while its cap gate is shut.
+**What the check found.** On the lateral route 2 of 16 curved entries conduct:
+3JAC, the 4.8 A entry with 346 unnamed residues, and 8IXN, which scores 0.40. Of
+Liu et al.'s Figure 5D, curved (~0 Na+ in a microsecond) is refused here and
+flattened (~10) conducts. The intermediate (~20) is **refused**, and the table
+shows why: its whole score comes from the two ends the lateral route avoids.
 """
 
 from __future__ import annotations
@@ -100,6 +98,25 @@ class ConductionVerdict:
         if self.reasons:
             text += " (" + " + ".join(self.reasons) + ")"
         return text
+
+    def for_solver(self, assume_wet: bool = False):
+        """This verdict in the shape `solve_pnp` gates on.
+
+        Both halves, each from the profile that decided it. Passing the raw
+        full-axis prediction instead re-imposes the axial steric block on a
+        route chosen to avoid it, and the solver returns 0 pS for a pore this
+        verdict says conducts. ``assume_wet`` sets the chemistry aside.
+        """
+        from types import SimpleNamespace
+
+        return SimpleNamespace(
+            available=True,
+            hydrophobic_gate=self.hydrophobic_gate and not assume_wet,
+            sterically_occluded=self.sterically_occluded,
+            conductive=(not self.sterically_occluded if assume_wet
+                        else self.conductive),
+            score=getattr(self.wetting, "score", float("nan")),
+            summary=self.summary)
 
     def caveat(self) -> str:
         return RULE + (" · " + self.path.caveat() if self.path is not None

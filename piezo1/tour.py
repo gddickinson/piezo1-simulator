@@ -361,10 +361,10 @@ for water at all, and wide enough but chemically unwelcoming.</p>"""),
 <p>This is a flattened structure whose pore its authors suggest may be
 opening; at 6 Å they do not call it open. Compare the number below with the
 closed state two steps ago.</p>
-<p>The instructive part is not that the pore is wider. It is that residues in the
-<i>closed</i> structure sit at essentially the same radius as this one's
-bottleneck and are still called non-conducting — because they are hydrophobic and
-these are not. Same geometry, opposite verdict.</p>"""),
+<p>Both reasons for being shut have gone. The narrowest point is now wider than
+a water molecule, and no residue lining the pore is predicted to repel water. In
+the closed state the residues that do are at the narrow neck on the cytoplasmic
+side, not at the gate in the membrane.</p>"""),
 
     TourStep(
         key="modes", title="8 · Why it moves the way it does",

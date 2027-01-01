@@ -175,11 +175,14 @@ def _iv_curve() -> dict:
 
     out = {"published": dict(PUBLISHED)}
     for state in STATES:
-        sweep = sweep_voltages(load_state(state), pathway="lateral")
+        structure = load_state(state)
+        sweep = sweep_voltages(structure, pathway="lateral")
+        wet = sweep_voltages(structure, pathway="lateral", assume_wet=True)
         out[state] = {
             "voltages_V": sweep.voltages.tolist(),
             "currents_pA": sweep.currents_pA.tolist(),
             "slope_pS": sweep.slope_pS(),
+            "slope_if_wet_pS": wet.slope_pS(),
             "comparison": sweep.comparison(),
             "caveat": sweep.caveat()}
     return out
@@ -358,9 +361,10 @@ PANELS: list[Panel] = [
           across_states=True,
           reason="the quantity is the same and the physics underneath is not: "
                  "drift-diffusion through a continuum, on a pathway chosen by "
-                 "the caller. Only the `lateral` pathway conducts at all, and "
-                 "the portal itself is not modelled, so the current is an "
-                 "upper bound.",
+                 "the caller. Only the `lateral` pathway conducts at all; the "
+                 "portal itself is not modelled, so the current is an upper "
+                 "bound. The wetting score refuses S2472E-Intermediate, so its "
+                 "slope is given as what it would carry if water filled it.",
           published={"slope_pS": 20.0, "measured_pS": 30.0,
                      "current_at_-0.5V_pA": -9.0}),
     Panel("5f", "5", "f", "Lateral portal trajectories",

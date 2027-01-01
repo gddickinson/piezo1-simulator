@@ -383,6 +383,9 @@ EXEMPT = {
         "only test how far the answer depends on that",
     ("analysis/paired_variant.py", "compare", "offset"):
         "as for measure()",
+    ("structure/pore.py", "pore_profile", "offset"):
+        "zero is the normal placement; other values only test that an answer "
+        "does not depend on it",
     ("structure/pore.py", None, "SEARCH_TOLERANCE"):
         "numerical tolerance on the sphere search; below the last digit "
         "printed, and not a physical quantity",

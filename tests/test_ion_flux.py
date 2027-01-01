@@ -423,3 +423,15 @@ def test_the_stream_runs_towards_the_cytosolic_end(flowing):
     assert (abs(axis.project(exit_[None, :])[0] - cytosolic_z)
             < abs(axis.project(entry[None, :])[0] - cytosolic_z)), (
         "the stream ends further from the cytosolic mouth than it began")
+
+
+def test_the_lateral_route_animates_where_the_verdict_says_it_conducts():
+    """7WLU conducts sideways at 10 pS and drew no ions: the solver was handed
+    the full-axis verdict, which blocks on the ends that route avoids."""
+    from piezo1.render.flux import timebase_for_structure
+
+    structure = _structure("7WLU")
+    base = timebase_for_structure(structure, pathway="lateral", voltage=-0.25)
+    assert base.conducting, base.reason
+    assert abs(base.current_pA) > 1.0
+    assert not timebase_for_structure(structure, pathway="axial").conducting

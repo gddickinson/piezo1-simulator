@@ -34,7 +34,7 @@ side-chain diagonal is **7.7 Å on 7WLT and 14.2 Å on 8IXO**, against the
 but the two entries with wider gates still (7WLU 4.67 Å, 3JAC 4.34 Å) are the
 two worst-resolved, so radius at the gate is confounded with resolution and
 does not separate the states on its own. What is unambiguous is the refusal:
-8IXO's lining clears the Rao cutoff at 0.31, its gate is 3.52 Å, and it is
+8IXO's gate is 3.52 Å with no residue there predicted to dewet, and it is
 turned down on a 0.98 Å neck at E2537 — the constriction the paper says is
 bypassed.
 

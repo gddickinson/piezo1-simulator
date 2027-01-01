@@ -14,7 +14,7 @@ import pytest
 
 from piezo1.analysis import hydration as H
 from piezo1.core.annotations import load_annotations
-from piezo1.structure.pore import pore_profile
+from piezo1.structure.pore import pore_profile, radius_at
 from piezo1.structure.superpose import detect_c3_axis
 from conftest import protomer_blocks
 
@@ -164,7 +164,7 @@ def test_dewetting_is_flagged_where_water_would_still_fit(closed):
     passable = [p for p in closed.dewetted
                 if p.radius / 10.0 > H.WATER_RADIUS_NM]
     assert passable, "no dewetted residue is sterically passable"
-    assert max(p.radius for p in passable) / 10.0 > 0.3
+    assert max(p.radius for p in passable) / 10.0 > 0.18
 
 
 def test_flagged_residues_recover_the_curated_gate(closed):
@@ -181,16 +181,59 @@ def test_flagged_residues_recover_the_curated_gate(closed):
     assert flagged & curated, f"flagged {sorted(flagged)} misses {sorted(curated)}"
 
 
-def test_matched_radius_opposite_verdict(closed, grid):
-    """The cleanest statement of hydrophobic gating available in these data.
+#: CHAP's own example, TRPV3 (6MHS): hydrophobicity and radius (nm) at each
+#: pore-facing residue, from examples/example-03/output.json (MIT licence).
+#: Four copies of each.
+TRPV3 = {"PHE": (0.211, 0.433), "LEU": (0.159, 0.307), "ASN": (0.136, 0.150),
+         "ILE": (0.138, 0.130), "VAL": (-0.069, 0.334), "GLU": (-0.343, 0.364)}
 
-    The closed structure carries dewetted residues at ~0.32 nm, essentially the
-    same radius as the flat structure's *bottleneck* (0.330 nm), which is
-    called wet. Same radius, opposite verdict — decided by hydrophobicity.
-    """
-    wide = [p for p in closed.dewetted if p.radius / 10.0 > 0.30]
-    assert wide, "expected dewetted residues at ~0.32 nm in the closed state"
-    assert all(p.hydrophobicity > 0.1 for p in wide)
+
+def test_the_published_trpv3_score_is_reproduced_by_counting_every_copy(grid):
+    """Rao et al. 2019: 12 points below the line and a score of 1.4."""
+    contour = grid.contour()
+    below = [(h, r) for h, r in TRPV3.values()
+             if float(np.atleast_1d(grid.energy_at(h, r * 10))[0])
+             > H.ENERGY_THRESHOLD_KJ]
+    once = sum(H._distance_to_contour(h, r, contour) for h, r in below)
+    assert 4 * len(below) == 12
+    assert 4 * once == pytest.approx(1.4, abs=0.05)
+    assert once < H.CLOSED_SCORE_CUTOFF, "one copy alone would read as open"
+
+
+def test_every_subunit_counts(closed):
+    chains = {}
+    for p in closed.points:
+        chains.setdefault(p.residue, set()).add(p.chain)
+    assert sum(len(c) == 3 for c in chains.values()) > 0.9 * len(chains)
+    assert closed.score == pytest.approx(
+        sum(p.distance for p in closed.points))
+    assert len(closed.dewetted) == len({p.residue for p in closed.dewetted})
+
+
+def test_the_score_does_not_move_with_the_slices(human_structure,
+                                                 closed_profile, closed, grid):
+    """It used to range over 0.75-1.08 on this entry."""
+    for offset in (0.25, 0.5, 0.875):
+        shifted = pore_profile(human_structure, closed_profile.axis,
+                               offset=offset)
+        assert shifted.z[0] == pytest.approx(closed_profile.z[0] + offset)
+        again = H.predict_wetting(human_structure, shifted, grid)
+        assert again.score == pytest.approx(closed.score, abs=1e-6)
+
+
+def test_radius_at_a_slice_height_is_that_slice(human_structure,
+                                                closed_profile):
+    picked = closed_profile.z[::25]
+    assert radius_at(human_structure, closed_profile, picked) == pytest.approx(
+        closed_profile.radius[::25], abs=1e-9)
+
+
+def test_a_residue_pointing_away_from_the_pore_is_not_counted(closed):
+    """I2451 and F2454 line the gate's wall, but their centres lie further from
+    the axis than their own C-alphas, so CHAP's rule leaves them out."""
+    counted = {p.residue for p in closed.points}
+    assert 2450 in counted
+    assert not counted & {2451, 2454}
 
 
 # --------------------------------------------------------------------------
@@ -200,8 +243,8 @@ def test_matched_radius_opposite_verdict(closed, grid):
 def test_steric_and_hydrophobic_closure_are_reported_separately(grid):
     """A limitation found by testing more than the two structures asked for.
 
-    7WLU and 8IXO have 0.099 nm bottlenecks — far too narrow for water — but
-    hydrophilic linings, so the Rao score alone calls them open. The heuristic
+    7WLU has a 0.099 nm bottleneck — far too narrow for water — but a
+    hydrophilic lining, so the Rao score alone calls it open. The heuristic
     answers "would water dewet here?", not "does water fit here?". Merging the
     two into one verdict would hide that, so both are exposed.
     """

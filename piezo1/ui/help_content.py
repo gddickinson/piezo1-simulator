@@ -197,7 +197,9 @@ water.</p>
 <li><b>Hydrophobic gate</b> — wide enough, but the lining would dewet.</li>
 </ul>
 <p>They are reported separately because PIEZO1 has structures that are one and
-not the other: 7WLU and 8IXO are sterically shut with hydrophilic linings.</p>
+not the other: 7WLU is sterically shut with a hydrophilic lining.</p>
+<p>The score adds up every subunit's copy of each residue that faces the pore, as
+the published method does, and calls the pore closed above 0.55.</p>
 <p>Click anywhere on the plot to select the residues lining the pore there.</p>
 
 <h3>Pockets</h3>

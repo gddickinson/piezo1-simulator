@@ -28,7 +28,7 @@ from ..core.structure import Structure
 from ..parameters import PARAMETERS as _P
 from .superpose import SymmetryAxis
 
-__all__ = ["PoreProfile", "pore_profile", "PoreSlice"]
+__all__ = ["PoreProfile", "pore_profile", "PoreSlice", "radius_at"]
 
 #: How far below the true largest sphere a reported radius may fall, Angstrom.
 #: Numerical, not scientific: a tenth of the last digit the viewer prints.
@@ -195,11 +195,44 @@ def _optimise_slice(z: float, axis_point: np.ndarray, e1: np.ndarray,
     return max(best_val, 0.0), centre, touching
 
 
+def _frame(axis: SymmetryAxis) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The axis direction and two unit vectors perpendicular to it."""
+    direction = axis.direction / np.linalg.norm(axis.direction)
+    tmp = np.array([0.0, 0.0, 1.0])
+    if abs(np.dot(tmp, direction)) > 0.9:
+        tmp = np.array([0.0, 1.0, 0.0])
+    e1 = np.cross(direction, tmp)
+    e1 /= np.linalg.norm(e1)
+    return direction, e1, np.cross(direction, e1)
+
+
+def _pore_atoms(structure: Structure, protein_only: bool) -> np.ndarray:
+    if not protein_only:
+        return np.ones(structure.n_atoms, dtype=bool)
+    return structure.mask_protein() & ~structure.hetero
+
+
+def radius_at(structure: Structure, profile: PoreProfile, heights) -> np.ndarray:
+    """Pore radius at exactly these heights, whatever slices ``profile`` has.
+
+    Uses the profile's own axis, leash and atoms, so a height that is also a
+    slice returns that slice's radius.
+    """
+    mask = _pore_atoms(structure, profile.meta["protein_only"])
+    tree = cKDTree(structure.xyz[mask].astype(np.float64))
+    radii = structure.vdw_radii()[mask].astype(np.float64)
+    direction, e1, e2 = _frame(profile.axis)
+    return np.array([
+        _optimise_slice(float(z), profile.axis.point, e1, e2, direction, tree,
+                        radii, profile.meta["leash"], profile.meta["search"])[0]
+        for z in np.atleast_1d(heights)], dtype=float)
+
+
 def pore_profile(structure: Structure, axis: SymmetryAxis,
                  z_min: float | None = None, z_max: float | None = None,
                  step: float | None = None, leash: float | None = None,
                  search: float | None = None, protein_only: bool = True,
-                 ) -> PoreProfile:
+                 offset: float = 0.0) -> PoreProfile:
     """Compute the pore-radius profile of a channel about its symmetry axis.
 
     Parameters
@@ -219,6 +252,10 @@ def pore_profile(structure: Structure, axis: SymmetryAxis,
     leash:
         Maximum distance of the probe centre from the axis. See the module
         docstring — without this the answer is meaningless.
+    offset:
+        Shifts every slice along the axis, in Angstrom, without changing the
+        range the profile covers. For checking that an answer does not depend
+        on where the slices fall.
     """
     # Resolved here rather than in the signature, so an override takes effect
     # on the next call instead of being frozen at import.
@@ -229,10 +266,7 @@ def pore_profile(structure: Structure, axis: SymmetryAxis,
     if search is None:
         search = _P.value("pore.search")
 
-    mask = structure.mask_protein() if protein_only else np.ones(
-        structure.n_atoms, dtype=bool)
-    if protein_only:
-        mask &= ~structure.hetero
+    mask = _pore_atoms(structure, protein_only)
     xyz = structure.xyz[mask].astype(np.float64)
     radii = structure.vdw_radii()[mask].astype(np.float64)
     res_seq = structure.res_seq[mask]
@@ -241,15 +275,7 @@ def pore_profile(structure: Structure, axis: SymmetryAxis,
         raise ValueError("too few atoms to profile a pore")
 
     tree = cKDTree(xyz)
-    direction = axis.direction / np.linalg.norm(axis.direction)
-
-    # An orthonormal frame perpendicular to the axis.
-    tmp = np.array([0.0, 0.0, 1.0])
-    if abs(np.dot(tmp, direction)) > 0.9:
-        tmp = np.array([0.0, 1.0, 0.0])
-    e1 = np.cross(direction, tmp)
-    e1 /= np.linalg.norm(e1)
-    e2 = np.cross(direction, e1)
+    direction, e1, e2 = _frame(axis)
 
     proj = axis.project(xyz)
     radial = axis.radial(xyz)
@@ -259,7 +285,7 @@ def pore_profile(structure: Structure, axis: SymmetryAxis,
     if z_max is None:
         z_max = float(np.percentile(proj[near], 99)) if near.any() else float(proj.max())
 
-    zs = np.arange(z_min, z_max + step * 0.5, step)
+    zs = np.arange(z_min + offset, z_max + step * 0.5, step)
     radius = np.zeros(len(zs))
     centers = np.zeros((len(zs), 3))
     slices: list[PoreSlice] = []
@@ -288,7 +314,8 @@ def pore_profile(structure: Structure, axis: SymmetryAxis,
 
     return PoreProfile(z=zs, radius=radius, centers=centers, slices=slices,
                        axis=axis,
-                       meta={"leash": leash, "step": step,
+                       meta={"leash": leash, "step": step, "search": search,
+                             "z_range": (z_min, z_max),
                              "n_atoms": int(len(xyz)),
                              "protein_only": protein_only,
                              "note": ("Radius is the largest sphere fitting "

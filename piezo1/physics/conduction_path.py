@@ -203,6 +203,8 @@ def _subset(profile, keep: np.ndarray):
     """A PoreProfile over ``keep`` only, with its provenance carried."""
     meta = dict(getattr(profile, "meta", {}) or {})
     meta["truncated_to"] = int(len(keep))
+    z = np.asarray(profile.z)[keep]
+    meta["z_range"] = (float(z.min()), float(z.max()))
     return dataclasses.replace(
         profile,
         z=np.asarray(profile.z)[keep],

@@ -59,6 +59,12 @@ candidates is hand-curated with a direction and survives the modelling gate —
 where today *none* of them carries a direction at all, and Round 45 found only
 two with any electrophysiological measurement behind them.
 
+**Where the 35 comes from (2027-01-01).** The code counts the 35 candidates read by
+hand in `analysis/harvest_curation.py`, which ship with it. Before, it re-scanned
+the downloaded papers, so the ceiling read 34 with none of them and 48 or 53 with
+part of them. A full scan of today's larger bibliography gives 61, still under
+half of the 134 needed.
+
 ---
 
 ## 4. The answer

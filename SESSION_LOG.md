@@ -4,6 +4,36 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## The wetting score follows the published definition and no longer depends on slices (2027-01-01)
+
+**The cause was ours, not the method's.** Each residue took the radius and hydrophobicity of whichever
+1 A slice touched it first. The published scorer reads each residue at its own height. Comparing the two
+showed three more differences: CHAP counts only residues whose side chain faces the pore, counts
+**every subunit's copy**, and Rao et al. smoothed over 0.45 nm, not 0.35. The cutoff of 0.55 was
+calibrated that way, so a trimer scored here was about three times too low against it.
+`docs/WETTING_METHOD.md` was committed before any PIEZO entry was scored (ff55bec).
+
+**Checks.** CHAP's output for TRPV3 through our contour: 12 points, 1.44 (published 12 and 1.4). From
+coordinates: the same residues, 1.71, which misses the tolerance of 0.3 by 0.01. The excess is mostly
+I674, 0.077 nm here against 0.130; brute force with CHAP's radii gives 0.066, so the radius stands. Why
+CHAP's is wider was not established. Three slice positions: zero spread on 27 entries.
+
+**What moved.** 8YEZ 0.98 to 0.62, 7WLT 1.15 to 1.00, 7WLU 0.14 to 0.25, 8IXO 0.43 to 0.98, 8IXN 0.47 to
+0.40. R2456H 1.18 against wild type 0.62-1.07: outside the range at every slice position, n = 1. The
+membrane gate is no longer what closes 8YEZ: M2467, P2510 and F2468 at the cytoplasmic neck are.
+**8IXO is now refused on the lateral route**, against Liu et al.; its score is 0.98 on the full axis and
+0.00 on that route. The rule that chemistry is read on the full axis was not changed after seeing this.
+`sweep_voltages(assume_wet=True)` gives the 40.5 pS it would carry, labelled as such.
+
+**The ion animation used the wrong verdict.** `render/flux.py` handed the solver the full-axis verdict,
+so 7WLU drew no ions on the lateral route it conducts by. Both callers now use
+`ConductionVerdict.for_solver()`.
+
+**Feasibility: 59 was right.** The 34 came from a machine with no papers downloaded. The ceiling now
+counts the 35 candidates that ship with the code. `test_harvest_curation` still needs the papers, and
+with today's bibliography finds 5 candidates nobody has read (F1715A and four cysteine mutants of
+jiang2023) and misses 3 whose papers the server would not send.
+
 ## The pore search is exhaustive, Illustrative draws outlines from depth, flat domes carry a caution (2027-01-01)
 
 **The pore search stopped short; now it cannot.** It stepped along two fixed directions from one

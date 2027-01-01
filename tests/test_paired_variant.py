@@ -50,15 +50,16 @@ def test_the_bottleneck_falls_inside_the_wild_type_range(comparison):
     assert comparison.variant.bottleneck_A == pytest.approx(0.837, abs=0.01)
 
 
-def test_the_wetting_verdict_depends_on_where_the_slices_fall(comparison):
-    """So neither "distinguishable" nor its opposite may be quoted as found.
-
-    Default slices: 0.699 against 0.979-1.192, outside. Shifted by 0.5 A the
-    same comparison comes out the other way.
-    """
-    assert comparison.variant.wetting_score == pytest.approx(0.699, abs=0.02)
+def test_the_wetting_score_lies_outside_the_wild_type_range(comparison):
+    """1.18 against 0.62-1.07, wherever the slices fall."""
+    values = comparison.report()["wetting_score"]
+    assert comparison.variant.wetting_score == pytest.approx(1.181, abs=0.01)
+    assert values["wild_type_range"] == pytest.approx([0.620, 1.065], abs=0.01)
     assert comparison.distinguishable
-    assert not compare(offset=0.5).distinguishable
+    shifted = compare(offset=0.5)
+    assert shifted.distinguishable
+    assert shifted.variant.wetting_score == pytest.approx(
+        comparison.variant.wetting_score, abs=1e-6)
 
 
 def test_every_entry_is_closed_so_the_comparison_is_of_closed_states(comparison):
@@ -78,7 +79,6 @@ def test_the_summary_states_that_n_equals_one(comparison):
     assert "n = 1" in text
     assert "supports no inference" in text
     assert "Distinguishable: True" in text
-    assert "slices" in text
 
 
 # ------------------------------------------------- the control, on knowns

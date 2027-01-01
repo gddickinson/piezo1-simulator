@@ -29,7 +29,9 @@ The consequences are specific rather than decorative:
 **The pathway matters more than the voltage.** On the axial route every entry
 is refused, including 8IXO, because PIEZO1's axis is closed at both ends. These
 sweeps therefore default to the ``lateral`` pathway — the route the paper
-describes — and every result carries which pathway produced it.
+describes — and every result carries which pathway produced it. 8IXO is refused
+there too, by its wetting score; ``assume_wet`` gives what it would carry if
+water filled it, which is the number to put beside their Figure 5E.
 """
 
 from __future__ import annotations
@@ -207,12 +209,14 @@ def _resolve(annotations, landmark: tuple, numbering: str) -> int | None:
 
 
 def sweep_voltages(structure, profile=None, pathway: str = "lateral",
-                   voltages=VOLTAGES, grid=None) -> PermeationSweep:
+                   voltages=VOLTAGES, grid=None,
+                   assume_wet: bool = False) -> PermeationSweep:
     """Solve the pore at each voltage on the chosen conduction pathway.
 
-    The wetting verdict is evaluated on the **truncated** profile, not the full
-    axis — that is the whole point of choosing a pathway, and evaluating it on
-    the full axis would refuse every entry however the path was cut.
+    The verdict comes from :func:`conduction_verdict`: chemistry on the full
+    axis, sterics on the route. ``assume_wet`` sets the chemistry aside and
+    answers a different question, what the route would carry if water filled it;
+    the sweep's caveat then says so. The steric refusal always stands.
     """
     from ..analysis.conduction import conduction_verdict
     from ..analysis.hydration import load_grid
@@ -240,7 +244,12 @@ def sweep_voltages(structure, profile=None, pathway: str = "lateral",
         sweep.refused = path.refused
         return sweep
 
-    verdict = _for_solver(decision)
+    verdict = decision.for_solver(assume_wet)
+    if assume_wet and decision.hydrophobic_gate:
+        sweep.pathway_caveat = (
+            f"assumes water fills the pore, which the wetting score "
+            f"({decision.wetting.score:.2f} against a cutoff of 0.55) says it "
+            f"does not; " + sweep.pathway_caveat)
     species = default_species()
     for voltage in voltages:
         result = solve_pnp(path.profile, verdict, voltage=float(voltage),
@@ -296,24 +305,3 @@ def occupancy_is_not_available() -> str:
             "through every slice by construction and cannot distinguish the "
             "cavities; reporting a number here would be an artefact of the "
             "discretisation, not a measurement.")
-
-
-def _for_solver(decision):
-    """The composed verdict in the shape `solve_pnp` gates on.
-
-    Both halves, each from the profile that decided it. Passing the raw
-    full-axis prediction instead re-imposes the axial steric block on a route
-    that was chosen to avoid it — which silently returned **0.0 pS for 8IXO
-    and 7WLU** on the first attempt at this, while the composed verdict said
-    they conduct. Passing the truncated one would make the opposite mistake and
-    let a pore through whose lining dewets.
-    """
-    from types import SimpleNamespace
-
-    return SimpleNamespace(
-        available=True,
-        hydrophobic_gate=decision.hydrophobic_gate,
-        sterically_occluded=decision.sterically_occluded,
-        conductive=decision.conductive,
-        score=getattr(decision.wetting, "score", float("nan")),
-        summary=decision.summary)

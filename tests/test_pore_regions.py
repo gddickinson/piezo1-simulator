@@ -227,9 +227,9 @@ def test_the_open_prone_entry_reproduces_the_published_gate_dilation():
 
 
 def test_the_open_prone_entry_is_refused_beyond_its_open_gate():
-    """8IXO clears hydrophobicity, has a wide gate, and is still turned down.
+    """8IXO has a wide gate and is still turned down, below it.
 
-    The refusal is a 0.98 A neck at E2537 — the vertical constriction the paper
+    Its narrowest point is a 0.98 A neck at E2537 — the vertical constriction the paper
     reports as *remaining closed* in this very structure, because the lateral
     portals carry the current. The axial model has no lateral portals in it, so
     it must pass a constriction the channel goes around.
@@ -245,8 +245,9 @@ def test_the_open_prone_entry_is_refused_beyond_its_open_gate():
     found = describe_bottleneck(structure, profile)
     verdict = predict_wetting(structure, profile, grid=grid)
 
-    assert not verdict.hydrophobic_gate, "8IXO's lining clears the Rao cutoff"
-    assert verdict.sterically_occluded, "and it is refused on radius alone"
+    assert verdict.sterically_occluded
+    assert not {2473, 2476, 2477, 2480} & {p.residue for p in verdict.dewetted}, (
+        "the transmembrane gate itself is not predicted to dewet")
     assert found.blocked_beyond_the_gate
     assert found.gate.radius / 10.0 > WATER_RADIUS_NM * 2, (
         f"the gate is {found.gate.radius:.2f} A — comfortably passable")

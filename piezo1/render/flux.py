@@ -144,7 +144,7 @@ def timebase_for_structure(structure, profile=None, grid=None,
     except Exception as exc:
         return timebase(0.0, conducting=False,
                         reason=f"wetting not evaluated: {exc}")
-    path, verdict = decision.path, decision.wetting
+    path = decision.path
     profile = path.profile
 
     if not decision.conductive:
@@ -162,11 +162,9 @@ def timebase_for_structure(structure, profile=None, grid=None,
         return timebase(0.0, conducting=False, reason=reason)
 
     try:
-        # `wetting` is the second argument. This passed `default_species()`
-        # there until Round 84d, so the solver's own blocking check silently
-        # saw a list instead of a verdict and skipped — harmless only because
-        # the caller had already gated on the same verdict two lines up.
-        result = solve_pnp(profile, verdict, voltage=voltage,
+        # The composed verdict, not the full-axis one: that re-imposed the
+        # axial steric block, and 7WLU drew nothing on a route it conducts by.
+        result = solve_pnp(profile, decision.for_solver(), voltage=voltage,
                            species=default_species())
     except Exception as exc:
         return timebase(0.0, conducting=False, reason=f"permeation failed: {exc}")

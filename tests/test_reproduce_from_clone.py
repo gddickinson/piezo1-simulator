@@ -57,36 +57,18 @@ def test_the_downloader_accepts_headers_at_all():
 
 # ------------------------------- the number that changed with the cache
 
-def test_the_feasibility_ceiling_reports_when_it_cannot_be_computed():
-    """The bug: a missing corpus made the ceiling *smaller*, not *unavailable*.
+def test_the_feasibility_ceiling_does_not_follow_the_download(monkeypatch,
+                                                              tmp_path):
+    """59 on an empty clone as on a full one.
 
-    59 is a documented number. Without the harvest the same call returned 34
-    and said nothing, so a reader on a fresh clone would have drawn a stronger
-    conclusion than the data supports — from the same code, silently.
+    The ceiling used to re-scan the downloaded papers, so it read 34 with none
+    of them and 48 with part of them, from the same code.
     """
-    from piezo1.analysis.feasibility import FeasibilityReport, assess
-
-    empty = FeasibilityReport(meta={"harvest_available": False})
-    assert not empty.harvest_available
-    assert "not downloaded" in empty.summary()
-    assert "fetch" in empty.summary()
-
-    report = assess(n_simulations=200)
-    if not report.harvest_available:
-        pytest.skip("corpus not downloaded here; the guard is what matters")
-    assert report.ceiling_n > report.meta["directional_variants"]
-
-
-def test_a_report_defaults_to_claiming_availability_only_when_told():
-    """A missing key must not silently mean "fine"... except where it does.
-
-    `harvest_available` defaults True so that hand-built reports in tests are
-    not all marked unavailable; `assess` always sets it explicitly. This pins
-    that `assess` does so, which is what makes the default safe.
-    """
+    from piezo1 import config
     from piezo1.analysis.feasibility import assess
 
-    assert "harvest_available" in assess(n_simulations=100).meta
+    monkeypatch.setattr(config, "PAPER_DIR", tmp_path)
+    assert assess(n_simulations=100).ceiling_n == 59
 
 
 # --------------------------------- tests must skip, not fail, without data
@@ -97,7 +79,7 @@ def test_every_data_dependent_test_declares_how_it_skips():
     A skip that does not say what to run is a dead end for whoever hits it.
     """
     offenders = []
-    for name in ("test_harvest_curation.py", "test_feasibility.py",
+    for name in ("test_harvest_curation.py",
                  "test_variant_structures.py", "test_workflow.py",
                  "test_sequence_and_resources.py"):
         text = (ROOT / "tests" / name).read_text()

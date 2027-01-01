@@ -117,7 +117,7 @@ def test_the_axial_pathway_uses_one_profile_for_both_halves():
 def test_a_pore_can_be_refused_on_chemistry_with_a_passable_route():
     """The case the old composition could not produce.
 
-    7WLT's lining dewets — score 1.35 over the whole axis — while its lateral
+    7WLT's lining dewets — score 1.00 over the whole axis — while its lateral
     route is 2.10 A, comfortably past a water molecule. The verdict must be
     'no' and must be 'no' for the *chemistry*.
     """
@@ -135,11 +135,11 @@ def test_a_pore_can_be_refused_on_chemistry_with_a_passable_route():
 def test_a_pore_can_be_refused_on_the_route_with_passable_chemistry():
     """The other half, or the composition asserts nothing.
 
-    8IXO's lining clears the cutoff at 0.31 and its *axial* route is 0.98 A —
+    7WLU's lining clears the cutoff at 0.25 and its *axial* route is 0.99 A —
     so on the axial pathway it is refused for sterics alone.
     """
     grid = _grid()
-    structure = _load("8IXO")
+    structure = _load("7WLU")
     verdict = conduction_verdict(structure, _profile(structure), "axial",
                                  grid=grid)
     assert not verdict.conductive
@@ -159,45 +159,53 @@ def test_the_summary_says_which_profile_decided_each_half():
 
 # ------------------------------------------ the check, against their Figure 5D
 
-def test_the_states_separate_the_way_their_figure_5d_orders_them():
+def test_the_states_against_their_figure_5d():
     """Liu et al.'s Figure 5D at -0.5 V over a microsecond: PIEZO1-Curved
     passes ~0 Na+, PIEZO1-Flattened ~10, S2472E-Intermediate ~20.
 
-    Reported as a check on the rule, not as its derivation. The part that would
-    be easy to get wrong is that the *flattened* state conducts at all — it
-    does, in their data and here, because its transmembrane gate is dilated
-    while its cap gate is shut.
+    Curved and flattened agree. The intermediate does not: its wetting score is
+    0.98, all of it from the two ends of the axis that the lateral route
+    bypasses. Were all three wet, curved would carry 26 pS, more than
+    flattened, so dropping the chemistry is no remedy.
     """
     from piezo1.analysis.liu2025_permeation import sweep_voltages
 
     grid = _grid()
-    slopes = {}
+    slopes, if_wet = {}, {}
     for name, pdb in (("curved", "7WLT"), ("flattened", "7WLU"),
                       ("intermediate", "8IXO")):
         structure = _load(pdb)
-        verdict = conduction_verdict(structure, _profile(structure), "lateral",
-                                     grid=grid)
-        if not verdict.conductive:
-            slopes[name] = 0.0
-            continue
-        slopes[name] = sweep_voltages(structure, pathway="lateral",
-                                      grid=grid).slope_pS()
+        slopes[name] = sweep_voltages(structure, grid=grid).slope_pS()
+        wet = sweep_voltages(structure, grid=grid, assume_wet=True)
+        if_wet[name] = wet.slope_pS()
+        if name == "intermediate":
+            assert "assumes water fills the pore" in wet.caveat()
 
-    assert slopes["curved"] == 0.0, "the curved state must not conduct"
-    assert slopes["flattened"] > 0.0, (
-        "the flattened state conducts in their Figure 5D and must here")
-    assert slopes["intermediate"] > slopes["flattened"], (
-        f"the ordering is wrong: {slopes}")
+    assert slopes["curved"] == slopes["intermediate"] == 0.0
+    assert slopes["flattened"] == pytest.approx(10.2, abs=0.5)
+    assert if_wet["flattened"] == slopes["flattened"]
+    assert if_wet["intermediate"] == pytest.approx(40.5, abs=1.5)
+
+
+def test_the_intermediate_score_comes_from_the_ends_its_route_bypasses():
+    from piezo1.physics.conduction_path import conduction_path
+
+    grid = _grid()
+    structure = _load("8IXO")
+    profile = _profile(structure)
+    route = conduction_path(structure, profile, "lateral").profile
+    assert predict_wetting(structure, profile, grid=grid).score > 0.9
+    assert predict_wetting(structure, route, grid=grid).score < 0.05
 
 
 def test_the_curved_state_is_refused_almost_everywhere():
-    """2 of 16, and neither exception is a state.
+    """2 of 16.
 
     3JAC is 4.8 A with 346 unnamed residues; nothing in it is narrow, so its
-    score is 0.06 and it passes on chemistry. Named here so a future change
+    score is 0.13 and it passes on chemistry. Named here so a future change
     that fixes it is visible rather than looking like an improvement in the
-    model. 8IXN scores 0.47 against the 0.55 cutoff, and the score moves with
-    where the slices fall: shifted in eight steps of 0.125 A it is refused at 6.
+    model. 8IXN scores 0.40 against the 0.55 cutoff, where the paper finds no
+    conduction: a wrong call, and it is the heuristic's.
     """
     grid = _grid()
     conducting = []
@@ -212,7 +220,7 @@ def test_the_curved_state_is_refused_almost_everywhere():
                               grid=grid).conductive:
             conducting.append(pdb)
     assert sorted(conducting) == ["3JAC", "8IXN"], (
-        f"expected 3JAC and the borderline 8IXN; got {conducting}")
+        f"expected 3JAC and 8IXN; got {conducting}")
 
 
 # ------------------------------------------------ the mistake, pinned
@@ -222,12 +230,12 @@ def test_the_solver_is_given_the_composed_verdict_not_the_axial_one():
 
     Passing the raw full-axis prediction into `solve_pnp` re-imposes the axial
     steric block on a route chosen to avoid it, and the sweep silently returned
-    **0.0 pS** for both 8IXO and 7WLU while the verdict said they conduct.
+    **0.0 pS** for 7WLU while the verdict said it conducts.
     """
     from piezo1.analysis.liu2025_permeation import sweep_voltages
 
     grid = _grid()
-    for pdb in ("8IXO", "7WLU"):
+    for pdb in ("8IXN", "7WLU"):
         sweep = sweep_voltages(_load(pdb), pathway="lateral", grid=grid)
         assert sweep.conducts, f"{pdb} should conduct on the lateral route"
         assert sweep.slope_pS() > 1.0, (

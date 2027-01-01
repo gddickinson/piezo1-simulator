@@ -16,14 +16,13 @@ wild-type spread and making the variant look more distinct than it is. They are
 excluded by coordinate fingerprint rather than by name, so a future duplicate is
 caught automatically.
 
-**Measured answer: inside the wild-type range on bottleneck radius, unsettled on
-wetting score.** With the default slices the variant scores 0.70 and the wild
-types 0.98-1.19, so the rule below calls it distinguishable. Shift the slices
-(``offset``) and the wild types range over 0.68-1.35 while the variant stays at
-0.68-0.74; the rule then fires at 5 of 8 positions. A verdict that depends on
-where the slices fall is not a finding about the variant. Every deposited human
-structure is closed, and R2456H's phenotype is slowed inactivation, so a closed
-structure need not show it.
+**Measured answer: inside the wild-type range on bottleneck radius, above it on
+wetting score.** The variant scores 1.18 and the wild types 0.62-1.07, so the
+rule below calls it distinguishable, and the score does not move with slice
+position. It lies 0.12 beyond the nearest wild type, where the wild types differ
+among themselves by 0.44. One structure cannot say whether the mutation is the
+cause. Every deposited human structure is closed, and R2456H's phenotype is
+slowed inactivation, so a closed structure need not show it.
 """
 
 from __future__ import annotations
@@ -103,8 +102,8 @@ class PairedComparison:
     def distinguishable(self) -> bool:
         """True only if the variant exceeds the wild-type spread on some measure.
 
-        Deliberately generous: *any* measure would do. On R2456H the answer
-        depends on slice position; see the module docstring.
+        Deliberately generous: *any* measure would do, and the difference is
+        taken to the furthest wild type, not the nearest.
         """
         return any(v["exceeds_wild_type_spread"] for v in self.report().values())
 
@@ -120,8 +119,7 @@ class PairedComparison:
                 f"difference {values['largest_variant_difference']:.3f})")
         return (f"{self.variant.pdb} against {len(self.wild_type)} independent "
                 f"wild-type entries; " + "; ".join(parts)
-                + f". Distinguishable: {self.distinguishable}, "
-                f"with the slices where they are. "
+                + f". Distinguishable: {self.distinguishable}. "
                 f"n = 1 — this supports no inference about R2456H, only a "
                 f"statement about what the structures show.")
 
@@ -129,8 +127,8 @@ class PairedComparison:
 def measure(pdb: str, offset: float = 0.0) -> StructuralMetrics | None:
     """Pore and wetting metrics for one entry, in the canonical frame.
 
-    ``offset`` shifts every slice along the axis, in Angstrom, to show how far
-    the answer depends on where they fall.
+    ``offset`` shifts every slice along the axis, in Angstrom. The bottleneck
+    moves slightly with it; the wetting score does not.
     """
     from ..core.structure import Structure
     from ..io.registry import load_registry
@@ -148,10 +146,7 @@ def measure(pdb: str, offset: float = 0.0) -> StructuralMetrics | None:
     framed = apply_frame(raw, canonical_transform(raw))
     blocks, _ = protomer_blocks(framed)
     axis = detect_c3_axis(blocks)
-    profile = pore_profile(framed, axis)
-    if offset:
-        profile = pore_profile(framed, axis,
-                               z_min=float(profile.z[0]) + offset)
+    profile = pore_profile(framed, axis, offset=offset)
 
     grid = load_grid()
     if not grid.available:
