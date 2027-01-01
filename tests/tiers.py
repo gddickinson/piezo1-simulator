@@ -67,6 +67,8 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_parameters.py",
             "test_sequence_and_resources.py",
             "test_sequences.py",
+            "test_storyboard.py",
+            "test_project_file.py",
             "test_spline_frames.py",
             "test_superpose.py",
             "test_tiers.py",
@@ -240,6 +242,8 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_ui_feature_map.py",
             "test_ui_fetch_entry.py",
             "test_ui_find.py",
+            "test_ui_difference_table.py",
+            "test_ui_project_file.py",
         ),
     ),
     "render": (
@@ -257,6 +261,8 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_ui_controls.py",
             "test_ui_morph_fusion.py",
             "test_ui_overlays_render.py",
+            "test_ui_side_by_side.py",
+            "test_ui_storyboard.py",
         ),
     ),
     "records": (
