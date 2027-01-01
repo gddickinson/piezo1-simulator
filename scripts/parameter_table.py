@@ -24,6 +24,7 @@ from parameter_table_docking import DOCKING_PARAMETERS
 from parameter_table_sites import SITE_PARAMETERS
 from parameter_table_align import ALIGN_PARAMETERS
 from parameter_table_late import LATE_PARAMETERS
+from parameter_table_patch import PATCH_PARAMETERS
 
 #: kind: physical | empirical | method | convention
 P = [
@@ -425,3 +426,4 @@ P += SITE_PARAMETERS
 P += DOCKING_PARAMETERS
 P += ALIGN_PARAMETERS
 P += LATE_PARAMETERS
+P += PATCH_PARAMETERS

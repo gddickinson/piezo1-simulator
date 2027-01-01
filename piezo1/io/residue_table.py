@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 __all__ = ["ResidueTable", "TableCheck", "read_residue_table", "check_against",
-           "RESIDUE_HEADERS", "LETTER_HEADERS"]
+           "parse_identifier", "RESIDUE_HEADERS", "LETTER_HEADERS"]
 
 #: Header names that mean "this column holds a residue number". Lower-cased and
 #: stripped of punctuation before matching, so ``Residue #`` and ``res_seq``
@@ -195,8 +195,14 @@ def _number(text: str) -> float | None:
     return None if math.isnan(value) else value
 
 
-def _identifier(text: str) -> tuple[int, str, str] | None:
-    """``R2456H`` -> (2456, "R", "H"); a bare number -> (n, "", "")."""
+def parse_identifier(text: str) -> tuple[int, str, str] | None:
+    """``R2456H`` -> (2456, "R", "H"); a bare number -> (n, "", "").
+
+    Public because it is the project's only parser of that form, and a pasted
+    variant list is the same strings without the file around them. A second
+    implementation of it elsewhere would be a second set of rules about what
+    ``2456a`` means.
+    """
     match = _ID.match(str(text).strip())
     if match is None:
         return None
@@ -210,6 +216,10 @@ def _identifier(text: str) -> tuple[int, str, str] | None:
     return (number,
             before if before in _LETTERS else "",
             after if after in _LETTERS else "")
+
+
+#: The name the rest of this module has always used.
+_identifier = parse_identifier
 
 
 def _pick_residue_column(header: list[str], rows: list[list[str]]) -> int:

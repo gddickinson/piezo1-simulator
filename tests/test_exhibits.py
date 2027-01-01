@@ -328,8 +328,10 @@ def test_every_analysis_explored_is_one_the_project_can_run():
     from piezo1.analysis.report import ANALYSES
 
     # Built in the GUI, not in ANALYSES: each takes arguments no registry
-    # analysis takes — a residue number, a pair of them, a loaded file.
-    extra = {"variant_structures", "tag_site", "dye_distance"}
+    # analysis takes — a residue number, a pair of them, the reader's own
+    # file — so none fits the registry's (structure, species) shape.
+    extra = {"variant_structures", "tag_site", "dye_distance",
+             "patch_clamp", "variant_report"}
     unknown = set(registry()) - set(ANALYSES) - extra
     assert not unknown, f"exhibits for analyses that do not exist: {unknown}"
 

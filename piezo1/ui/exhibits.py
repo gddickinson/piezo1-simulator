@@ -46,7 +46,18 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 __all__ = ["Exhibit", "Series", "Reference", "ChartData", "EXHIBITS", "BASES",
-           "KINDS", "exhibits_for", "figure_path", "empty_chart", "registry"]
+           "KINDS", "PALETTE", "exhibits_for", "figure_path", "empty_chart",
+           "registry"]
+
+#: The one plotting palette, defined here because every chart module needs it
+#: and two copies kept in step by hand are two palettes waiting to diverge.
+#: Slot meaning is fixed across the application: blue = the reference, the
+#: current setting or the reader's own data; orange = the proposed
+#: alternative, the mutant or the published value; green = the second
+#: alternative or this project's model. Kept in step with `profile_plot`,
+#: which is the other chart in the application; two plotting palettes would
+#: read as two kinds of thing.
+PALETTE = ("#6fb1ff", "#f2a65a", "#7fd18a", "#c678dd", "#e06c75", "#8a919e")
 
 #: What the thing on screen is evidence of. Shown on every exhibit, because
 #: "measured on the entry you loaded" and "somebody else's published figure"

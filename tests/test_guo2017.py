@@ -271,11 +271,13 @@ def test_every_surface_quoting_the_coverage_agrees_with_the_registry():
     replicated = report["by_status"]["replicated"]
     root = Path(__file__).resolve().parents[1]
 
-    spelled = {28: "twenty-eight", 31: "thirty-one", 32: "thirty-two"}
+    spelled = {16: "sixteen", 28: "twenty-eight", 31: "thirty-one",
+               32: "thirty-two"}
     sources = {
         "module docstring": registry.__doc__,
-        # The entry moved to the Learn menu in Round 95; its tooltip moved with it.
-        "menu tooltip": (root / "piezo1/ui/menus_groups.py").read_text(),
+        # The entry and its tooltip live in the Learn menu; this test read
+        # the file they moved out of and so checked nothing.
+        "menu tooltip": (root / "piezo1/ui/menus_learn.py").read_text(),
         "help topic": (root / "piezo1/ui/help_topics_paper.py").read_text(),
         "README": (root / "README.md").read_text(),
         "SCIENCE.md": (root / "docs/SCIENCE.md").read_text(),

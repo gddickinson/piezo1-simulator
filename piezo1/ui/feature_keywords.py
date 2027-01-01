@@ -98,6 +98,17 @@ KEYWORDS = {
                                         "dome over time per frame measurements "
                                         "trajectory analysis curve csv of "
                                         "frames radius against frame",
+    "annotate.variant_report": "my variants mutation list paste variants "
+                               "cohort variant report where is my mutation "
+                               "r2456h distance to the gate which domain is "
+                               "my variant in hgvs unplaceable deletion "
+                               "place my list screen hits conservation of my "
+                               "position",
+    "measure.patch_clamp": "my recording patch clamp electrophysiology iv "
+                           "curve i-v slope conductance boltzmann po "
+                           "pressure mmhg p50 midpoint fit my data "
+                           "standard error ephys my traces my currents "
+                           "compare with published conductance",
     "learn.guide": "help manual documentation guide instructions what does "
                    "this do how does this work getting started where do i "
                    "start explain",

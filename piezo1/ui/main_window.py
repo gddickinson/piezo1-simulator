@@ -57,6 +57,8 @@ from .pore_controller import PoreSurfaceController
 from .own_data import OwnDataController
 from .trajectory_controller import TrajectoryController
 from .undo import UndoStack
+from .patch_clamp_controller import PatchClampController
+from .variant_report_controller import VariantReportController
 from .potential_controller import ElectrostaticColourController
 from .preferences import PreferencesMixin
 from .readability import ReadabilityMixin
@@ -195,6 +197,9 @@ class MainWindow(WindowLifecycleMixin, AlignmentMixin, CompanionMixin,
         # The reader's own table, joined to the entry by residue number.
         self.own_data = OwnDataController(self)
         self.own_simulation = TrajectoryController(self)
+        # The reader's own variant list and their own recordings' summaries.
+        self.variant_report = VariantReportController(self)
+        self.patch_clamp = PatchClampController(self)
         self.session = SessionController(self)
         self.presentation = PresentationController(self)
         self._build_menu()

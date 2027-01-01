@@ -20,13 +20,11 @@ comparison, and saying so is better than a flat line at zero.
 
 from __future__ import annotations
 
-from .exhibits import ChartData, Reference, Series, empty_chart
+from .exhibit_plots_patch import PATCH_BUILDERS
+from .exhibits import (PALETTE, ChartData, Reference, Series,
+                       empty_chart)
 
 __all__ = ["BUILDERS", "build_chart", "PALETTE", "bar_series"]
-
-#: Kept in step with `profile_plot`, which is the other chart in the
-#: application; two plotting palettes would read as two kinds of thing.
-PALETTE = ("#6fb1ff", "#f2a65a", "#7fd18a", "#c678dd", "#e06c75", "#8a919e")
 
 
 def _p(key: str) -> float:
@@ -391,6 +389,7 @@ def sites_controlled_percentile(data: dict) -> ChartData:
 # --------------------------------------------------------------------------
 
 BUILDERS = {
+    **PATCH_BUILDERS,
     "permeation_conductance": permeation_conductance,
     "fluctuation_controls": fluctuation_controls,
     "paralogue_overlap": paralogue_overlap,

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 from .feature_keywords import KEYWORDS
 from .feature_map_later import _COMPARE, _LEARN, _TAGS
+from .feature_map_own import OWN_ROWS
 from .feature_types import (GROUPS, SEPARATOR, Family, Feature,
                             feature_row as _f)
 
@@ -284,8 +285,13 @@ _MEASURE = (
 # ----------------------------------------------------------------- Compare
 
 
+#: The reader's own files, from ``feature_map_own`` — data rather than rows,
+#: so that module never imports this one back.
+_OWN = tuple(_f(key, label, group, "menu", summary, menu_label=menu_label)
+             for key, label, group, summary, menu_label in OWN_ROWS)
+
 FEATURES: tuple[Feature, ...] = (_STRUCTURE + _ANNOTATE + _MEASURE + _COMPARE
-                                 + _TAGS + _LEARN)
+                                 + _TAGS + _LEARN + _OWN)
 
 #: Entries built at runtime. Their members cannot be listed without the list
 #: being wrong on somebody's machine.
