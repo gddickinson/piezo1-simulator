@@ -4,6 +4,42 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Labels that hold their side, the entry that has the residue, and 4d's mesh (2026-12-31)
+
+Three things George found by using the rebuilds.
+
+**Labels came loose from what they name when the model moved.** A label carried a pixel offset:
+a direction frozen at the moment it was made. The anchor followed the atom, but the text did not
+follow the anchor's side — turn the model and the name that stood clear of it swung across it,
+its leader crossing everything between. A label now carries a *distance* and the painter works
+out the direction for each frame from where the labelled things are on screen then. A compact
+set is labelled outward from its middle; a set strung out along a line — twelve pore-lining
+residues, spread ratio above 4 — is labelled to one side of that line, which is the column the
+printed panel sets them in. Checked by rendering Figure 3d, then turning 34 degrees and zooming
+to 75 %: the column swings round and stays on the same side of the tilted pore.
+
+**Figure 3f was short of a residue, and Figure 4e of five.** 6B3R, the trimer, models nothing
+between residues 1400 and 1420 in any of its three chains, so Y1412 could not be drawn from it
+at all — the panel was silently a side chain short of the three it is about. 6BPZ, this paper's
+other deposit, models 1403 to 1415. Both panels are built on 6BPZ now: 3f draws 3 of 3 side
+chains and 4e 20 of 20, against 2 and 15 before. `PanelSetup.unmodelled()` lists any of a
+panel's residues the loaded entry lacks and the status line names them, because a panel quietly
+short of the side chains it is about is the one failure a side-by-side cannot show.
+
+**Figure 4d's magenta mesh is now drawn.** It is unassigned density from the authors' map, and
+this viewer has drawn density as a magenta wire mesh since the feature was added — magenta for
+the same reason the paper uses it. What was missing was the connection: a recipe can now ask for
+a box of density around its own residues, 12 Å for this panel, and the controller takes its
+centre from the panel rather than from the reader's selection. The map stays the reader's to
+supply; EMD-7042 is hundreds of megabytes and the authors' deposit, and without it the panel is
+set up and the status line says the mesh is missing.
+
+One difference that is the paper's and not ours: Figure 4b prints **L2474**, while both 6B3R and
+6BPZ have valine at 2474 and leucine at 2475. The viewer writes V2474, because the label is read
+off the coordinates and never off the figure; the panel's fidelity line says so.
+
+---
+
 ## The rebuild reaches the pane and the tutorial, not just the window (2026-12-31)
 
 **Later the same day:** the comparison is also one button from the figure being read.

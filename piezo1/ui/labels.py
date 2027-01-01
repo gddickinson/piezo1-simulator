@@ -65,6 +65,12 @@ class Label:
     #: needs it larger than the screen default, because the published
     #: panel sets its residue names at about a fifth of the panel height.
     size: int = 12
+    #: Push the text this many pixels out from the middle of the labelled
+    #: set, along the direction the anchor lies in *now*. 0 uses `offset`.
+    #: A fixed offset is a direction frozen at the moment the label was
+    #: made: turn the model and the text that sat clear of it swings
+    #: across it, its leader crossing everything between.
+    radial: float = 0.0
     key: str = ""
 
     def __post_init__(self) -> None:
@@ -96,6 +102,9 @@ class DrawnLabel(NamedTuple):
     #: Point size, carried from the stored label so a figure's larger
     #: text survives the trip to the painter.
     size: int = 12
+    #: Pixels to push the text out from the middle of the drawn set,
+    #: recomputed every frame. 0 uses `offset`.
+    radial: float = 0.0
 
 
 def resolve(anchor, structure) -> np.ndarray | None:
@@ -180,5 +189,6 @@ class LabelStore:
                     continue
                 out.append(DrawnLabel(xyz, label.text, label.colour,
                                       label.offset, label.style,
-                                      getattr(label, "size", 12)))
+                                      getattr(label, "size", 12),
+                                      getattr(label, "radial", 0.0)))
         return out

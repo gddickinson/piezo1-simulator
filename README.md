@@ -630,6 +630,12 @@ the same labels — then crops its own picture to the panel's printed shape,
 0.761 : 1 for a half-page-square box, so the two are the same slice of the
 model at the same proportions.
 
+Two of the panels are built on **6BPZ**, this paper's other deposit, rather
+than the trimer 6B3R: 6B3R models nothing between residues 1400 and 1420 in
+any of its three chains, so Figure 3f's Y1412 and five of Figure 4e's twenty
+side chains could not be drawn from it at all. Where a panel does name a
+residue the loaded entry does not model, the status line says which.
+
 17 of the 24 panels are built this way. The other 7 say what is missing — a
 detergent micelle density, a 2-D particle stack, patch-clamp traces — rather
 than showing an approximation. Every built panel carries one sentence under the
@@ -637,6 +643,15 @@ pictures saying how the rebuild differs from the print, and the differences
 that remain are real: domain boundaries are this project's curation and not the
 paper's, and a close-up's grey ribbons are what lies within 13–16 Å of the
 subject rather than what the authors chose to keep.
+
+Figure 4d's magenta mesh is unassigned cryo-EM density, and the viewer draws
+it in a 12 Å box around the pocket the moment a map is open — magenta is
+already this viewer's colour for density, for the same reason the paper uses
+it. The map is the one thing this project cannot supply: EMD-7042 is the
+authors' own deposit, and you open it with **Structure ▸ Open a density
+map…**. Without it the panel is set up and the status line says the mesh is
+missing rather than leaving you to wonder. The contour is your own sigma; the
+authors do not state theirs for that panel.
 
 **The published images are not shipped and never will be.** The window reads
 them out of your own PDF with *Extract panels from a PDF…*, which writes them

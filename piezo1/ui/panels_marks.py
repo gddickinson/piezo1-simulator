@@ -20,7 +20,6 @@ own marks away and leaves the reader's alone.
 
 from __future__ import annotations
 
-
 from ..render.figure_style import PAPER_INK, residue_label
 from .figure_annotations import ColourBar, RotationNote, ScreenText
 from .labels import Label, ResidueAnchor
@@ -105,15 +104,13 @@ def _domain_names(win, recipe, notes) -> int:
 
 def _residue_labels(win, recipe) -> int:
     """`F2494`, on the residue, in the paper's own format."""
-    from .panel_geometry import _convert, screen_direction
+    from .panel_geometry import _convert
 
     if not recipe.labels:
         return 0
     store = win.label_store
     store.clear(PANEL_LABEL_SET)
     structure = win.structure
-    camera = getattr(getattr(win.viewport, "scene", None), "camera", None)
-    centre = structure.xyz.mean(axis=0)
     added = 0
     for mouse in recipe.labels:
         residue = _convert(win, int(mouse))
@@ -123,18 +120,15 @@ def _residue_labels(win, recipe) -> int:
         if not mask.any():
             continue
         text = residue_label(structure.res_name[mask][0], int(residue))
-        # Out to the side the residue is on, as the panels set them: twelve
-        # pore-lining residues stacked up one axis otherwise print as one
-        # column of names down the middle of the pore they label.
-        offset = (0.0, -18.0)
-        if camera is not None:
-            here = structure.xyz[mask].mean(axis=0)
-            dx, _dy = screen_direction(camera, here, centre)
-            offset = (LABEL_REACH if dx >= 0 else -LABEL_REACH, 0.0)
+        # Out from the middle of the labelled set, as the panels set them:
+        # twelve pore-lining residues stacked up one axis otherwise print
+        # as one column of names down the middle of the pore they label.
+        # The direction is recomputed for every frame, so the names stay
+        # outside the model as the reader turns it.
         added += store.add(PANEL_LABEL_SET,
                            Label(text, ResidueAnchor(int(residue)),
-                                 colour=PAPER_INK, offset=offset,
-                                 size=LABEL_SIZE))
+                                 colour=PAPER_INK, offset=(0.0, -18.0),
+                                 size=LABEL_SIZE, radial=LABEL_REACH))
     win.refresh_labels()
     return added
 

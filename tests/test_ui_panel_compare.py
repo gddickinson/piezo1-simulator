@@ -251,3 +251,86 @@ def test_the_paper_in_3d_window_opens_the_comparison_on_its_figure(window,
     window.panel_setup.restore()
     opened.close()
     papers.close()
+
+
+# ------------------------------------------- labels that stay attached
+
+def test_a_label_keeps_its_side_of_the_model_as_the_model_turns():
+    """A fixed pixel offset is a direction frozen when the label was made.
+
+    Turn the model and the text that stood clear of it swings across it.
+    The offset is worked out for each frame instead, from where the
+    labelled things are on screen now.
+    """
+    from piezo1.ui.radial_labels import radial_offsets
+
+    # Twelve residues down a line, as a pore's lining projects: every
+    # label goes to the same side of it, which is where the panel sets
+    # them, not outward from the middle into both ends.
+    column = [(500.0, 100.0 + 30 * i) for i in range(12)]
+    offsets = radial_offsets(column, [80.0] * 12)
+    assert all(o is not None for o in offsets)
+    assert len({round(o[0], 3) for o in offsets}) == 1
+    assert abs(abs(offsets[0][0]) - 80.0) < 1e-6   # straight out sideways
+    assert abs(offsets[0][1]) < 1e-6
+
+    # The same residues seen after a 90 degree turn: the line now runs
+    # across the screen, and the labels follow it round.
+    turned = [(100.0 + 30 * i, 500.0) for i in range(12)]
+    turned_offsets = radial_offsets(turned, [80.0] * 12)
+    assert abs(turned_offsets[0][0]) < 1e-6
+    assert abs(abs(turned_offsets[0][1]) - 80.0) < 1e-6
+
+
+def test_a_compact_set_is_labelled_outward_from_its_middle():
+    from piezo1.ui.radial_labels import radial_offsets
+    square = [(0.0, 0.0), (100.0, 0.0), (0.0, 100.0), (100.0, 100.0)]
+    offsets = radial_offsets(square, [50.0] * 4)
+    # Each corner's label goes away from the middle, so the four differ.
+    assert len({(round(o[0]), round(o[1])) for o in offsets}) == 4
+    assert all(abs((o[0] ** 2 + o[1] ** 2) ** 0.5 - 50.0) < 1e-6
+               for o in offsets)
+
+
+def test_a_label_without_a_reach_keeps_its_own_offset():
+    from piezo1.ui.radial_labels import radial_offsets
+    assert radial_offsets([(1.0, 2.0), (3.0, 4.0)], [0.0, 40.0])[0] is None
+
+
+# ------------------------------- the residues the entry does not model
+
+def test_figure_3f_is_built_on_the_entry_that_models_its_tyrosine(window):
+    """6B3R models nothing from 1400 to 1420; 6BPZ models Y1412."""
+    panel = panel_by_key("saotome2018.3f")
+    assert panel.recipe.entry == "6BPZ"
+    window.panel_setup.apply(panel)
+    record = getattr(window, "record", None)
+    if record is None or record.pdb != "6BPZ":
+        pytest.skip("6BPZ is not downloaded on this machine")
+    assert window.panel_setup.unmodelled() == []
+    window.panel_setup.restore()
+
+
+def test_a_panel_says_which_of_its_residues_the_entry_lacks(window):
+    """The one failure a side-by-side cannot show is a missing stick."""
+    from dataclasses import replace
+    panel = panel_by_key("saotome2018.3f")
+    on_the_trimer = replace(panel, recipe=replace(panel.recipe,
+                                                  entry="6B3R"))
+    window.panel_setup.apply(on_the_trimer)
+    record = getattr(window, "record", None)
+    if record is None or record.pdb != "6B3R":
+        pytest.skip("6B3R is not downloaded on this machine")
+    assert window.panel_setup.unmodelled() == [1412]
+    assert "not modelled" in window.panel_setup.description()
+    window.panel_setup.restore()
+
+
+def test_figure_4d_says_the_density_map_is_missing_rather_than_dropping_it(
+        window):
+    panel = panel_by_key("saotome2018.4d")
+    assert panel.recipe.density_radius == 12.0
+    message = window.panel_setup.apply(panel)
+    if window.density.map is None:
+        assert "density map" in message
+    window.panel_setup.restore()

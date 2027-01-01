@@ -61,6 +61,10 @@ class DensityController(DensityFigureMixin):
         self.map = None
         self.sigma = DEFAULT_SIGMA
         self.radius = DEFAULT_RADIUS
+        #: Where the box goes when something other than the reader's own
+        #: selection decides it — a published panel's pocket, say. None
+        #: falls back to the selection and then the pivot.
+        self.focus_point = None
         self._drawn = False
 
     # ------------------------------------------------------------- loading
@@ -129,6 +133,8 @@ class DensityController(DensityFigureMixin):
         reader asking about density is asking about something they have
         already pointed at.
         """
+        if self.focus_point is not None:
+            return np.asarray(self.focus_point, dtype=float)
         structure = self.win.structure
         selected = list(getattr(self.win, "selected_residues", []) or [])
         if structure is not None and selected:

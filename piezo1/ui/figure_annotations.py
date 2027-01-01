@@ -125,6 +125,10 @@ class TextNote(Annotation):
     leader: bool = True
     size: int = 12
     bold: bool = False
+    #: Push the text this many pixels out from the middle of the notes
+    #: drawn with it, along the direction this one lies in *now*. 0 uses
+    #: `offset`, which is a direction frozen when the note was made.
+    radial: float = 0.0
 
 
 @dataclass

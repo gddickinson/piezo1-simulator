@@ -28,6 +28,7 @@ from .figure_annotations import (
     ScreenText,
     TextNote,
 )
+from .radial_labels import radial_offsets
 
 __all__ = ["paint_annotations", "halo_for", "ramp_colour"]
 
@@ -172,13 +173,15 @@ def _draw_box(painter, project, note, halo) -> None:
               bold=True)
 
 
-def _draw_text(painter, project, note, halo) -> None:
+def _draw_text(painter, project, note, halo, offset=None) -> None:
     pos = project(note.xyz)
     if pos is None:
         return
     colour = _qcolour(note.colour)
     anchor = QPointF(*pos)
-    end = QPointF(pos[0] + note.offset[0], pos[1] + note.offset[1])
+    if offset is None:
+        offset = note.offset
+    end = QPointF(pos[0] + offset[0], pos[1] + offset[1])
     if note.leader:
         painter.setPen(_pen(halo, 3.0, False))
         painter.drawLine(anchor, end)
@@ -274,6 +277,14 @@ def paint_annotations(painter: QPainter, project, notes, background,
     """Draw every annotation; returns how many were actually drawn."""
     halo = halo_for(background)
     drawn = 0
+    # Text notes set out from the middle of the set need this frame's
+    # camera, and each other: they are placed together, before the loop.
+    texts = [n for n in notes if isinstance(n, TextNote)]
+    radial = dict(zip(
+        (id(n) for n in texts),
+        radial_offsets([project(n.xyz) for n in texts],
+                       [float(getattr(n, "radial", 0.0)) for n in texts]),
+        strict=False))
     for note in notes:
         if isinstance(note, Dimension):
             _draw_dimension(painter, project, note, halo)
@@ -284,7 +295,7 @@ def paint_annotations(painter: QPainter, project, notes, background,
         elif isinstance(note, BoxNote):          # EllipseNote included
             _draw_box(painter, project, note, halo)
         elif isinstance(note, TextNote):
-            _draw_text(painter, project, note, halo)
+            _draw_text(painter, project, note, halo, radial.get(id(note)))
         elif isinstance(note, ScreenText):
             _draw_screen_text(painter, note, halo, size)
         elif isinstance(note, RotationNote):

@@ -136,18 +136,19 @@ PORE_PANELS = (
               "with Y1412 of the latch within hydrogen-bonding distance.",
         crop=CropBox(4, 0.655, 0.160, 0.800, 0.262),
         recipe=PanelRecipe(
-            view="extracellular", frame="residues:2530-2540", margin=3.00,
-            isolate=14.0,
+            entry="6BPZ", view="extracellular", frame="sticks", margin=1.25,
+            isolate=10.0,
             style="cartoon", preset="paper", colours="paper_domains",
             keep_domains=("ctd", "latch"),
             sticks=_LOWER_CONSTRICTION, stick_carbon="yellow",
             labels=_LOWER_CONSTRICTION, background="white", caption="f",
             labels_all_chains=True),
         fidelity=(
-            "The same three residues, down the axis as the panel has them. "
-            "Y1412 sits in the latch, which 6B3R models only in part, so it "
-            "is drawn where the entry has it and is missing where the entry "
-            "is."),
+            "All three residues, down the axis as the panel has them, on "
+            "6BPZ rather than 6B3R: the trimer models nothing between "
+            "residues 1400 and 1420 in any of its three chains, so Y1412 "
+            "could not be drawn from it at all. 6BPZ is this paper's other "
+            "deposit and models 1403 to 1415, Y1412 among them."),
     ),
     Panel(
         key=f"{PAPER}.3ghi", paper=PAPER, figure="3", letter="g-i",
@@ -239,13 +240,16 @@ PORE_PANELS = (
             name_domains=("anchor", "repeat_a"),
             sticks=_LIPID_POCKET, stick_carbon="their own colour",
             labels=_LIPID_POCKET, background="white", caption="d",
-            border="Purple"),
+            density_radius=12.0, border="Purple"),
         fidelity=(
             "The pocket's residues, in the anchor's green and repeat A's "
-            "yellow. The magenta mesh that makes the panel's point is "
-            "unassigned density from the authors' map: with EMD-7042 loaded "
-            "the viewer can show density here, but not their contour or "
-            "their colour."),
+            "yellow, with the magenta mesh the panel makes its point with: "
+            "a 12 Angstrom box of density around them, drawn the moment a "
+            "map is open and left out with a note when none is. The map is "
+            "the one thing this project cannot supply — EMD-7042 is the "
+            "authors' deposit and is opened with Structure ▸ Open a density "
+            "map… — and the contour is the reader's sigma, not the "
+            "authors', who do not state theirs for this panel."),
     ),
     Panel(
         key=f"{PAPER}.4e", paper=PAPER, figure="4", letter="e",
@@ -254,8 +258,8 @@ PORE_PANELS = (
               "interface and its twenty side chains.",
         crop=CropBox(4, 0.385, 0.762, 0.800, 0.918),
         recipe=PanelRecipe(
-            view="side", frame="sticks", margin=2.00,
-            isolate=14.0,
+            entry="6BPZ", view="side", frame="sticks", margin=1.30,
+            isolate=11.0,
             style="cartoon", preset="paper", colours="paper_domains",
             keep_domains=(),
             name_domains=("ctd", "latch", "beam"),
@@ -266,7 +270,8 @@ PORE_PANELS = (
         fidelity=(
             "One view at a time: the panel prints both halves of a 180 "
             "degree turn side by side, and the rotation mark says which "
-            "turn gives the other. Residues missing from 6B3R's latch are "
-            "missing here."),
+            "turn gives the other. All twenty side chains are drawn, on "
+            "6BPZ: 6B3R models none of 1403, 1411, 1412, 1414 and 1415, "
+            "five of the twenty, and 6BPZ models all five."),
     ),
 )

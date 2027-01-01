@@ -64,6 +64,9 @@ class PanelSetup:
         self.win = win
         self.current: Panel | None = None
         self._before: dict | None = None
+        #: The last panel asked for density the reader has no map for.
+        self._missing_map = False
+        self._density_on = False
         #: Displays this controller switched on, so the next panel starts
         #: from the picture it asked for and not from the last one's.
         self._shown: list[str] = []
@@ -87,6 +90,7 @@ class PanelSetup:
             return f"{panel.label}: {recipe.entry} could not be loaded"
         self._clear_marks()
         self._take_down()
+        self._missing_map = False
         self._page(recipe)
         self._colour(recipe)
         self._isolate(recipe)
@@ -227,7 +231,7 @@ class PanelSetup:
         view.visible_residues = keep | {int(r) for r in residues}
 
     def _take_down(self) -> None:
-        """Switch off whatever the last panel put up.
+        """Switch off whatever the last panel put up, density included.
 
         Displays are sticky by design — a reader who ticks the micelle
         expects it to stay — so moving from Figure 1a to Figure 4b showed
@@ -236,6 +240,11 @@ class PanelSetup:
         switched off; a display the reader turned on is theirs.
         """
         win = self.win
+        density = getattr(win, "density", None)
+        if self._density_on and density is not None:
+            density.focus_point = None
+            density.show(False)
+        self._density_on = False
         tour = getattr(win, "tour", None)
         for key in reversed(self._shown):
             action = None
@@ -266,6 +275,7 @@ class PanelSetup:
             wants.add("pore_surface")
             if getattr(win.analysis, "pore", None) is None:
                 win.analysis.compute_pore()
+        self._density(recipe)
         tour = getattr(win, "tour", None)
         if tour is None:
             return
@@ -280,6 +290,35 @@ class PanelSetup:
                 # modelled tag) is noted in the panel's fidelity line; it
                 # must not stop the rest of the panel being set up.
                 continue
+
+    def _density(self, recipe) -> None:
+        """The panel's wire mesh of cryo-EM density, if a map is open.
+
+        The viewer draws density as a magenta mesh in a box around what
+        the reader is looking at, which is how Figure 4a and 4d draw
+        theirs. What it cannot supply is the map: EMD-7042 is the
+        authors' own deposit, hundreds of megabytes, and the reader opens
+        it with Structure ▸ Open a density map…. Without it the panel is
+        set up and the mesh is missing, and the status line says so
+        rather than leaving the reader to wonder.
+        """
+        win = self.win
+        density = getattr(win, "density", None)
+        if density is None or not recipe.density_radius:
+            return
+        if density.map is None:
+            self._missing_map = True
+            return
+        residues = residues_of(win, recipe.frame)
+        structure = win.structure
+        if residues and structure is not None:
+            mask = np.isin(structure.res_seq, np.asarray(sorted(residues)))
+            if mask.any():
+                density.focus_point = np.asarray(
+                    structure.xyz[mask].mean(axis=0), dtype=float)
+        density.set_radius(float(recipe.density_radius))
+        density.show(True)
+        self._density_on = True
 
     def _colour(self, recipe) -> None:
         """The paper's domain palette, and the ghost outside the subject."""
@@ -470,4 +509,37 @@ class PanelSetup:
             bits.append(f"{len(recipe.keep_domains)} domains in colour")
         elif recipe.keep_chains:
             bits.append(f"chain {', '.join(recipe.keep_chains)} in colour")
-        return f"{panel.label}: " + ", ".join(bits)
+        line = f"{panel.label}: " + ", ".join(bits)
+        absent = self.unmodelled()
+        if absent:
+            # A residue the entry does not model is drawn nowhere and
+            # named nowhere, and a panel quietly short of the side chains
+            # it is about is the one failure a comparison cannot show.
+            line += (f" — {len(absent)} of the panel's residues are not "
+                     f"modelled in this entry: "
+                     + ", ".join(str(r) for r in absent))
+        if self._missing_map:
+            line += (" — no density map is open, so the panel's mesh is "
+                     "missing; Structure ▸ Open a density map… reads one")
+        return line
+
+    def unmodelled(self) -> list[int]:
+        """The panel's own residues that the loaded entry does not model.
+
+        In the paper's numbering, as the recipe lists them: Figure 3f's
+        Y1412 is in the latch, and the trimer 6B3R models nothing between
+        1400 and 1420 in any chain.
+        """
+        panel = self.current
+        win = self.win
+        structure = getattr(win, "structure", None)
+        if panel is None or panel.recipe is None or structure is None:
+            return []
+        wanted = sorted(set(panel.recipe.sticks) | set(panel.recipe.labels))
+        drawn = {int(r) for r in structure.res_seq}
+        out = []
+        for mouse in wanted:
+            here = _convert(win, int(mouse))
+            if here is None or int(here) not in drawn:
+                out.append(int(mouse))
+        return out

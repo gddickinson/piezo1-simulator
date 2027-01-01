@@ -18,6 +18,8 @@ from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import QWidget
 
+from .radial_labels import radial_offsets
+
 if TYPE_CHECKING:                                   # pragma: no cover
     from .gl_widget import ViewportWidget
 
@@ -84,18 +86,20 @@ class LabelOverlay(QWidget):
             painter.setPen(pen)
             painter.drawLine(a, b)
 
-    def leader_for(self, label):
+    def leader_for(self, label, offset=None):
         """(anchor, text) points of a label's leader line, in pixels.
 
         ``None`` when the anchor is off screen, which is also when the
-        label is not drawn at all.
+        label is not drawn at all. `offset` overrides the label's own,
+        which is how a radial label gets this frame's direction.
         """
         anchor = self.project(label.xyz)
         if anchor is None:
             return None
+        if offset is None:
+            offset = label.offset
         start = QPointF(*anchor)
-        end = QPointF(anchor[0] + label.offset[0],
-                      anchor[1] + label.offset[1])
+        end = QPointF(anchor[0] + offset[0], anchor[1] + offset[1])
         return start, end
 
     @staticmethod
@@ -122,13 +126,18 @@ class LabelOverlay(QWidget):
     def _draw_annotations(self, painter: QPainter, labels) -> None:
         """Anchored text with a leader line back to what it names."""
         placed: list = []
-        for label in labels:
+        # Radial labels are placed against each other, so their direction
+        # is worked out once for the whole set, from this frame's camera.
+        offsets = radial_offsets(
+            [self.project(label.xyz) for label in labels],
+            [float(getattr(label, "radial", 0.0)) for label in labels])
+        for label, radial in zip(labels, offsets, strict=False):
             # Each label carries its own point size: a figure beside a
             # printed panel needs larger text than the screen default,
             # and the panel next to it is what decides how much larger.
             painter.setFont(QFont("Helvetica", int(getattr(label, "size", 12))))
             metrics = painter.fontMetrics()
-            ends = self.leader_for(label)
+            ends = self.leader_for(label, radial)
             if ends is None:
                 continue
             start, end = ends

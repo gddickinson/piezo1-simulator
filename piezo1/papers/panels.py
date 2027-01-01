@@ -152,6 +152,10 @@ class PanelRecipe:
     marks: tuple[tuple[str, str, str], ...] = field(default_factory=tuple)
     caption: str = ""
 
+    #: Draw the cryo-EM density in a box this many Angstrom around the
+    #: framed selection, as a wire mesh, when the reader has a map open.
+    #: Figure 4a and 4d make their point with one. 0 draws none.
+    density_radius: float = 0.0
     #: Draw only what is within this many Angstrom of the framed selection,
     #: with the neighbours as a faint backbone — the convention every
     #: close-up panel in this paper follows. 0 keeps the whole model.

@@ -199,13 +199,14 @@ def domain_text_notes(win, domains, camera=None,
     Placed the way the paper places them: outside the model, on the side the
     domain is on, with a leader line back to it. Written over the domain
     instead, eleven names land in the middle of one protein and overlap each
-    other and the ribbons they name.
+    other and the ribbons they name. The side is not decided here — each
+    note carries its reach and the painter works out the direction from the
+    camera of the frame it is drawing, so the names follow the model round.
+    `camera` is accepted and unused, for callers written before that.
     """
     from ..render.figure_style import SAOTOME_NAMES
 
     out: list[TextNote] = []
-    centre = (win.structure.xyz.mean(axis=0) if camera is not None
-              else None)
     for domain_id in domains:
         if domain_id not in SAOTOME_COLOURS:
             continue
@@ -226,13 +227,13 @@ def domain_text_notes(win, domains, camera=None,
             continue
         xyz = tuple(float(v) for v in win.structure.xyz[mask].mean(axis=0))
         colour = domain_label_colour(domain_id)
-        offset = (0.0, -14.0)
-        if camera is not None:
-            dx, dy = screen_direction(camera, xyz, centre)
-            offset = (dx * reach, dy * reach)
+        # Out from the middle of the named domains, worked out afresh for
+        # every frame: a direction fixed here would be right for the view
+        # the panel was set up in and wrong the moment the reader turns.
         out.append(TextNote(
             colour=tuple(int(round(255 * c)) for c in colour),
-            xyz=xyz, text=name, size=20, offset=offset, leader=True))
+            xyz=xyz, text=name, size=20, offset=(0.0, -14.0),
+            radial=float(reach), leader=True))
     return out
 
 
