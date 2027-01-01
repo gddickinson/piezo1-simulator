@@ -468,6 +468,10 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.physics.cleanup()
         self.analysis.cleanup()
         self.overlay.cleanup()
+        # Its worker holds two structures and runs a pore profile; leaving it
+        # running while the interpreter tears the GL contexts down is the
+        # two-threads-in-LAPACK crash the test fixtures already guard against.
+        self.side_by_side.cleanup()
         if self.viewport.scene is not None:
             self.viewport.makeCurrent()
             self.viewport.scene.release()

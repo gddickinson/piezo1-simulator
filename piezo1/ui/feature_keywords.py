@@ -55,6 +55,14 @@ KEYWORDS = {
     "compare.overlay": "superpose align rmsd morph fit second structure "
                        "compare two structures side by side difference "
                        "open versus closed",
+    "compare.side_by_side": "side by side two panes two viewports linked "
+                            "cameras turn together difference table per "
+                            "residue per domain displacement pore profile "
+                            "of each numbering human mouse which is which",
+    "learn.storyboard": "storyboard story board slides sequence of views "
+                        "movie gif mp4 film animation caption captions title "
+                        "card export a movie talk presentation reorder steps "
+                        "save this view",
     "structure.model": "open load pdb cif entry completeness alphafold",
     "structure.companions": "two structures side by side multiple",
     "structure.density": "map cryo-em mrc emdb mesh",

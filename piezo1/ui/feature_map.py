@@ -297,6 +297,16 @@ _COMPARE = (
     _f("compare.overlay", "Superpose a structure", "Compare", "panel",
        "Load a second entry and fit it onto this one — by residue number, or "
        "by shape alone when the numbering does not correspond."),
+    _f("compare.side_by_side", "Two structures side by side", "Compare",
+       "menu",
+       "Two entries in two viewports that turn together, with the difference "
+       "between them as a table: per residue, per curated domain, and the "
+       "pore profile of each beside the other. The superposition is the one "
+       "the Superpose a structure panel performs, run by the same code. Each "
+       "pane names the numbering its entry is read in, and a pair this "
+       "project holds no curated conversion for is reported as not comparable "
+       "residue by residue.",
+       menu_label="Two structures side by side…"),
     _f("compare.paralogue", "PIEZO2 comparison", "Compare", "menu",
        "PIEZO1 against PIEZO2 at the sites this project measures.",
        menu_label="PIEZO2 comparison…"),
@@ -354,6 +364,13 @@ _LEARN = (
     _f("learn.tutorials", "Tutorials", "Learn", "panel",
        "The short tutorials and the full guided tour, every number computed "
        "as the step arrives rather than quoted."),
+    _f("learn.storyboard", "Storyboard", "Learn", "panel",
+       "Save the view you are looking at, with a caption, as one step of a "
+       "sequence; reorder the steps; then export the lot as one captioned "
+       "GIF or MP4. A step is a whole saved view rather than a picture, so "
+       "the movie can be re-rendered at any size. Frames built by "
+       "interpolating the camera between two views say so on the frame, and a "
+       "change of structure is a cut rather than a move."),
     _f("learn.start_tour", "Start the chosen tutorial", "Learn", "menu",
        "Begins at the first step of whichever tutorial is selected.",
        shortcut="F2", menu_label="Start the chosen tutorial"),
