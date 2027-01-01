@@ -56,6 +56,7 @@ from .planar_membrane_controller import PlanarMembraneController
 from .pocket_controller import PocketController
 from .pore_controller import PoreSurfaceController
 from .own_data import OwnDataController
+from .investigation_controller import InvestigationController
 from .trajectory_controller import TrajectoryController
 from .undo import UndoStack
 from .patch_clamp_controller import PatchClampController
@@ -198,6 +199,8 @@ class MainWindow(WindowLifecycleMixin, AlignmentMixin, CompanionMixin,
         # The reader's own table, joined to the entry by residue number.
         self.own_data = OwnDataController(self)
         self.own_simulation = TrajectoryController(self)
+        # A worksheet a reader fills from their own measurements.
+        self.investigation = InvestigationController(self)
         # The reader's own variant list and their own recordings' summaries.
         self.variant_report = VariantReportController(self)
         self.patch_clamp = PatchClampController(self)

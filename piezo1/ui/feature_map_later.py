@@ -106,6 +106,12 @@ _LEARN = (
        "residues, or reading a paper. Each one opens the thing that answers "
        "it rather than a page about it.",
        menu_label="Where to start\u2026"),
+    _f("learn.investigations", "Guided investigations", "Learn", "window",
+       "A question, the steps in this viewer that answer it, and a worksheet "
+       "carrying your answer beside the one the application measured. Three "
+       "investigations, each worked on named entries, each exporting with "
+       "the entry, the numbering and the parameter state in its header.",
+       menu_label="Guided investigations\u2026"),
     _f("learn.glossary", "Glossary", "Learn", "window",
        "Every term the viewer uses, each in one plain sentence with the "
        "number it has, and a Show me that marks it on the model, draws it, "

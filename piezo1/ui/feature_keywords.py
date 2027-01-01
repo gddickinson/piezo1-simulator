@@ -80,6 +80,10 @@ KEYWORDS = {
                           "piezo1 i have a structure i have a list of "
                           "residues i am reading a paper doors welcome "
                           "getting started home",
+    "learn.investigations": "investigation worksheet exercise class "
+                            "homework practical lab exercise guided question "
+                            "teach a class worksheet to print student "
+                            "exercise answer sheet",
     "learn.glossary": "glossary term word jargon define definition what does "
                       "this mean vocabulary gate pore blade beam dome ctd cap "
                       "protomer leaflet tension conductance wetting cryo-em "

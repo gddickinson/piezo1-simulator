@@ -181,6 +181,13 @@ def build_learn_menu(win, menu, _action) -> None:
             "one opens the thing that answers it — a tutorial at the right\n"
             "step, the file-opening chapter, the box where a residue number\n"
             "selects that residue, or a paper's figures rebuilt here.")
+    _action(menu, "Guided &investigations\u2026",
+            win.investigation.choose, "",
+            "A question, the steps in this viewer that answer it, and a\n"
+            "worksheet with your answer beside the viewer's. Three of them:\n"
+            "whether a structure is open, what flattening costs the\n"
+            "membrane, and how much of an entry was actually seen. The\n"
+            "sheet prints, or exports as CSV with its provenance.")
     _action(menu, "&Glossary\u2026", lambda: win._show_glossary(), "",
             "Every term this viewer uses, each in one plain sentence with\n"
             "the number it has, and a Show me that marks it on the model,\n"
