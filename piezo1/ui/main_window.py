@@ -74,6 +74,7 @@ from .render_style_controller import RenderStyleMixin
 from .tabular_analyses import TabularAnalysisMixin
 from .task_panels import TaskPanelsMixin
 from .overlay_state import install_off_messages
+from .main_window_close import WindowLifecycleMixin
 from .view_key_overlay import ViewKeyOverlay
 from .theme import tone
 
@@ -81,7 +82,8 @@ __all__ = ["MainWindow", "PICK_HINTS"]
 
 
 
-class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
+class MainWindow(WindowLifecycleMixin, AlignmentMixin, CompanionMixin,
+                 CompletenessMixin,
                  PanelsMixin,
                  TabularAnalysisMixin, RenderStyleMixin, EmphasisMixin,
                  FigurePanelMixin, PaperFigureMixin,
@@ -465,40 +467,3 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
             + (f" · {frame.summary()}" if not frame.is_identity else ""))
         self._refresh_displayed()
         self.viewport.update()
-
-    def _about(self) -> None:
-        QMessageBox.about(
-            self, "PIEZO1 Dynamic Structural Simulator",
-            "<h3>PIEZO1 Dynamic Structural Simulator</h3>"
-            "<p>An interactive, physics-driven model of the PIEZO1 "
-            "mechanosensitive ion channel.</p>"
-            "<p>Structures from the RCSB PDB; sequence and features from "
-            "UniProt; predicted structure from AlphaFold DB. Every annotation "
-            "carries its provenance — see the panels for sources.</p>")
-
-    def keyPressEvent(self, event) -> None:      # noqa: N802 (Qt naming)
-        """Escape leaves presentation mode.
-
-        Without it a user who enters full screen with the menu bar hidden has
-        no visible way out, which on some window managers means force-quitting.
-        """
-        if (event.key() == Qt.Key.Key_Escape and self.presentation.active):
-            self._toggle_fullscreen()
-            return
-        super().keyPressEvent(event)
-
-    def closeEvent(self, event) -> None:
-        if self.settings.value("options/remember_layout", True, type=bool):
-            self.docks.save(self.settings)
-        # A child window is not told when this one closes. Only worth holding
-        # the exit for when the question may be changing files.
-        asking = getattr(self, "_assistant_window", None)
-        if asking is not None and asking.may_be_editing:
-            asking.close()
-        self.physics.cleanup()
-        self.analysis.cleanup()
-        self.overlay.cleanup()
-        if self.viewport.scene is not None:
-            self.viewport.makeCurrent()
-            self.viewport.scene.release()
-        super().closeEvent(event)

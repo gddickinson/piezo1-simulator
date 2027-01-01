@@ -115,7 +115,7 @@ def test_a_submenu_row_opens_the_menu_its_choices_live_in(find, window):
     find.run_command(command)
     said = window.status_label.text()
     assert command.menu_label in said
-    assert "Normal" in said, "the choices themselves must be named"
+    assert "Normal (100%)" in said, "the choices themselves must be named"
 
 
 def test_no_command_duplicates_a_task_group_feature():

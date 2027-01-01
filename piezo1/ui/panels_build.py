@@ -33,9 +33,13 @@ from .panels.overlay_panel import OverlayPanel
 from .panels.physics_panel import PhysicsPanel
 from .panels.figure_panel import FigurePanel
 from .panels.render_style_panel import RenderStylePanel
+from .panels.storyboard_panel import StoryboardPanel
 from .panels.structure_panel import StructurePanel
 from .physics_controller import PhysicsController
+from .project_controller import ProjectController
+from .side_by_side_controller import SideBySideController
 from .site_panel import SitePanel
+from .storyboard_controller import StoryboardController
 from .tour_controller import TourController
 from .tour_panel import TourPanel
 
@@ -158,6 +162,29 @@ class PanelsMixin:
         self.overlay_panel.visibility_changed.connect(self.overlay.set_visible)
         self.overlay_panel.deviation_colour_requested.connect(
             self.overlay.color_reference_by_deviation)
+
+        # Two structures in two panes, with the difference table under them.
+        # It borrows the overlay controller's superposition, so it is built
+        # after it.
+        self.side_by_side = SideBySideController(self)
+        # The project file: a session plus the measured records, the
+        # storyboard and the reader's own notes. Built before the storyboard
+        # so that `gather` can read it; it reads the board by attribute at
+        # call time, so the order only has to hold by the first save.
+        self.project = ProjectController(self)
+
+        self.storyboard_panel = StoryboardPanel()
+        self.storyboard = StoryboardController(self)
+        self.storyboard_panel.add_requested.connect(self.storyboard.add_view)
+        self.storyboard_panel.move_requested.connect(self.storyboard.move_view)
+        self.storyboard_panel.remove_requested.connect(
+            self.storyboard.remove_view)
+        self.storyboard_panel.restore_requested.connect(
+            self.storyboard.restore_view)
+        self.storyboard_panel.export_requested.connect(
+            self.storyboard.export_movie)
+        self.storyboard_panel.save_requested.connect(self.storyboard.save)
+        self.storyboard_panel.load_requested.connect(self.storyboard.load)
 
         self.tour_panel = TourPanel()
         self.tour = TourController(self)

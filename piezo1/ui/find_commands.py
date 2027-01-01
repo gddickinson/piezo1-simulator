@@ -75,6 +75,18 @@ COMMANDS: tuple[Command, ...] = (
     Command("Load session…", "File",
             "Restore a saved view.", "open session restore reload my work",
             runs_modal=True),
+    Command("Save project…", "File",
+            "One file holding the view, the storyboard, the measured records "
+            "and your own notes, to hand to somebody else. The file says "
+            "which half is measured and which is yours.",
+            "project hand over handover give to a colleague send my work "
+            "everything notes results together share bundle",
+            runs_modal=True),
+    Command("Open project…", "File",
+            "Read a project file: the view is replayed, the storyboard "
+            "loaded, the measured records shown as records.",
+            "project open load handover received colleague someone else's "
+            "work bundle", runs_modal=True),
     Command("Export coloured structure…", "File",
             "Write the value currently colouring the model into a PDB "
             "B-factor column for PyMOL or ChimeraX.",

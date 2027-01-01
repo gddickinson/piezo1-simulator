@@ -114,6 +114,11 @@ class ViewportWidget(QOpenGLWidget):
     status = pyqtSignal(str)
     #: Right-click: the position to pop up at, and the atom under it (-1 none).
     context_requested = pyqtSignal(QPoint, int)
+    #: Emitted after the user has moved the camera — drag, wheel or key. Read
+    #: by :class:`piezo1.ui.camera_link.CameraLink` so a second viewport can
+    #: follow this one; nothing else in the window needs it, because every
+    #: other consumer of the camera reads it when it renders.
+    camera_moved = pyqtSignal()
 
     def __init__(self, settings: RenderSettings | None = None, parent=None) -> None:
         super().__init__(parent)
@@ -317,12 +322,15 @@ class ViewportWidget(QOpenGLWidget):
             else:
                 self.scene.camera.orbit(dx, dy)
             self.update()
+            self.camera_moved.emit()
         elif buttons & Qt.MouseButton.MiddleButton:
             self.scene.camera.translate(dx, -dy)
             self.update()
+            self.camera_moved.emit()
         elif buttons & Qt.MouseButton.RightButton:
             self.scene.camera.zoom(1.0 + dy * 2.0)
             self.update()
+            self.camera_moved.emit()
 
     def wheelEvent(self, event) -> None:
         if self.scene is None:
@@ -330,6 +338,7 @@ class ViewportWidget(QOpenGLWidget):
         delta = event.angleDelta().y() / 120.0
         self.scene.camera.zoom(0.9 ** delta)
         self.update()
+        self.camera_moved.emit()
 
     def keyPressEvent(self, event) -> None:
         if self.scene is None:
@@ -351,6 +360,7 @@ class ViewportWidget(QOpenGLWidget):
             super().keyPressEvent(event)
             return
         self.update()
+        self.camera_moved.emit()
 
     # -------------------------------------------------------------- picking
 

@@ -25,9 +25,9 @@ Qt-free on purpose: the quick tier tests it without a display.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 from .feature_keywords import KEYWORDS
+from .feature_map_later import _COMPARE, _LEARN, _TAGS
+from .feature_map_row import SEPARATOR, Family, Feature, _f
 
 __all__ = ["Feature", "Family", "FEATURES", "FAMILIES", "GROUPS",
            "HOUSEKEEPING", "KEYWORDS", "SEPARATOR", "feature_by_path",
@@ -37,46 +37,6 @@ __all__ = ["Feature", "Family", "FEATURES", "FAMILIES", "GROUPS",
 GROUPS = ("Structure", "Annotate", "Measure", "Compare", "Tags & ligands",
           "Learn")
 
-#: Between a group and a label in a feature's path. A marker reads
-#: ``[[Measure ▸ Pore profile]]``.
-SEPARATOR = " ▸ "
-
-
-@dataclass(frozen=True)
-class Feature:
-    """One thing the viewer can do, and where the user finds it."""
-
-    key: str
-    label: str
-    group: str
-    #: ``panel`` — a section of its group's panel; ``menu`` — an entry in its
-    #: group's menu; ``submenu`` — a named submenu holding a set of related
-    #: entries; ``window`` — opens a window of its own.
-    where: str
-    summary: str
-    shortcut: str = ""
-    #: The menu entry's text, when the feature is one. Carried without its
-    #: ``&`` so prose and tests can match on what the user reads.
-    menu_label: str = ""
-
-    @property
-    def path(self) -> str:
-        return f"{self.group}{SEPARATOR}{self.label}"
-
-
-@dataclass(frozen=True)
-class Family:
-    """A set of entries built at runtime, named by where its members come from."""
-
-    key: str
-    group: str
-    source: str
-    summary: str
-
-
-def _f(key, label, group, where, summary, shortcut="", menu_label=""):
-    return Feature(key=key, label=label, group=group, where=where,
-                   summary=summary, shortcut=shortcut, menu_label=menu_label)
 
 
 # --------------------------------------------------------------- Structure
@@ -325,126 +285,6 @@ _MEASURE = (
 
 # ----------------------------------------------------------------- Compare
 
-_COMPARE = (
-    _f("compare.reference_image", "Reference image over the view", "Compare",
-       "panel",
-       "Lay your own copy of a published figure over the viewport at an "
-       "opacity you choose, and move the camera until the two register. "
-       "No figure is bundled with this application."),
-    _f("compare.overlay", "Superpose a structure", "Compare", "panel",
-       "Load a second entry and fit it onto this one — by residue number, or "
-       "by shape alone when the numbering does not correspond."),
-    _f("compare.paralogue", "PIEZO2 comparison", "Compare", "menu",
-       "PIEZO1 against PIEZO2 at the sites this project measures.",
-       menu_label="PIEZO2 comparison…"),
-    _f("compare.homology", "PIEZO family comparison", "Compare", "menu",
-       "The family's sequences and structures compared, with the nulls that "
-       "say what an identity figure is worth.",
-       menu_label="PIEZO family comparison…"),
-    _f("compare.family", "The PIEZO family census", "Compare", "menu",
-       "The imported census: somebody else's measurements, marked as theirs.",
-       menu_label="The PIEZO family census…"),
-    _f("compare.constraint", "Evolutionary constraint", "Compare", "menu",
-       "Where the family is constrained and where it is free to vary.",
-       menu_label="Evolutionary constraint…"),
-    _f("compare.disease", "Where disease sits", "Compare", "menu",
-       "Whether pathogenic positions fall anywhere in particular on the fold.",
-       menu_label="Where disease sits…"),
-    _f("compare.coreperiphery", "Core and periphery", "Compare", "menu",
-       "What distinguishes the conserved core from the blades that vary.",
-       menu_label="Core and periphery…"),
-    _f("compare.piezo3", "piezo3", "Compare", "menu",
-       "The third PIEZO, which exists in fish and not in us, and what that "
-       "does to the family tree.", menu_label="piezo3 - the third PIEZO…"),
-)
-
-# ---------------------------------------------------------- Tags & ligands
-
-_TAGS = (
-    _f("tags.sites_panel", "Candidate drug sites", "Tags & ligands", "panel",
-       "Ranked candidate sites with every control the detector takes, and the "
-       "benchmark setting it was calibrated at.", menu_label="Candidate drug sites…"),
-    _f("tags.fusion", "HaloTag fusion", "Tags & ligands", "submenu",
-       "The modelled tag drawn on the channel — as a radius sphere or its "
-       "real 6U32 fold, with linker seams, accessible volume and bound dyes.",
-       menu_label="HaloTag fusion"),
-    _f("tags.geometry", "HaloTag geometry", "Tags & ligands", "menu",
-       "Where the modelled tag sits relative to the pore exit and the "
-       "membrane, and how much of it is buried.",
-       menu_label="HaloTag geometry…"),
-    _f("tags.labelling", "HaloTag labelling", "Tags & ligands", "menu",
-       "How much of the tag population is labelled over time, for the "
-       "confinement parameters this project could not measure.",
-       menu_label="HaloTag labelling…"),
-    _f("tags.modulators", "Modulators", "Tags & ligands", "menu",
-       "The known PIEZO1 modulators, their potencies, and how many of them "
-       "have a site from a bound structure rather than a guess.",
-       menu_label="Modulators…"),
-    _f("tags.interactions", "Interactions", "Tags & ligands", "menu",
-       "The contact inventory between chains and with bound ligands, by kind "
-       "of contact.", menu_label="Interactions…"),
-)
-
-# ------------------------------------------------------------------- Learn
-
-_LEARN = (
-    _f("learn.tutorials", "Tutorials", "Learn", "panel",
-       "The short tutorials and the full guided tour, every number computed "
-       "as the step arrives rather than quoted."),
-    _f("learn.start_tour", "Start the chosen tutorial", "Learn", "menu",
-       "Begins at the first step of whichever tutorial is selected.",
-       shortcut="F2", menu_label="Start the chosen tutorial"),
-    _f("learn.paper", "Read a paper in 3-D", "Learn", "window",
-       "A published paper's figures rebuilt in the viewer, each marked with "
-       "whether it is a reproduction, an analogue, or something this project "
-       "cannot do. Its **Compare with the printed panel…** button sets the "
-       "reader's own crop of that panel beside the viewer's picture of it.",
-       shortcut="Ctrl+Shift+P", menu_label="Read a paper in 3-D…"),
-    _f("learn.liu2025", "Liu 2025 figures", "Learn", "menu",
-       "That paper's panels as this viewer can rebuild them.",
-       menu_label="Liu 2025 figures…"),
-    _f("learn.guo2017", "Guo & MacKinnon 2017 figures", "Learn", "menu",
-       "The 2017 structure paper's panels, with the measurements recomputed "
-       "here rather than quoted.",
-       menu_label="Guo & MacKinnon 2017 figures…"),
-    _f("learn.assistant", "Ask Claude", "Learn", "window",
-       "A Claude session inside the viewer, by whichever route you have — the "
-       "local CLI, or the API with your own key.",
-       shortcut="Ctrl+Shift+K", menu_label="Ask Claude…"),
-    _f("learn.guide", "Feature guide", "Learn", "window",
-       "The shipped guide: what each part of the viewer is for, and what its "
-       "results must not be read as.", shortcut="F1",
-       menu_label="Feature guide…"),
-    _f("learn.paper_library", "Read a paper of your own", "Learn", "window",
-       "Drop in a PDF and have Claude list its structural figures: which "
-       "PDB entry each uses and which residues it names. You see the text "
-       "before it is sent and agree to each paper. Every entry is "
-       "machine-read — anything this application cannot check is dropped "
-       "rather than guessed at — and the list is a catalogue, not yet a "
-       "walk-through.",
-       menu_label="Read a paper of your own\u2026"),
-    _f("learn.paper_view", "Read a figure in 3-D", "Learn", "window",
-       "Set the viewer up for one published panel — its structure, style, "
-       "colours, labels and camera — then turn, zoom and recolour it. Each "
-       "figure says how close the recreation is.",
-       menu_label="Read a figure in 3-D\u2026"),
-    _f("learn.panel_compare", "Compare with the published panel", "Learn",
-       "window",
-       "The paper's own panel beside this viewer's picture of the same "
-       "coordinates. The camera goes down the panel's view, the framing is "
-       "the residues it is about, and its colours, sticks and labels are "
-       "added. Panel images are cut from your own copy of the PDF and stay "
-       "on this machine.",
-       menu_label="Compare with the published panel\u2026"),
-    _f("learn.save_image", "Save the view as an image", "Learn", "menu",
-       "Write the viewport to a PNG, labels and scale bar included, at up "
-       "to four times screen resolution for a slide.",
-       menu_label="Save the view as an image\u2026"),
-    _f("learn.hazards", "What this will not do", "Learn", "menu",
-       "The ways this application could hand you a confident wrong number, "
-       "and what stops each.",
-       menu_label="What this application will not do…"),
-)
 
 FEATURES: tuple[Feature, ...] = (_STRUCTURE + _ANNOTATE + _MEASURE + _COMPARE
                                  + _TAGS + _LEARN)

@@ -203,6 +203,9 @@ def build_group_panels(win) -> dict[str, GroupPanel]:
     # ---------------------------------------------------------------- Learn
     learn = panels["Learn"]
     learn.add_section("Tutorials", win.tour_panel, open=True)
+    # Beside the tutorials because it is the same job from the other side:
+    # a tutorial is somebody else's sequence of views, a storyboard is yours.
+    learn.add_section("Storyboard", win.storyboard_panel)
     learn.add_launcher(
         "Read a paper in 3-D",
         "A published paper's figures rebuilt here, each marked with what this "

@@ -54,7 +54,11 @@ def build_menus(win) -> None:
     # The six task menus, in the rail's order. Everything the thirty-entry
     # Analysis menu and the drawing half of View used to carry now hangs from
     # the group it belongs to.
-    build_group_menus(win, bar, _action)
+    menus = build_group_menus(win, bar, _action)
+    # Added here rather than inside `menus_groups`, which stands at the
+    # project's 500-line limit exactly. See `menus_compare` for the seam.
+    from .menus_compare import add_compare_entries
+    add_compare_entries(win, menus, _action)
     _options_menu(win, bar)
     _help_menu(win, bar)
 
@@ -78,6 +82,20 @@ def _file_menu(win, bar) -> None:
             "selection. Never results.")
     _action(menu, "&Load session…", win.session.load, "Ctrl+L",
             "Restore a saved view")
+    menu.addSeparator()
+    _action(menu, "Save &project…", win.project.save, "",
+            "One file holding the whole of this session, to hand to somebody\n"
+            "else: the view, the storyboard, the measured records and your own\n"
+            "notes. The file states which half is which — a measurement is a\n"
+            "FROZEN RECORD of what was computed, on the structure and\n"
+            "parameter set it names, and is never recomputed or applied to the\n"
+            "model when the project is opened.")
+    _action(menu, "Open p&roject…", win.project.open, "",
+            "Read a project file: the view is replayed, the storyboard is\n"
+            "loaded, and the measured records are shown as records. A file\n"
+            "this build cannot read is refused with the reason and NOTHING is\n"
+            "applied — a partly loaded project looks exactly like a correct\n"
+            "one.")
     menu.addSeparator()
     _action(menu, "Export &coloured structure…", win.session.export_scalar, "",
             "Write the value currently colouring the model into a PDB\n"

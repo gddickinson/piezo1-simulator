@@ -50,7 +50,10 @@ hidden = [
 ]
 
 analysis = Analysis(                                        # noqa: F821
-    [str(ROOT / "piezo1" / "ui" / "app.py")],
+    # The launcher, not piezo1/ui/app.py itself: a frozen entry script runs
+    # as __main__ with no package around it, and app.py's relative imports
+    # fail at once. See packaging/launch.py.
+    [str(SPEC_DIR / "launch.py")],
     pathex=[str(ROOT)],
     binaries=[],
     datas=datas,

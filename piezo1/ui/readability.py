@@ -30,7 +30,10 @@ BASE_POINT_SIZE = 13
 #: sizes: the platform's own font may not be 13 pt, and the scale is applied to
 #: whatever it is.
 TEXT_SCALES = (
-    ("1.0", "Normal"),
+    # "Normal (100%)", not "Normal": the Options menu already holds a spin
+    # speed called Normal, and two entries of one name in one menu make any
+    # search by label — a reader's, Find's or a test's — ambiguous.
+    ("1.0", "Normal (100%)"),
     ("1.15", "Larger (115%)"),
     ("1.3", "Large (130%) — for a 4K panel"),
     ("1.6", "Largest (160%) — for a projector"),
