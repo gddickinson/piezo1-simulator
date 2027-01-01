@@ -58,11 +58,20 @@ class LinesAndSurfaceMixin:
                      np.vstack([colors[pairs[:, 0]], colors[pairs[:, 1]]]))
 
 
-    def _surface_key(self):
+    def _surface_key(self, colors=None):
+        """What makes one cached surface different from another.
+
+        The colours are part of it. Without them a surface built under one
+        colouring was handed back under the next, so a panel that asked for
+        the paper's domain colours, or for the potential map, got whatever
+        the panel before it had been painted in.
+        """
         spec = self.surface_spec
         mask = self._entity_filter(~self.structure.hetero)
+        tint = (hash(np.asarray(colors, dtype=np.float32).tobytes())
+                if colors is not None else 0)
         return (spec.kind, spec.grid, spec.level, spec.sigma_scale,
-                spec.probe, int(mask.sum()), id(self.structure)), mask
+                spec.probe, int(mask.sum()), id(self.structure), tint), mask
 
     def rebuild_surface_data(self):
         """Compute the surface if it is not already cached, and return it.
@@ -72,13 +81,13 @@ class LinesAndSurfaceMixin:
         context is undefined behaviour rather than an error message.
         """
         from .surface import build_surface
-        key, mask = self._surface_key()
+        colors = self.atom_colors()
+        key, mask = self._surface_key(colors)
         if mask.sum() < 4:
             return None
         cached = self._surface
         if cached is not None and cached[0] == key:
             return cached[1]
-        colors = self.atom_colors()
         result = build_surface(self.structure.xyz[mask],
                                self.structure.vdw_radii()[mask],
                                colors[mask], self.surface_spec)

@@ -23,6 +23,10 @@ __all__ = ["radial_offsets", "RADIAL_FALLBACK"]
 #: it cannot place.
 RADIAL_FALLBACK = (1.0, 0.0)
 
+#: No label is pushed out less than this, in pixels: closer than two lines
+#: of text and the name sits on the thing it names.
+MIN_REACH = 34.0
+
 
 #: Above this ratio of the set's two spreads it is treated as a line, and
 #: the labels are set to one side of it rather than outward from its
@@ -69,6 +73,13 @@ def radial_offsets(points, reaches) -> list:
     if not live:
         return [None] * len(points)
     (cx, cy), _long, perp, ratio = _axes(live)
+    # A reach is written for a panel that fills the frame. On a close-up
+    # of four side chains the same 86 px throws the names off the edge of
+    # the picture, so it is cut to the size of what is being labelled and
+    # never below the height of two lines of text.
+    spread = max((math.hypot(p[0] - cx, p[1] - cy) for p in live),
+                 default=0.0)
+    cap = max(MIN_REACH, spread)
     side = 0.0
     if ratio > LINE_RATIO:
         lean = sum((p[0] - cx) * perp[0] + (p[1] - cy) * perp[1]
@@ -79,6 +90,7 @@ def radial_offsets(points, reaches) -> list:
         if not reach or point is None or point[0] is None:
             out.append(None)
             continue
+        reach = min(float(reach), cap)
         if side:
             out.append((perp[0] * reach * side, perp[1] * reach * side))
             continue

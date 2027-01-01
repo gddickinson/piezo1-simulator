@@ -630,6 +630,14 @@ the same labels — then crops its own picture to the panel's printed shape,
 0.761 : 1 for a half-page-square box, so the two are the same slice of the
 model at the same proportions.
 
+Four panels are pictures of a **surface** rather than a ribbon: 1a and 1b draw
+the model's own molecular surface in the teal the paper paints modelled density
+in, 1c colours that surface by electrostatic potential on the paper's ±20
+k_BT/e scale, and 3b draws the pore mouth white with a blue inner helix and a
+magenta CTD. A close-up panel draws only its own neighbourhood — Figure 2f is
+the beam alone, as the printed panel has it — and no panel names a domain the
+printed one does not name.
+
 Two of the panels are built on **6BPZ**, this paper's other deposit, rather
 than the trimer 6B3R: 6B3R models nothing between residues 1400 and 1420 in
 any of its three chains, so Figure 3f's Y1412 and five of Figure 4e's twenty

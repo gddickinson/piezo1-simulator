@@ -40,7 +40,7 @@ PORE_PANELS = (
               "the axis and arrows for the three entryways.",
         crop=CropBox(4, 0.190, 0.062, 0.355, 0.165),
         recipe=PanelRecipe(
-            view="side", frame="all", margin=1.06, style="cartoon",
+            view="side", frame="all", margin=0.78, style="cartoon",
             preset="paper", colours="paper_domains",
             keep_domains=("inner_helix", "ctd"), keep_chains=(),
             surface="pore", background="white", caption="a",
@@ -61,10 +61,13 @@ PORE_PANELS = (
               "labelled.",
         crop=CropBox(4, 0.190, 0.160, 0.355, 0.262),
         recipe=PanelRecipe(
-            view="side", frame="residues:2450-2546", margin=1.45,
+            view="side", frame="residues:2450-2546", margin=1.05,
+            isolate=18.0,
             style="surface", surface="molecular",
-            colours="paper_domains",
+            surface_sigma=1.00, surface_level=0.30,
+            colours="paper_domains", label_domains=False,
             keep_domains=("inner_helix", "ctd"),
+            show=("pore",),
             background="white", caption="b",
             marks=(("text", "Black", "Upper crevice"),
                    ("text", "Black", "Seal"),
@@ -118,9 +121,9 @@ PORE_PANELS = (
             view="extracellular",
             frame=f"residues:{_UPPER_CONSTRICTION[0]}-"
                   f"{_UPPER_CONSTRICTION[-1]}",
-            margin=2.60, isolate=14.0, style="cartoon", preset="paper",
+            margin=1.30, isolate=9.0, style="cartoon", preset="paper",
             colours="paper_domains", keep_domains=("ctd",),
-            sticks=_UPPER_CONSTRICTION, stick_carbon="yellow",
+            label_domains=False, sticks=_UPPER_CONSTRICTION, stick_carbon="yellow",
             labels=_UPPER_CONSTRICTION, background="white", caption="e",
             labels_all_chains=True),
         fidelity=(
@@ -139,7 +142,7 @@ PORE_PANELS = (
             entry="6BPZ", view="extracellular", frame="sticks", margin=1.25,
             isolate=10.0,
             style="cartoon", preset="paper", colours="paper_domains",
-            keep_domains=("ctd", "latch"),
+            keep_domains=("ctd", "latch"), label_domains=False,
             sticks=_LOWER_CONSTRICTION, stick_carbon="yellow",
             labels=_LOWER_CONSTRICTION, background="white", caption="f",
             labels_all_chains=True),
@@ -169,7 +172,9 @@ PORE_PANELS = (
               "boxes marking the regions expanded in b-e.",
         crop=CropBox(4, 0.190, 0.605, 0.390, 0.762),
         recipe=PanelRecipe(
-            view="side", frame="residues:1990-2546", margin=1.15,
+            view="side",
+            frame="domains:inner_helix,outer_helix,ctd,anchor,latch",
+            margin=1.45, isolate=12.0, hide=("cap",),
             style="cartoon", preset="paper", colours="paper_domains",
             keep_chains=("A",), background="white", caption="a",
             marks=(("box", "Red", ""), ("box", "Purple", ""),
@@ -189,8 +194,8 @@ PORE_PANELS = (
               "anchor: nine side chains as sticks coloured by their domain.",
         crop=CropBox(4, 0.385, 0.605, 0.595, 0.762),
         recipe=PanelRecipe(
-            view="side", frame="sticks", margin=1.70,
-            isolate=13.0,
+            view="side", frame="sticks", margin=1.25,
+            isolate=8.0, whole_helices=True,
             style="cartoon", preset="paper", colours="paper_domains",
             keep_domains=(),
             name_domains=("inner_helix", "outer_helix", "anchor"),
@@ -202,7 +207,15 @@ PORE_PANELS = (
             "the panel colours them, with oxygens red, nitrogens blue and "
             "sulfurs yellow. The cartoon behind them is ghosted grey rather "
             "than the paper's mid grey, and the red border is the colour of "
-            "this panel's box in Figure 4a."),
+            "this panel's box in Figure 4a. Two names differ from the "
+            "print. The panel labels L2474, while both of this paper's "
+            "entries have valine at 2474 and leucine at 2475, so the "
+            "viewer writes V2474: the label is read off the coordinates, "
+            "never off the figure. And R2482, F2485 and S2486 are drawn "
+            "in the CTD's purple where the panel draws them in the inner "
+            "helix's blue — they sit past residue 2478, where this "
+            "project's domain table ends the last transmembrane helix and "
+            "the paper's colouring runs on to about 2490."),
     ),
     Panel(
         key=f"{PAPER}.4c", paper=PAPER, figure="4", letter="c",
@@ -211,8 +224,8 @@ PORE_PANELS = (
               "chains, with the anchor green and the CTD purple.",
         crop=CropBox(4, 0.590, 0.605, 0.800, 0.762),
         recipe=PanelRecipe(
-            view="intracellular", frame="sticks", margin=2.00,
-            isolate=13.0,
+            view="intracellular", frame="sticks", margin=1.30,
+            isolate=9.0,
             style="cartoon", preset="paper", colours="paper_domains",
             keep_domains=(),
             name_domains=("anchor", "ctd"),

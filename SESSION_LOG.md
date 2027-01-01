@@ -4,6 +4,57 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Every rebuilt panel reviewed beside its panel: four defects behind the differences (2026-12-31)
+
+All 17 buildable panels were rendered beside their crops and read one at a time.
+Four faults were behind most of what differed, and each was in the viewer or the
+plumbing rather than in a recipe.
+
+**A panel that named no residue kept the last panel's names.** The clear sat
+inside the code that adds residue names, which returns early when a recipe lists
+none, so Figure 3a printed Figure 2f's A1316, S1317, R1318 and G1319 across its
+pore. The clear now belongs to the code that takes a panel down, with the text
+notes.
+
+**A cut-out was computed and never drawn.** `visible_residues` is a field the
+cartoon's traces are not built from: the panel code assigned it and called
+`rebuild()`, which filtered the atoms and left the ribbon drawing every chain in
+full. Figure 2f showed its beam inside the whole blade. It calls
+`set_visible_residues()` now, which rebuilds the traces; 2f draws 65 residues of
+1,550 and is the beam alone, as the printed panel is.
+
+**Two colourings a recipe asked for were never applied.** `colours="electrostatic"`
+and `colours="uniform"` fell through to the reader's own scheme, so Figure 1c
+printed a chain-coloured surface where the paper prints a ±20 k_BT/e potential
+map, and Figures 1a and 1b printed a rainbow cartoon where the paper prints a map
+in one teal. Both are wired up: 1a and 1b draw the model's molecular surface in
+the map's teal, 1c the potential on the same fixed scale.
+
+**A cached surface carried the colours it was built with.** The mesh cache was
+keyed on contour and structure but not on colour, so Figure 3b was handed the
+mesh Figure 1c had just built. The key now includes the colours, and 3b comes out
+white with a blue inner helix and a magenta CTD.
+
+Beyond the four: surface panels are drawn at a Gaussian width of 1.00 vdW radii
+and a level of 0.30 rather than the viewer's 0.55 and 0.60, which is the
+difference between one smooth skin and a pile of beads; six close-ups were
+reframed to the printed scale (4a from the whole protomer to the pore module,
+4b's margin 1.70 to 1.25 and its neighbourhood 13 Å to 8 Å, 3e's 2.60 to 1.30,
+3b, 3a and 2f likewise); a label's reach is cut to the size of what it labels, so
+four side chains' names no longer land off the edge of a close-up; and no panel
+names a domain the printed panel does not name — 1e, 2d, 2f, 3b, 3e and 3f say
+so explicitly, because an empty list of names meant "work it out".
+
+One difference that stays and is printed under the pair: Figure 4b's R2482, F2485
+and S2486 are drawn in the CTD's purple, while the paper draws them in the inner
+helix's blue. The curated domain table ends the inner helix at mouse 2478, where
+the last transmembrane helix ends; the paper's colouring runs on to about 2490.
+
+`panel_setup.py` reached 594 lines and was split: `panel_restore.py` now holds
+the snapshot, the restore and the two status sentences.
+
+---
+
 ## Labels that hold their side, the entry that has the residue, and 4d's mesh (2026-12-31)
 
 Three things George found by using the rebuilds.

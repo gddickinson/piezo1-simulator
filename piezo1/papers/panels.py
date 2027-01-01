@@ -152,6 +152,21 @@ class PanelRecipe:
     marks: tuple[tuple[str, str, str], ...] = field(default_factory=tuple)
     caption: str = ""
 
+    #: Whether any domain is named on the picture. A panel that keeps a
+    #: domain in colour usually names it, which is how Figures 1d and 4a
+    #: read; the ones that do not — 1e writes Central axis and Domain
+    #: swapping, 2f writes Beam pivot — need a way to say so, because an
+    #: empty `name_domains` means "work it out", not "name nothing".
+    label_domains: bool = True
+    #: Gaussian width and iso-level for a surface panel, as multiples of
+    #: the van der Waals radius and of one atom's peak. The viewer's own
+    #: defaults (0.55, 0.60) draw each atom as its own bead, which reads as
+    #: a pile of grapes where a published surface is one smooth skin; 0 on
+    #: either leaves the reader's setting alone.
+    surface_sigma: float = 0.0
+    surface_level: float = 0.0
+    #: The colour `colours="uniform"` paints everything, 0-1 RGB.
+    uniform_rgb: tuple = ()
     #: Draw the cryo-EM density in a box this many Angstrom around the
     #: framed selection, as a wire mesh, when the reader has a map open.
     #: Figure 4a and 4d make their point with one. 0 draws none.

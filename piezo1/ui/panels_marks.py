@@ -89,6 +89,8 @@ def _domain_names(win, recipe, notes) -> int:
     from ..render.figure_style import SAOTOME_COLOURS
     from .panel_geometry import domain_text_notes
 
+    if not recipe.label_domains:
+        return 0
     names = recipe.name_domains or recipe.keep_domains
     if not names and recipe.colours == "paper_domains" \
             and not recipe.sticks:

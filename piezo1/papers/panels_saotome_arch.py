@@ -33,14 +33,18 @@ ARCHITECTURE_PANELS = (
               "height bar.",
         crop=CropBox(2, 0.060, 0.060, 0.440, 0.250),
         recipe=PanelRecipe(
-            view="side", frame="all", margin=1.18, style="cartoon",
-            colours="white", background="white", caption="a",
+            view="side", frame="all", margin=1.18, style="surface",
+            surface="molecular", surface_sigma=1.00, surface_level=0.30,
+            colours="uniform", uniform_rgb=(0.29, 0.68, 0.68),
+            background="white", caption="a",
             show=("density", "micelle"),
             marks=(("dimension", "Black", "~140 Å"),),
             labels=()),
         fidelity=(
-            "Needs EMD-7042 loaded: the viewer draws whatever map is open, "
-            "so with no map this panel shows the model alone. The paper's "
+            "With EMD-7042 open the viewer draws the map; with none it "
+            "draws the model's own molecular surface in the teal the paper "
+            "paints modelled density, which has the shape of the map but "
+            "not its unmodelled lobes or its micelle. The paper's "
             "two-colour split is modelled against unmodelled density, which "
             "the viewer colours by distance to the nearest modelled atom "
             "rather than by the authors' own mask, so the boundary is ours. "
@@ -53,13 +57,16 @@ ARCHITECTURE_PANELS = (
               "propeller, ~200 Å across, with one blade ringed in red.",
         crop=CropBox(2, 0.370, 0.060, 0.600, 0.250),
         recipe=PanelRecipe(
-            view="extracellular", frame="all", margin=1.15, style="cartoon",
-            colours="white", background="white", caption="b",
+            view="extracellular", frame="all", margin=1.15, style="surface",
+            surface="molecular", surface_sigma=1.00, surface_level=0.30,
+            colours="uniform", uniform_rgb=(0.29, 0.68, 0.68),
+            background="white", caption="b",
             show=("density", "micelle"),
             marks=(("ellipse", "Red", ""), ("dimension", "Black", "~200 Å")),
             labels=()),
         fidelity=(
-            "Same map and the same two-colour split as panel a, seen down "
+            "The same picture as panel a — map if one is open, the model's "
+            "teal surface if not — seen down "
             "the three-fold axis. The red ring marking one propeller blade "
             "is placed on the selection, not traced from the paper."),
     ),
@@ -72,7 +79,8 @@ ARCHITECTURE_PANELS = (
         crop=CropBox(2, 0.590, 0.060, 0.900, 0.250),
         recipe=PanelRecipe(
             view="side", frame="all", margin=1.12, style="surface",
-            surface="molecular", colours="electrostatic",
+            surface="molecular", surface_sigma=1.00, surface_level=0.30,
+            colours="electrostatic",
             background="white", caption="c",
             marks=(("colourbar", "Black", ""),
                    ("dimension", "Black", "~30 Å")),
@@ -115,14 +123,17 @@ ARCHITECTURE_PANELS = (
         recipe=PanelRecipe(
             view="extracellular", frame="all", margin=1.06,
             style="cartoon", preset="paper", colours="paper_domains",
-            keep_chains=("A",), hide=("cap",),
+            keep_chains=("A",), hide=("cap",), label_domains=False,
             background="white", caption="e",
             marks=(("ellipse", "Black", ""),
                    ("text", "Black", "Central axis"),
                    ("arrow", "Black", "Domain swapping")),
             labels=()),
         fidelity=(
-            "The cap is hidden, as the panel has it. The dotted ring is "
+            "The cap is hidden and no domain is named, as the panel has "
+            "it: 1e writes only Central axis and Domain swapping, and the "
+            "eleven names that belong on 1d cover the swap they point at. "
+            "The dotted ring is "
             "placed on the selected repeats rather than traced from the "
             "paper, and the arrow to the domain swap is ours."),
     ),
@@ -179,9 +190,10 @@ ARCHITECTURE_PANELS = (
               "showing that the blade is one fold repeated.",
         crop=CropBox(3, 0.265, 0.225, 0.505, 0.375),
         recipe=PanelRecipe(
-            view="side", yaw=0.0, frame=f"domains:{_REPEAT_A}",
-            margin=1.25, style="cartoon", preset="paper",
-            colours="paper_domains",
+            view="side", yaw=0.0,
+            frame=f"domains:{_REPEAT_A},{_REPEAT_B},{_REPEAT_C}",
+            margin=1.12, isolate=1.0, style="cartoon", preset="paper",
+            colours="paper_domains", label_domains=False,
             keep_domains=(_REPEAT_A, _REPEAT_B, _REPEAT_C),
             keep_chains=("A",), background="white", caption="d",
             labels=()),
@@ -211,9 +223,11 @@ ARCHITECTURE_PANELS = (
               "with the conserved A1316-G1319 pivot as spheres.",
         crop=CropBox(3, 0.265, 0.375, 0.505, 0.525),
         recipe=PanelRecipe(
-            view="side", frame="residues:1300-1364", margin=1.30,
+            view="side", frame="residues:1300-1364", margin=1.18,
+            isolate=1.0,
             style="cartoon", preset="paper", colours="paper_domains",
             keep_domains=("beam",), keep_chains=("A",),
+            label_domains=False,
             sticks=(1316, 1317, 1318, 1319), stick_carbon="their own colour",
             labels=(1316, 1317, 1318, 1319),
             background="white", caption="f",

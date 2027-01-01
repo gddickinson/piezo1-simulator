@@ -67,6 +67,7 @@ class PanelSetup:
         #: The last panel asked for density the reader has no map for.
         self._missing_map = False
         self._density_on = False
+        self._potential_on = False
         #: Displays this controller switched on, so the next panel starts
         #: from the picture it asked for and not from the last one's.
         self._shown: list[str] = []
@@ -101,47 +102,27 @@ class PanelSetup:
         win.viewport.update()
         return f"{panel.label}: {panel.fidelity}"
 
+    # The other direction — putting the reader's own view back, and saying
+    # what is on screen — lives in `panel_restore`.
+
     def restore(self) -> None:
         """Put back the view the reader had before the first panel."""
-        state = self._before
-        self.current = None
-        self._before = None
-        self._clear_marks()
-        self._take_down()
-        focus = getattr(self.win, "focus_view", None)
-        if focus is not None:
-            focus.clear()
-        pore = getattr(self.win, "pore_surface", None)
-        if pore is not None and pore.figure_colour is not None:
-            pore.figure_colour = None
-            if pore.visible:
-                pore.refresh()
-        if state is None:
-            return
-        win = self.win
-        if state.get("entry") and getattr(win, "record", None) is not None \
-                and win.record.pdb != state["entry"]:
-            win.structure_panel.select(state["entry"])
-            win.load_structure(state["entry"])
-        view = getattr(win, "view", None)
-        if view is not None:
-            if state.get("atom_spec") is not None:
-                view.atom_spec = state["atom_spec"]
-            view.ghost_residues = state["ghost"]
-            view.sidechain_residues = state["sticks"]
-            view.color_override = state["override"]
-            view.visible_residues = state["visible"]
-            view.rebuild()
-        win._set_background(state["background"])
-        win._apply_preset(state["preset"])
-        win._set_shading(state["shading"])
-        if state["camera"] is not None and win.viewport.scene is not None:
-            from ..render.camera import Camera
-            camera = Camera.from_dict(state["camera"])
-            camera.aspect = win.viewport.scene.camera.aspect
-            camera.scene_radius = win.viewport.scene.camera.scene_radius
-            win.viewport.scene.camera = camera
-        win.viewport.update()
+        from .panel_restore import restore as _restore
+        _restore(self)
+
+    def _snapshot(self) -> dict:
+        from .panel_restore import snapshot
+        return snapshot(self)
+
+    def description(self) -> str:
+        """What is on screen now, in numbers, for the status line."""
+        from .panel_restore import description as _description
+        return _description(self)
+
+    def unmodelled(self) -> list[int]:
+        """The panel's residues the loaded entry does not model."""
+        from .panel_restore import unmodelled as _unmodelled
+        return _unmodelled(self)
 
     def _entry(self, recipe) -> None:
         """Load the entry the panel was built from, if it is not up.
@@ -179,14 +160,21 @@ class PanelSetup:
         view = getattr(win, "view", None)
         if view is None:
             return
+        if recipe.surface_sigma or recipe.surface_level:
+            from dataclasses import replace as _replace
+            spec = view.surface_spec
+            view.surface_spec = _replace(
+                spec,
+                sigma_scale=float(recipe.surface_sigma or spec.sigma_scale),
+                level=float(recipe.surface_level or spec.level))
         hidden: set[int] = set()
         for name in recipe.hide:
             hidden.update(win.domain_residues(name))
         if hidden:
             drawn = {int(r) for r in win.structure.res_seq}
-            view.visible_residues = drawn - hidden
+            view.set_visible_residues(drawn - hidden)
         else:
-            view.visible_residues = None
+            view.set_visible_residues(None)
         # Every one of these panels is of the protein alone. Lipids, ions and
         # the glycans 6B3R models are drawn by default and are not in the
         # published pictures, where they would read as part of the fold.
@@ -228,7 +216,12 @@ class PanelSetup:
                                      r=float(recipe.isolate))
         hit = {index for group in near for index in group}
         keep = {int(r) for r in structure.res_seq[sorted(hit)]}
-        view.visible_residues = keep | {int(r) for r in residues}
+        # `set_visible_residues`, not the field: the cartoon's traces are
+        # built once when the view is made, so assigning the field and
+        # rebuilding filtered the atoms and left the ribbon drawing every
+        # chain in full. Figure 2f drew its beam inside the whole blade
+        # for exactly that reason, and 2f is mostly ribbon.
+        view.set_visible_residues(keep | {int(r) for r in residues})
 
     def _take_down(self) -> None:
         """Switch off whatever the last panel put up, density included.
@@ -240,6 +233,10 @@ class PanelSetup:
         switched off; a display the reader turned on is theirs.
         """
         win = self.win
+        potential = getattr(win, "electrostatics", None)
+        if self._potential_on and potential is not None:
+            potential.show(False)
+        self._potential_on = False
         density = getattr(win, "density", None)
         if self._density_on and density is not None:
             density.focus_point = None
@@ -326,8 +323,26 @@ class PanelSetup:
         view = getattr(win, "view", None)
         if view is None:
             return
+        from ..render.representation_types import ColorBy
         if recipe.colours == "paper_domains":
             win._paper_colours(whole_helices=bool(recipe.whole_helices))
+        elif recipe.colours == "electrostatic":
+            # Figure 1c is a potential map, and the viewer has one: a
+            # screened Coulomb sum on the paper's own +/-20 kBT/e scale.
+            # Left unhandled, the panel drew a chain-coloured surface,
+            # which is the one thing 1c is not.
+            win._clear_paper_colours()
+            potential = getattr(win, "electrostatics", None)
+            if potential is not None:
+                potential.show(True)
+                self._potential_on = True
+        elif recipe.colours == "uniform":
+            # Figures 1a and 1b are a density map in two colours, not a
+            # model: with no map open the nearest honest picture is the
+            # model's own surface in the map's teal, not a rainbow.
+            win._clear_paper_colours()
+            view.uniform_color = tuple(recipe.uniform_rgb or (1.0, 1.0, 1.0))
+            view.color_by = ColorBy.UNIFORM
         elif recipe.colours == "white":
             win._clear_paper_colours()
         view.ghost_chains = tuple(recipe.keep_chains)
@@ -461,8 +476,19 @@ class PanelSetup:
     # -------------------------------------------------------------- marks
 
     def _clear_marks(self) -> None:
+        """Take down every mark the last panel put up, labels included.
+
+        Clearing the notes but not the label set left Figure 3a printing
+        Figure 2f's four beam residues across the pore: a panel that names
+        no residues of its own never reached the code that clears them.
+        """
+        from .panels_marks import PANEL_LABEL_SET
         notes = self.win.figure_notes()
         notes.clear()
+        store = getattr(self.win, "label_store", None)
+        if store is not None:
+            store.clear(PANEL_LABEL_SET)
+            self.win.refresh_labels()
         self.win.refresh_figure()
 
     def _marks(self, panel: Panel, recipe) -> None:
@@ -471,75 +497,3 @@ class PanelSetup:
         place_marks(self.win, panel, recipe)
 
     # ------------------------------------------------------------ snapshot
-
-    def _snapshot(self) -> dict:
-        win = self.win
-        view = getattr(win, "view", None)
-        scene = win.viewport.scene
-        record = getattr(win, "record", None)
-        return {
-            "entry": getattr(record, "pdb", "") if record is not None else "",
-            "atom_spec": getattr(view, "atom_spec", None),
-            "ghost": getattr(view, "ghost_residues", None),
-            "sticks": getattr(view, "sidechain_residues", None),
-            "override": getattr(view, "color_override", None),
-            "visible": getattr(view, "visible_residues", None),
-            "background": win.background_key(),
-            "preset": win.render_preset_key(),
-            "shading": int(getattr(win.viewport.settings, "shading", 0)),
-            "camera": scene.camera.to_dict() if scene is not None else None,
-        }
-
-    # ------------------------------------------------------------ reporting
-
-    def description(self) -> str:
-        """What is on screen now, in numbers, for the status line."""
-        panel = self.current
-        if panel is None or panel.recipe is None:
-            return ""
-        win = self.win
-        recipe = panel.recipe
-        framed = len(residues_of(win, recipe.frame))
-        sticks = len([r for r in (_convert(win, m) for m in recipe.sticks)
-                      if r is not None])
-        bits = [f"framed on {framed} residues"]
-        if sticks:
-            bits.append(f"{sticks} side chains")
-        if recipe.keep_domains:
-            bits.append(f"{len(recipe.keep_domains)} domains in colour")
-        elif recipe.keep_chains:
-            bits.append(f"chain {', '.join(recipe.keep_chains)} in colour")
-        line = f"{panel.label}: " + ", ".join(bits)
-        absent = self.unmodelled()
-        if absent:
-            # A residue the entry does not model is drawn nowhere and
-            # named nowhere, and a panel quietly short of the side chains
-            # it is about is the one failure a comparison cannot show.
-            line += (f" — {len(absent)} of the panel's residues are not "
-                     f"modelled in this entry: "
-                     + ", ".join(str(r) for r in absent))
-        if self._missing_map:
-            line += (" — no density map is open, so the panel's mesh is "
-                     "missing; Structure ▸ Open a density map… reads one")
-        return line
-
-    def unmodelled(self) -> list[int]:
-        """The panel's own residues that the loaded entry does not model.
-
-        In the paper's numbering, as the recipe lists them: Figure 3f's
-        Y1412 is in the latch, and the trimer 6B3R models nothing between
-        1400 and 1420 in any chain.
-        """
-        panel = self.current
-        win = self.win
-        structure = getattr(win, "structure", None)
-        if panel is None or panel.recipe is None or structure is None:
-            return []
-        wanted = sorted(set(panel.recipe.sticks) | set(panel.recipe.labels))
-        drawn = {int(r) for r in structure.res_seq}
-        out = []
-        for mouse in wanted:
-            here = _convert(win, int(mouse))
-            if here is None or int(here) not in drawn:
-                out.append(int(mouse))
-        return out
