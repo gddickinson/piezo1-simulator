@@ -59,6 +59,15 @@ KEYWORDS = {
     "structure.companions": "two structures side by side multiple",
     "structure.density": "map cryo-em mrc emdb mesh",
     "learn.assistant": "claude ai chat ask question llm",
+    "learn.start_screen": "start here first run where do i begin new to "
+                          "piezo1 i have a structure i have a list of "
+                          "residues i am reading a paper doors welcome "
+                          "getting started home",
+    "learn.glossary": "glossary term word jargon define definition what does "
+                      "this mean vocabulary gate pore blade beam dome ctd cap "
+                      "protomer leaflet tension conductance wetting cryo-em "
+                      "b-factor rmsd normal mode plddt snap-tag halotag "
+                      "residue numbering show me",
     "learn.paper_library": "pdf paper import read drop",
     "tags.sites_panel": "drug docking cavity druggable candidate",
     "learn.guide": "help manual documentation guide instructions what does "

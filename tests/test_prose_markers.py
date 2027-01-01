@@ -164,6 +164,8 @@ def test_every_surface_that_carries_a_marker_renders_it():
         "piezo1/ui/help_dialog.py": "the feature guide (F1)",
         "piezo1/ui/paper_window.py": "Read a paper in 3-D",
         "piezo1/ui/tour_panel.py": "the tutorial panel",
+        "piezo1/ui/step_check.py": "a step's check-yourself question",
+        "piezo1/ui/start_screen.py": "the four doors on first run",
         "piezo1/ui/main_window.py": "the status bar",
         "piezo1/ui/menus.py": "menu tooltips and status tips",
         "piezo1/ui/topology_window.py": "the topology caption",

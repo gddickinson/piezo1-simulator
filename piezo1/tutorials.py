@@ -3,7 +3,7 @@
 The full tour in :mod:`piezo1.tour` walks the whole argument, including the
 parts that failed. That is thirteen steps of dense prose, which is right for a
 reader and wrong for a first ten minutes or a room full of people. These are
-the short ones: at most nine steps, one idea each, one thing to try.
+the short ones: at most ten steps, one idea each, one thing to try.
 
 **Where a step shows the protein rather than measuring it, it loads the
 AlphaFold-filled model** (``fill="full"``), because the deposited entries stop
@@ -28,6 +28,7 @@ from .tutorials_basics import BASICS
 from .tutorials_paper import PAPER
 from .tutorials_sites import SITES
 from .tutorials_uses import USES
+from .tutorials_viewer import VIEWER, VIEWER_WHY
 
 __all__ = ["Tutorial", "TUTORIALS", "SHOWS", "tutorial_by_key"]
 
@@ -443,6 +444,7 @@ TUTORIALS = [
     Tutorial("meet", "Meet PIEZO1",
              "What it looks like, how force opens it, and what this viewer "
              "can't tell you. Nine steps, no background needed.", MEET),
+    Tutorial("viewer", "Learn the viewer", VIEWER_WHY, VIEWER),
     Tutorial("basics", "Reading a protein structure",
              "What a coordinate file holds, what a picture of it leaves out, "
              "and how far a site or a docking score can be trusted. Nine "

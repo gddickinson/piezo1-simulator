@@ -496,5 +496,5 @@ def _learn_menu(win, menu, _action) -> None:
             "Every figure of a catalogued paper, with what this project can "
             "rebuild from the coordinates and what it cannot.")
     menu.addSeparator()
-    from .menus_styles import build_tutorial_menu
-    build_tutorial_menu(win, menu, _action)
+    from .menus_learn import build_learn_extras
+    build_learn_extras(win, menu, _action)

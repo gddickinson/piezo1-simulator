@@ -23,10 +23,10 @@ WALKS = [t for t in TUTORIALS if t.key.startswith("paper:")]
 
 def test_the_introduction_comes_first_and_the_full_tour_is_kept():
     keys = [t.key for t in TUTORIALS]
-    assert keys[:9] == ["meet", "basics", "sites", "alphafold", "paper",
-                        "halotag", "variant", "uses", "mechanism"]
-    assert all(k.startswith("paper:") for k in keys[9:])
-    assert keys[9:], "the paper walk-throughs are not registered"
+    assert keys[:10] == ["meet", "viewer", "basics", "sites", "alphafold",
+                         "paper", "halotag", "variant", "uses", "mechanism"]
+    assert all(k.startswith("paper:") for k in keys[10:])
+    assert keys[10:], "the paper walk-throughs are not registered"
     assert tutorial_by_key("mechanism").steps is TOUR
     assert tutorial_by_key("nothing") is None
 
@@ -34,7 +34,9 @@ def test_the_introduction_comes_first_and_the_full_tour_is_kept():
 def test_short_tutorials_are_short_and_say_what_to_try():
     for tutorial in SHORT:
         assert tutorial.title and tutorial.summary
-        assert 3 <= len(tutorial.steps) <= 9, tutorial.key
+        # Ten rather than nine since "Learn the viewer", which is one
+        # chapter per control rather than one step per idea about PIEZO1.
+        assert 3 <= len(tutorial.steps) <= 10, tutorial.key
         keys = [s.key for s in tutorial.steps]
         assert len(set(keys)) == len(keys)
         for step in tutorial.steps:

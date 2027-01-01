@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 from ..local_tutorials import all_tutorials
 from ..parameters import PARAMETERS
 from .markers import render_html, unresolved
+from .step_check import StepCheck
 from .theme import ink, theme_events, tone
 
 __all__ = ["TourPanel"]
@@ -103,6 +104,11 @@ class TourPanel(QWidget):
 
         self.try_this = self._label("body", box="try")
         layout.addWidget(self.try_this)
+        # The question a step may ask, below what it told the reader to try
+        # and above the measurement: answering it is the last thing a reader
+        # does on a step. Hidden on every step that asks nothing.
+        self.check = StepCheck()
+        layout.addWidget(self.check)
         self.measurement = self._label("body", box="note")
         layout.addWidget(self.measurement)
         self.sources = self._label("muted")
@@ -187,6 +193,7 @@ class TourPanel(QWidget):
     def show_step(self, step) -> None:
         """Put a step's text up. The controller fills in the measurement."""
         self._step = step
+        self.check.set_step(step)
         self.set_measurement("<i>measuring…</i>" if step.run or step.measure
                              else "")
         self._render()
@@ -210,6 +217,7 @@ class TourPanel(QWidget):
                 self.text_px))
             for label in (self.try_this, self.measurement, self.sources):
                 label.hide()
+            self.check.hide()
             return
         # A name the pack got wrong is said plainly under the step: the pack
         # still loads and the prose still reads, but its author is told which
