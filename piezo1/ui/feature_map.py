@@ -356,7 +356,9 @@ _LEARN = (
     _f("learn.paper", "Read a paper in 3-D", "Learn", "window",
        "A published paper's figures rebuilt in the viewer, each marked with "
        "whether it is a reproduction, an analogue, or something this project "
-       "cannot do.", shortcut="Ctrl+Shift+P", menu_label="Read a paper in 3-D…"),
+       "cannot do. Its **Compare with the printed panel…** button sets the "
+       "reader's own crop of that panel beside the viewer's picture of it.",
+       shortcut="Ctrl+Shift+P", menu_label="Read a paper in 3-D…"),
     _f("learn.liu2025", "Liu 2025 figures", "Learn", "menu",
        "That paper's panels as this viewer can rebuild them.",
        menu_label="Liu 2025 figures…"),

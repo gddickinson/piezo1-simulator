@@ -18,6 +18,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PyQt6")
 
+from PyQt6.QtCore import Qt  # noqa: E402
 from PyQt6.QtGui import QImage  # noqa: E402
 from PyQt6.QtWidgets import QApplication  # noqa: E402
 
@@ -210,3 +211,43 @@ def test_the_paper_window_opens_the_comparison_on_the_figure_shown(window):
     window.panel_setup.restore()
     opened.close()
     dialog.close()
+
+
+def test_the_paper_in_3d_window_opens_the_comparison_on_its_figure(window,
+                                                                   qapp):
+    """The Ctrl+Shift+P window, which is the one a reader opens.
+
+    Two windows list a paper's figures — this one and the smaller figure
+    dialog — and a button on one of them is a button the other's reader
+    never sees.
+    """
+    window._show_papers()
+    papers = window._paper_window
+    assert papers.windowTitle() == "Read a paper in 3-D"
+    papers.chooser.setCurrentIndex(
+        next(i for i in range(papers.chooser.count())
+             if papers.chooser.itemData(i) == "saotome2018"))
+
+    def pick(key: str) -> None:
+        for row in range(papers.tree.topLevelItemCount()):
+            item = papers.tree.topLevelItem(row)
+            if item.data(0, Qt.ItemDataRole.UserRole) == key:
+                papers.tree.setCurrentItem(item)
+                return
+        raise AssertionError(f"{key} is not listed")
+
+    pick("1f")                      # an analogue, no catalogued panel
+    assert not papers.compare_button.isEnabled()
+
+    pick("3d")
+    assert papers.compare_button.isEnabled()
+    papers.compare_button.click()
+    qapp.processEvents()
+    opened = window._panel_compare_window
+    assert opened is not None and opened.isVisible()
+    assert opened.selected().key == "saotome2018.3d"
+    assert window.panel_setup.current.key == "saotome2018.3d"
+
+    window.panel_setup.restore()
+    opened.close()
+    papers.close()

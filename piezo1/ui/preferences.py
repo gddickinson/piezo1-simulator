@@ -337,6 +337,7 @@ class PreferencesMixin:
             self._paper_window = PaperWindow(self)
             self._paper_window.figure_chosen.connect(self._show_paper_figure)
             self._paper_window.walk_chosen.connect(self._start_tour)
+            self._paper_window.compare_chosen.connect(self._show_panel_compare)
         self._paper_window.show()
         self._paper_window.raise_()
         self._paper_window.activateWindow()

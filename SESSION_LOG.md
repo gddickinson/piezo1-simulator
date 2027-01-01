@@ -7,11 +7,17 @@ Running record of what was done and — more importantly — *why*. Newest first
 ## The rebuild reaches the pane and the tutorial, not just the window (2026-12-31)
 
 **Later the same day:** the comparison is also one button from the figure being read.
-*Compare with the printed panel…* sits beside *Show this figure* in Learn ▸ Read a paper in 3-D,
-opens the side-by-side window on that figure's panel and sets the viewer up for it in the same
-press; it is disabled for a figure that names no catalogued panel, which is 16 of the 24 in
-Saotome 2018. `PanelCompareDialog.show_panel(key)` is the handover, and a menu action's checked
-argument cannot be mistaken for a panel key.
+*Compare with the printed panel…* opens the side-by-side window on that figure's panel and sets
+the viewer up for it in the same press; it is disabled for a figure that names no catalogued
+panel, which is 16 of the 24 in Saotome 2018. `PanelCompareDialog.show_panel(key)` is the
+handover, and a menu action's checked argument cannot be mistaken for a panel key.
+
+The button went on both windows that list a paper's figures, because it first went on the wrong
+one. `paper_view.py`'s dialog is *Read a figure in 3-D*; the window Ctrl+Shift+P opens, and the
+one the Learn menu's "Read a paper in 3-D" entry opens, is `paper_window.py`, which emits
+`compare_chosen`. A button on one of them is a button the other's reader never sees, and the
+reader's own route is the one that has to carry it. The new test opens the window by the route a
+reader takes, `win._show_papers()`, and checks its title before pressing anything.
 
 
 Two places were showing an older picture than the one *Set the viewer up for this panel* puts

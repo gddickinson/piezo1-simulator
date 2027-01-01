@@ -61,6 +61,8 @@ class PaperWindow(QMainWindow):
     figure_chosen = pyqtSignal(str, str)
     #: A paper's tutorial key, to hand to the tour panel.
     walk_chosen = pyqtSignal(str)
+    #: A catalogued panel's key, to open the side-by-side comparison on.
+    compare_chosen = pyqtSignal(str)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -89,11 +91,19 @@ class PaperWindow(QMainWindow):
 
         self.show_button = QPushButton("&Show this figure")
         self.show_button.clicked.connect(self._emit_figure)
+        self.compare_button = QPushButton("&Compare with the printed panel…")
+        self.compare_button.setToolTip(
+            "Your own copy of the published panel beside this viewer's\n"
+            "picture of the same coordinates, at the same height and the\n"
+            "panel's printed proportions. Available for the figures that\n"
+            "name a catalogued panel.")
+        self.compare_button.clicked.connect(self._emit_compare)
         self.walk_button = QPushButton("&Read it as a walk-through")
         self.walk_button.clicked.connect(self._emit_walk)
 
         buttons = QHBoxLayout()
         buttons.addWidget(self.show_button)
+        buttons.addWidget(self.compare_button)
         buttons.addWidget(self.walk_button)
         buttons.addStretch(1)
 
@@ -179,6 +189,7 @@ class PaperWindow(QMainWindow):
                 parts.append(f"<p><b>Try this:</b> {scene.try_this}</p>")
         self.detail.setHtml(render_html("".join(parts)))
         self.show_button.setEnabled(figure.scene is not None)
+        self.compare_button.setEnabled(bool(getattr(figure, "panel", "")))
 
     # -------------------------------------------------------------- actions
 
@@ -186,6 +197,12 @@ class PaperWindow(QMainWindow):
         figure = self.figure
         if figure is not None and figure.scene is not None:
             self.figure_chosen.emit(self.paper.key, figure.key)
+
+    def _emit_compare(self) -> None:
+        figure = self.figure
+        key = str(getattr(figure, "panel", "") or "")
+        if key:
+            self.compare_chosen.emit(key)
 
     def _emit_walk(self) -> None:
         if walk_through(self.paper):

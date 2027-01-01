@@ -648,9 +648,11 @@ set the viewer up for it.
 background and the camera, so the comparison is where looking starts rather
 than a mode to escape from.
 
-In that window, **Compare with the printed panel…** sits next to *Show this
-figure* and opens this comparison on the figure you are looking at, already
-set up. It is greyed out for a figure that names no catalogued panel.
+In **Learn ▸ Read a paper in 3-D** (Ctrl+Shift+P), **Compare with the printed
+panel…** sits between *Show this figure* and *Read it as a walk-through* and
+opens this comparison on the figure you are looking at, already set up. It is
+greyed out for a figure that names no catalogued panel — 16 of Saotome 2018's
+24. The smaller *Read a figure in 3-D* dialog has the same button.
 
 The same rebuilds are what **Learn ▸ Read a paper in 3-D** and the paper's
 walk-through tutorial show: eight of Saotome 2018's catalogued figures name
