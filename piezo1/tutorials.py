@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from .tour import TOUR, Results, TourStep, _dome, _pore, _record, _variant
 from .tutorials_basics import BASICS
 from .tutorials_paper import PAPER
+from .tutorials_physiology import PHYSIOLOGY, PHYSIOLOGY_WHY
 from .tutorials_sites import SITES
 from .tutorials_uses import USES
 from .tutorials_viewer import VIEWER, VIEWER_WHY
@@ -468,6 +469,8 @@ TUTORIALS = [
     Tutorial("variant", "Look up a variant",
              "Find a residue, see where it is, and avoid the human/mouse "
              "numbering trap. Three steps.", VARIANT),
+    Tutorial("physiology", "What PIEZO1 does in the body",
+             PHYSIOLOGY_WHY, PHYSIOLOGY),
     Tutorial("uses", "Use it in your own work",
              "Six things to take away: a distance you can cite, a ligand's "
              "contacts, the shape change between two states, one residue's "

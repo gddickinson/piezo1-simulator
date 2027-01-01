@@ -23,10 +23,11 @@ WALKS = [t for t in TUTORIALS if t.key.startswith("paper:")]
 
 def test_the_introduction_comes_first_and_the_full_tour_is_kept():
     keys = [t.key for t in TUTORIALS]
-    assert keys[:10] == ["meet", "viewer", "basics", "sites", "alphafold",
-                         "paper", "halotag", "variant", "uses", "mechanism"]
-    assert all(k.startswith("paper:") for k in keys[10:])
-    assert keys[10:], "the paper walk-throughs are not registered"
+    assert keys[:11] == ["meet", "viewer", "basics", "sites", "alphafold",
+                         "paper", "halotag", "variant", "physiology", "uses",
+                         "mechanism"]
+    assert all(k.startswith("paper:") for k in keys[11:])
+    assert keys[11:], "the paper walk-throughs are not registered"
     assert tutorial_by_key("mechanism").steps is TOUR
     assert tutorial_by_key("nothing") is None
 
