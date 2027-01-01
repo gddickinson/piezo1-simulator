@@ -238,6 +238,8 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
     "test_ui_amino_acids.py",
     "test_ui_context_menu_groups.py",
             "test_ui_feature_map.py",
+            "test_ui_fetch_entry.py",
+            "test_ui_find.py",
         ),
     ),
     "render": (
@@ -248,6 +250,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_render_pixels_styles.py",
             "test_ui_clear_drawn.py",
             "test_ui_load_hygiene.py",
+            "test_ui_opened_numbering.py",
             "test_ui_options.py",
             "test_ui_papers.py",
             "test_ui_tutorials.py",

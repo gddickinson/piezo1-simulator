@@ -14,28 +14,17 @@ import numpy as np
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
 from ..config import STRUCTURE_DIR
-from ..core.annotations import load_annotations
+from ..core.annotations import annotation_gap, load_annotations
 from ..core.structure import Structure
 from ..render.representations import MolecularView
 from ..structure.frame import ALIGNMENT_MODES, Frame
 from ..structure.protomers import modelled_residues, protomer_blocks
+from .opened_record import (OpenedRecord, describe_identity,
+                            measure_opened_file)
+from .opened_numbering import ask_numbering
 
 __all__ = ["AlignmentMixin"]
 
-
-class _OpenedFile:
-    """Stand-in registry record for a file opened outside the catalogue.
-
-    ``_standardise`` needs a numbering species to decide whether a reference
-    alignment is meaningful; a file opened from disk has no catalogue entry to
-    supply one.
-    """
-
-    __slots__ = ("pdb", "numbering_species")
-
-    def __init__(self, pdb: str, numbering_species: str) -> None:
-        self.pdb = pdb
-        self.numbering_species = numbering_species
 
 
 
@@ -101,7 +90,8 @@ class AlignmentMixin:
             return
         self.show_opened_structure(st)
 
-    def show_opened_structure(self, st, species: str = "") -> None:
+    def show_opened_structure(self, st, species: str = "",
+                              ask: bool = True) -> None:
         """Display a structure opened from outside the catalogue.
 
         Split from the dialog so the whole path can be driven in a test —
@@ -111,13 +101,27 @@ class AlignmentMixin:
         `overlay.clear()` after the old view was cleared, which is the
         documented resurrection bug alive in a second place.
         """
-        # An opened file has no registry record, so it has no declared numbering
-        # species. Assume human — every reference alignment then goes through
-        # the same check as a catalogued entry rather than skipping it.
-        # A caller that knows the numbering says so.
-        species = species or (self.record.numbering_species if self.record
-                              else "human")
-        st, frame = self._standardise(st, _OpenedFile(st.name, species))
+        # An opened file has no registry record to declare its numbering, so
+        # the numbering is MEASURED off the file's own residue names rather
+        # than inherited from whatever was loaded before it. A caller that
+        # already knows (a tutorial shipping its own model) says so.
+        identity, chosen = None, False
+        if species:
+            measured = species
+        else:
+            measured, identity = measure_opened_file(st)
+            if not measured:
+                # The measurement cannot place the file. Ask rather than
+                # guess: reading annotation by residue number in the wrong
+                # reference is wrong everywhere and says nothing on screen.
+                measured = ask_numbering(self, st, identity) if ask else "none"
+                chosen = True
+            species = measured if measured != "none" else "unidentified"
+        record = OpenedRecord(
+            pdb=st.name, numbering_species=species,
+            protein=(identity.protein if identity is not None else "unknown"),
+            identity=identity, chosen_by_reader=chosen)
+        st, frame = self._standardise(st, record)
 
         # Overlay first, while the old view still exists — its clear ends by
         # rebuilding the primary view to undo deviation colouring, and run
@@ -135,7 +139,11 @@ class AlignmentMixin:
             self.view = None
         if not self.multi_structure:
             self.clear_companions()
-        self.record = None
+        # The measured record, not None: twenty places read
+        # `record.numbering_species if record else "human"`, and a None here
+        # is what made every one of them read an opened file in the previous
+        # entry's numbering.
+        self.record = record
         self.structure = st
         self.modes = None
         # An opened file is deposited coordinates: any spliced-model or
@@ -180,8 +188,21 @@ class AlignmentMixin:
         self.annotation_panel.set_structure_context(st.name, modelled_residues(st))
         self._mode_blocks, self._mode_residues = protomer_blocks(st)
         self._reset_camera()
+        # Which numbering, and where it came from, BEFORE the atom counts: it
+        # decides where every domain, variant and functional residue lands,
+        # and a status line is read left to right and truncated on the right.
+        gap = annotation_gap(species)
+        if chosen:
+            numbering = (f"{species} numbering, CHOSEN BY YOU — the file's "
+                         f"residue names match no reference confidently")
+        elif identity is not None:
+            numbering = f"{species} numbering, {describe_identity(identity)}"
+        else:
+            numbering = f"{species} numbering, as the caller declared it"
         self._set_status(
-            f"{st.name}: {st.n_atoms:,} atoms, {st.n_residues:,} residues"
+            (f"NO ANNOTATION FOR THIS PROTEIN — {gap}. " if gap else "")
+            + f"{st.name}: {st.n_atoms:,} atoms, {st.n_residues:,} residues "
+            f"· {numbering}"
             + (f" · {frame.summary()}" if not frame.is_identity else ""))
         self.viewport.update()
 

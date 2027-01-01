@@ -24,32 +24,48 @@ KEYWORDS = {
                        "background scale bar box ellipse arrow caption "
                        "colour bar legend annotate saotome",
     "structure.emphasise": "emphasise emphasize transmembrane tm pocket "
-                           "ligand morph density figure journal highlight",
+                           "ligand morph density figure journal highlight "
+                           "colour blind colorblind accessible palette",
     "structure.rendering": "pymol chimerax molstar mol* blender molecular "
                            "nodes cartoon ribbon style representation surface "
                            "mesh dots wireframe lines sticks putty sausage "
                            "arrows coil rod preset shading illustrative",
     "annotate.sites": "yoda yoda1 agonist gate latch pocket binding site",
     "annotate.variants": "mutation mutant r2456h disease clinvar gof lof "
-                         "pathogenic",
+                         "pathogenic patient my variants variant list "
+                         "substitution",
     "annotate.sequences": "fasta residue numbering motif alignment blast",
     "annotate.topology": "membrane helices tm diagram cartoon schematic",
     "learn.panel_compare": "paper figure panel compare side by side "
                            "published reproduce match saotome extract pdf",
-    "learn.save_image": "screenshot png picture export figure capture",
-    "learn.tutorials": "tour walkthrough teaching lesson demo snap snap-tag",
+    "learn.save_image": "screenshot png picture export figure capture save "
+                        "the view image for a slide",
+    "learn.tutorials": "tour walkthrough teaching lesson demo snap snap-tag "
+                       "learn the viewer how to use this tutorial training "
+                       "guided show me course",
     "tags.fusion": "snap snap-tag halotag tag label dye construct",
     "tags.geometry": "snap snap-tag halotag linker reach distance tag",
     "tags.labelling": "halotag dye kinetics labelling jf549 snap-tag",
     "measure.dome_and_modes": "curvature morph flatten normal modes anm "
-                              "animation movie",
-    "measure.pore": "conductance bottleneck radius gate permeation wetting",
+                              "animation movie tension force stretch "
+                              "mechanics how it opens membrane",
+    "measure.pore": "conductance bottleneck radius gate permeation wetting "
+                    "how wide is the pore does it conduct open shut",
     "measure.prs": "allostery coupling path perturbation",
-    "compare.overlay": "superpose align rmsd morph fit second structure",
+    "compare.overlay": "superpose align rmsd morph fit second structure "
+                       "compare two structures side by side difference "
+                       "open versus closed",
     "structure.model": "open load pdb cif entry completeness alphafold",
     "structure.companions": "two structures side by side multiple",
     "structure.density": "map cryo-em mrc emdb mesh",
     "learn.assistant": "claude ai chat ask question llm",
     "learn.paper_library": "pdf paper import read drop",
     "tags.sites_panel": "drug docking cavity druggable candidate",
+    "learn.guide": "help manual documentation guide instructions what does "
+                   "this do how does this work getting started where do i "
+                   "start explain",
+    "learn.hazards": "limits limitations caveats cannot trust wrong accuracy "
+                     "honest blind test what is not measured reliability",
+    "structure.contacts": "hydrophobic hydrogen bond salt bridge disulfide "
+                          "interactions who touches what interface",
 }

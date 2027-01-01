@@ -57,6 +57,8 @@ from .pore_controller import PoreSurfaceController
 from .potential_controller import ElectrostaticColourController
 from .preferences import PreferencesMixin
 from .presentation import PresentationController
+from .fetch_entry import FetchEntryMixin
+from .residue_lookup import ResidueLookupMixin
 from .selection import PICK_HINTS, SelectionMixin
 from .selection_groups import SelectionGroupsController
 from .session_controller import SessionController
@@ -80,6 +82,7 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
                  TabularAnalysisMixin, RenderStyleMixin, EmphasisMixin,
                  FigurePanelMixin, PaperFigureMixin,
                  AppearanceMixin, PreferencesMixin, SelectionMixin,
+                 ResidueLookupMixin, FetchEntryMixin,
                  ContextMenuMixin, TaskPanelsMixin, QMainWindow):
     """Top-level window."""
 
@@ -91,6 +94,11 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.settings = make_settings()
         self._apply_ui_theme()
         self._help = None
+        #: The download in flight, or None. One at a time, so two entries
+        #: cannot arrive out of order.
+        self._fetch_thread = None
+        self._fetch_worker = None
+        self._fetch_code = ""
         self._sequence_window = None
         self._topology_window = None
         self._paper_window = None
@@ -306,9 +314,20 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         untick_cleared(self)
 
     def _reload_for_fill(self, _mode: str) -> None:
-        """Rebuild the current entry at the newly chosen completeness."""
-        if self.record is not None:
-            self.load_structure(self.record.pdb)
+        """Rebuild the current entry at the newly chosen completeness.
+
+        Only a catalogued entry can be rebuilt: a file opened from disk has no
+        registry row to read again, and `load_structure` would answer "not
+        available locally" for a structure that is on screen.
+        """
+        if self.record is None:
+            return
+        if getattr(self.record, "from_file", False):
+            self._set_status(
+                "completeness applies to catalogued entries; this structure "
+                "was opened from a file and is shown as deposited")
+            return
+        self.load_structure(self.record.pdb)
 
     def _set_status(self, text: str) -> None:
         """Say it in the status bar, with any control named as the user sees it.

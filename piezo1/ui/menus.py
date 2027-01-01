@@ -62,7 +62,15 @@ def _file_menu(win, bar) -> None:
     menu = bar.addMenu("&File")
     menu.setToolTipsVisible(True)
     _action(menu, "&Open structure…", win._open_file, "Ctrl+O",
-            "Load an mmCIF or PDB file from disk")
+            "Load an mmCIF or PDB file from disk. Which numbering its residue\n"
+            "numbers are in is measured from the file itself and shown in the\n"
+            "status line, not inherited from whatever was loaded before it.")
+    _action(menu, "&Fetch a structure from the PDB…", win.fetch_entry_from_pdb,
+            "Ctrl+Shift+O",
+            "Download any RCSB entry by its four-character code. What arrives\n"
+            "is read as an opened file, not as a catalogued PIEZO entry: its\n"
+            "numbering is measured, and a structure this project holds no\n"
+            "annotation for is drawn with every annotation refused.")
     menu.addSeparator()
     _action(menu, "&Save session…", win.session.save, "Ctrl+S",
             "Save what you are looking at — structure, style, camera, "

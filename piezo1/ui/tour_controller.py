@@ -125,7 +125,11 @@ class TourController(TourMarks):
         """Put the step's structure up, or reframe it if it is already there."""
         win = self.win
         wanted = step.model_file or step.structure
-        shown = self._opened if win.record is None else (
+        # An opened file is identified by its path, a catalogued entry by its
+        # code. `record` is no longer None for an opened file — it carries the
+        # measured numbering — so `from_file` is what tells them apart.
+        from_file = win.record is None or getattr(win.record, "from_file", False)
+        shown = self._opened if from_file else (
             win.record.pdb if win.structure is not None else "")
         # Completeness is part of what the step asks for, and it is set for
         # every step, not only the ones that want prediction: a step after an
@@ -150,7 +154,7 @@ class TourController(TourMarks):
             self._opened = step.model_file
             return
         win.structure_panel.select(step.structure)
-        if refill or win.record is None or win.record.pdb != step.structure:
+        if refill or from_file or win.record.pdb != step.structure:
             # Opening a file leaves the selector naming the entry before it,
             # and selecting what is already selected does nothing.
             win.load_structure(step.structure)
