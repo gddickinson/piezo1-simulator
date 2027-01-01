@@ -326,7 +326,10 @@ def test_a_control_range_lies_inside_the_registered_bounds():
 def test_every_analysis_explored_is_one_the_project_can_run():
     from piezo1.analysis.report import ANALYSES
 
-    extra = {"variant_structures"}          # built in the GUI, not in ANALYSES
+    # Built in the GUI rather than in ANALYSES: the survey takes no structure
+    # argument, and the patch-clamp comparison takes the reader's own file as
+    # well as one, so neither fits the registry's (structure, species) shape.
+    extra = {"variant_structures", "patch_clamp", "variant_report"}
     unknown = set(registry()) - set(ANALYSES) - extra
     assert not unknown, f"exhibits for analyses that do not exist: {unknown}"
 

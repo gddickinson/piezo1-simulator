@@ -32,7 +32,13 @@ ROOT = Path(__file__).resolve().parent
 
 #: Modules whose public callables exist to *check* something. Every lowercase
 #: name in their ``__all__`` must appear in :data:`CALIBRATED` below.
-from calibration_register import CALIBRATED  # noqa: E402
+from calibration_register import CALIBRATED as _CORE  # noqa: E402
+from calibration_register_fits import FIT_CALIBRATED  # noqa: E402
+
+#: The whole register. Two files because ``calibration_register.py`` is at the
+#: project's length limit; one dict because an instrument must not be able to
+#: hide by being in neither.
+CALIBRATED = dict(_CORE) | dict(FIT_CALIBRATED)
 
 CHECKING_MODULES = (
     "analysis.pocket_calibration",
@@ -91,6 +97,11 @@ CHECKING_MODULES = (
     "analysis.family_motifs",
     "analysis.piezo3",
     "analysis.piezo3_channel",
+    # The fitter a reader's own patch-clamp data goes through. It returns a
+    # plausible slope and midpoint for any input, including one that carries
+    # no information about either, so it is registered on the same terms as
+    # every other instrument that can manufacture a finding.
+    "analysis.patch_fit",
     "dead_code",
 )
 

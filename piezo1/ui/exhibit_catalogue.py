@@ -25,6 +25,53 @@ __all__ = ["MEASURED"]
 
 MEASURED: tuple[Exhibit, ...] = (
 
+    # ------------------------------------------ the reader's own recording --
+    Exhibit(
+        analysis="variant_report", kind="chart",
+        title="Your cohort by distance to the gate and by conservation",
+        what="One point per placed variant: its closest heavy-atom distance "
+             "to the curated hydrophobic gate on the entry on screen against "
+             "its deep-JSD constraint over 174 PIEZO1 orthologues, with the "
+             "gate itself marked at 0 A. Both numbers are the table's, drawn "
+             "unchanged.",
+        basis="measured", plot="variant_report_chart",
+        not_this="Neither axis predicts anything. A variant near the gate in "
+                 "a conserved position is not thereby pathogenic, and one far "
+                 "from it is not thereby benign: this project's own variant "
+                 "score has FAILED three pre-registered tests, and the "
+                 "constraint is the piezo_genes census's measurement over "
+                 "orthologues, not a measurement of these coordinates. A "
+                 "position this entry does not resolve has no distance and is "
+                 "not a point at all — the note counts how many are missing, "
+                 "and the unplaceable block in the table names the rest."),
+
+    # One exhibit, not one per protocol. Two would both be listed for every
+    # summary and the reader would land on whichever came first — an empty
+    # I-V chart for a pressure series, which reads as a failure rather than
+    # as the wrong tab.
+    Exhibit(
+        analysis="patch_clamp", kind="chart",
+        title="Your fit beside the published value, with its standard error",
+        what="For a current-voltage summary: your points, the line fitted "
+             "through them with its slope in pS, the one published "
+             "conductance that carries its own error (29.1 +- 0.4 pS) drawn "
+             "as a line of that gradient, and this project's drift-diffusion "
+             "conductance for the entry on screen when it returns one. For a "
+             "pressure summary: your points, the Boltzmann fitted to them, "
+             "and Ridone et al. 2020's cell-attached P50 as three dashed "
+             "lines at 36.4 +- 3 mmHg.",
+        basis="measured", plot="patch_fit_chart",
+        not_this="Not a test of agreement. Two lines looking close is not a "
+                 "result: the fit's standard error and its point count are in "
+                 "the table, the model carries no error at all, and two of "
+                 "the three published conductances are quoted without one. "
+                 "Published slopes are drawn through the origin, which your "
+                 "own points need not pass through. On the pressure axis the "
+                 "model's half-activation is a TENSION in mN/m and is not "
+                 "drawn at all, no published slope factor is held, and the "
+                 "maximum is fixed at 1 — a series that has not saturated "
+                 "cannot tell a low maximum from a high midpoint."),
+
     # ----------------------------------------------------- ion permeation --
     Exhibit(
         analysis="permeation", kind="simulation",

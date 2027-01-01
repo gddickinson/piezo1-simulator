@@ -55,6 +55,8 @@ from .planar_membrane_controller import PlanarMembraneController
 from .pocket_controller import PocketController
 from .pore_controller import PoreSurfaceController
 from .own_data import OwnDataController
+from .patch_clamp_controller import PatchClampController
+from .variant_report_controller import VariantReportController
 from .potential_controller import ElectrostaticColourController
 from .preferences import PreferencesMixin
 from .presentation import PresentationController
@@ -180,6 +182,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.constraint_colour = ConstraintColourController(self)
         # The reader's own table, joined to the entry by residue number.
         self.own_data = OwnDataController(self)
+        # The reader's own variant list and their own recordings' summaries.
+        self.variant_report = VariantReportController(self)
+        self.patch_clamp = PatchClampController(self)
         self.session = SessionController(self)
         self.presentation = PresentationController(self)
         self._build_menu()

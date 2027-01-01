@@ -23,6 +23,8 @@ from .feature_map import GROUPS
 from .menus_learn import (build_compare_menu, build_learn_menu,
                           build_tags_menu)
 from .menus_own_data import build_own_data_menu
+from .menus_own_records import (build_patch_clamp_entry,
+                                build_variant_report_entry)
 
 __all__ = ["build_group_menus"]
 
@@ -283,6 +285,8 @@ def _annotate_menu(win, menu, _action) -> None:
             "differ among themselves, which is what makes a single pair\n"
             "interpretable. n = 1.")
 
+    build_variant_report_entry(win, menu, _action)
+
     _action(menu, "&Variant structures…", win.show_variant_structures, "",
             "What the deposited variant structures can actually support.\n"
             "A null result: every deposited human PIEZO1 structure is closed,\n"
@@ -353,6 +357,8 @@ def _measure_menu(win, menu, _action) -> None:
             "with a contact-number control that uses no network at all, and\n"
             "with the quality of the column itself, because a grouped or\n"
             "predicted-model column cannot answer the question.")
+
+    build_patch_clamp_entry(win, menu, _action)
 
     _action(menu, "Calcium &nanodomain…", win.show_nanodomain, "",
             "Free calcium where the tag sits when this channel opens, from the\n"

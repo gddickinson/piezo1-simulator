@@ -174,6 +174,29 @@ CAVEATS = {
         "reaches the limit. Rows are not independent: the detector splits "
         "one cavity into several pockets, so read the distinct-cavity count "
         "in the summary, not the row count."),
+    "variant_report": (
+        "YOUR LIST, PLACED — not assessed. Nothing here predicts what a "
+        "variant does: this project's own variant score has FAILED three "
+        "pre-registered tests — [[Annotate ▸ Variant prediction record]]. Every "
+        "row states the numbering it was read in, because the same three "
+        "digits name different residues in human and mouse PIEZO1 and the "
+        "offset between them reaches 26. A distance to the gate exists only "
+        "where these coordinates resolve both the position and a curated gate "
+        "residue; the constraint is the piezo_genes census's, measured over "
+        "174 orthologues and NOT MEASURED HERE. Read the unplaceable block: "
+        "a list of 12 reporting 9 rows has said nothing about three of them "
+        "unless you do."),
+    "patch_clamp": (
+        "YOUR FIT, WITH ITS STANDARD ERRORS AND ITS POINT COUNT. A slope "
+        "conductance from five points and one from five hundred print the "
+        "same, so read the error and n or neither. NO AGREEMENT IS CLAIMED "
+        "WHERE ONLY ONE SIDE CARRIES AN ERROR: the model is one deterministic "
+        "run, two of the three published conductances are quoted without one, "
+        "and the model's half-activation is a TENSION in mN/m against your "
+        "PRESSURE in mmHg — converting needs a patch radius this project does "
+        "not hold, so none is made. The Boltzmann holds its maximum at 1; a "
+        "series that has not saturated cannot tell a low maximum from a high "
+        "midpoint."),
     "variant_structures": (
         "A null result, reported rather than worked around: every deposited "
         "human PIEZO1 structure is closed, so no difference in conductance can "
