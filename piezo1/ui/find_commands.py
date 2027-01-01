@@ -34,6 +34,10 @@ class Command:
     #: ends the session. Find still takes the reader there; an automated drive
     #: reads the flag rather than hanging on a dialog it cannot answer.
     runs_modal: bool = False
+    #: True when the row names a SUBMENU of choices rather than one action —
+    #: the text sizes, for instance. There is nothing to press, so Find opens
+    #: the menu it lives in instead of triggering anything.
+    submenu: bool = False
 
     @property
     def path(self) -> str:
@@ -82,6 +86,12 @@ COMMANDS: tuple[Command, ...] = (
             runs_modal=True),
     Command("Quit", "File", "Close the application.", "exit close leave",
             runs_modal=True),
+    Command("Undo", "Edit",
+            "Take back the last thing you marked: a selection, a label, a "
+            "measurement.",
+            "undo take back revert mistake ctrl z step back oops"),
+    Command("Redo", "Edit", "Put back what you just took back.",
+            "redo again forward repeat"),
     Command("Find anything…", "View",
             "Every feature by name, with where it lives.",
             "search where is how do i find look for"),
@@ -117,6 +127,17 @@ COMMANDS: tuple[Command, ...] = (
             "hydropathy charge polar side chain"),
     Command("About", "Help", "Version and provenance.",
             "version credits who made this provenance"),
+    Command("Colour-blind-safe palette", "Options",
+            "Draw the categorical colours in Okabe & Ito's qualitative eight "
+            "instead of defaults that separate categories by red against "
+            "green.",
+            "colour blind color blind colorblind accessible accessibility "
+            "deuteranopia protanopia red green palette contrast safe colours"),
+    Command("Text size", "Options",
+            "Panels, menus and the readouts over the 3-D view together, as a "
+            "percentage of the size the layout was designed at.",
+            "text size font bigger larger small too small zoom interface "
+            "readable projector 4k retina scaling", submenu=True),
     Command("Parameters…", "Options",
             "Every number the calculations use, with its unit, bounds and "
             "source.",

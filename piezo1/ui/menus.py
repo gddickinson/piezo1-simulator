@@ -49,6 +49,7 @@ def build_menus(win) -> None:
     # individually. The tips carry what each analysis actually computes, so
     # leaving them at Qt's default of hidden would waste them.
     _file_menu(win, bar)
+    _edit_menu(win, bar)
     _view_menu(win, bar)
     # The six task menus, in the rail's order. Everything the thirty-entry
     # Analysis menu and the drawing half of View used to carry now hangs from
@@ -89,6 +90,25 @@ def _file_menu(win, bar) -> None:
             "as Markdown or JSON")
     menu.addSeparator()
     _action(menu, "&Quit", win.close, "Ctrl+Q", "Close the application")
+
+
+def _edit_menu(win, bar) -> None:
+    """Taking back what the reader made — and only that.
+
+    Its own menu rather than two more entries in View, because View holds what
+    is shown right now and this changes what *is*. What it covers is the
+    reader's marks: the selection, the labels, the measurement set. It does
+    not offer to undo a computation or a structure load, because neither is an
+    edit — see `undo.py`.
+    """
+    menu = bar.addMenu("&Edit")
+    menu.setToolTipsVisible(True)
+    _action(menu, "&Undo", win.undo.undo, "Ctrl+Z",
+                   "Take back the last thing you marked: a selection, a "
+                   "label, a measurement. Not a computed result, and not a "
+                   "structure load — neither is an edit.")
+    _action(menu, "&Redo", win.undo.redo, "Ctrl+Shift+Z",
+            "Put back what you just took back")
 
 
 def _view_menu(win, bar) -> None:

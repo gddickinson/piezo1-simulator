@@ -141,10 +141,16 @@ class CompanionMixin:
             structure, _frame = self._standardise(structure, record)
         species = species or (record.numbering_species if record else "human")
 
+        from ..render.accessible import ACCESSIBLE_COMPANIONS, is_accessible
+        # Read at the moment a companion is added, so the accessible palette
+        # is a preference rather than a restart: the default five come within
+        # 0.188 of each other for a protanope and these within 0.268
+        # (piezo1/render/accessible.py).
+        palette = (ACCESSIBLE_COMPANIONS if is_accessible()
+                   else COMPANION_COLORS)
         used = {c.color for c in self._companions().values()}
-        color = next((c for c in COMPANION_COLORS if c not in used),
-                     COMPANION_COLORS[len(self._companions())
-                                      % len(COMPANION_COLORS)])
+        color = next((c for c in palette if c not in used),
+                     palette[len(self._companions()) % len(palette)])
 
         view = MolecularView(self.viewport.scene, structure, name=f"extra:{pdb}")
         view.set_species(species)

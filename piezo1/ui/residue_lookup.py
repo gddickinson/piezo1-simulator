@@ -19,7 +19,7 @@ import numpy as np
 
 from ..core.structure import AA3TO1
 
-__all__ = ["ResidueLookupMixin"]
+__all__ = ["ResidueLookupMixin", "MenuLookupMixin"]
 
 
 class ResidueLookupMixin:
@@ -79,4 +79,65 @@ class ResidueLookupMixin:
             f"{named} selected in {len(chains)} protomer"
             f"{'s' if len(chains) != 1 else ''} "
             f"({', '.join(chains)}), {numbering} numbering{note}")
+        return True
+
+
+class MenuLookupMixin:
+    """Finding a menu or a submenu by name, and showing it.
+
+    Find anything can take a reader to a single control by pressing it, but
+    some choices are a **submenu** — the four text sizes — where there is
+    nothing to press. This opens the menu the choices live in, so the reader
+    sees them where they are rather than being told a path to retrace.
+    """
+
+    def menu_by_title(self, title: str):
+        """The menu or submenu whose title is ``title``, or ``None``.
+
+        Qt drops a single ``&`` from what it draws, so titles are compared
+        with the marker removed — the same rule ``index_actions`` follows for
+        action labels.
+        """
+        wanted = str(title).replace("&", "")
+
+        def walk(menu):
+            for action in menu.actions():
+                child = action.menu()
+                if child is None:
+                    continue
+                if child.title().replace("&", "") == wanted:
+                    return child
+                found = walk(child)
+                if found is not None:
+                    return found
+            return None
+
+        for action in self.menuBar().actions():
+            menu = action.menu()
+            if menu is None:
+                continue
+            if menu.title().replace("&", "") == wanted:
+                return menu
+            found = walk(menu)
+            if found is not None:
+                return found
+        return None
+
+    def show_menu(self, menu_title: str, submenu_title: str = "") -> bool:
+        """Open ``menu_title`` under the menu bar, and say what is in it."""
+        menu = self.menu_by_title(menu_title)
+        if menu is None:
+            self._set_status(f"there is no {menu_title} menu in this build")
+            return False
+        wanted = submenu_title or menu_title
+        inner = self.menu_by_title(wanted)
+        choices = ""
+        if inner is not None:
+            names = [a.text().replace("&", "") for a in inner.actions()
+                     if not a.isSeparator() and a.text()]
+            choices = f": {', '.join(names)}" if names else ""
+        corner = self.menuBar().mapToGlobal(
+            self.menuBar().rect().bottomLeft())
+        menu.popup(corner)
+        self._set_status(f"{menu_title} ▸ {wanted}{choices}")
         return True

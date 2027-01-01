@@ -39,6 +39,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
     "quick": (
         "sanity on every edit: imports, registries, resources, pure logic",
         (
+            "test_accessible_palette.py",
             "test_architecture.py",
             "test_result_csv.py",
             "test_calibration.py",
@@ -253,6 +254,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_ui_clear_drawn.py",
             "test_ui_load_hygiene.py",
             "test_ui_own_data.py",
+            "test_ui_undo.py",
             "test_ui_opened_numbering.py",
             "test_ui_options.py",
             "test_ui_papers.py",

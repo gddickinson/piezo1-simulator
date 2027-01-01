@@ -92,6 +92,8 @@ class PanelsMixin:
         self.label_store = LabelStore()
         self.label_panel = LabelPanel(self)
         self.label_panel.labels_changed.connect(self.refresh_labels)
+        self.label_panel.labels_changed.connect(
+            lambda: self.undo.record("a change to the labels"))
 
         from .panels.reference_panel import ReferencePanel
         self.reference_panel = ReferencePanel(self)
@@ -104,6 +106,8 @@ class PanelsMixin:
 
         self.measure_panel = MeasurePanel()
         self.measure_panel.measurements_changed.connect(self._refresh_measurements)
+        self.measure_panel.measurements_changed.connect(
+            lambda: self.undo.record("a change to the measurements"))
         self.measure_panel.status.connect(self._set_status)
         self.measure_panel.mode_changed.connect(self._set_measure_mode)
 

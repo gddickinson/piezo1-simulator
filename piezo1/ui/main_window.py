@@ -55,11 +55,13 @@ from .planar_membrane_controller import PlanarMembraneController
 from .pocket_controller import PocketController
 from .pore_controller import PoreSurfaceController
 from .own_data import OwnDataController
+from .undo import UndoStack
 from .potential_controller import ElectrostaticColourController
 from .preferences import PreferencesMixin
+from .readability import ReadabilityMixin
 from .presentation import PresentationController
 from .fetch_entry import FetchEntryMixin
-from .residue_lookup import ResidueLookupMixin
+from .residue_lookup import MenuLookupMixin, ResidueLookupMixin
 from .selection import PICK_HINTS, SelectionMixin
 from .selection_groups import SelectionGroupsController
 from .session_controller import SessionController
@@ -82,8 +84,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
                  PanelsMixin,
                  TabularAnalysisMixin, RenderStyleMixin, EmphasisMixin,
                  FigurePanelMixin, PaperFigureMixin,
-                 AppearanceMixin, PreferencesMixin, SelectionMixin,
-                 ResidueLookupMixin, FetchEntryMixin,
+                 AppearanceMixin, PreferencesMixin, ReadabilityMixin,
+                 SelectionMixin,
+                 ResidueLookupMixin, MenuLookupMixin, FetchEntryMixin,
                  ContextMenuMixin, TaskPanelsMixin, QMainWindow):
     """Top-level window."""
 
@@ -94,6 +97,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
 
         self.settings = make_settings()
         self._apply_ui_theme()
+        # Before anything categorical is drawn, so the first contacts and the
+        # first extra structure come up in the palette the reader chose.
+        self._apply_accessible_palette()
         self._help = None
         #: The download in flight, or None. One at a time, so two entries
         #: cannot arrive out of order.
@@ -151,6 +157,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
 
         # Built before the docks: the Candidate sites panel connects to it.
         self.drug_sites = DrugSiteController(self)
+        # Built before the docks too: the label and measurement panels feed it
+        # as soon as their signals are connected.
+        self.undo = UndoStack(self)
 
         self._build_docks()
         self.fusion = FusionController(self)
@@ -196,6 +205,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         if not self.settings.value("tutorials/offered", False, type=bool):
             self._show_tour_dock()
             self.settings.setValue("tutorials/offered", True)
+
+        # After the docks and the HUD exist: it resizes both.
+        self._apply_text_scale()
 
         bar = QStatusBar()
         self.setStatusBar(bar)
@@ -314,6 +326,11 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # The reader's table is kept — it is their file, not a measurement of
         # the old entry — but the check against the coordinates is not.
         self.own_data.reset()
+        # The marks belong to the entry they were made on: a label's anchor is
+        # a world coordinate in its frame and a measurement's indices are its
+        # atoms, so the stack starts again rather than offering to restore
+        # marks onto different coordinates.
+        self.undo.clear()
         # The morph holds a displacement field plus a base coordinate array,
         # both of the old entry.
         self.morph_controller.reset()

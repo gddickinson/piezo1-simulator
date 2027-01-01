@@ -93,6 +93,14 @@ class SelectionMixin:
                 self._set_status(f"{label}: no atoms — residues not modelled "
                                  f"in {self.record.pdb if self.record else '?'}")
         self.viewport.update()
+        # Every path that selects anything — a click, an annotation row, a
+        # domain button, a tutorial step, a Find result — arrives here, which
+        # is why the undo stack is fed from this one line rather than from
+        # each of them.
+        undo = getattr(self, "undo", None)
+        if undo is not None:
+            undo.record(f"selecting {label}" if label and residues
+                        else "clearing the selection")
 
     def _extend_selection(self, residue: int, chain: str) -> None:
         """Add this residue to the selection, or take it out if it is in it.

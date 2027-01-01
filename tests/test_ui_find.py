@@ -97,11 +97,25 @@ def find(window):
 
 
 def test_every_command_names_a_real_menu_entry(window):
-    unresolved = [c.path for c in COMMANDS
-                  if c.menu_label not in window.actions_by_label]
+    """A row names an action, or — for a set of choices — a real submenu."""
+    unresolved = []
+    for command in COMMANDS:
+        if command.submenu:
+            if window.menu_by_title(command.menu_label) is None:
+                unresolved.append(f"{command.path} (submenu)")
+        elif command.menu_label not in window.actions_by_label:
+            unresolved.append(command.path)
     assert not unresolved, (
         "Find rows naming menu entries that do not exist: "
         f"{unresolved}")
+
+
+def test_a_submenu_row_opens_the_menu_its_choices_live_in(find, window):
+    command = next(c for c in COMMANDS if c.submenu)
+    find.run_command(command)
+    said = window.status_label.text()
+    assert command.menu_label in said
+    assert "Normal" in said, "the choices themselves must be named"
 
 
 def test_no_command_duplicates_a_task_group_feature():

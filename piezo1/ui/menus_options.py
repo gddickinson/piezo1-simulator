@@ -92,6 +92,32 @@ def build_options_menu(win, bar, _action) -> None:
                "the flat, outlined look of Goodsell's Illustrate and of\n"
                "PDB-101 figures, which survives black-and-white printing.")
 
+    from .readability import TEXT_SCALES
+
+    text = menu.addMenu("&Text size")
+    text.setToolTipsVisible(True)
+    _radio(win, text, _action, list(TEXT_SCALES), f"{win.text_scale():g}",
+           win._set_text_scale,
+           tip="Panels, menus and the readouts over the 3-D view together,\n"
+               "as a percentage of the size this layout was designed at.\n"
+               "Largest is for a projector at the back of a teaching room.\n"
+               "Nothing measured changes.")
+
+    _action(menu, "Colour-blind-&safe palette", win._set_accessible_palette,
+            "", checkable=True, checked=win.accessible_palette(),
+            tip="Draw the categorical colours — contact kinds, extra\n"
+                "structures — in Okabe & Ito's qualitative eight instead of\n"
+                "the defaults, which separate categories by red against\n"
+                "green. Measured under the Vienot-Brettel-Mollon projection:\n"
+                "the closest pair a deuteranope would see goes from 0.030 to\n"
+                "0.210 for the contact kinds (a salt bridge and a pi-stack\n"
+                "were the same colour) and from 0.188 to 0.268 for extra\n"
+                "structures. The cost is the\n"
+                "convention that a disulfide is yellow; it stays the thickest\n"
+                "line at 0.22 A against 0.12, which no colour vision affects.\n"
+                "Nothing measured changes. The scalar colour maps are viridis\n"
+                "already, which is perceptually uniform and safe.")
+
     menu.addSeparator()
 
     _action(menu, "&Display options…", win._show_display_options, "Ctrl+D",

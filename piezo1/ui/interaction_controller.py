@@ -38,7 +38,8 @@ import numpy as np
 
 from ..core.structure import AA3TO1
 
-__all__ = ["InteractionController", "KIND_COLORS", "KIND_RADIUS",
+__all__ = ["InteractionController", "KIND_COLORS", "kind_colors",
+           "KIND_RADIUS",
            "DEFAULT_KINDS", "NAME", "SET_NAME", "NAME_LIMIT",
            "contact_labels", "contacts_to_name", "residue_label"]
 
@@ -68,6 +69,19 @@ KIND_COLORS = {
     "pi_stack": (0.85, 0.60, 1.00),
     "hydrophobic": (0.55, 0.55, 0.60),      # many, and weak
 }
+
+def kind_colors() -> dict:
+    """The colour per contact kind, accessible palette included.
+
+    A function rather than the dict, because the palette is a preference: read
+    at draw time, the same contacts repaint when the reader switches it, and
+    nothing has to be rebuilt. The default table stays exported under its own
+    name so the tests can measure the two against each other.
+    """
+    from ..render.accessible import ACCESSIBLE_KIND_COLORS, is_accessible
+
+    return dict(ACCESSIBLE_KIND_COLORS) if is_accessible() else dict(KIND_COLORS)
+
 
 #: Cylinder radius per kind, Angstrom. A disulfide is drawn thickest because it
 #: is the only one that is a bond rather than a proximity.
@@ -212,7 +226,7 @@ class InteractionController:
                               dtype=np.float32)
             ends = np.array([structure.xyz[c.atom_j] for c in contacts],
                             dtype=np.float32)
-            colour = np.tile(np.array(KIND_COLORS[family], np.float32),
+            colour = np.tile(np.array(kind_colors()[family], np.float32),
                              (len(contacts), 1))
             radii = np.full(len(contacts), KIND_RADIUS[family], np.float32)
             name = f"{NAME}:{family}"

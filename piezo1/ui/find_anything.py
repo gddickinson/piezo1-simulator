@@ -174,6 +174,10 @@ class FindAnything(QDialog):
         is the one the menu bar is pinned to by test, so a row naming an entry
         that no longer exists cannot silently do nothing.
         """
+        if command.submenu:
+            self.accept()
+            self._window.show_menu(command.menu, command.menu_label)
+            return
         action = self._window.actions_by_label.get(command.menu_label)
         if action is None:
             self._window._set_status(
