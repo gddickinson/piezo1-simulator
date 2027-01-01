@@ -22,6 +22,7 @@ from parameter_table_tags import TAG_PARAMETERS
 from parameter_table_docking import DOCKING_PARAMETERS
 from parameter_table_sites import SITE_PARAMETERS
 from parameter_table_align import ALIGN_PARAMETERS
+from parameter_table_patch import PATCH_PARAMETERS
 
 #: kind: physical | empirical | method | convention
 P = [
@@ -195,11 +196,18 @@ P = [
          source_note="optimal cutoff from their ROC analysis, AUROC 0.91",
          description="Sum-of-distances above which a channel is called closed."),
     dict(key="hydration.kernel_bandwidth", name="Hydrophobicity bandwidth",
-         value=0.35, unit="nm", minimum=0.05, maximum=2.0, kind="method",
-         category="Hydrophobic gating", citation="klesse2019chap",
-         source_note="CHAP's default; the landscape was built with it, so "
-                     "changing it indexes the grid with a different coordinate",
+         value=0.45, unit="nm", minimum=0.05, maximum=2.0, kind="method",
+         category="Hydrophobic gating", citation="rao2019heuristic",
+         source_note="the width Rao et al. used for the landscape and the "
+                     "cutoff; CHAP's general default is 0.35",
          description="Gaussian kernel width along the pore axis."),
+    dict(key="hydration.lining_margin", name="Pore-lining margin", value=5.5,
+         unit="A", minimum=1.0, maximum=15.0, kind="method",
+         category="Hydrophobic gating", citation="klesse2019chap",
+         source_note="CHAP's instructions for the heuristic score "
+                     "(-pm-pl-margin 0.55 nm); its general default is 7.5 A",
+         description="How far beyond the pore surface a residue's centre may "
+                     "lie and still line the pore."),
     dict(key="hydration.water_radius", name="Water molecule radius", value=0.15,
          unit="nm", minimum=0.05, maximum=0.5, kind="physical",
          category="Hydrophobic gating", citation="rao2019heuristic",
@@ -452,3 +460,4 @@ P += FAMILY_PARAMETERS
 P += SITE_PARAMETERS
 P += DOCKING_PARAMETERS
 P += ALIGN_PARAMETERS
+P += PATCH_PARAMETERS
