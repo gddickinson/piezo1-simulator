@@ -4,6 +4,23 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## On the lateral route the lining is judged on the route (2027-01-01)
+
+**George's decision, and it trades one wrong call for others.** The wetting score was read on the whole
+axis whatever route was chosen, so 8IXO was refused for residues its route avoids. It is now summed over
+the route. 8IXO conducts at 40.5 pS and 7WLU at 10.2 pS, as Liu et al.'s Figure 5D has it. But no route
+score exceeds 0.16, so the lining refuses nothing there, and 9 of 16 curved entries conduct where 2 did;
+7WLT gives 25.7 pS where the paper counts about no ions. Rao et al. were read again: they score "the
+pore-lining residues of a given channel" and do not mention side openings, so neither rule is theirs.
+
+**What the route leaves out is its entrance.** The cap gate's loops are 3.4-7.2 A apart in the curved
+entries and 16.1 A in 8IXO. Each lateral result now says so; it decides nothing, because 7WLU has the
+closed spacing and the paper counts ions through it. The first version read human entries with the paper's
+mouse numbers and called 8YEZ open at 40 A; a test holds that.
+
+**The narrowest radius is the true minimum.** 5Z10 read 1.46-1.50 A by slice position, either side of the
+1.5 A limit. `assume_wet` is gone: with no lining refusal on the route it could change nothing.
+
 ## A button removes everything drawn, and the Wu figures can be compared (2027-01-01)
 
 **Drawings could be removed, but nothing showed it.** A pressed toggle in Structure ▸ Draw on the structure

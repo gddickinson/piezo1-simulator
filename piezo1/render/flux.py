@@ -136,9 +136,7 @@ def timebase_for_structure(structure, profile=None, grid=None,
         blocks, _ = protomer_blocks(structure)
         profile = pore_profile(structure, detect_c3_axis(blocks))
 
-    # Each criterion off the profile it is calibrated on — chemistry from the
-    # whole axis, sterics from the route. On the axial pathway those are the
-    # same object and the answer is unchanged. See `analysis.conduction.RULE`.
+    # Lining and sterics both off the route. See `analysis.conduction.RULE`.
     try:
         decision = conduction_verdict(structure, profile, pathway, grid=grid)
     except Exception as exc:
@@ -183,7 +181,9 @@ def timebase_for_structure(structure, profile=None, grid=None,
         caveat = (f"rate from the model's {modelled:.0f} pS, "
                   f"{modelled / published:.1f}x the measured {published:.0f} pS")
     if not path.is_axial:
-        caveat = (caveat + " · " if caveat else "") + path.caveat()
+        # The entrance first: a shut one is the strongest reason to doubt this.
+        caveat = " · ".join(t for t in (decision.entrance_note(), caveat,
+                                        path.caveat()) if t)
 
     # `.current` is in amperes; the time base is stated in picoamperes.
     return timebase(float(result.current) * 1e12, conducting=True, caveat=caveat)

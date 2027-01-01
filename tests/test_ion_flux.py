@@ -257,8 +257,7 @@ def test_the_refusal_still_carries_the_verdict_it_came_from():
     reason = timebase_for_structure(st, profile=profile).reason
 
     assert f"{verdict.score:.2f}" in reason, "the score must survive"
-    assert "full axis" in reason, "and say which profile measured it"
-    assert "route" in reason, "and which measured the sterics"
+    assert "axial route" in reason, "and say which route it was read on"
     assert "non-conductive" in reason
     assert "2476" in reason, "the gate radius is still reported beside it"
 
@@ -423,6 +422,17 @@ def test_the_stream_runs_towards_the_cytosolic_end(flowing):
     assert (abs(axis.project(exit_[None, :])[0] - cytosolic_z)
             < abs(axis.project(entry[None, :])[0] - cytosolic_z)), (
         "the stream ends further from the cytosolic mouth than it began")
+
+
+def test_a_lateral_stream_through_a_closed_entrance_says_so():
+    """7WLT is a closed channel and the route model lets ions through it."""
+    from piezo1.render.flux import timebase_for_structure
+
+    base = timebase_for_structure(_structure("7WLT"), pathway="lateral",
+                                  voltage=-0.25)
+    assert base.conducting, base.reason
+    assert base.caveat.startswith(
+        "side entrance looks closed, which this model ignores")
 
 
 def test_the_lateral_route_animates_where_the_verdict_says_it_conducts():

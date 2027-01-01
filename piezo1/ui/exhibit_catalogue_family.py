@@ -259,7 +259,9 @@ IMPORTED: tuple[Exhibit, ...] = (
              "the slope read off the way they read it, against their 20 pS.",
         basis="published",
         not_this="A 2x overestimate, consistent with the 1.4x this model "
-                 "already carries. Not a reproduction of their number."),
+                 "already carries. Not a reproduction of their number. The curved "
+                 "7WLT conducts here and not in their simulation: its side "
+                 "entrance is closed, which the model leaves out."),
     Exhibit(
         analysis="liu2025", kind="figure", figure="liu2025_2d_pore.png",
         rebuild="python scripts/make_liu2025_figures.py",

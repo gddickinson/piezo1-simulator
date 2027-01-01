@@ -31,6 +31,15 @@ The cutoff was calibrated on sums over every copy. Rao et al. report 12 flagged 
 1.4 for the tetramer TRPV3 (6MHS): 3 residues in 4 copies. CHAP's own output for 6MHS, put through this
 project's contour, gives 12 points and 1.44. Counting each residue once gives 0.36, below the cutoff.
 
+## Which residues are counted on the lateral route
+
+Added on 2027-01-01, after the route scores were known. On the lateral route the
+sum runs over the residues of that route only. Each keeps the hydrophobicity it
+has in the complete lining. Rao et al. score "the pore-lining residues of a given
+channel" and do not say how to treat a side opening, so their cutoff is applied
+here to a case they do not describe. The highest route score is 0.16, so on this
+route the score refuses nothing.
+
 ## What is not copied from CHAP
 
 - `rho` is measured from the symmetry axis, not from a curved centre line.

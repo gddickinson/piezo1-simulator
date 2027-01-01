@@ -1,17 +1,9 @@
-"""The composed conduction verdict, and the property that makes it safe.
+"""The verdict on a route: lining and radius both judged where the ions go.
 
-Round 84d evaluated both halves of the wetting verdict on whichever profile the
-pathway produced. That refused every entry on the axial route and almost none
-on a lateral one, because the Rao score is a sum over lining residues and
-truncating the path truncates the sum. Round 84f reads each criterion off the
-profile it is calibrated on.
-
-The load-bearing test is not that the new rule separates the states — it is
-that **the axial pathway is unchanged on every downloaded entry**, because
-every conduction number this project has recorded was computed that way. The
-separation is a *check* on the rule, and it is checked against somebody else's
-data (Liu et al.'s Figure 5D ordering) rather than against a stored copy of
-ours.
+The load-bearing test is that **the axial pathway is unchanged on every
+downloaded entry**, because most conduction numbers this project has recorded
+were computed that way. The lateral route is checked against somebody else's
+data, Liu et al.'s Figure 5D, including where it disagrees.
 """
 
 from __future__ import annotations
@@ -63,21 +55,19 @@ def _piezo1_entries():
 
 # ---------------------------------------------------- the rule comes first
 
-def test_the_rule_is_stated_and_names_both_profiles():
+def test_the_rule_is_stated():
     """A model-form change has to say what it is before what it produces."""
-    assert "axial" in RULE and "route" in RULE
-    assert "cutoff" in RULE, "the reason the chemistry stays on the full axis"
-    assert len(RULE) > 120
+    assert "conduction path" in RULE and "cutoff" in RULE
 
 
-def test_the_module_records_how_the_rule_was_reached():
-    """Three compositions were tried and the third worked. That is the wrong
-    order, and the module says so rather than presenting the result as the
-    derivation."""
+def test_the_module_records_what_the_rule_costs():
+    """The lining now refuses nothing on the lateral route. The module has to
+    say so, and say what the source does and does not support."""
     from piezo1.analysis import conduction
 
-    text = conduction.__doc__
-    assert "third" in text and "wrong order" in text
+    text = " ".join(conduction.__doc__.split())
+    assert "refuses no entry on the lateral route" in text
+    assert "does not mention side openings" in text
     assert "superseded" in text, (
         "the Round 84d lateral numbers must be marked superseded, not deleted")
 
@@ -114,22 +104,25 @@ def test_the_axial_pathway_uses_one_profile_for_both_halves():
 
 # ------------------------------- calibration: the composition can say either
 
-def test_a_pore_can_be_refused_on_chemistry_with_a_passable_route():
-    """The case the old composition could not produce.
-
-    7WLT's lining dewets — score 1.00 over the whole axis — while its lateral
-    route is 2.10 A, comfortably past a water molecule. The verdict must be
-    'no' and must be 'no' for the *chemistry*.
-    """
+def test_a_pore_can_be_refused_on_chemistry():
+    """11YE's whole axis scores 2.44, so the axial pathway refuses its lining."""
     grid = _grid()
-    structure = _load("7WLT")
+    structure = _load("11YE")
+    verdict = conduction_verdict(structure, _profile(structure), "axial",
+                                 grid=grid)
+    assert not verdict.conductive and verdict.hydrophobic_gate
+    assert "dewet" in " ".join(verdict.reasons)
+
+
+def test_the_lining_is_judged_on_the_route_and_the_axis_score_kept():
+    """8IXO: 0.98 on the axis, all of it from ends the lateral route avoids."""
+    grid = _grid()
+    structure = _load("8IXO")
     verdict = conduction_verdict(structure, _profile(structure), "lateral",
                                  grid=grid)
-    assert not verdict.conductive
-    assert verdict.hydrophobic_gate
-    assert not verdict.sterically_occluded, (
-        "the route is passable; the refusal is about the lining")
-    assert "dewet" in " ".join(verdict.reasons)
+    assert verdict.axis_wetting.score > 0.9
+    assert verdict.wetting.score < 0.05
+    assert verdict.conductive
 
 
 def test_a_pore_can_be_refused_on_the_route_with_passable_chemistry():
@@ -148,13 +141,58 @@ def test_a_pore_can_be_refused_on_the_route_with_passable_chemistry():
     assert "narrows" in " ".join(verdict.reasons)
 
 
-def test_the_summary_says_which_profile_decided_each_half():
+def test_the_summary_gives_the_route_score_and_the_axis_score():
     grid = _grid()
     structure = _load("8IXO")
     text = conduction_verdict(structure, _profile(structure), "lateral",
                               grid=grid).summary()
-    assert "full axis" in text
     assert "lateral route" in text
+    assert "0.98 on the full axis" in text
+
+
+def test_the_answer_does_not_depend_on_where_the_slices_fall():
+    """5Z10 read 1.46-1.50 A, either side of the 1.5 A water radius."""
+    from piezo1.structure.pore import pore_profile
+    from piezo1.structure.protomers import protomer_blocks
+    from piezo1.structure.superpose import detect_c3_axis
+
+    grid = _grid()
+    structure = _load("5Z10")
+    axis = detect_c3_axis(protomer_blocks(structure)[0])
+    radii = [conduction_verdict(structure,
+                                pore_profile(structure, axis, offset=offset),
+                                "lateral", grid=grid).steric_radius
+             for offset in (0.0, 0.25, 0.5, 0.75)]
+    assert max(radii) - min(radii) < 0.01
+    assert max(radii) < 1.5
+
+
+# ----------------------------------------- what the route model leaves out
+
+@pytest.mark.parametrize("pdb,expected,state", [
+    ("7WLT", 4.8, "closed"), ("8IXO", 16.1, "open"),
+    ("8YEZ", 4.0, "closed"), ("11ZC", 17.0, "open")])
+def test_the_side_entrance_is_read_in_the_entrys_own_numbering(
+        pdb, expected, state):
+    """8YEZ is human: read with the paper's mouse numbers it came out 40 A
+    apart, and a closed entrance was called open."""
+    from piezo1.analysis.conduction import side_entrance
+
+    gap, nearer = side_entrance(_load(pdb))
+    assert gap == pytest.approx(expected, abs=1.0)
+    assert nearer == state
+
+
+def test_a_closed_entrance_is_stated_and_decides_nothing():
+    grid = _grid()
+    structure = _load("7WLT")
+    verdict = conduction_verdict(structure, _profile(structure), "lateral",
+                                 grid=grid)
+    assert verdict.conductive
+    assert "looks closed" in verdict.caveat()
+    axial = conduction_verdict(structure, _profile(structure), "axial",
+                               grid=grid)
+    assert not axial.entrance_note(), "the axial route has no side entrance"
 
 
 # ------------------------------------------ the check, against their Figure 5D
@@ -163,28 +201,22 @@ def test_the_states_against_their_figure_5d():
     """Liu et al.'s Figure 5D at -0.5 V over a microsecond: PIEZO1-Curved
     passes ~0 Na+, PIEZO1-Flattened ~10, S2472E-Intermediate ~20.
 
-    Curved and flattened agree. The intermediate does not: its wetting score is
-    0.98, all of it from the two ends of the axis that the lateral route
-    bypasses. Were all three wet, curved would carry 26 pS, more than
-    flattened, so dropping the chemistry is no remedy.
+    Flattened and intermediate agree. Curved does not: nothing on its route is
+    narrow or dry enough to stop it, and its closed side entrance is not in
+    the model.
     """
     from piezo1.analysis.liu2025_permeation import sweep_voltages
 
     grid = _grid()
-    slopes, if_wet = {}, {}
-    for name, pdb in (("curved", "7WLT"), ("flattened", "7WLU"),
-                      ("intermediate", "8IXO")):
-        structure = _load(pdb)
-        slopes[name] = sweep_voltages(structure, grid=grid).slope_pS()
-        wet = sweep_voltages(structure, grid=grid, assume_wet=True)
-        if_wet[name] = wet.slope_pS()
-        if name == "intermediate":
-            assert "assumes water fills the pore" in wet.caveat()
+    sweeps = {name: sweep_voltages(_load(pdb), grid=grid)
+              for name, pdb in (("curved", "7WLT"), ("flattened", "7WLU"),
+                                ("intermediate", "8IXO"))}
+    slopes = {name: sweep.slope_pS() for name, sweep in sweeps.items()}
 
-    assert slopes["curved"] == slopes["intermediate"] == 0.0
     assert slopes["flattened"] == pytest.approx(10.2, abs=0.5)
-    assert if_wet["flattened"] == slopes["flattened"]
-    assert if_wet["intermediate"] == pytest.approx(40.5, abs=1.5)
+    assert slopes["intermediate"] == pytest.approx(40.5, abs=1.5)
+    assert slopes["curved"] == pytest.approx(25.7, abs=1.0)
+    assert "looks closed" in sweeps["curved"].caveat()
 
 
 def test_the_intermediate_score_comes_from_the_ends_its_route_bypasses():
@@ -198,29 +230,28 @@ def test_the_intermediate_score_comes_from_the_ends_its_route_bypasses():
     assert predict_wetting(structure, route, grid=grid).score < 0.05
 
 
-def test_the_curved_state_is_refused_almost_everywhere():
-    """2 of 16.
+def test_how_many_curved_entries_the_route_lets_through():
+    """9 of 16, where Liu et al. find none conducting.
 
-    3JAC is 4.8 A with 346 unnamed residues; nothing in it is narrow, so its
-    score is 0.13 and it passes on chemistry. Named here so a future change
-    that fixes it is visible rather than looking like an improvement in the
-    model. 8IXN scores 0.40 against the 0.55 cutoff, where the paper finds no
-    conduction: a wrong call, and it is the heuristic's.
+    Pinned because it is the cost of judging the lining on the route: none of
+    the nine is refused by its lining. All nine have a closed side entrance.
     """
-    grid = _grid()
-    conducting = []
     from piezo1.config import RESOURCE_DIR
 
+    grid = _grid()
+    conducting = {}
     entries = json.loads((RESOURCE_DIR / "structures.json").read_text())["entries"]
     curved = [e["pdb"] for e in entries
               if e.get("protein") == "PIEZO1" and e.get("state") == "curved"]
     for pdb in curved:
         structure = _load(pdb)
-        if conduction_verdict(structure, _profile(structure), "lateral",
-                              grid=grid).conductive:
-            conducting.append(pdb)
-    assert sorted(conducting) == ["3JAC", "8IXN"], (
-        f"expected 3JAC and 8IXN; got {conducting}")
+        verdict = conduction_verdict(structure, _profile(structure), "lateral",
+                                     grid=grid)
+        if verdict.conductive:
+            conducting[pdb] = verdict.entrance[1]
+    assert sorted(conducting) == ["11YE", "3JAC", "6B3R", "6BPZ", "7WLT",
+                                  "8IMZ", "8IXN", "8YFG", "9VED"]
+    assert set(conducting.values()) == {"closed"}
 
 
 # ------------------------------------------------ the mistake, pinned

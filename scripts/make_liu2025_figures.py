@@ -52,17 +52,10 @@ def figure_iv(outdir: Path) -> Path:
     for state in STATES:
         structure = load_state(state)
         sweep = sweep_voltages(structure, pathway="lateral")
-        refused = not sweep.conducts
-        if refused:
-            sweep = sweep_voltages(structure, pathway="lateral",
-                                   assume_wet=True)
         if not sweep.conducts:
             continue
-        ax.plot(sweep.voltages, sweep.currents_pA, ":o" if refused else "-o",
-                color=COLORS[state], mfc="white" if refused else COLORS[state],
-                label=f"{state} ({sweep.slope_pS():.0f} pS"
-                      + (" if wet; refused by wetting score)" if refused
-                         else ")"))
+        ax.plot(sweep.voltages, sweep.currents_pA, "-o", color=COLORS[state],
+                label=f"{state} ({sweep.slope_pS():.0f} pS)")
     published = np.array(VOLTAGES) * PUBLISHED["slope_conductance_pS"] * 1e12 * 1e-12
     ax.plot(VOLTAGES, published, "k--", lw=1.2,
             label=f"Liu et al. MD ({PUBLISHED['slope_conductance_pS']:.0f} pS)")

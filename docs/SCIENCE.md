@@ -1952,40 +1952,38 @@ demonstrably opened.
 | D2326–E2383 cap-gate loops | 4.8 → 12.8 Å | 5.7 → 11.4 Å |
 | Y2464 spring linker, compressed | 17 Å | 16.6 Å |
 | mid-plane curvature radius, four states | 10–12 / 14 / 32 / 117 nm | 9.7 / 11.2 / 16.5 / **18.4** nm |
-| slope conductance, intermediate | ~20 pS (CG-MD) | 40.5 pS if water fills it (continuum) |
+| slope conductance, intermediate | ~20 pS (CG-MD) | 40.5 pS (continuum) |
 
 `physics/conduction_path.py` makes the route selectable. **`axial` is the
 default and returns the same profile object**, so every number recorded before
 it existed is reproduced bit for bit.
 
-`analysis/conduction.py` then composes the verdict, and **which profile decides
-which half is the whole question**. The hydrophobic gate is read off the
-complete axial profile, because Rao et al.'s cutoff is a sum over a whole
-channel's lining; steric occlusion is read off the route. Evaluating both on
-the truncated profile — as Round 84d did — collapses the score (1.00 → 0.17 on
-7WLT) so that no entry anywhere reaches the cutoff, and the verdict then rests
-on a residual radius that is the *cap gate* in 14 of 18 entries. Those Round
-84d lateral conductances are superseded.
+`analysis/conduction.py` then judges **both the lining and the radius on the
+route**. Until 2027-01-01 the lining was read on the whole axis, on the ground
+that Rao et al.'s cutoff is a sum over a whole channel. Their paper scores "the
+pore-lining residues of a given channel", names no stretch and does not mention
+side openings, so it settles neither choice.
 
-Under that rule two of the three states agree with Liu et al.'s Figure 5D and
-the intermediate does not:
+Two of the three states agree with Liu et al.'s Figure 5D, and the curved one
+does not:
 
-| state | our slope conductance, lateral route | their Na⁺ per µs at −0.5 V |
-|---|---|---|
-| curved (closed) | refused, 14 of 16 | ~0 |
-| flattened (7WLU) | 10.2 pS | ~10 |
-| intermediate (8IXO) | refused; 40.5 pS if water fills it | ~20 |
+| state | our slope conductance, lateral route | their Na⁺ per µs at −0.5 V | side entrance |
+|---|---|---|---|
+| curved (7WLT, closed) | 25.7 pS | ~0 | 4.8 Å |
+| flattened (7WLU) | 10.2 pS | ~10 | 4.7 Å |
+| intermediate (8IXO) | 40.5 pS | ~20 | 16.1 Å |
 
-**8IXO is refused for residues its own route avoids.** Its score is 0.98 on the
-full axis and 0.00 on the lateral route: M2493, P2536 and F2494 at the
-cytoplasmic neck and R2295 at the cap carry it. Reading the chemistry on the full
-axis was chosen because the cutoff was calibrated on whole channels, and it
-stays until that choice is made again on its merits.
+**On this route the lining refuses no entry.** The highest route score is 0.16
+against a cutoff of 0.55, so only the radius can refuse, and 9 of 16 curved
+entries conduct. Under the earlier rule 2 of 16 did, and 8IXO was refused for
+residues its route avoids (0.98 on the axis, 0.00 on the route).
 
-Two curved entries slip through. 3JAC is 4.8 Å with 346 unnamed residues — a
-coverage artefact rather than a state. 8IXN scores 0.40 against the 0.55 cutoff
-and is called conducting at 7.9 pS, which Liu et al. do not find. The portal
-itself is still not modelled, so a lateral current remains an upper bound.
+**The side entrance is what the model leaves out.** The route starts below the
+cap, so whether ions can get in is never asked. The cap gate's two loops are
+3.4–7.2 Å apart in the 15 curved entries whose route can be read, and 16.1 Å
+apart in 8IXO. Every lateral result states that spacing. It is not used as a criterion, because 7WLU has the closed
+spacing and Liu et al. count about 10 ions through it. A lateral current remains
+an upper bound.
 
 The curvature row disagrees too. Our sphere fit reproduces Guo &
 MacKinnon's 10.2 nm on the curved state, where it was calibrated, and saturates

@@ -48,7 +48,7 @@ from ..parameters import PARAMETERS as _P
 from ..structure.pore import radius_at
 
 __all__ = ["WIMLEY_WHITE_NORMALISED", "HydrationGrid", "load_grid",
-           "hydrophobicity_profile_chap", "predict_wetting",
+           "hydrophobicity_profile_chap", "predict_wetting", "restrict_to",
            "WettingPrediction", "LiningPoint", "CHAP_CITATION", "RAO_CITATION",
            "PoreResidue", "ENERGY_THRESHOLD_KJ", "CLOSED_SCORE_CUTOFF", "KERNEL_BANDWIDTH_NM",
            "WATER_RADIUS_NM", "pore_facing_residues"]
@@ -395,6 +395,22 @@ def predict_wetting(structure: Structure, profile,
               "bandwidth_nm": bandwidth_nm, "max_radius_A": max_radius,
               "threshold_kJ": ENERGY_THRESHOLD_KJ,
               "cutoff": CLOSED_SCORE_CUTOFF, "citation": RAO_CITATION})
+
+
+def restrict_to(whole: WettingPrediction, low: float, high: float,
+                min_radius: float) -> WettingPrediction:
+    """``whole`` counted over the residues between two heights only.
+
+    Each residue keeps the hydrophobicity it has in the complete lining, so the
+    ends of the stretch do not lose the neighbours they were smoothed with.
+    """
+    if not whole.available:
+        return whole
+    points = [p for p in whole.points if low <= p.z <= high]
+    return WettingPrediction(
+        score=float(sum(p.distance for p in points)), points=points,
+        min_radius=min_radius,
+        meta={**whole.meta, "n_lining": len(points), "z_range": (low, high)})
 
 
 def _distance_to_contour(hydrophobicity: float, radius_nm: float,

@@ -57,7 +57,8 @@ def build_flux_settings(win, parent, _action) -> None:
                 "The LATERAL options exclude those closed ends, which is the\n"
                 "route Liu et al. 2025 report: in through the cap gates, out\n"
                 "through the intracellular portals. They do NOT model the\n"
-                "portal, so the current they give is an upper bound.")
+                "portals or the side entrance, so a closed channel can\n"
+                "conduct here: read the entrance spacing shown beside it.")
         group.addAction(action)
 
     volts = parent.addMenu("Ion flux &voltage")

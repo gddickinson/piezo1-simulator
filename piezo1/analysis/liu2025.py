@@ -177,12 +177,10 @@ def _iv_curve() -> dict:
     for state in STATES:
         structure = load_state(state)
         sweep = sweep_voltages(structure, pathway="lateral")
-        wet = sweep_voltages(structure, pathway="lateral", assume_wet=True)
         out[state] = {
             "voltages_V": sweep.voltages.tolist(),
             "currents_pA": sweep.currents_pA.tolist(),
             "slope_pS": sweep.slope_pS(),
-            "slope_if_wet_pS": wet.slope_pS(),
             "comparison": sweep.comparison(),
             "caveat": sweep.caveat()}
     return out
@@ -363,8 +361,9 @@ PANELS: list[Panel] = [
                  "drift-diffusion through a continuum, on a pathway chosen by "
                  "the caller. Only the `lateral` pathway conducts at all; the "
                  "portal itself is not modelled, so the current is an upper "
-                 "bound. The wetting score refuses S2472E-Intermediate, so its "
-                 "slope is given as what it would carry if water filled it.",
+                 "bound. PIEZO1-Curved conducts here as well, where they find "
+                 "no current: its side entrance is closed and the model "
+                 "leaves the entrance out.",
           published={"slope_pS": 20.0, "measured_pS": 30.0,
                      "current_at_-0.5V_pA": -9.0}),
     Panel("5f", "5", "f", "Lateral portal trajectories",

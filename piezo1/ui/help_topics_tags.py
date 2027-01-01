@@ -175,31 +175,27 @@ Na⁺ enters the cap vestibule through <b>three lateral cap gates</b> and leaves
 the inner vestibule through <b>intracellular lateral portals</b>, and neither
 closed end is ever traversed.</p>
 <p>The <b>lateral</b> options exclude those ends, which is the smallest change
-that lets the model represent that route. <b>Which profile decides which half
-of the verdict matters as much as the route itself.</b> The hydrophobic-gate
-criterion is read off the <i>complete axial profile</i>, because Rao's cutoff is
-a sum over a whole channel's lining and is not comparable between profiles of
-different length; the steric criterion is read off the <i>route</i>. Evaluating
-both on the truncated profile collapses the score to zero everywhere, and the
-verdict then rests on a residual radius that turns out to be the cap gate
-rather than the transmembrane gate.</p>
-<p>Two of the three states then agree with Liu et al.'s Figure 5D: <b>curved
-refused</b> in 14 of 16 entries and <b>flattened 10.2 pS</b>, against their ~0 and
-~10 Na&#8314; per microsecond. The flattened state conducting is not an error
-&mdash; its transmembrane gate is dilated while its cap gate is shut. <b>The
-intermediate, 8IXO, does not agree</b>: they count ~20 and this refuses it. Its
-wetting score is 0.98 over the whole axis and 0.00 on the lateral route, so it is
-refused for residues that route avoids. Two curved entries slip through. 3JAC is
-4.8&nbsp;&#8491; with 346 unnamed residues, so nothing in it is narrow &mdash; a
-coverage artefact rather than a state. <b>8IXN</b> scores 0.40 against the 0.55
-cutoff, and the paper does not find it conducting.</p>
+that lets the model represent that route. Both halves of the verdict,
+the lining and the narrowest radius, are then judged on that route.</p>
+<p><b>Read a lateral result with care: it lets closed channels conduct.</b> On
+this route the lining refuses no entry, and 9 of 16 curved entries conduct. Liu et
+al.'s Figure 5D counts ~0, ~10 and ~20 Na&#8314; per microsecond for the curved,
+flattened and intermediate states; here 7WLT gives <b>25.7 pS</b>, 7WLU
+<b>10.2 pS</b> and 8IXO <b>40.5 pS</b>. The last two agree in order and the curved
+one is wrong.</p>
+<p><b>The side entrance is the missing part.</b> The route starts below the cap,
+so the model never asks whether ions can get in. The cap gate's two loops stand
+4.8&nbsp;&#8491; apart in 7WLT and 16.1&nbsp;&#8491; in 8IXO. The animation states
+that spacing beside every lateral current, and says when it is the closed one. It
+does not refuse on it, because 7WLU has the closed spacing and the paper still
+counts ions through it.</p>
 <p>The portal is still <b>not modelled</b> &mdash; the truncated end slice
 becomes the mouth and its radius is the pore's, not the portal's &mdash; so a
 lateral current is an <b>upper bound</b>.</p>
 <p><b>Structure &rarr; Ion flux voltage</b> sweeps the four transmembrane potentials
 of their Figure 5A. At 0 V the current is zero and nothing animates, which is
-the correct picture rather than a failure. Across the four, the slope 8IXO
-would have if water filled it is <b>40.5 pS against their 20 pS</b> — twice, which is the same overestimate
+the correct picture rather than a failure. Across the four, the slope for
+8IXO is <b>40.5 pS against their 20 pS</b> — twice, which is the same overestimate
 this solver already carries against the measured unitary conductance.</p>
 <p>What the animation still is not: their Figure 5 has explicit ions with
 trajectories, and this has a concentration field. The particles are a rate made

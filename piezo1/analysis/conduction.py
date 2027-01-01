@@ -1,50 +1,42 @@
-"""Whether a pore conducts, with each criterion read off the right profile.
+"""Whether a pore conducts, with both criteria read off the route ions take.
 
-**The rule, stated before the numbers it produces.**
+**The rule.**
 
-    The hydrophobic-gate criterion is evaluated on the COMPLETE AXIAL PROFILE.
-    Rao et al.'s 0.55 cutoff is a sum of distances over a whole channel's
-    lining, so it is not comparable between profiles of different length, and
-    applying it to a truncated one is invalid on its own terms.
-
-    The steric criterion is evaluated on the CONDUCTION PATH. Whether an ion
-    physically fits is a property of the route it takes, and PIEZO1's route
-    does not use the closed ends of its own axis.
+    Both criteria are judged on the CONDUCTION PATH. Residues an ion never
+    passes cannot dewet its route, and a constriction it never meets cannot
+    block it. On the axial pathway the path is the whole axis.
 
     A pore conducts when neither criterion refuses it.
 
-That rule is written here first because the thing it replaced was arrived at
-badly. Round 84d evaluated *both* halves on whichever profile the pathway
-produced. On the axial route that refuses every entry — the cap apex and the
-cytoplasmic neck are shut in all of them — and on a lateral route it refuses
-almost nothing, because truncating the path also truncates the sum:
+**What changed, and what it costs.** Until 2027-01-01 the hydrophobic gate was
+read off the whole axis on every pathway, on the ground that Rao et al.'s 0.55
+cutoff is a sum over a whole channel's lining. Their paper does not say so: it
+scores "the pore-lining residues of a given channel", gives no stretch, and
+does not mention side openings. George decided that the lining is judged on the
+route. The route scores were already known when that was decided.
 
 ===========================  ============  ============
 score                        axial         lateral
 ===========================  ============  ============
-7WLT                         1.00          0.17
+7WLT                         1.00          0.16
 6B3R                         1.51          0.00
 8IXO                         0.98          0.00
 ===========================  ============  ============
 
-With the chemistry disabled, the verdict rested entirely on whether a residual
-radius cleared the water radius — and that residual was the **cap gate** in 14
-of 18 entries and the transmembrane gate in none. The Round 84d lateral
-conductances are superseded by this module and should not be quoted; they were
-that residual, not a gate.
+The intermediate-open 8IXO now conducts, as Liu et al.'s Figure 5D says it
+should. The price is that **the lining refuses no entry on the lateral route**:
+the highest route score is 0.16. Nine of 15 curved entries then conduct, 7WLT
+among them, where the paper counts about zero ions.
 
-**How this rule was reached, recorded because it matters.** Three compositions
-were tried and the third separated the states. That is the wrong order, and
-the rule is adopted on its own argument rather than on that agreement: the
-cutoff's calibration is the reason the chemistry stays on the full axis, and it
-would be the reason whichever way the numbers came out. The agreement is
-reported below as a *check*, not as the derivation.
+**Why the curved entries get through.** The route starts below the cap, so the
+model never asks whether the side entrance is open. It is the entrance that
+differs: its two loops (A2328-P2382) stand about 5 A apart in 7WLT and 16 A
+in 8IXO. :func:`side_entrance` measures it and every lateral verdict states it.
+It is reported beside the verdict, not used in it: the flattened 7WLU has the
+closed spacing too, and the paper counts about 10 ions through it.
 
-**What the check found.** On the lateral route 2 of 16 curved entries conduct:
-3JAC, the 4.8 A entry with 346 unnamed residues, and 8IXN, which scores 0.40. Of
-Liu et al.'s Figure 5D, curved (~0 Na+ in a microsecond) is refused here and
-flattened (~10) conducts. The intermediate (~20) is **refused**, and the table
-shows why: its whole score comes from the two ends the lateral route avoids.
+The Round 84d lateral conductances stay superseded: they were computed before
+the pore search and the wetting score were corrected.
 """
 
 from __future__ import annotations
@@ -53,28 +45,65 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-__all__ = ["RULE", "ConductionVerdict", "conduction_verdict"]
+__all__ = ["RULE", "ConductionVerdict", "conduction_verdict",
+           "side_entrance"]
 
 RULE = (
-    "hydrophobic gate from the complete axial profile, because Rao et al.'s "
-    "cutoff is a sum over a whole channel's lining and is not comparable "
-    "between profiles of different length; steric occlusion from the "
-    "conduction path, because whether an ion fits is a property of the route"
+    "hydrophobic gate and steric occlusion both judged on the conduction path, "
+    "because a residue the ions never pass cannot stop them; Rao et al.'s "
+    "cutoff was set on whole channels and is applied here to a route"
 )
+
+#: Liu et al. 2025, Figure 3: the A2328-P2382 spacing with the cap gate closed
+#: (PIEZO1-Curved) and open (S2472E-Intermediate), Angstrom.
+ENTRANCE_CLOSED_A, ENTRANCE_OPEN_A = 4.3, 16.2
+
+
+def side_entrance(structure) -> tuple[float, str]:
+    """The cap gate's loop spacing, and the published state it is nearer to.
+
+    NaN and an empty string where the loops are not resolved. A description,
+    not a criterion: no verdict depends on it.
+    """
+    from ..core.annotations import load_annotations
+    from ..core.numbering_check import piezo1_numbering
+    from .liu2025_panels import pair_distance
+
+    numbering = piezo1_numbering(structure)
+    if numbering is None:
+        return float("nan"), ""
+    # The paper's numbers are mouse; a human entry has its own, 16 lower here.
+    number = {d["human"]: d[numbering] for d in
+              load_annotations(numbering).group("cap_gate_loops").detail}
+    # The atoms the published distance uses; C-alpha where there are no side
+    # chains, as in 11ZC.
+    for atoms in (("CG", "CB"), ("CA",)):
+        gap = pair_distance(structure, number[2312], number[2366],
+                            ("CB", "CA"), atoms, across_protomers=True)
+        if gap is not None:
+            break
+    else:
+        return float("nan"), ""
+    nearer_open = abs(gap - ENTRANCE_OPEN_A) < abs(gap - ENTRANCE_CLOSED_A)
+    return gap, "open" if nearer_open else "closed"
 
 
 @dataclass
 class ConductionVerdict:
-    """The composed verdict, carrying which profile decided each half."""
+    """The verdict on one route, with the whole-axis score kept beside it."""
 
     conductive: bool
-    #: The full-axis wetting prediction. Its `score` is the published quantity.
+    #: The wetting prediction over the route's own lining.
     wetting: object = None
+    #: The same over the whole axis. The same object on the axial pathway.
+    axis_wetting: object = None
     #: The chosen route.
     path: object = None
     #: Narrowest radius on the route, Angstrom — not on the full axis.
     steric_radius: float = float("nan")
     reasons: list = field(default_factory=list)
+    #: The side entrance's loop spacing (Angstrom) and nearer published state.
+    entrance: tuple = (float("nan"), "")
 
     @property
     def hydrophobic_gate(self) -> bool:
@@ -88,39 +117,78 @@ class ConductionVerdict:
                     and self.steric_radius / 10.0 < WATER_RADIUS_NM)
 
     def summary(self) -> str:
-        """Both halves, and which profile each came from. Never abbreviated."""
-        wetting = self.wetting
-        score = getattr(wetting, "score", float("nan"))
-        text = (f"score {score:.2f} on the full axis, narrowest "
-                f"{self.steric_radius / 10:.3f} nm on the "
-                f"{getattr(self.path, 'pathway', '?')} route -> "
-                f"{'conductive' if self.conductive else 'non-conductive'}")
+        """Both halves and the route they were read on. Never abbreviated."""
+        route = getattr(self.path, "pathway", "?").replace("_", " ")
+        score = getattr(self.wetting, "score", float("nan"))
+        text = (f"score {score:.2f} and narrowest "
+                f"{self.steric_radius / 10:.3f} nm on the {route} route")
+        if self.axis_wetting is not self.wetting:
+            text += f" (score {self.axis_wetting.score:.2f} on the full axis)"
+        text += f" -> {'conductive' if self.conductive else 'non-conductive'}"
         if self.reasons:
             text += " (" + " + ".join(self.reasons) + ")"
         return text
 
-    def for_solver(self, assume_wet: bool = False):
+    def entrance_note(self) -> str:
+        """What the lateral route leaves out. Empty where it does not apply."""
+        gap, state = self.entrance
+        if not state:
+            return ""
+        ignored = (", which this model ignores"
+                   if state == "closed" and self.conductive else "")
+        return (f"side entrance looks {state}{ignored} (cap gate loops "
+                f"{gap:.1f} A apart; {ENTRANCE_CLOSED_A} closed and "
+                f"{ENTRANCE_OPEN_A} open in Liu et al. 2025)")
+
+    def for_solver(self):
         """This verdict in the shape `solve_pnp` gates on.
 
-        Both halves, each from the profile that decided it. Passing the raw
-        full-axis prediction instead re-imposes the axial steric block on a
-        route chosen to avoid it, and the solver returns 0 pS for a pore this
-        verdict says conducts. ``assume_wet`` sets the chemistry aside.
+        Passing the raw full-axis prediction instead re-imposes the axial
+        steric block on a route chosen to avoid it, and the solver returns
+        0 pS for a pore this verdict says conducts.
         """
         from types import SimpleNamespace
 
         return SimpleNamespace(
             available=True,
-            hydrophobic_gate=self.hydrophobic_gate and not assume_wet,
+            hydrophobic_gate=self.hydrophobic_gate,
             sterically_occluded=self.sterically_occluded,
-            conductive=(not self.sterically_occluded if assume_wet
-                        else self.conductive),
+            conductive=self.conductive,
             score=getattr(self.wetting, "score", float("nan")),
             summary=self.summary)
 
     def caveat(self) -> str:
-        return RULE + (" · " + self.path.caveat() if self.path is not None
-                       else "")
+        """The rule, the route's own limits and the side entrance."""
+        parts = [RULE]
+        if self.path is not None:
+            parts.append(self.path.caveat())
+        if self.entrance_note():
+            parts.append(self.entrance_note())
+        return " · ".join(parts)
+
+
+#: How far either side of the narrowest slice the true minimum is looked for,
+#: and how finely. Arithmetic, not physics: one slice is 1 A by default.
+_REFINE_A, _REFINE_STEPS = 1.0, 21
+
+
+def _narrowest(structure, path) -> float:
+    """The route's smallest radius at any height, not only at a slice.
+
+    5Z10 read 1.46-1.50 A depending on where the slices fell, either side of
+    the 1.5 A a water molecule needs.
+    """
+    from ..structure.pore import radius_at
+
+    z = np.asarray(path.profile.z, dtype=float)
+    radius = np.asarray(path.profile.radius, dtype=float)
+    if not len(radius):
+        return float("nan")
+    at = z[int(np.argmin(radius))]
+    heights = np.linspace(max(at - _REFINE_A, z.min()),
+                          min(at + _REFINE_A, z.max()), _REFINE_STEPS)
+    return float(min(radius.min(),
+                     radius_at(structure, path.profile, heights).min()))
 
 
 def conduction_verdict(structure, profile, pathway: str = "axial", grid=None
@@ -133,19 +201,26 @@ def conduction_verdict(structure, profile, pathway: str = "axial", grid=None
     asserts that on every downloaded entry rather than on one.
     """
     from ..physics.conduction_path import conduction_path
-    from .hydration import load_grid, predict_wetting
+    from .hydration import load_grid, predict_wetting, restrict_to
 
     grid = grid if grid is not None else load_grid()
     path = conduction_path(structure, profile, pathway)
+    whole = predict_wetting(structure, profile, grid=grid)
 
-    # Chemistry: always the complete axis, whatever route was chosen.
-    wetting = predict_wetting(structure, profile, grid=grid)
-    # Sterics: the route, which on the axial pathway is the same profile.
-    radius = np.asarray(path.profile.radius, dtype=float)
-    steric = float(radius.min()) if len(radius) else float("nan")
+    if path.is_axial:
+        radius = np.asarray(path.profile.radius, dtype=float)
+        steric = float(radius.min()) if len(radius) else float("nan")
+        wetting, entrance = whole, (float("nan"), "")
+    else:
+        steric = _narrowest(structure, path)
+        z = path.profile.z
+        wetting = restrict_to(whole, float(z.min()), float(z.max()), steric)
+        entrance = (side_entrance(structure)
+                    if path.dropped_entry else (float("nan"), ""))
 
-    verdict = ConductionVerdict(conductive=False, wetting=wetting, path=path,
-                                steric_radius=steric)
+    verdict = ConductionVerdict(
+        conductive=False, wetting=wetting, axis_wetting=whole, path=path,
+        steric_radius=steric, entrance=entrance)
     if not getattr(wetting, "available", False):
         verdict.reasons.append(
             getattr(wetting, "verdict", "wetting unavailable"))
@@ -154,7 +229,7 @@ def conduction_verdict(structure, profile, pathway: str = "axial", grid=None
     if verdict.hydrophobic_gate:
         verdict.reasons.append(
             f"hydrophobic gate: the lining would dewet (score "
-            f"{wetting.score:.2f} > cutoff, measured over the whole axis)")
+            f"{wetting.score:.2f} > cutoff)")
     if verdict.sterically_occluded:
         verdict.reasons.append(
             f"sterically occluded: the route narrows to "

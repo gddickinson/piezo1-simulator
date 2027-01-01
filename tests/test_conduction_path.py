@@ -167,45 +167,6 @@ def test_the_lateral_route_opens_the_intermediate_structure(intermediate):
     assert lateral.profile.radius.min() / 10.0 >= WATER_RADIUS_NM
 
 
-def test_composing_the_verdict_on_the_truncated_profile_fails_to_separate():
-    """Why `analysis.conduction` exists, demonstrated rather than asserted.
-
-    Round 84d evaluated **both** halves of the wetting verdict on the truncated
-    profile and reported "the lateral route does not separate open from closed"
-    as an honest negative, pinned by a test. It was not a property of the
-    channel. The Rao score is a sum over lining residues carried by narrow
-    slices, and the truncation removes them, so no entry anywhere reaches the
-    cutoff and the verdict falls back on a residual radius.
-
-    This keeps the broken composition as a *demonstration*: curved entries
-    still pass it, which is the defect. The composed verdict in
-    `analysis.conduction` refuses them, and refuses 8IXO with them.
-    """
-    grid = load_grid()
-    if not grid.available:
-        pytest.skip("CHAP grid not downloaded — run python -m piezo1.io.fetch")
-
-    from piezo1.analysis.conduction import conduction_verdict
-
-    naive, composed = [], []
-    for pdb in ("8IXO", "7WLT", "6B3R", "8IMZ"):
-        structure = _load(pdb)
-        profile = _profile(structure)
-        path = conduction_path(structure, profile, "lateral")
-        if predict_wetting(structure, path.profile, grid=grid).conductive:
-            naive.append(pdb)
-        if conduction_verdict(structure, profile, "lateral",
-                              grid=grid).conductive:
-            composed.append(pdb)
-
-    assert "8IXO" in naive
-    assert len(naive) > 1, (
-        "the broken composition no longer lets curved entries through, so this "
-        "demonstration has stopped demonstrating anything")
-    assert composed == [], (
-        f"the composed verdict should refuse all four; got {composed}")
-
-
 def test_the_caveat_says_the_portal_is_not_modelled(intermediate):
     """The one thing a lateral current must never be read as.
 
