@@ -56,6 +56,17 @@ def test_a_crop_keeps_the_middle_at_the_panel_s_own_shape():
     assert tall.width() == 400 and tall.height() == 100
 
 
+def test_a_transparent_crop_is_shown_on_white(qapp):
+    """Figure 3c's black axes vanished into the window's dark ground."""
+    from piezo1.ui.panel_compare import on_paper
+    crop = QImage(4, 4, QImage.Format.Format_ARGB32)
+    crop.fill(Qt.GlobalColor.transparent)
+    crop.setPixelColor(1, 1, Qt.GlobalColor.black)
+    shown = on_paper(crop)
+    assert shown.pixelColor(0, 0).lightness() == 255
+    assert shown.pixelColor(1, 1).lightness() == 0
+
+
 def test_the_pair_is_one_image_as_tall_as_it_was_asked_for():
     from piezo1.ui.panel_compare import side_by_side
     left = QImage(300, 200, QImage.Format.Format_RGB32)

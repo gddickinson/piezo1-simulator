@@ -44,6 +44,9 @@ Each now says that *Show modelled tags* is what is missing.
 **Explore.** The prediction-record chart was titled five tests and drew the three that test this
 score; it says three, and points to the forest plot for the other two. Notes render their markers.
 
+**Published crops are shown on white.** Qt leaves a PDF page transparent where there is no ink, so
+Figure 3c's black axes vanished into the comparison window.
+
 **Prose.** The README described panels that no longer exist and put the overlays under View; the
 keyboard table drew raw `[[...]]` markers.
 

@@ -33,7 +33,8 @@ from .panels_colours import rgb255
 from .panels_marks import unplaced_note
 from .theme import tone
 
-__all__ = ["PanelCompareDialog", "side_by_side", "crop_to_aspect"]
+__all__ = ["PanelCompareDialog", "side_by_side", "crop_to_aspect",
+           "on_paper"]
 
 #: Height both pictures are drawn at in the window. Big enough to read a
 #: residue label in the published panel, small enough for two of them plus
@@ -58,6 +59,20 @@ def crop_to_aspect(image, aspect: float):
         return image.copy((width - keep) // 2, 0, keep, height)
     keep = int(round(width / aspect))
     return image.copy(0, (height - keep) // 2, width, keep)
+
+
+def on_paper(image: QImage) -> QImage:
+    """The crop on white, as it was printed.
+
+    Qt renders a PDF page with nothing where no ink is, so a plot's black
+    axes and lettering were drawn straight onto this window's dark ground.
+    """
+    out = QImage(image.size(), QImage.Format.Format_RGB32)
+    out.fill(Qt.GlobalColor.white)
+    painter = QPainter(out)
+    painter.drawImage(0, 0, image)
+    painter.end()
+    return out
 
 
 def side_by_side(left: QImage, right: QImage, height: int = PANE_HEIGHT,
@@ -216,7 +231,7 @@ class PanelCompareDialog(QWidget):
         if image.isNull():
             self.published.set_message(f"Could not read {path.name}")
             return
-        self.published.set_image(image)
+        self.published.set_image(on_paper(image))
 
     def show_panel(self, key: str, setup: bool = True) -> bool:
         """Open on this panel, setting the viewer up for it. True if it is
