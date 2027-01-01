@@ -1033,7 +1033,9 @@ assigned; two of the three are curated as VUS precisely because that evidence
 was not found. The reachable maximum is four positions.
 
 **Round 57 then spent the last route that could have changed this.** Round 45's
-35 harvested candidates were read by hand, one verdict each. **Five** carry a
+35 harvested candidates were read by hand, one verdict each, and five more
+were read the same way when two further papers entered the open-access corpus
+(40 verdicts in `analysis/harvest_curation.py`). **Five** carry a
 direction recoverable from the sentence alone — and all five are alanine-
 scanning mutants reading "non-functional", which is loss of *channel* function
 in a mutagenesis screen rather than the loss-of-function-in-disease the curated

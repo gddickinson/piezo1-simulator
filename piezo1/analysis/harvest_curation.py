@@ -165,6 +165,32 @@ CURATION: tuple = (
             "'we introduced a mutation into STOML3 at the orthologous position "
             "(V190P)' — STOML3, not PIEZO1. The wild-type gate passed it "
             "because position 190 is valine in PIEZO1 as well."),
+
+    # --- five more the corpus yielded after the first reading -----------
+    # Two papers entered the open-access corpus after the 35 were read, and
+    # the harvest found five substitutions in them. Each sentence was read
+    # the same way; none carries a direction.
+    Verdict("F1715A", "chemical_only", None,
+            "'the F1715A mutation selectively shifted the "
+            "concentration-dependence of Yoda-dependent modulation to higher "
+            "concentrations' — a shift in agonist potency, not a change in "
+            "mechanical response"),
+    Verdict("M1700C", "no_phenotype", None,
+            "'its DTT response in the presence of Yoda1 appears larger "
+            "compared to the M1700C/Q2080C mutant' — one half of an "
+            "engineered cysteine pair, named in a comparison between two "
+            "crosslinking constructs"),
+    Verdict("Q2080C", "no_phenotype", None,
+            "the other half of the same engineered cysteine pair, named in "
+            "the same comparison"),
+    Verdict("P1767C", "no_phenotype", None,
+            "'Scatter plots showing changes of Taudeactivation relative to "
+            "DMSO for WT mPIEZO1 and the P1767C/M2072C mutant' — a figure "
+            "legend naming a crosslinking construct"),
+    Verdict("M2056C", "no_phenotype", None,
+            "an engineered cysteine from the same crosslinking study, "
+            "carried by a figure legend that names the construct and no "
+            "phenotype of this substitution alone"),
 )
 
 
