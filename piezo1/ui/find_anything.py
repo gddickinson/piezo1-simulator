@@ -203,16 +203,12 @@ class FindAnything(QDialog):
         for three rows is a computation — "Candidate drug sites" warns in its
         own tooltip that the first run takes about two minutes. Only a window
         or a dialog is opened, because for those the feature *is* the window.
+
+        The going-there itself is :func:`piezo1.ui.reveal.reveal`, shared with
+        the glossary's *show me* and with a tutorial step that names the
+        control its question is about.
         """
-        window = self._window
-        window.rail.select(feature.group)
-        panel = window.group_panels[feature.group]
-        for title in (feature.label, feature.menu_label):
-            if title and title in panel.section_titles():
-                panel.set_open(title, True)
-                break
-        if feature.where == "window" and feature.menu_label:
-            action = window.actions_by_label.get(feature.menu_label)
-            if action is not None and not action.isCheckable():
-                action.trigger()
+        from .reveal import reveal
+
+        reveal(self._window, feature, open_window=True)
         self.accept()
