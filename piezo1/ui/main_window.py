@@ -54,6 +54,7 @@ from .path_controller import AllostericPathController
 from .planar_membrane_controller import PlanarMembraneController
 from .pocket_controller import PocketController
 from .pore_controller import PoreSurfaceController
+from .own_data import OwnDataController
 from .potential_controller import ElectrostaticColourController
 from .preferences import PreferencesMixin
 from .presentation import PresentationController
@@ -177,6 +178,8 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         self.planar_membrane = PlanarMembraneController(self)
         self.electrostatics = ElectrostaticColourController(self)
         self.constraint_colour = ConstraintColourController(self)
+        # The reader's own table, joined to the entry by residue number.
+        self.own_data = OwnDataController(self)
         self.session = SessionController(self)
         self.presentation = PresentationController(self)
         self._build_menu()
@@ -308,6 +311,9 @@ class MainWindow(AlignmentMixin, CompanionMixin, CompletenessMixin,
         # entry being replaced, and its coverage figures would end up on
         # the status line over a different structure.
         self.constraint_colour.reset()
+        # The reader's table is kept — it is their file, not a measurement of
+        # the old entry — but the check against the coordinates is not.
+        self.own_data.reset()
         # The morph holds a displacement field plus a base coordinate array,
         # both of the old entry.
         self.morph_controller.reset()

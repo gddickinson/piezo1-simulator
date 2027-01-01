@@ -24,6 +24,8 @@ OFF_MESSAGES = {
     "Contacts": "contacts off — none are drawn",
     "Colour by evolutionary constraint": "constraint colouring off",
     "Colour by electrostatics": "electrostatic colouring off",
+    "Colour by my own table": "your table's colouring is off — the table "
+                              "itself is still loaded",
     "Micelle density (modelled)": "micelle off",
     "Planar membrane (one protomer)": "planar membrane off",
     "Dome surface": "dome surface off",

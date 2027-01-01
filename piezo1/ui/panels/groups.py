@@ -123,7 +123,8 @@ def _toggles(win, labels: tuple[str, ...]) -> dict[str, object]:
 
 #: Which drawing toggles belong to the Structure panel, in menu order.
 DRAWN_ON_THE_STRUCTURE = (
-    "Ion flux animation", "Contacts", "Colour by evolutionary constraint",
+    "Ion flux animation", "Contacts", "Colour by my own table",
+    "Colour by evolutionary constraint",
     "Colour by electrostatics", "Micelle density (modelled)",
     "Planar membrane (one protomer)", "Dome surface", "Pore surface",
     "Pockets", "Candidate drug sites", "Allosteric path",

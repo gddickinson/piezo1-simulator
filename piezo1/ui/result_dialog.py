@@ -25,8 +25,8 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont, QTextOption
-from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QPushButton,
-                             QTextEdit, QVBoxLayout)
+from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QLabel,
+                             QMessageBox, QPushButton, QTextEdit, QVBoxLayout)
 from .theme import tone
 
 __all__ = ["ResultDialog", "format_result", "provenance_line"]
@@ -100,6 +100,12 @@ class ResultDialog(QDialog):
         self.setWindowTitle(title)
         self.setModal(False)
         self.resize(720, 560)
+        # Kept so the CSV can be written from what this window is showing,
+        # rather than from a second run of the analysis.
+        self._title = title
+        self._data = data
+        self._structure_name = structure_name
+        self._species = species
 
         layout = QVBoxLayout(self)
 
@@ -153,5 +159,50 @@ class ResultDialog(QDialog):
             self.explore_button.clicked.connect(lambda: explore())
         buttons.addButton(self.explore_button,
                           QDialogButtonBox.ButtonRole.ActionRole)
+
+        # A number read on screen has to be retyped to be used, and a retyped
+        # number carries no provenance. The file leads with six comment lines
+        # saying which structure, which numbering and whether the parameters
+        # were the documented defaults.
+        self.csv_button = QPushButton("Save as CSV…")
+        self.csv_button.setToolTip(
+            "Write these very numbers to a CSV, led by six comment lines: the "
+            "analysis, the structure, its numbering, whether the parameters "
+            "are the documented defaults, the version and the date. Comment "
+            "lines, so a spreadsheet and pandas.read_csv(comment='#') both "
+            "skip them and the numbers stay machine readable.")
+        self.csv_button.clicked.connect(self.save_csv)
+        buttons.addButton(self.csv_button,
+                          QDialogButtonBox.ButtonRole.ActionRole)
         layout.addWidget(buttons)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
+
+    def save_csv(self, path: str = "") -> str:
+        """Write this window's numbers to ``path``, asking for one if needed.
+
+        Returns the path written, or ``""``. The data is the object this
+        window was handed, so the file and the table cannot be of different
+        runs — the same rule the Explore button follows.
+        """
+        from .result_csv import write_csv
+
+        if not path:
+            suggested = (f"{self._structure_name or 'result'}_"
+                         f"{self._title.split()[0].lower()}.csv")
+            path, _ = QFileDialog.getSaveFileName(
+                self, "Save these numbers as CSV", suggested, "CSV (*.csv)")
+        if not path:
+            return ""
+        try:
+            rows = write_csv(path, self._title, self._data,
+                             self._structure_name, self._species)
+        except Exception as exc:
+            QMessageBox.warning(self, "Could not write the CSV",
+                                f"{path}\n\n{exc}")
+            return ""
+        window = self.parent()
+        if window is not None and hasattr(window, "_set_status"):
+            window._set_status(f"{rows} rows written to {path}, with the "
+                               f"structure, numbering and parameter state "
+                               f"in its header")
+        return path

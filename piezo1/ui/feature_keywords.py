@@ -61,6 +61,12 @@ KEYWORDS = {
     "learn.assistant": "claude ai chat ask question llm",
     "learn.paper_library": "pdf paper import read drop",
     "tags.sites_panel": "drug docking cavity druggable candidate",
+    "structure.own_table": "my data my own data load a table csv tsv excel "
+                           "xlsx spreadsheet import my measurements my values "
+                           "my results conservation scores mutagenesis cohort "
+                           "variant list my file open my numbers",
+    "structure.own_table_colour": "colour by my data paint my values my table "
+                                  "csv column my own numbers heat map",
     "learn.guide": "help manual documentation guide instructions what does "
                    "this do how does this work getting started where do i "
                    "start explain",

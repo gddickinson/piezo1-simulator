@@ -32,7 +32,7 @@ _CONTROLLERS = ("ion_flux", "contacts", "micelle", "planar_membrane",
                 "path", "nanodomain", "hybrid", "fusion", "density")
 
 #: Colourings, which are put back by being switched off.
-_COLOURINGS = ("constraint_colour", "electrostatics")
+_COLOURINGS = ("constraint_colour", "electrostatics", "own_data")
 
 
 def _batches(win) -> set[str]:
@@ -57,7 +57,10 @@ def clear_drawn(win) -> None:
         win.actions_by_label[label].setChecked(False)
     for name in _COLOURINGS:
         controller = getattr(win, name)
-        if getattr(controller, "result", None) is not None:
+        # `result` for the project's own scalars, `table` for the reader's:
+        # both mean "something is painted that this press must remove".
+        if (getattr(controller, "result", None) is not None
+                or getattr(controller, "visible", False)):
             controller.show(False)
     for name in _CONTROLLERS:
         getattr(win, name).clear()

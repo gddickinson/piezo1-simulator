@@ -162,12 +162,28 @@ def _viridis(t: np.ndarray) -> np.ndarray:
 
 def value_colors(values: np.ndarray, vmin: float | None = None,
                  vmax: float | None = None) -> np.ndarray:
+    """Viridis over the 2nd-98th percentile of whatever it is handed.
+
+    An atom with **no** value arrives as ``nan`` and comes out mid-grey, the
+    convention the constraint and hydropathy maps already use: "not measured"
+    must not be reachable through the colour that means "measured low". Until
+    a reader's own table could be painted, every caller filled unmeasured
+    residues with the map floor to avoid a ``nan`` reaching the shader, which
+    made an unmeasured residue indistinguishable from the lowest-scoring one.
+    """
     v = np.asarray(values, dtype=np.float64)
+    missing = np.isnan(v)
+    if missing.all():
+        return np.tile(np.array([0.55, 0.55, 0.55], dtype=np.float32),
+                       (len(v), 1))
     lo = np.nanpercentile(v, 2) if vmin is None else vmin
     hi = np.nanpercentile(v, 98) if vmax is None else vmax
     if hi <= lo:
         hi = lo + 1.0
-    return _viridis((v - lo) / (hi - lo)).astype(np.float32)
+    fraction = np.nan_to_num((v - lo) / (hi - lo), nan=0.0)
+    colors = _viridis(fraction).astype(np.float32)
+    colors[missing] = np.array([0.55, 0.55, 0.55], dtype=np.float32)
+    return colors
 
 
 def constraint_colors(values: np.ndarray,

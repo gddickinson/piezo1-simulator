@@ -145,6 +145,19 @@ _STRUCTURE = (
        "Structure", "menu",
        "Colours each residue by how strongly the alignment conserves it.",
        menu_label="Colour by evolutionary constraint"),
+    _f("structure.own_table", "Open a table of residues and values",
+       "Structure", "menu",
+       "Read a CSV, TSV or Excel table of your own — residue numbers and any "
+       "numeric columns — and hold it against the structure: how many of its "
+       "residue numbers this entry models, and how many of its residue "
+       "letters the coordinates agree with.",
+       menu_label="Open a table of residues and values\u2026"),
+    _f("structure.own_table_colour", "Colour by my own table", "Structure",
+       "menu",
+       "Paint a column of your table onto the model. Not measured here; the "
+       "scale is fitted to your table; a residue the table does not mention "
+       "is mid-grey rather than low.",
+       menu_label="Colour by my own table"),
     _f("structure.electrostatics", "Colour by electrostatics", "Structure",
        "menu", "Colours the surface by its computed charge, which is a model "
        "of the field and not a measurement of it.",

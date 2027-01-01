@@ -40,6 +40,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
         "sanity on every edit: imports, registries, resources, pure logic",
         (
             "test_architecture.py",
+            "test_result_csv.py",
             "test_calibration.py",
             "test_cif_reader.py",
             "test_data_routes.py",
@@ -110,6 +111,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_conduction_path.py",
             "test_conduction_verdict.py",
             "test_conservation.py",
+            "test_residue_table.py",
             "test_constraint_mechanics.py",
             "test_cross_helices.py",
             "test_crosscheck.py",
@@ -250,6 +252,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_render_pixels_styles.py",
             "test_ui_clear_drawn.py",
             "test_ui_load_hygiene.py",
+            "test_ui_own_data.py",
             "test_ui_opened_numbering.py",
             "test_ui_options.py",
             "test_ui_papers.py",
