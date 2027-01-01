@@ -188,6 +188,12 @@ def build_learn_menu(win, menu, _action) -> None:
             "whether a structure is open, what flattening costs the\n"
             "membrane, and how much of an entry was actually seen. The\n"
             "sheet prints, or exports as CSV with its provenance.")
+    _action(menu, "&Build a lesson\u2026", win.lesson.build, "",
+            "Put the tutorials, their chapters, the guided investigations\n"
+            "and the glossary terms in your own teaching order, with your\n"
+            "own note on each part, and save it as one small file a\n"
+            "colleague can open. The file holds references, not content, so\n"
+            "a lesson taught next year teaches next year's numbers.")
     _action(menu, "&Glossary\u2026", lambda: win._show_glossary(), "",
             "Every term this viewer uses, each in one plain sentence with\n"
             "the number it has, and a Show me that marks it on the model,\n"

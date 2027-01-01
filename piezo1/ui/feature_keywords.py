@@ -84,6 +84,9 @@ KEYWORDS = {
                             "homework practical lab exercise guided question "
                             "teach a class worksheet to print student "
                             "exercise answer sheet",
+    "learn.lesson": "lesson builder teach a class course plan handout "
+                    "curriculum syllabus make a lesson teaching order "
+                    "classroom practical prepare a class",
     "learn.glossary": "glossary term word jargon define definition what does "
                       "this mean vocabulary gate pore blade beam dome ctd cap "
                       "protomer leaflet tension conductance wetting cryo-em "

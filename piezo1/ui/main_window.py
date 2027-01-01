@@ -57,6 +57,7 @@ from .pocket_controller import PocketController
 from .pore_controller import PoreSurfaceController
 from .own_data import OwnDataController
 from .investigation_controller import InvestigationController
+from .lesson_controller import LessonController
 from .trajectory_controller import TrajectoryController
 from .undo import UndoStack
 from .patch_clamp_controller import PatchClampController
@@ -201,6 +202,8 @@ class MainWindow(WindowLifecycleMixin, AlignmentMixin, CompanionMixin,
         self.own_simulation = TrajectoryController(self)
         # A worksheet a reader fills from their own measurements.
         self.investigation = InvestigationController(self)
+        # A teacher's own order over the parts above.
+        self.lesson = LessonController(self)
         # The reader's own variant list and their own recordings' summaries.
         self.variant_report = VariantReportController(self)
         self.patch_clamp = PatchClampController(self)

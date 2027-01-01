@@ -112,6 +112,13 @@ _LEARN = (
        "investigations, each worked on named entries, each exporting with "
        "the entry, the numbering and the parameter state in its header.",
        menu_label="Guided investigations\u2026"),
+    _f("learn.lesson", "Build a lesson", "Learn", "window",
+       "A teacher's own order over the tutorials, their chapters, the "
+       "guided investigations and the glossary, each part carrying their "
+       "note and their estimate in minutes. Saves as one JSON file holding "
+       "references rather than content, runs part by part in this window, "
+       "and prints as a handout.",
+       menu_label="Build a lesson\u2026"),
     _f("learn.glossary", "Glossary", "Learn", "window",
        "Every term the viewer uses, each in one plain sentence with the "
        "number it has, and a Show me that marks it on the model, draws it, "
