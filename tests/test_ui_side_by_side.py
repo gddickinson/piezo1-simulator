@@ -230,7 +230,7 @@ def test_the_right_pane_holds_the_fitted_copy_and_not_the_deposited_one(
     7WLU's protomers are rematched (2, 1, 0) against 7WLT, so the fit turns it
     about the three-fold axis. Both entries reach the panes already in the
     canonical frame, and the fit moves the mobile copy a further 24.4 Å RMSD
-    from where it arrived — twice the 12.28 Å the two structures differ by. A
+    from where it arrived — more than the 19.70 Å the two structures differ by. A
     pane showing the coordinates it arrived with would read as a
     conformational change of that size.
     """
@@ -334,7 +334,8 @@ def test_the_aligned_mode_overlays_the_pair_the_number_join_refuses(
     assert result.meta["target_numbering"] == "mouse"
     assert result.meta["mobile_numbering"] == "human"
     assert result.meta["agreement"] > 0.85, result.meta["agreement"]
-    assert result.rmsd < 6.0, result.rmsd
+    # 6.34 over all three protomers, 4.14 over one; by number, 21.32 over one.
+    assert result.rmsd < 7.0, result.rmsd
     assert result.n_common > 1000
     assert "refused" not in panes.status.text()
     assert "right" in window.side_by_side._views

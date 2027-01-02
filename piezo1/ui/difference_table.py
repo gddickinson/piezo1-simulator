@@ -2,7 +2,7 @@
 
 :mod:`piezo1.ui.overlay_controller` already fits one structure onto another and
 reports the RMSD and a per-residue deviation. It does not say *where* the
-difference is in terms a reader can act on: 12.3 Å RMSD over 1,900 C-alphas is
+difference is in terms a reader can act on: 19.7 Å RMSD over 1,274 C-alphas is
 one number for a 280 Å propeller, and the question is always which part moved.
 
 So this aggregates that controller's own result — it re-implements no

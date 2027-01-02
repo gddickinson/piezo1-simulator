@@ -8,8 +8,8 @@ open PIEZO1 dome is a few Angstrom over a 280 Å propeller.
 **The trap this handles.** Deposited entries do not label protomers in a
 consistent rotational order — Round 4 found four entries labelled the reverse
 way round. Overlaying 7WLT with 7WLU here, correspondence search rematches the
-protomers to (2, 1, 0); taken at chain-label face value the two would sit 90.7 Å
-apart against 12.3 Å once matched. A viewer that silently trusted labels would
+protomers, and all three are then fitted in that order: 19.7 Å, where fitting
+them in the order their labels give is 71.2 Å. A viewer that silently trusted labels would
 present a wrong overlay that looks like an enormous conformational change,
 which is exactly the conclusion someone would want to draw from it. So the
 correspondence is searched and both numbers are reported.
@@ -30,6 +30,10 @@ from .overlay_fits import OverlayFitsMixin, OverlayResult
 __all__ = ["OverlayController", "OverlayWorker", "OverlayResult"]
 
 OVERLAY_NAME = "overlay"
+
+#: How much worse the deposited chain order must fit, as a ratio, before the
+#: overlay calls the protomers rematched. A wrong order is worse by 3-10 times.
+TIE = 1.05
 
 
 class OverlayWorker(OverlayFitsMixin, QObject):
@@ -73,6 +77,24 @@ class OverlayWorker(OverlayFitsMixin, QObject):
         return (np.array([ta[r] for r in shared], dtype=float),
                 np.array([tb[r] for r in shared], dtype=float), shared)
 
+    @staticmethod
+    def _in_matched_order(ref_blocks, mob_blocks):
+        """Both trimers stacked copy against copy, and the fit by label.
+
+        A trimer turned by a third of a turn fits itself equally well, so of
+        the orders that tie the deposited one is kept: calling 8ZU3's
+        "rematched" for 0.001 A said its labels were wrong, and they are not.
+        """
+        from ..structure.superpose import match_protomers
+
+        match = match_protomers(mob_blocks, ref_blocks)
+        as_labelled = match.all_rmsd[(0, 1, 2)]
+        order = (tuple(match.order) if as_labelled > TIE * match.rmsd
+                 else (0, 1, 2))
+        return (np.vstack(ref_blocks),
+                np.vstack([mob_blocks[i] for i in order]),
+                order, float(as_labelled))
+
     def _shared_blocks(self, st, residues):
         """C-alpha blocks for one structure on a *given* residue basis."""
         blocks = []
@@ -89,7 +111,7 @@ class OverlayWorker(OverlayFitsMixin, QObject):
         return blocks[:3]
 
     def _superpose(self) -> OverlayResult:
-        from ..structure.superpose import kabsch, match_protomers, rmsd
+        from ..structure.superpose import kabsch
 
         if self.mode == "core":
             return self._core_only()
@@ -98,8 +120,7 @@ class OverlayWorker(OverlayFitsMixin, QObject):
         if self.mode == "aligned":
             return self._aligned()
 
-        order = (0, 1, 2)
-        by_label = float("nan")
+        matched = None
         if self.mode == "protomer":
             # The basis must be shared across BOTH structures. Building each
             # one's blocks independently gives different site counts whenever
@@ -111,29 +132,38 @@ class OverlayWorker(OverlayFitsMixin, QObject):
             ref_blocks = self._shared_blocks(self.reference, common)
             mob_blocks = self._shared_blocks(self.mobile, common)
             if len(ref_blocks) == 3 and len(mob_blocks) == 3:
-                match = match_protomers(ref_blocks, mob_blocks)
-                order = tuple(match.order)
-                by_label = float(rmsd(np.vstack(ref_blocks),
-                                      np.vstack(mob_blocks)))
+                matched = self._in_matched_order(ref_blocks, mob_blocks)
 
-        fixed, moving, shared = self._common_ca(self.reference, self.mobile)
+        if matched is None:
+            fixed, moving, shared = self._common_ca(self.reference,
+                                                    self.mobile)
+            order, by_label, copies = (0, 1, 2), None, 1
+        else:
+            # All three protomers, paired as they were matched. This used to
+            # search the order and then fit chain A alone, which reported
+            # 12.28 A for 7WLU on 7WLT where the trimers differ by 19.70 A.
+            fixed, moving, order, by_label = matched
+            shared, copies = common, 3
         # kabsch returns (rotation, translation, mobile_centroid); the fitted
         # coordinates are (x - centroid) @ R.T + t, so the centroid has to be
         # carried through to the full-structure transform below.
         rotation, translation, centroid = kabsch(moving, fixed)
         fitted = (moving - centroid) @ rotation.T + translation
         value = float(np.sqrt(((fitted - fixed) ** 2).sum(axis=1).mean()))
-        deviation = {int(r): float(np.linalg.norm(f - x))
-                     for r, f, x in zip(shared, fitted, fixed)}
+        apart = np.linalg.norm(fitted - fixed, axis=1)
+        # One number per residue, which is what is coloured and tabulated:
+        # the mean over the copies that were fitted.
+        per_residue = apart.reshape(copies, -1).mean(axis=0)
+        deviation = {int(r): float(d) for r, d in zip(shared, per_residue)}
 
         return OverlayResult(
             structure=self.mobile, rotation=rotation, translation=translation,
             centroid=centroid,
             rmsd=value,
-            rmsd_by_label=by_label if np.isfinite(by_label) else value,
+            rmsd_by_label=value if by_label is None else by_label,
             n_common=len(shared), protomer_order=order,
             per_residue=deviation,
-            meta={"mode": self.mode,
+            meta={"mode": self.mode, "copies": copies,
                   "reference": self.reference.name,
                   "max_deviation": max(deviation.values()) if deviation else 0.0})
 

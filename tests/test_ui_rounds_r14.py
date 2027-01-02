@@ -335,3 +335,56 @@ def test_a_flux_setting_chosen_early_says_when_it_applies(window, app):
     window.ion_flux.set_voltage(-0.5)
     assert "Ion flux animation" in window.status_label.text()
     window.ion_flux.set_voltage(None)
+
+
+@pytest.mark.parametrize("mode", ["protomer", "aligned"])
+def test_the_matched_fit_is_of_all_three_protomers(mode):
+    """It searched the chain order, then fitted chain A alone: 12.28 A for a
+    pair whose trimers differ by 19.70. Checked against a fit written here."""
+    import itertools
+
+    import numpy as np
+
+    from piezo1.core.structure import Structure
+    from piezo1.ui.overlay_controller import OverlayWorker
+
+    a, b = (Structure.from_file(STRUCTURE_DIR / f"{p}.cif")
+            for p in ("7WLT", "7WLU"))
+
+    def copies(s):
+        ca = s.mask_ca()
+        tables = [dict(zip(s.res_seq[ca & (s.chain == c)].tolist(),
+                           s.xyz[ca & (s.chain == c)].astype(float)))
+                  for c in s.chains]
+        return [t for t in tables if len(t) > 500]
+
+    both = copies(a), copies(b)
+    shared = sorted(set.intersection(*(set(t) for side in both for t in side)))
+    left, right = ([np.array([t[r] for r in shared]) for t in side]
+                   for side in both)
+
+    def rmsd(order):
+        x, y = np.vstack([right[i] for i in order]), np.vstack(left)
+        x, y = x - x.mean(0), y - y.mean(0)
+        u, _s, vt = np.linalg.svd(x.T @ y)
+        turn = u @ np.diag([1, 1, np.sign(np.linalg.det(u @ vt))]) @ vt
+        return float(np.sqrt(((x @ turn - y) ** 2).sum(1).mean()))
+
+    result = OverlayWorker(a, b, mode)._superpose()
+    best = min(rmsd(o) for o in itertools.permutations(range(3)))
+    assert result.rmsd == pytest.approx(best, abs=0.01)
+    assert result.rmsd_by_label == pytest.approx(rmsd((0, 1, 2)), abs=0.01)
+    assert result.reordered
+
+
+def test_a_trimer_labelled_the_same_way_is_not_called_rematched():
+    """8ZU3 fits 8YEZ equally well turned by a third, and was called rematched
+    with "387.7 A by chain label"; its labels were right."""
+    from piezo1.core.structure import Structure
+    from piezo1.ui.overlay_controller import OverlayWorker
+
+    fixed, moving = (Structure.from_file(STRUCTURE_DIR / f"{p}.cif")
+                     for p in ("8YEZ", "8ZU3"))
+    result = OverlayWorker(fixed, moving, "protomer")._superpose()
+    assert not result.reordered
+    assert "rematched" not in result.summary()

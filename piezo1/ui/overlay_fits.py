@@ -46,6 +46,13 @@ class OverlayResult:
     def reordered(self) -> bool:
         return tuple(self.protomer_order) != (0, 1, 2)
 
+    @property
+    def over(self) -> str:
+        """What the RMSD was taken over, in the words every reader of it uses."""
+        text = f"{self.n_common} common C-alphas"
+        return (text + " in each of 3 protomers"
+                if self.meta.get("copies") == 3 else text)
+
     def summary(self) -> str:
         # A fit reports in the words of the analysis that produced it, so the
         # status line and the result window cannot describe the same
@@ -58,8 +65,7 @@ class OverlayResult:
                         f"ONLY — the blades are a MEASUREMENT, not part of "
                         f"the fit")
             return self.meta["summary"]
-        text = (f"{self.structure.name}: RMSD {self.rmsd:.2f} Å over "
-                f"{self.n_common} common C-alphas")
+        text = f"{self.structure.name}: RMSD {self.rmsd:.2f} Å over {self.over}"
         if self.reordered:
             text += (f" · protomers rematched {self.protomer_order} "
                      f"(by chain label it would be {self.rmsd_by_label:.1f} Å)")
@@ -88,7 +94,7 @@ class OverlayFitsMixin:
         """
         from ..analysis.aligned_numbering import (aligned_join,
                                                   paired_coordinates)
-        from ..structure.superpose import kabsch, match_protomers, rmsd
+        from ..structure.superpose import kabsch
 
         join = aligned_join(
             self.reference, self.mobile,
@@ -97,35 +103,39 @@ class OverlayFitsMixin:
         if not join:
             raise ValueError(join.reason)
 
-        # Chain labels are not to be trusted (see this module's docstring), so
-        # the protomer correspondence is searched on the aligned pairing — the
-        # same question the default mode asks, asked on the basis this mode
-        # joins by.
-        order, by_label = (0, 1, 2), float("nan")
+        # All three copies, matched, as the default mode fits them. Where a
+        # paired residue is missing from one copy, the first chain of each
+        # alone, and the result says which it was.
         ref_blocks = self._shared_blocks(self.reference, join.target_residues())
         mob_blocks = self._shared_blocks(self.mobile, join.mobile_residues())
         if len(ref_blocks) == 3 and len(mob_blocks) == 3:
-            order = tuple(match_protomers(ref_blocks, mob_blocks).order)
-            by_label = float(rmsd(np.vstack(ref_blocks), np.vstack(mob_blocks)))
-
-        fixed, moving = paired_coordinates(self.reference, self.mobile, join)
+            fixed, moving, order, by_label = self._in_matched_order(
+                ref_blocks, mob_blocks)
+            copies = 3
+        else:
+            fixed, moving = paired_coordinates(self.reference, self.mobile,
+                                               join)
+            order, by_label, copies = (0, 1, 2), None, 1
         rotation, translation, centroid = kabsch(moving, fixed)
         fitted = (moving - centroid) @ rotation.T + translation
         value = float(np.sqrt(((fitted - fixed) ** 2).sum(axis=1).mean()))
         # Keyed by the REFERENCE's numbers, because the deviation colouring is
         # painted on the reference and the two entries number the same position
         # differently — which is the whole reason this mode exists.
-        deviation = {int(t): float(np.linalg.norm(f - x))
-                     for (t, _m), f, x in zip(join.pairs, fitted, fixed)}
+        apart = np.linalg.norm(fitted - fixed, axis=1)
+        deviation = {int(t): float(d) for (t, _m), d in zip(
+            join.pairs, apart.reshape(copies, -1).mean(axis=0))}
 
         return OverlayResult(
             structure=self.mobile, rotation=rotation, translation=translation,
             centroid=centroid, rmsd=value,
-            rmsd_by_label=by_label if np.isfinite(by_label) else value,
+            rmsd_by_label=value if by_label is None else by_label,
             n_common=join.n_pairs, protomer_order=order,
             per_residue=deviation,
-            meta={"mode": "aligned", "reference": self.reference.name,
-                  "summary": join.summary(),
+            meta={"mode": "aligned", "copies": copies, "reference": self.reference.name,
+                  "summary": (f"RMSD {value:.2f} Å in "
+                              f"{'all 3 protomers' if copies == 3 else 'chain A'}"
+                              f" · {join.summary()}"),
                   "target_numbering": join.target_numbering,
                   "mobile_numbering": join.mobile_numbering,
                   "cross_numbering": join.cross_numbering,

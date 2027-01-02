@@ -72,7 +72,7 @@ class OverlayPanel(QWidget):
         self.mode_combo.setToolTip(
             "Deposited entries do not label protomers in a consistent\n"
             "rotational order. Matching them first puts 7WLU onto 7WLT at\n"
-            "12.3 Å instead of 90.7 Å.\n\n"
+            "19.7 Å over all three, instead of 71.2 Å.\n\n"
             "PORE MODULE ONLY is a different question rather than a better\n"
             "fit: it superposes the outer helix, cap, inner helix and CTD and\n"
             "then MEASURES the blades, reporting the splay between them. It is\n"
@@ -91,8 +91,9 @@ class OverlayPanel(QWidget):
             "aligned, one entry's numbers are mapped onto the other's, and the\n"
             "fit runs on that pairing. Mouse 7WLT against human 8YEZ pairs\n"
             "1,162 C-alphas of which 1,067 (91.8 %) are the same amino acid and\n"
-            "fits at 4.14 Å, where the deposited numbers pair 1,109 of which\n"
-            "only 189 (17.0 %) are the same amino acid and fit at 21.32 Å. The\n"
+            "fits at 6.34 Å over all three protomers (4.14 Å over one), where\n"
+            "the deposited numbers pair 1,109 of which only 189 (17.0 %) are\n"
+            "the same amino acid and fit one protomer at 21.32 Å. The\n"
             "agreement percentage is reported with every such fit, because an\n"
             "alignment always returns an answer.")
         form.addRow("Superposition", self.mode_combo)
@@ -220,8 +221,8 @@ class OverlayPanel(QWidget):
                          f"rematched {result.protomer_order}</span>")
             self.result_label.setText(text)
             return
-        text = (f"<b>RMSD {result.rmsd:.2f} Å</b> over {result.n_common} "
-                f"common C-alphas<br>max deviation "
+        text = (f"<b>RMSD {result.rmsd:.2f} Å</b> over "
+                f"{result.over}<br>max deviation "
                 f"{result.meta.get('max_deviation', 0.0):.1f} Å")
         if result.reordered:
             text += (f"<br><span style='color:{ink('warn')}'>protomers rematched "

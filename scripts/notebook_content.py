@@ -208,8 +208,8 @@ these produce a plausible wrong number rather than an error.
    residues, so both are resampled onto the set they share. Skip this and you
    are comparing different molecules.
 2. **Do not trust chain labels.** They do not encode rotational order.
-   Overlaying 7WLU on 7WLT by label gives 90.7 Å; searching the protomer
-   correspondence gives 12.3 Å. `match_protomers` searches.
+   Overlaying 7WLU on 7WLT by label gives 71.2 Å; searching the protomer
+   correspondence gives 19.7 Å. `match_protomers` searches.
 3. **Remove rigid-body motion.** A structure that has merely been *moved* would
    otherwise look like a huge conformational change. Kabsch superposition
    takes it out, leaving only the shape change.

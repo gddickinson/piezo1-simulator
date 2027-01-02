@@ -61,6 +61,7 @@ class InvestigationWindow(QWidget):
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.table, 1)
+        header.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
         self._fill()
 
         if investigation.closing:

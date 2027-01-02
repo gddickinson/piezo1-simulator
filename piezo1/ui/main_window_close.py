@@ -43,9 +43,12 @@ class WindowLifecycleMixin:
         if self.settings.value("options/remember_layout", True, type=bool):
             self.docks.save(self.settings)
         # Figure mode's white page is for the figure, not for the next session.
-        if self._before_figure is not None:
-            self.settings.setValue("options/background",
-                                   self._before_figure[0])
+        # Nor is a published panel's, left up when its window was closed.
+        panel = self.panel_setup._before
+        page = (self._before_figure[0] if self._before_figure is not None
+                else panel["background"] if panel is not None else None)
+        if page is not None:
+            self.settings.setValue("options/background", page)
         # A child window is not told when this one closes. Only worth holding
         # the exit for when the question may be changing files.
         asking = getattr(self, "_assistant_window", None)

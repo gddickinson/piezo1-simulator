@@ -866,7 +866,8 @@ surface is more persuasive than the number it came from.
 
 Other windows: **Overlay** superposes a second structure and reports where the
 two differ, searching protomer correspondence rather than trusting chain labels
-(7WLU on 7WLT gives 12.3 Å matched, against 90.7 Å by label). Its third mode,
+(7WLU on 7WLT gives 19.7 Å over all three protomers once matched, against
+71.2 Å by label). Its third mode,
 **fit on the pore module only**, is not a better fit but a different question:
 it puts the two pore modules on top of each other and then *measures* where the
 blades land. That is the only mode that works across paralogues — by residue
