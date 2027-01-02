@@ -437,3 +437,23 @@ def test_the_multiple_structures_setting_says_which_way_it_went(window):
     window.set_multi_structure(False)
     said = window.status_label.text()
     assert "multiple structures off" in said, said
+
+
+def test_the_worksheet_shows_all_five_column_headings(window, app):
+    """Its last heading, "The viewer measured", was 22 px narrower than its
+    text: the column the reader compares their own answer against."""
+    from PyQt6.QtGui import QFontMetrics
+
+    from piezo1.investigations import INVESTIGATIONS
+    from piezo1.ui.investigation_window import COLUMNS
+
+    window.investigation.open(INVESTIGATIONS[0].key)
+    sheet = window.investigation.window
+    app.processEvents()
+    header = sheet.table.horizontalHeader()
+    metrics = QFontMetrics(header.font())
+    narrow = [(name, header.sectionSize(i), metrics.horizontalAdvance(name))
+              for i, name in enumerate(COLUMNS)
+              if header.sectionSize(i) < metrics.horizontalAdvance(name) + 8]
+    sheet.close()
+    assert not narrow, narrow

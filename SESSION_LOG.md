@@ -50,8 +50,11 @@ held, so an unattended laptop still sleeps.
 and saved it, so the next session opened white. Leaving figure mode returns the
 page, shapes, style and lighting the reader had.
 
-**Panels were cut off.** Five of 23 sections were wider than their dock with the
-scroll bar disabled. All 23 fit, and a dock too narrow for its text scrolls.
+**Panels and a table heading were cut off.** Five of 23 sections were wider than
+their dock with the scroll bar disabled. All 23 fit, and a dock too narrow for
+its text scrolls. The worksheet's last heading, "The viewer measured" — the
+column the reader compares their own answer against — was given 100 px for
+125 px of text, and now sizes to its contents.
 
 ---
 
