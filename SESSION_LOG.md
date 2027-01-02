@@ -50,6 +50,10 @@ held, so an unattended laptop still sleeps.
 and saved it, so the next session opened white. Leaving figure mode returns the
 page, shapes, style and lighting the reader had.
 
+Every tier passes on the branch: quick, ui, science, render and records, 4,175
+tests in four parallel shards, 113 skipped, none failed; `make sizes` and the
+parameter audit (234 registered parameters) are clean.
+
 **Panels and a table heading were cut off.** Five of 23 sections were wider than
 their dock with the scroll bar disabled. All 23 fit, and a dock too narrow for
 its text scrolls. The worksheet's last heading, "The viewer measured" — the
