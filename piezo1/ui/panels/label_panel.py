@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from ..labels import LABEL_STYLES, Label, ResidueAnchor
+from ..labels import LABEL_STYLES, Label, anchor_for_selection
 from ..theme import tone
 
 __all__ = ["LabelPanel", "DEFAULT_SET"]
@@ -44,9 +44,11 @@ class LabelPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
-        note = QLabel("Select a residue in the view, then Add. The label "
-                      "follows that residue when you turn the model or "
-                      "load another entry.")
+        note = QLabel("Three steps: click a residue in the view, press "
+                      "<b>Add on selection</b>, then pick the new label in "
+                      "the list and type what it should say in the "
+                      "<b>Label text</b> box. The label follows that residue "
+                      "when you turn the model or load another entry.")
         note.setWordWrap(True)
         tone(note, "muted", "font-size:11px;")
         layout.addWidget(note)
@@ -66,12 +68,37 @@ class LabelPanel(QWidget):
 
         self.label_list = QListWidget()
         self.label_list.currentRowChanged.connect(self._load_editor)
+        # Double-clicking a row is the gesture people try first when they
+        # want to rename something in a list, so it takes them to the box
+        # that does the renaming instead of doing nothing.
+        self.label_list.itemDoubleClicked.connect(
+            lambda _item: self.focus_text())
         layout.addWidget(self.label_list, 1)
 
+        # The editor, captioned. An unlabelled line edit under a list was
+        # the whole of "how do I write the text?", and a placeholder
+        # disappears the moment anything is typed.
+        self.text_caption = QLabel("Label text — what this label says on "
+                                   "screen:")
+        self.text_caption.setWordWrap(True)
+        tone(self.text_caption, "muted", "font-size:11px;")
+        layout.addWidget(self.text_caption)
+
+        text_row = QHBoxLayout()
         self.text_edit = QLineEdit()
-        self.text_edit.setPlaceholderText("What this points at")
+        self.text_edit.setPlaceholderText(
+            "Type the words for the selected label, then press Enter")
+        self.text_edit.setToolTip(
+            "The text drawn beside the residue. Select a label in the list "
+            "above, type here, and press Enter or Set text.")
         self.text_edit.editingFinished.connect(self.apply_text)
-        layout.addWidget(self.text_edit)
+        text_row.addWidget(self.text_edit, 1)
+        self.apply_button = QPushButton("Set text")
+        self.apply_button.setToolTip(
+            "Give the selected label the words typed on the left.")
+        self.apply_button.clicked.connect(self.apply_text)
+        text_row.addWidget(self.apply_button)
+        layout.addLayout(text_row)
 
         buttons = QHBoxLayout()
         self.remove_button = QPushButton("Remove")
@@ -112,18 +139,31 @@ class LabelPanel(QWidget):
             return
         style = self.style_combo.currentText() or "plain"
         structure = getattr(self._win, "structure", None)
+        # The protomer the click landed on, so the label sits on the residue
+        # that was selected rather than on the three-fold axis between its
+        # three copies. See `anchor_for_selection`.
+        chains = getattr(self._win, "selection_chains", None)
         added = 0
         for res in residues:
             added += self._store().add(
                               self._set,
                               Label(self._default_text(res, structure),
-                                    ResidueAnchor(int(res)), style=style))
+                                    anchor_for_selection(res, chains),
+                                    style=style))
         repeated = len(residues) - added
         self.status.setText(
             f"Added {added} label{'s' if added != 1 else ''}."
             + (f" {repeated} residue{'s' if repeated != 1 else ''} already "
-               f"carried that label." if repeated else ""))
+               f"carried that label." if repeated else "")
+            + (" It is named after the residue for now — type its words in "
+               "the Label text box below and press Enter." if added else ""))
         self.refresh()
+        if added:
+            # Land on the label just made, with its text selected, so that
+            # typing replaces it. Otherwise the reader has to work out that
+            # the box below edits whichever row is current.
+            self.label_list.setCurrentRow(self.label_list.count() - 1)
+            self.focus_text()
 
     @staticmethod
     def _default_text(res_seq: int, structure) -> str:
@@ -154,14 +194,38 @@ class LabelPanel(QWidget):
         label = self._selected()
         self.text_edit.setText(label.text if label is not None else "")
 
+    def focus_text(self) -> None:
+        """Put the cursor in the text box, ready to replace what is there."""
+        self.text_edit.setFocus()
+        self.text_edit.selectAll()
+
     def apply_text(self) -> None:
+        """Give the selected label the typed words.
+
+        Says why nothing happened when nothing does. Typing into the box with
+        no label chosen, or with the box emptied, used to return in silence,
+        which reads as the panel ignoring the text.
+        """
         label = self._selected()
         if label is None:
+            self.status.setText(
+                "No label chosen: pick one in the list above, then type its "
+                "text here." if self._labels() else
+                "No labels yet: select a residue in the view and press Add "
+                "on selection.")
             return
         text = self.text_edit.text().strip()
-        if not text or text == label.text:
+        if not text:
+            self.status.setText(
+                "A label needs some text. The box is empty, so "
+                f"\u201c{label.text}\u201d is unchanged — use Remove to take "
+                "the label off.")
+            self.text_edit.setText(label.text)
             return
-        label.text = text
+        if text == label.text:
+            return
+        was, label.text = label.text, text
+        self.status.setText(f"\u201c{was}\u201d now reads \u201c{text}\u201d.")
         self.refresh()
 
     def remove_selected(self) -> None:

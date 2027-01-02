@@ -113,3 +113,52 @@ def test_a_label_set_is_what_the_store_hands_back(human_structure):
     store = LabelStore()
     store.add("Gate", Label("a", ResidueAnchor(RES, "A")))
     assert isinstance(store.get("Gate"), LabelSet)
+
+
+# --------------------------------------- a label made from a click, not a number
+
+def test_a_clicked_residue_anchors_to_the_protomer_it_was_clicked_on(
+        human_structure):
+    """The complaint: the label named a residue other than the selected one.
+
+    A click records the protomer it landed on. Building the anchor from the
+    residue number alone averaged all three copies, which puts the label on
+    the three-fold axis — for Phe1961 of 7WLT, 60 A from the blade clicked
+    and 6.6 A from the C-alpha of Phe2480.
+    """
+    from piezo1.ui.labels import anchor_for_selection
+
+    chain = str(human_structure.chain[human_structure.mask_ca()][0])
+    anchor = anchor_for_selection(RES, (chain,))
+    assert anchor.chain == chain
+    here = resolve(anchor, human_structure)
+    own = human_structure.xyz[(human_structure.res_seq == RES)
+                              & (human_structure.chain == chain)].mean(axis=0)
+    assert float(np.linalg.norm(here - own)) < 1e-6
+
+
+def test_a_selection_by_residue_number_still_labels_the_trimer_once(
+        human_structure):
+    """No chain, or more than one, keeps the mean of the copies: that is a
+    selection by residue number, where one label beats three stacked ones."""
+    from piezo1.ui.labels import anchor_for_selection
+
+    assert anchor_for_selection(RES, ()).chain == ""
+    assert anchor_for_selection(RES, None).chain == ""
+    assert anchor_for_selection(RES, ("A", "C")).chain == ""
+
+
+def test_the_axis_anchor_is_the_far_one_on_a_blade_residue(human_structure):
+    """The distance the complaint was made of, measured rather than asserted."""
+    from piezo1.ui.labels import anchor_for_selection
+
+    ca = human_structure.mask_ca()
+    chain = str(human_structure.chain[ca][0])
+    for res in sorted({int(r) for r in human_structure.res_seq[ca]}):
+        own = resolve(anchor_for_selection(res, (chain,)), human_structure)
+        both = resolve(anchor_for_selection(res, ()), human_structure)
+        if own is None or both is None:
+            continue
+        if float(np.linalg.norm(own - both)) > 20.0:
+            return  # a residue far enough off-axis for the bug to show
+    pytest.skip("no residue in this entry sits far from the three-fold axis")

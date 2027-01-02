@@ -20,7 +20,7 @@ from uuid import uuid4
 import numpy as np
 
 __all__ = ["LABEL_STYLES", "DrawnLabel", "Label", "LabelSet", "LabelStore",
-           "PointAnchor", "ResidueAnchor", "resolve"]
+           "PointAnchor", "ResidueAnchor", "anchor_for_selection", "resolve"]
 
 #: How a label is drawn. ``plain`` is text on a leader line; ``boxed`` adds a
 #: panel behind it for a pale background; ``arrow`` points at the anchor.
@@ -105,6 +105,26 @@ class DrawnLabel(NamedTuple):
     #: Pixels to push the text out from the middle of the drawn set,
     #: recomputed every frame. 0 uses `offset`.
     radial: float = 0.0
+
+
+def anchor_for_selection(res_seq: int, chains=()) -> ResidueAnchor:
+    """Where a label made from the current selection should anchor.
+
+    A click selects one copy of a residue and records the protomer it landed
+    on; an annotation selects the residue number on every protomer and records
+    none. Both arrive as `selected_residues`, so a label built from the number
+    alone anchored at the mean of the three copies — which sits on the
+    three-fold axis, not on the blade that was clicked. For Phe1961 of 7WLT
+    that mean is 61.1 Å from each copy and 6.6 Å from the C-alpha of Phe2480,
+    so the label read as naming a residue nobody had selected.
+
+    One named protomer therefore anchors to that protomer. No chain, or more
+    than one, keeps the mean: that is a selection by residue number, where one
+    label for the trimer is what is wanted rather than three stacked copies.
+    """
+    chains = tuple(chains or ())
+    return ResidueAnchor(int(res_seq),
+                         chain=str(chains[0]) if len(chains) == 1 else "")
 
 
 def resolve(anchor, structure) -> np.ndarray | None:

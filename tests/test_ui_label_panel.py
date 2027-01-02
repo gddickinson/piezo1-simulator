@@ -143,3 +143,79 @@ def test_the_feature_registry_lists_labels_under_annotate():
     feature = feature_by_path("Annotate \u25b8 Labels")
     assert feature is not None
     assert feature.group == "Annotate"
+
+
+# ------------------------------------------- the clicked copy, and finding text
+
+def test_the_panel_anchors_to_the_protomer_that_was_clicked(window, panel):
+    """A click selects one copy and records its chain; the label must use it."""
+    window.selected_residues = [2496]
+    window.selection_chains = ("A",)
+    panel.add_from_selection()
+    labels = window.label_store.get(panel.current_set()).labels
+    assert labels[0].anchor.chain == "A"
+
+
+def test_a_selection_on_every_protomer_keeps_one_label_for_the_trimer(
+        window, panel):
+    window.selected_residues = [2496]
+    window.selection_chains = None
+    panel.add_from_selection()
+    labels = window.label_store.get(panel.current_set()).labels
+    assert labels[0].anchor.chain == ""
+
+
+def test_adding_a_label_says_where_to_type_its_text(window, panel):
+    window.selected_residues = [2496]
+    panel.add_from_selection()
+    assert "label text" in panel.status.text().lower()
+
+
+def test_adding_a_label_leaves_the_text_box_ready(window, panel):
+    """The new label is the current row, so the box below edits it."""
+    window.selected_residues = [2496]
+    panel.add_from_selection()
+    assert panel.label_list.currentRow() == 0
+    assert panel.text_edit.text() == \
+        window.label_store.get(panel.current_set()).labels[0].text
+
+
+def test_the_panel_captions_the_text_box(panel):
+    assert "label text" in panel.text_caption.text().lower()
+    assert panel.apply_button.text() == "Set text"
+
+
+def test_the_set_text_button_applies_what_was_typed(window, panel):
+    window.selected_residues = [2496]
+    panel.add_from_selection()
+    panel.text_edit.setText("the gate")
+    panel.apply_button.click()
+    assert window.label_store.get(panel.current_set()).labels[0].text == \
+        "the gate"
+
+
+def test_typing_with_no_label_chosen_says_so(window, panel):
+    window.selected_residues = [2496]
+    panel.add_from_selection()
+    panel.label_list.setCurrentRow(-1)
+    panel.text_edit.setText("nowhere")
+    panel.apply_text()
+    assert "pick one" in panel.status.text().lower()
+
+
+def test_emptying_the_box_keeps_the_label_and_says_why(window, panel):
+    window.selected_residues = [2496]
+    panel.add_from_selection()
+    panel.label_list.setCurrentRow(0)
+    was = window.label_store.get(panel.current_set()).labels[0].text
+    panel.text_edit.setText("   ")
+    panel.apply_text()
+    assert window.label_store.get(panel.current_set()).labels[0].text == was
+    assert "needs some text" in panel.status.text().lower()
+    assert panel.text_edit.text() == was
+
+
+def test_the_panel_says_the_three_steps(panel):
+    """Add, then type: the complaint was that the second step was invisible."""
+    note = panel.findChildren(type(panel.status))[0].text().lower()
+    assert "add on selection" in note and "label text" in note

@@ -31,10 +31,10 @@ from .representation_types import (
     Style,
 )
 from .scene import Scene
-from .spline import assign_secondary_structure
 from .style_spec import AtomSpec, CartoonSpec, SurfaceSpec
 from .view_figure import FigureMixin, apply_ghost_to
 from .view_lines_surface import LinesAndSurfaceMixin
+from .view_traces import ChainTrace, TraceMixin
 
 #: Re-exported: these names lived here before the module was split at the
 #: 500-line limit, and every caller in the project imports them from here.
@@ -52,24 +52,10 @@ _BATCH_SUFFIXES = ("ribbon", "atoms", "bonds", "ligands", "ligbonds",
                    "sidechains", "sidechainbonds")
 
 
-@dataclass
-class ChainTrace:
-    """Per-chain C-alpha data cached so restyling does not re-scan the model."""
-
-    chain: str
-    indices: np.ndarray        # atom indices of the CA atoms
-    xyz: np.ndarray
-    res_seq: np.ndarray
-    ss: np.ndarray
-    #: Each residue's backbone oxygen, NaN where the file has none. The
-    #: cartoon is turned by these: without them a ribbon rolls along the
-    #: chain and a sheet comes out as twisted tapes. A C-alpha-only model
-    #: has none and falls back to a transported frame.
-    o_xyz: np.ndarray | None = None
 
 
 @dataclass
-class MolecularView(FigureMixin, LinesAndSurfaceMixin):
+class MolecularView(FigureMixin, LinesAndSurfaceMixin, TraceMixin):
     """All batches belonging to one structure, plus the styling state."""
 
     scene: Scene
@@ -136,6 +122,9 @@ class MolecularView(FigureMixin, LinesAndSurfaceMixin):
     #: that changing the finish from solid to mesh to dots does not recompute
     #: a three-second contour. Invalidated by anything that moves an atom.
     _surface: object = None
+    #: The component and entity selection the current `traces` were built
+    #: from, so that `rebuild()` can tell when they are stale.
+    _trace_key: object = None
     _species: str = "human"
 
     # ------------------------------------------------------------------ init
@@ -144,50 +133,6 @@ class MolecularView(FigureMixin, LinesAndSurfaceMixin):
         self._entities = None
         self._palette = colormaps.load_domain_palette(self._species)
         self._build_traces()
-
-    def _build_traces(self) -> None:
-        st = self.structure
-        ca = self._entity_filter(st.mask_ca())
-        self.traces = []
-        for chain in st.chains:
-            m = ca & (st.chain == chain)
-            n = int(m.sum())
-            if n < 4:
-                continue
-            idx = np.flatnonzero(m)
-            xyz = st.xyz[idx].astype(np.float64)
-            seq = st.res_seq[idx]
-            # Break the trace where the chain is discontinuous, otherwise the
-            # spline draws a straight bar across an unmodelled loop. PIEZO1
-            # cryo-EM models are full of these gaps.
-            self.traces.append(ChainTrace(chain=chain, indices=idx, xyz=xyz,
-                                          res_seq=seq,
-                                          ss=assign_secondary_structure(xyz),
-                                          o_xyz=self._oxygens(chain, seq)))
-
-
-    def _oxygens(self, chain: str, res_seq: np.ndarray) -> np.ndarray:
-        """Backbone oxygen per C-alpha of this chain, NaN where there is none.
-
-        Matched by residue number rather than by order: a cryo-EM model is
-        full of gaps, and zipping two differently gapped lists silently
-        pairs each residue with somebody else's carbonyl, which turns the
-        ribbon by the wrong amount everywhere after the first gap.
-        """
-        st = self.structure
-        m = (st.atom_name == "O") & (st.chain == chain) & ~st.hetero
-        out = np.full((len(res_seq), 3), np.nan)
-        if not m.any():
-            return out
-        have = st.res_seq[m]
-        xyz = st.xyz[m]
-        order = np.argsort(have)
-        have, xyz = have[order], xyz[order]
-        pos = np.searchsorted(have, res_seq)
-        pos_clipped = np.clip(pos, 0, len(have) - 1)
-        hit = have[pos_clipped] == res_seq
-        out[hit] = xyz[pos_clipped][hit]
-        return out
 
     # ---------------------------------------------------------------- colours
 
@@ -233,7 +178,19 @@ class MolecularView(FigureMixin, LinesAndSurfaceMixin):
         self.rebuild()
 
     def rebuild(self) -> None:
-        """Drop and recreate every batch for the current style."""
+        """Drop and recreate every batch for the current style.
+
+        The traces are rebuilt first when the selection has moved under them.
+        The cartoon, the tube, the backbone and the C-alpha lines are all drawn
+        from `traces`, not from the atom arrays, so setting `visible_entities`
+        and calling `rebuild()` — which is what the entity checkboxes do — left
+        them drawing the whole chain: switching "Channel protomer" off changed
+        nothing on screen at the default style, while switching "Lipid" off
+        worked, because the lipids are drawn in the ligand pass that `rebuild`
+        does recreate.
+        """
+        if self._trace_key != self.selection_key():
+            self._build_traces()
         self.clear()
         colors = self.atom_colors()
         if self.style in RIBBON_STYLES:
@@ -248,11 +205,6 @@ class MolecularView(FigureMixin, LinesAndSurfaceMixin):
             self._build_ligands()
         if self.sidechain_residues:
             self._build_sidechains(colors)
-
-    def _segments(self, tr: ChainTrace, max_gap: int = 1):
-        """Split a chain trace at unmodelled gaps in residue numbering."""
-        breaks = np.flatnonzero(np.diff(tr.res_seq) > max_gap) + 1
-        return np.split(np.arange(len(tr.xyz)), breaks)
 
     def _build_ribbons(self, colors: np.ndarray) -> None:
         mesh = Mesh.empty()

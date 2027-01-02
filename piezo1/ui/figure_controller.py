@@ -26,7 +26,7 @@ from .figure_annotations import (
     ScreenText,
     TextNote,
 )
-from .labels import Label, ResidueAnchor
+from .labels import Label, anchor_for_selection
 
 __all__ = ["FigureMixin", "FIGURE_SET"]
 
@@ -193,9 +193,11 @@ class FigureMixin:
             if not mask.any():
                 continue
             text = residue_label(self.structure.res_name[mask][0], int(res))
-            added += store.add(FIGURE_SET,
-                               Label(text, ResidueAnchor(int(res)),
-                                     colour=PAPER_INK, offset=(0.0, -18.0)))
+            added += store.add(
+                FIGURE_SET,
+                Label(text,
+                      anchor_for_selection(res, self.selection_chains),
+                      colour=PAPER_INK, offset=(0.0, -18.0)))
         self.refresh_labels()
         self._set_status(
             f"{added} residue label{'s' if added != 1 else ''} added in the "
