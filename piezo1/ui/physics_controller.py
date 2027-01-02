@@ -15,6 +15,7 @@ from ..config import RESOURCE_DIR
 from ..physics.anm import ANM
 from ..render.representations import ColorBy
 from ..structure.geometry import measure_dome
+from .stay_awake import hold as _stay_awake, release as _let_sleep
 
 __all__ = ["PhysicsController", "ModeWorker"]
 
@@ -121,6 +122,7 @@ class PhysicsController:
         self._thread.started.connect(self._worker.run)
         self._worker.finished.connect(self._on_modes)
         self._worker.failed.connect(self._on_modes_failed)
+        _stay_awake(self)             # macOS naps a covered window
         self._thread.start()
 
     def cleanup(self) -> None:
@@ -128,6 +130,7 @@ class PhysicsController:
             self._thread.quit()
             self._thread.wait()
             self._thread = None
+        _let_sleep(self)
         self.win.physics_panel.set_busy(False)
 
     def _on_modes(self, modes, anm, seconds: float) -> None:

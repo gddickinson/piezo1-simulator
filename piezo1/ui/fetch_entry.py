@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import QInputDialog, QMessageBox
 from ..config import STRUCTURE_DIR
 from ..core.structure import Structure
 from ..io.fetch import fetch_pdb
+from .stay_awake import hold as _stay_awake, release as _let_sleep
 
 __all__ = ["FetchEntryMixin", "valid_code"]
 
@@ -104,6 +105,7 @@ class FetchEntryMixin:
         self._fetch_worker.moveToThread(self._fetch_thread)
         self._fetch_thread.started.connect(self._fetch_worker.run)
         self._fetch_worker.done.connect(self._fetch_finished)
+        _stay_awake(self)             # macOS naps a covered window
         self._fetch_thread.start()
         return True
 
@@ -114,6 +116,7 @@ class FetchEntryMixin:
             thread.wait()
         self._fetch_thread = None
         self._fetch_worker = None
+        _let_sleep(self)
         if error or result is None:
             self._set_status(f"{code} could not be fetched: "
                              f"{error or 'no answer from the RCSB'}")

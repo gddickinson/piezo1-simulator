@@ -388,3 +388,52 @@ def test_a_trimer_labelled_the_same_way_is_not_called_rematched():
     result = OverlayWorker(fixed, moving, "protomer")._superpose()
     assert not result.reordered
     assert "rematched" not in result.summary()
+
+
+def test_a_long_measurement_holds_the_process_out_of_app_nap():
+    """Minimised, the site ranking received 19.0 s of CPU in 49.5 s against
+    24.8 s in 48.2 s with an activity held, and its thread priority fell from
+    20 to 4: a two-minute wait is when the reader covers the window."""
+    from piezo1.ui import stay_awake
+
+    assert not stay_awake.holding()
+    outer, inner = stay_awake.while_working(), stay_awake.while_working()
+    assert stay_awake.holding()
+    inner()
+    assert stay_awake.holding(), "the last worker still runs"
+    inner()                                    # released twice, still held
+    assert stay_awake.holding()
+    outer()
+    assert not stay_awake.holding()
+
+
+@pytest.mark.parametrize("controller,start,stop", [
+    ("analyses", "_start", "cleanup"),
+    ("drug_sites", "_start", "cleanup"),
+    ("overlay", "_start", "cleanup"),
+    ("side_by_side", "_start", "cleanup"),
+])
+def test_every_worker_controller_holds_and_releases_it(controller, start, stop):
+    """Each is the one that runs for seconds to minutes off the GUI thread."""
+    import inspect
+
+    from piezo1.ui import (analysis_controller, overlay_controller,
+                           side_by_side_controller, site_controller)
+
+    module = {"analyses": analysis_controller, "drug_sites": site_controller,
+              "overlay": overlay_controller,
+              "side_by_side": side_by_side_controller}[controller]
+    source = inspect.getsource(module)
+    assert "_stay_awake(self)" in source, module.__name__
+    assert "_let_sleep(self)" in source, module.__name__
+
+
+def test_the_multiple_structures_setting_says_which_way_it_went(window):
+    """It wrote a setting and nothing else: no status either way, and nothing
+    on screen until a second entry is added."""
+    window.set_multi_structure(True)
+    said = window.status_label.text()
+    assert "multiple structures on" in said, said
+    window.set_multi_structure(False)
+    said = window.status_label.text()
+    assert "multiple structures off" in said, said

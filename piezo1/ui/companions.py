@@ -99,9 +99,21 @@ class CompanionMixin:
         three are on screen would be worse than either state.
         """
         self.settings.setValue("options/multi_structure", bool(on))
+        dropped = len(self._companions()) if not on else 0
         if not on:
             self.clear_companions()
         self._refresh_displayed()
+        # Silent, this looked like a control that did nothing: the setting
+        # only shows once a second entry is added.
+        if on:
+            self._set_status(
+                "multiple structures on — an entry chosen in Compare or in "
+                "the entries list is now drawn beside this one, not in "
+                "place of it")
+        else:
+            self._set_status(
+                "multiple structures off — one entry at a time"
+                + (f"; {dropped} companion(s) removed" if dropped else ""))
 
     # ------------------------------------------------------------ management
 

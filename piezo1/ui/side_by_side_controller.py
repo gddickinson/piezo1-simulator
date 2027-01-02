@@ -31,6 +31,7 @@ from ..core.structure import Structure
 from ..render.representations import ColorBy, MolecularView, Style
 from .difference_table import PoreComparison, build_difference_table, measure_pore_pair
 from .overlay_controller import OverlayController, OverlayWorker
+from .stay_awake import hold as _stay_awake, release as _let_sleep
 
 __all__ = ["SideBySideController", "PairWorker", "REFERENCE_COLOUR"]
 
@@ -142,6 +143,7 @@ class SideBySideController:
             self._thread.wait()
             self._thread = None
             self._worker = None
+        _let_sleep(self)
 
     # -------------------------------------------------------------- naming
 
@@ -236,6 +238,7 @@ class SideBySideController:
         self._thread.started.connect(self._worker.run)
         self._worker.finished.connect(self._on_ready)
         self._worker.failed.connect(self._on_failed)
+        _stay_awake(self)             # macOS naps a covered window
         self._thread.start()
 
     def _drop_right(self) -> None:

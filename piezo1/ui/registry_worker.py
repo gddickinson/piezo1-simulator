@@ -15,6 +15,7 @@ than shown under the new entry's name.
 from __future__ import annotations
 
 from PyQt6.QtCore import QObject, QThread, pyqtSignal
+from .stay_awake import hold as _stay_awake, release as _let_sleep
 
 __all__ = ["RegistryWorker", "RegistryRunner"]
 
@@ -76,6 +77,7 @@ class RegistryRunner:
         self._thread.started.connect(self._worker.run)
         self._worker.finished.connect(self._finished)
         self._worker.failed.connect(self._failed)
+        _stay_awake(self)             # macOS naps a covered window
         self._thread.start()
         return True
 
@@ -86,6 +88,7 @@ class RegistryRunner:
         self._thread = None
         self._worker = None
         self.key = ""
+        _let_sleep(self)
 
     def _failed(self, key: str, message: str) -> None:
         self.cleanup()

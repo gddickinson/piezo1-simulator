@@ -116,8 +116,7 @@ class ViewportWidget(QOpenGLWidget):
     context_requested = pyqtSignal(QPoint, int)
     #: Emitted after the user has moved the camera — drag, wheel or key. Read
     #: by :class:`piezo1.ui.camera_link.CameraLink` so a second viewport can
-    #: follow this one; nothing else in the window needs it, because every
-    #: other consumer of the camera reads it when it renders.
+    #: follow this one; everything else reads the camera when it renders.
     camera_moved = pyqtSignal()
     radius_step = pyqtSignal(float)     # a factor on the drawn atom size
 
@@ -428,8 +427,7 @@ class ViewportWidget(QOpenGLWidget):
         """Restrict picking to the atoms currently drawn. None means all."""
         if (mask is not None and self._pick_source is not None
                 and len(mask) != len(self._pick_source)):
-            # A mask for a different array would silently shift every pick;
-            # everything pickable is the safer way to fail.
+            # A mask for another array would silently shift every pick.
             mask = None
         self._pick_mask = None if mask is None else np.asarray(mask, dtype=bool)
 

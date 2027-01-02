@@ -16,6 +16,7 @@ import numpy as np
 from PyQt6.QtCore import QObject, QThread, pyqtSignal
 
 from ..render.representations import ColorBy
+from .stay_awake import hold as _stay_awake, release as _let_sleep
 
 __all__ = ["AnalysisController", "AnalysisWorker"]
 
@@ -187,6 +188,7 @@ class AnalysisController:
         self._thread.started.connect(self._worker.run)
         self._worker.finished.connect(self._on_finished)
         self._worker.failed.connect(self._on_failed)
+        _stay_awake(self)             # macOS naps a covered window
         self._thread.start()
 
     def _queue_up(self, kind: str, payload: dict) -> None:
@@ -247,6 +249,7 @@ class AnalysisController:
             self._thread = None
             self._worker = None
         self._for_structure = None
+        _let_sleep(self)
         self.win.analysis_panel.set_busy(False)
 
     # -------------------------------------------------------------- results

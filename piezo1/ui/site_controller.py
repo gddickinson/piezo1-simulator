@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import numpy as np
 from PyQt6.QtCore import QObject, QThread, pyqtSignal
+from .stay_awake import hold as _stay_awake, release as _let_sleep
 
 __all__ = ["DrugSiteController", "SiteWorker", "NAME", "CAVITY_COLOR",
            "LINING_LABEL"]
@@ -188,6 +189,7 @@ class DrugSiteController:
         self._thread.started.connect(self._worker.run)
         self._worker.finished.connect(self._on_finished)
         self._worker.failed.connect(self._on_failed)
+        _stay_awake(self)             # macOS naps a covered window
         self._thread.start()
 
     def _stale(self) -> bool:
@@ -201,6 +203,7 @@ class DrugSiteController:
         self._thread = None
         self._worker = None
         self._active = ""
+        _let_sleep(self)
         panel = getattr(self.win, "site_panel", None)
         if panel is not None:
             panel.set_busy(False, "")

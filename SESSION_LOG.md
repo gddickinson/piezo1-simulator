@@ -4,6 +4,57 @@ Running record of what was done and — more importantly — *why*. Newest first
 
 ---
 
+## Every function of the viewer, driven in rounds (2027-01-01)
+
+Each panel section, menu entry, tutorial and window was operated in the running
+window by mouse and keyboard, and what each round found was fixed before the
+next. `tests/test_ui_rounds_r14.py` holds a regression test for each.
+
+**One number was wrong.** "Match protomers, then fit" searched the chain order
+and then fitted chain A alone. It reported 12.28 Å for 7WLU on 7WLT, where the
+three protomers together differ by 19.70 Å, and its "by chain label it would be"
+figure was measured without fitting: 90.7 Å where the fit gives 71.2 Å, and
+387.7 Å for 8ZU3 on 8YEZ where it gives 6.80 Å. Both modes that match protomers
+now fit all three, and a test checks them against a fit written in the test. A
+trimer that fits equally well turned by a third is no longer called rematched.
+12.28 Å is still what "Fit on chain A only" gives. `docs/PREREGISTRATION_SITES.md`
+quotes the old pair and is left as registered.
+
+**The window stopped answering.** Choosing the molecular surface held it for
+3.9 s and now for 0.5 s; the micelle 3.5 s and now 0.04 s; the ion flux 3.7 s and
+now 0.03 s. Closing the window while a surface was being built aborted the
+process (exit 134) once surfaces moved to a worker, and now waits for it.
+
+**A control did nothing, or said something untrue.** Text size scaled the readouts
+over the view and no panel, because the theme fixes its fonts in pixels. A second
+analysis or report asked for while one ran was dropped; it now waits its turn.
+Paper colours stayed over every other colouring. A domain could not be selected
+again after the highlight was cleared. +/- did not move the Atom size slider. R
+and the first picture framed the wrong extent. A kept group was hidden by its own
+selection. Undo did not reach the Labels list. The fade slider did not follow the
+right-click menu. A refused sequence comparison left the last pair's rows up. The
+full-length report quoted 75 Å and 48 % for every entry, beside that entry's own
+20.2 Å and 62 %. Simulation entries were silent with no simulation open. "Show multiple
+structures at once" wrote its setting and said nothing either way.
+
+**A covered window was throttled.** macOS put the process into App Nap while
+the candidate-site ranking ran, which is what the reader is invited to do by a
+control that says "about two minutes": minimised, the ranking received 19.0 s
+of CPU in 49.5 s against 24.8 s in 48.2 s with an activity held, and its thread
+priority fell from 20 to 4. The seven controllers that start a worker now hold
+an `NSProcessInfo` activity while it runs; with it the ranking finished in
+136.6 s minimised, matching what the button promises. Idle-system sleep is not
+held, so an unattended laptop still sleeps.
+
+**A setting leaked.** Figure mode and the published panels put the page to white
+and saved it, so the next session opened white. Leaving figure mode returns the
+page, shapes, style and lighting the reader had.
+
+**Panels were cut off.** Five of 23 sections were wider than their dock with the
+scroll bar disabled. All 23 fit, and a dock too narrow for its text scrolls.
+
+---
+
 ## Twenty-four upgrades for students and scientists, built and driven (2027-01-01)
 
 A review of the viewer from a newcomer's side produced 24 upgrades; all 24 are

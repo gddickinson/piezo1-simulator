@@ -26,6 +26,7 @@ from ..core.structure import Structure
 from ..render.representations import ColorBy, MolecularView, Style
 from .model_utils import protomer_blocks
 from .overlay_fits import OverlayFitsMixin, OverlayResult
+from .stay_awake import hold as _stay_awake, release as _let_sleep
 
 __all__ = ["OverlayController", "OverlayWorker", "OverlayResult"]
 
@@ -219,6 +220,7 @@ class OverlayController:
         self._thread.started.connect(self._worker.run)
         self._worker.finished.connect(self._on_ready)
         self._worker.failed.connect(self._on_failed)
+        _stay_awake(self)             # macOS naps a covered window
         self._thread.start()
 
     def _numbering_refusal(self, pdb: str, mobile: Structure) -> str:
@@ -271,6 +273,7 @@ class OverlayController:
             self._thread.wait()
             self._thread = None
             self._worker = None
+        _let_sleep(self)
 
     def clear(self) -> None:
         """Remove the overlay and any per-residue deviation colouring."""

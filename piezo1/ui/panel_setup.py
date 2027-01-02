@@ -102,8 +102,7 @@ class PanelSetup:
         win.viewport.update()
         return f"{panel.label}: {panel.fidelity}"
 
-    # The other direction — putting the reader's own view back, and saying
-    # what is on screen — lives in `panel_restore`.
+    # Putting the reader's own view back lives in `panel_restore`.
 
     def restore(self) -> None:
         """Put back the view the reader had before the first panel."""
