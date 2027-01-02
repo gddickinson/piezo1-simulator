@@ -162,3 +162,60 @@ def test_the_axis_anchor_is_the_far_one_on_a_blade_residue(human_structure):
         if float(np.linalg.norm(own - both)) > 20.0:
             return  # a residue far enough off-axis for the bug to show
     pytest.skip("no residue in this entry sits far from the three-fold axis")
+
+
+# ------------------------------------------------- placing a label by hand
+
+def test_a_drawn_label_carries_the_key_of_the_label_it_came_from(
+        human_structure):
+    """Without it the painter knows where the text is and nothing else does,
+    so a label cannot be dragged: a hit has no label to move."""
+    store = LabelStore()
+    label = Label("gate", ResidueAnchor(RES, "A"))
+    store.add("Gate", label)
+    drawn = store.drawn(human_structure)
+    assert [d.key for d in drawn] == [label.key]
+
+
+def test_moving_a_label_adds_the_pixels_to_its_offset(human_structure):
+    store = LabelStore()
+    label = Label("gate", ResidueAnchor(RES, "A"), offset=(0.0, -28.0))
+    store.add("Gate", label)
+    store.move(label.key, 12.0, -5.0)
+    assert label.offset == (12.0, -33.0)
+
+
+def test_moving_a_label_stops_it_being_a_radial_one(human_structure):
+    """A radial label re-aims itself from the middle of its set every frame,
+    which would undo the placement on the next repaint."""
+    store = LabelStore()
+    label = Label("gate", ResidueAnchor(RES, "A"), radial=86.0)
+    store.add("Gate", label)
+    store.move(label.key, 10.0, 10.0)
+    assert label.radial == 0.0
+
+
+def test_placing_a_label_sets_the_offset_outright(human_structure):
+    store = LabelStore()
+    label = Label("gate", ResidueAnchor(RES, "A"), radial=40.0)
+    store.add("Gate", label)
+    store.place(label.key, -30.0, 44.0)
+    assert label.offset == (-30.0, 44.0)
+    assert label.radial == 0.0
+
+
+def test_moving_a_label_that_is_not_there_changes_nothing(human_structure):
+    store = LabelStore()
+    store.add("Gate", Label("gate", ResidueAnchor(RES, "A")))
+    assert store.move("nosuchkey", 5.0, 5.0) is None
+    assert store.place("nosuchkey", 5.0, 5.0) is None
+
+
+def test_the_store_finds_a_label_in_any_set(human_structure):
+    store = LabelStore()
+    first = Label("a", ResidueAnchor(RES, "A"))
+    second = Label("b", ResidueAnchor(RES, "C"))
+    store.add("Gate", first)
+    store.add("Beam", second)
+    assert store.find(second.key) is second
+    assert store.find("nothing") is None

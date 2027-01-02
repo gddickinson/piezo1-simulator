@@ -182,3 +182,58 @@ def test_a_json_array_is_not_a_project(tmp_path):
     path.write_text("[1, 2, 3]")
     with pytest.raises(ProjectFileError, match="JSON object"):
         load_project(path)
+
+
+# ------------------------------------------ labels, and where they were put
+
+def test_a_label_round_trips_with_the_position_the_reader_gave_it(tmp_path):
+    """The whole reason the record exists: a label dragged into the clear
+    and saved must come back where it was left."""
+    from piezo1.io.project_file import StoredLabel
+
+    path = tmp_path / "p.json"
+    save_project(ProjectFile(title="t", labels=[
+        StoredLabel(text="the gate", set_name="My labels", res_seq=2476,
+                    chain="A", offset=(63.0, -94.0), style="boxed",
+                    size=14, colour=(10, 20, 30))]), path)
+    back = load_project(path)
+    assert len(back.labels) == 1
+    saved = back.labels[0]
+    assert saved.offset == (63.0, -94.0)
+    assert (saved.text, saved.res_seq, saved.chain) == ("the gate", 2476, "A")
+    assert (saved.style, saved.size, saved.colour) == ("boxed", 14,
+                                                       (10, 20, 30))
+
+
+def test_a_label_anchored_to_nothing_is_refused(tmp_path):
+    from piezo1.io.project_file import StoredLabel
+
+    with pytest.raises(ProjectFileError) as exc:
+        StoredLabel.from_dict({"text": "floating"})
+    assert "anchored" in str(exc.value)
+
+
+def test_a_label_offset_that_is_not_two_numbers_is_refused():
+    from piezo1.io.project_file import StoredLabel
+
+    with pytest.raises(ProjectFileError) as exc:
+        StoredLabel.from_dict({"res_seq": 2476, "offset": [1.0]})
+    assert "two numbers" in str(exc.value)
+
+
+def test_a_format_1_project_loads_with_no_labels(tmp_path):
+    """Which is what it meant: that build placed every label itself."""
+    path = tmp_path / "old.json"
+    path.write_text(json.dumps({PROJECT_MARKER: 1, "project_format": 1,
+                                "session": {}, "title": "old"}))
+    back = load_project(path)
+    assert back.labels == []
+    assert back.project_format == 1
+
+
+def test_the_file_says_what_the_labels_half_is(tmp_path):
+    path = tmp_path / "p.json"
+    save_project(ProjectFile(title="t"), path)
+    written = json.loads(path.read_text())
+    assert "labels" in written["what_is_what"]
+    assert "READER'S OWN" in written["what_is_what"]["labels"]

@@ -28,10 +28,12 @@ from PyQt6.QtWidgets import QDialog, QFileDialog, QMessageBox
 
 from ..config import PROJECT_ROOT
 from ..io.project_file import (Measurement, ProjectFile, ProjectFileError,
-                               ReaderNote, WHAT_IS_WHAT, load_project,
-                               save_project)
+                               ReaderNote, StoredLabel, WHAT_IS_WHAT,
+                               load_project, save_project)
 
-__all__ = ["ProjectController", "collect_measurements", "collect_reader_notes"]
+__all__ = ["ProjectController", "collect_measurements",
+           "collect_reader_notes", "collect_labels",
+           "restore_labels", "GENERATED_SETS"]
 
 
 def collect_measurements(win) -> list[Measurement]:
@@ -95,6 +97,71 @@ def collect_measurements(win) -> list[Measurement]:
     return out
 
 
+#: Label sets this application writes itself. They are rebuilt from the
+#: model whenever the thing they describe is drawn, so saving them would
+#: restore a reader's copy of something the next version may compute
+#: differently — and a contact label nobody wrote is not the reader's own.
+GENERATED_SETS = ("contacts", "membrane")
+
+
+def collect_labels(win) -> list[StoredLabel]:
+    """The reader's own labels, with the position they put each one in.
+
+    Excludes the generated sets by the same rule as the notes. A label's
+    anchor is stored as the residue it names, never as a coordinate: the
+    point of the anchor is that the label follows its residue.
+    """
+    store = getattr(win, "label_store", None)
+    if store is None:
+        return []
+    out: list[StoredLabel] = []
+    for group in store.sets():
+        if group.name in GENERATED_SETS:
+            continue
+        for label in group.labels:
+            anchor = label.anchor
+            out.append(StoredLabel(
+                text=label.text, set_name=group.name,
+                res_seq=getattr(anchor, "res_seq", None),
+                chain=str(getattr(anchor, "chain", "")),
+                atom=str(getattr(anchor, "atom", "")),
+                xyz=tuple(getattr(anchor, "xyz", ()) or ()),
+                offset=(float(label.offset[0]), float(label.offset[1])),
+                radial=float(getattr(label, "radial", 0.0)),
+                style=label.style, size=int(getattr(label, "size", 12)),
+                colour=tuple(label.colour), visible=bool(group.visible)))
+    return out
+
+
+def restore_labels(win, labels) -> int:
+    """Put saved labels back in the store, replacing the reader's own sets.
+
+    The generated sets are left alone: they belong to whatever is drawn now,
+    not to the file. Returns how many labels were restored.
+    """
+    from .labels import Label, LabelSet, PointAnchor, ResidueAnchor
+
+    store = getattr(win, "label_store", None)
+    if store is None:
+        return 0
+    for name in list(store.names()):
+        if name not in GENERATED_SETS:
+            store.clear(name)
+    count = 0
+    for saved in labels:
+        anchor = (ResidueAnchor(int(saved.res_seq), saved.chain, saved.atom)
+                  if saved.res_seq is not None
+                  else PointAnchor(tuple(saved.xyz)))
+        group: LabelSet = store.get(saved.set_name or "My labels")
+        group.visible = bool(saved.visible)
+        group.labels.append(Label(
+            text=saved.text, anchor=anchor, offset=tuple(saved.offset),
+            style=saved.style, colour=tuple(saved.colour),
+            size=int(saved.size), radial=float(saved.radial)))
+        count += 1
+    return count
+
+
 def collect_reader_notes(win) -> list[ReaderNote]:
     """The reader's own labels, read as the notes they are.
 
@@ -108,7 +175,7 @@ def collect_reader_notes(win) -> list[ReaderNote]:
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     notes = []
     for group in store.sets():
-        if group.name in ("contacts", "membrane"):
+        if group.name in GENERATED_SETS:
             continue
         for label in group.labels:
             # `ResidueAnchor.res_seq`; a `PointAnchor` has no residue at all.
@@ -143,7 +210,8 @@ class ProjectController:
             title=title,
             session=self.win.session._capture(),
             measurements=collect_measurements(self.win),
-            notes=collect_reader_notes(self.win))
+            notes=collect_reader_notes(self.win),
+            labels=collect_labels(self.win))
         if board is not None:
             project.storyboard = board
         return project
@@ -205,6 +273,12 @@ class ProjectController:
             board_owner.board = project.storyboard
             board_owner.path = None
             board_owner._refresh(0)
+        restored = restore_labels(self.win, project.labels)
+        if restored:
+            self.win.refresh_labels()
+            panel = getattr(self.win, "label_panel", None)
+            if panel is not None:
+                panel.refresh()
         self.win._set_status(
             f"project opened — {project.describe()}"
             + (f" · {project.provenance_warning()}"
@@ -226,6 +300,12 @@ class ProjectController:
             "written by the reader": {
                 "views": [v.describe() for v in project.storyboard.views],
                 "notes": [f"{n.about}: {n.text}" for n in project.notes],
+                "labels": [
+                    f"{x.text} on residue {x.res_seq}"
+                    f"{' chain ' + x.chain if x.chain else ''}, placed "
+                    f"{int(round(x.offset[0]))} px right and "
+                    f"{int(round(-x.offset[1]))} px up"
+                    for x in project.labels],
                 "files": [f.path for f in project.files]},
         }
         dialog = ResultDialog(

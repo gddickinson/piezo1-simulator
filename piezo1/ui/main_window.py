@@ -164,6 +164,8 @@ class MainWindow(WindowLifecycleMixin, AlignmentMixin, CompanionMixin,
                 index, self.viewport.last_pick_modifiers))
         self.viewport.feature_picked.connect(self._on_feature_pick)
         self.viewport.context_requested.connect(self._show_context_menu)
+        # `label_dragged` is connected in `panels_build`, where the Labels
+        # panel that handles it exists.
 
         # Built before the docks: the Candidate sites panel connects to it.
         self.drug_sites = DrugSiteController(self)

@@ -40,11 +40,16 @@ from .session import Session
 from .storyboard import Storyboard, StoryboardError
 
 __all__ = ["ProjectFile", "ProjectFileError", "Measurement", "ReaderNote",
-           "ReaderFile", "save_project", "load_project", "PROJECT_FORMAT",
-           "PROJECT_MARKER", "READABLE_FORMATS", "WHAT_IS_WHAT"]
+           "ReaderFile", "StoredLabel", "save_project", "load_project",
+           "PROJECT_FORMAT", "PROJECT_MARKER", "READABLE_FORMATS",
+           "WHAT_IS_WHAT"]
 
-#: Bumped whenever the stored fields change incompatibly.
-PROJECT_FORMAT = 1
+#: Bumped whenever the stored fields change incompatibly. 2 adds `labels`:
+#: the reader's labels with the position they put each one in. A build that
+#: reads only 1 would drop those placements silently, which is the half-load
+#: this module exists to refuse, so the number goes up rather than the key
+#: being added quietly.
+PROJECT_FORMAT = 2
 
 #: The key that makes a project file identifiable as one. A session file and a
 #: storyboard both carry ``format_version``, so a version number alone cannot
@@ -54,7 +59,7 @@ PROJECT_MARKER = "piezo1_project"
 
 #: Every format this build can read, after upgrades. Named in the refusal so a
 #: reader holding an unreadable file knows what to ask for.
-READABLE_FORMATS: tuple[int, ...] = (1,)
+READABLE_FORMATS: tuple[int, ...] = (1, 2)
 
 #: Written into every file, so the file itself says which half is which.
 WHAT_IS_WHAT: dict[str, str] = {
@@ -73,6 +78,11 @@ WHAT_IS_WHAT: dict[str, str] = {
              "never writes into a note and never computes from one.",
     "files": "THE READER'S OWN — references to the reader's data files. Paths "
              "only: no file contents are copied into the project.",
+    "labels": "THE READER'S OWN — the text the reader wrote on the model, "
+              "what each label is anchored to, and where the reader placed "
+              "it. Re-anchored by residue number on load, so a label whose "
+              "residue the entry does not have is kept in the file and not "
+              "drawn.",
 }
 
 
@@ -175,6 +185,71 @@ class ReaderFile:
 
 
 @dataclass
+class StoredLabel:
+    """One label the reader wrote, with where they put it.
+
+    Anchored the way the live label is — residue number, optionally a chain
+    and an atom — rather than by coordinate, so the label survives reopening
+    against the same entry re-downloaded, and is simply not drawn against an
+    entry that has no such residue. `offset` is the reader's own placement in
+    pixels, which is the whole reason this record exists: a label dragged
+    into the clear and saved must come back where it was left.
+    """
+
+    text: str = ""
+    set_name: str = ""
+    res_seq: int | None = None
+    chain: str = ""
+    atom: str = ""
+    xyz: tuple = ()
+    offset: tuple = (0.0, -28.0)
+    radial: float = 0.0
+    style: str = "plain"
+    size: int = 12
+    colour: tuple = (235, 240, 248)
+    visible: bool = True
+
+    def as_dict(self) -> dict:
+        return {"text": self.text, "set": self.set_name,
+                "res_seq": self.res_seq, "chain": self.chain,
+                "atom": self.atom, "xyz": list(self.xyz),
+                "offset": [float(self.offset[0]), float(self.offset[1])],
+                "radial": float(self.radial), "style": self.style,
+                "size": int(self.size), "colour": list(self.colour),
+                "visible": bool(self.visible)}
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "StoredLabel":
+        if not isinstance(data, dict):
+            raise ProjectFileError(
+                f"a label is an object, not a {type(data).__name__}; "
+                f"nothing was loaded")
+        if data.get("res_seq") is None and not data.get("xyz"):
+            raise ProjectFileError(
+                "a label must say what it is anchored to — a residue number "
+                "or a point; nothing was loaded")
+        offset = data.get("offset", [0.0, -28.0])
+        if len(offset) != 2:
+            raise ProjectFileError(
+                f"a label's offset is two numbers, not {len(offset)}; "
+                f"nothing was loaded")
+        res = data.get("res_seq")
+        return cls(text=str(data.get("text", "")),
+                   set_name=str(data.get("set", "")),
+                   res_seq=None if res is None else int(res),
+                   chain=str(data.get("chain", "")),
+                   atom=str(data.get("atom", "")),
+                   xyz=tuple(float(v) for v in data.get("xyz", ())),
+                   offset=(float(offset[0]), float(offset[1])),
+                   radial=float(data.get("radial", 0.0)),
+                   style=str(data.get("style", "plain")),
+                   size=int(data.get("size", 12)),
+                   colour=tuple(int(v) for v in
+                                data.get("colour", (235, 240, 248))),
+                   visible=bool(data.get("visible", True)))
+
+
+@dataclass
 class ProjectFile:
     """Everything one reader's work consists of, ready to hand to another."""
 
@@ -184,6 +259,7 @@ class ProjectFile:
     measurements: list[Measurement] = field(default_factory=list)
     notes: list[ReaderNote] = field(default_factory=list)
     files: list[ReaderFile] = field(default_factory=list)
+    labels: list[StoredLabel] = field(default_factory=list)
 
     project_format: int = PROJECT_FORMAT
     software_version: str = __version__
@@ -195,8 +271,9 @@ class ProjectFile:
         """One line naming which half is measured and which is the reader's."""
         return (f"{self.title}: {len(self.measurements)} measured record(s), "
                 f"{len(self.storyboard.views)} saved view(s), "
-                f"{len(self.notes)} note(s) and {len(self.files)} file "
-                f"reference(s) written by the reader")
+                f"{len(self.notes)} note(s), {len(self.labels)} label(s) "
+                f"and {len(self.files)} file reference(s) written by the "
+                f"reader")
 
     def provenance_warning(self) -> str:
         """Which measured records were not produced at the documented defaults."""
@@ -220,7 +297,8 @@ class ProjectFile:
                 "storyboard": self.storyboard.as_dict(),
                 "measurements": [m.as_dict() for m in self.measurements],
                 "notes": [n.as_dict() for n in self.notes],
-                "files": [f.as_dict() for f in self.files]}
+                "files": [f.as_dict() for f in self.files],
+                "labels": [x.as_dict() for x in self.labels]}
 
     @classmethod
     def from_dict(cls, data: dict) -> "ProjectFile":
@@ -245,6 +323,9 @@ class ProjectFile:
                           for m in data.get("measurements", [])],
             notes=[ReaderNote.from_dict(n) for n in data.get("notes", [])],
             files=[ReaderFile.from_dict(f) for f in data.get("files", [])],
+            # A format-1 file has no labels and loads with none, which is
+            # what it meant: the application placed every label itself.
+            labels=[StoredLabel.from_dict(x) for x in data.get("labels", [])],
             project_format=version,
             software_version=str(data.get("software_version", "")),
             saved_at=str(data.get("saved_at", "")))

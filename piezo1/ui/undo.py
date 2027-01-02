@@ -59,10 +59,21 @@ class Marks:
                 and self.label == other.label
                 and self.chains == other.chains
                 and self.measurements == other.measurements
-                and {k: [(x.key, x.text) for x in v.labels]
-                     for k, v in self.label_sets.items()}
-                == {k: [(x.key, x.text) for x in v.labels]
-                    for k, v in other.label_sets.items()})
+                and self._labels() == other._labels())
+
+    def _labels(self) -> dict:
+        """What counts as a change to a label.
+
+        Where it sits is part of it. Comparing only the key and the text
+        made every move invisible to the stack: a label dragged across the
+        window, or placed by typing an offset, recorded no step and could
+        not be undone, because the marks after it compared equal to the
+        marks before.
+        """
+        return {name: [(x.key, x.text, tuple(x.offset), float(x.radial),
+                        x.style, tuple(x.colour), int(x.size))
+                       for x in group.labels]
+                for name, group in self.label_sets.items()}
 
 
 class UndoStack:

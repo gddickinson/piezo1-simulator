@@ -105,6 +105,10 @@ class DrawnLabel(NamedTuple):
     #: Pixels to push the text out from the middle of the drawn set,
     #: recomputed every frame. 0 uses `offset`.
     radial: float = 0.0
+    #: The stored label this was drawn from. Carried so that a label the
+    #: reader drags on screen can be found again in the store: the painter
+    #: knows where the text landed and nothing else does.
+    key: str = ""
 
 
 def anchor_for_selection(res_seq: int, chains=()) -> ResidueAnchor:
@@ -166,6 +170,43 @@ class LabelStore:
         group.labels.append(label)
         return True
 
+    def find(self, key: str):
+        """The label with this key, in whichever set holds it, or None."""
+        for group in self._sets.values():
+            for label in group.labels:
+                if label.key == key:
+                    return label
+        return None
+
+    def move(self, key: str, dx: float, dy: float):
+        """Shift a label by a pixel delta and return it, or None.
+
+        What dragging a label on screen calls. A label placed by hand stops
+        being a radial one: `radial` recomputes the direction from the middle
+        of the labelled set every frame, so leaving it set would put the text
+        back where the reader had just moved it from.
+        """
+        label = self.find(key)
+        if label is None:
+            return None
+        label.offset = (float(label.offset[0]) + float(dx),
+                        float(label.offset[1]) + float(dy))
+        label.radial = 0.0
+        return label
+
+    def place(self, key: str, x: float, y: float):
+        """Put a label at this exact pixel offset and return it, or None.
+
+        What the spin boxes call. Same rule about `radial` as `move`, so that
+        typing a number and dragging to it leave the label in one state.
+        """
+        label = self.find(key)
+        if label is None:
+            return None
+        label.offset = (float(x), float(y))
+        label.radial = 0.0
+        return label
+
     def sets(self) -> list[LabelSet]:
         return list(self._sets.values())
 
@@ -210,5 +251,6 @@ class LabelStore:
                 out.append(DrawnLabel(xyz, label.text, label.colour,
                                       label.offset, label.style,
                                       getattr(label, "size", 12),
-                                      getattr(label, "radial", 0.0)))
+                                      getattr(label, "radial", 0.0),
+                                      label.key))
         return out

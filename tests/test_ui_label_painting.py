@@ -175,3 +175,114 @@ def test_nothing_at_all_still_returns_early(window, monkeypatch):
     window.viewport.set_overlay_annotations([])
     overlay.grab()
     assert seen == []
+
+
+# ------------------------------------ what the painter tells the drag about
+
+def _keyed(key, x=0.0, y=0.0, text="gate"):
+    return DrawnLabel(np.array([x, y, 0.0], dtype=float), text,
+                      (235, 240, 248), (0.0, -28.0), "plain", 12, 0.0, key)
+
+
+def test_the_painter_records_where_each_label_landed(projecting):
+    """`label_at` can only answer from rectangles the painter wrote down:
+    the text is nudged off its neighbours, so its place on screen is not
+    the anchor plus the offset."""
+    projecting.viewport.set_overlay_annotations([_keyed("abc123")])
+    projecting.viewport.grab()
+    assert "abc123" in projecting.viewport.overlay.text_rects
+
+
+def test_a_point_on_the_text_finds_the_label(projecting):
+    projecting.viewport.set_overlay_annotations([_keyed("abc123")])
+    projecting.viewport.grab()
+    rect = projecting.viewport.overlay.text_rects["abc123"]
+    assert projecting.viewport.overlay.label_at(rect.center()) == "abc123"
+
+
+def test_a_point_away_from_every_label_finds_none(projecting):
+    from PyQt6.QtCore import QPointF
+
+    projecting.viewport.set_overlay_annotations([_keyed("abc123")])
+    projecting.viewport.grab()
+    assert projecting.viewport.overlay.label_at(QPointF(5.0, 5.0)) is None
+
+
+def test_the_rectangles_are_this_frame_not_the_last(projecting):
+    """Stale rectangles would hand the reader a label that has been
+    removed, or one at the place it used to be."""
+    projecting.viewport.set_overlay_annotations([_keyed("first")])
+    projecting.viewport.grab()
+    projecting.viewport.set_overlay_annotations([_keyed("second")])
+    projecting.viewport.grab()
+    assert list(projecting.viewport.overlay.text_rects) == ["second"]
+
+
+def test_a_press_on_a_label_grabs_it_instead_of_the_camera(projecting):
+    """The failure that would make hand placement unusable is turning the
+    model when the reader meant to move a word."""
+    from PyQt6.QtCore import QPoint, QPointF, Qt
+    from PyQt6.QtGui import QMouseEvent
+
+    viewport = projecting.viewport
+    viewport.set_overlay_annotations([_keyed("abc123")])
+    viewport.grab()
+    centre = viewport.overlay.text_rects["abc123"].center()
+    press = QMouseEvent(QMouseEvent.Type.MouseButtonPress, QPointF(centre),
+                        Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton,
+                        Qt.KeyboardModifier.NoModifier)
+    viewport.mousePressEvent(press)
+    assert viewport._drag_label == "abc123"
+
+    moved = []
+    viewport.label_dragged.connect(
+        lambda key, dx, dy: moved.append((key, dx, dy)))
+    to = QPointF(centre.x() + 30.0, centre.y() - 12.0)
+    viewport.mouseMoveEvent(QMouseEvent(
+        QMouseEvent.Type.MouseMove, to, Qt.MouseButton.NoButton,
+        Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
+    assert moved == [("abc123", 30.0, -12.0)], moved
+
+    done = []
+    viewport.label_drag_done.connect(done.append)
+    viewport.mouseReleaseEvent(QMouseEvent(
+        QMouseEvent.Type.MouseButtonRelease, to, Qt.MouseButton.LeftButton,
+        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier))
+    assert done == ["abc123"]
+    assert viewport._drag_label is None
+
+
+def test_a_press_away_from_a_label_still_turns_the_model(projecting):
+    from PyQt6.QtCore import QPointF, Qt
+    from PyQt6.QtGui import QMouseEvent
+
+    viewport = projecting.viewport
+    viewport.set_overlay_annotations([_keyed("abc123")])
+    viewport.grab()
+    viewport.mousePressEvent(QMouseEvent(
+        QMouseEvent.Type.MouseButtonPress, QPointF(5.0, 5.0),
+        Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier))
+    assert viewport._drag_label is None
+
+
+def test_a_press_on_a_label_never_picks_an_atom(projecting):
+    """What is under the cursor is the text, not the structure behind it."""
+    from PyQt6.QtCore import QPointF, Qt
+    from PyQt6.QtGui import QMouseEvent
+
+    viewport = projecting.viewport
+    viewport.set_overlay_annotations([_keyed("abc123")])
+    viewport.grab()
+    picked = []
+    viewport.atom_picked.connect(picked.append)
+    centre = QPointF(viewport.overlay.text_rects["abc123"].center())
+    viewport.mousePressEvent(QMouseEvent(
+        QMouseEvent.Type.MouseButtonPress, centre,
+        Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier))
+    viewport.mouseReleaseEvent(QMouseEvent(
+        QMouseEvent.Type.MouseButtonRelease, centre,
+        Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier))
+    assert picked == []

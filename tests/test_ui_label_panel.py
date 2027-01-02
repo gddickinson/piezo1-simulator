@@ -219,3 +219,115 @@ def test_the_panel_says_the_three_steps(panel):
     """Add, then type: the complaint was that the second step was invisible."""
     note = panel.findChildren(type(panel.status))[0].text().lower()
     assert "add on selection" in note and "label text" in note
+
+
+# ------------------------------------------- placing a label: drag and boxes
+
+def _one_label(window, panel):
+    window.selected_residues = [2496]
+    window.selection_chains = ("A",)
+    panel.add_from_selection()
+    panel.label_list.setCurrentRow(0)
+    return window.label_store.get(panel.current_set()).labels[0]
+
+
+def test_the_boxes_show_where_a_new_label_sits(window, panel):
+    """28 px above the residue, which is where a new label starts."""
+    _one_label(window, panel)
+    assert panel.offset_x.value() == 0
+    assert panel.offset_y.value() == 28
+
+
+def test_typing_an_offset_moves_the_label(window, panel):
+    label = _one_label(window, panel)
+    panel.offset_x.setValue(40)
+    panel.offset_y.setValue(-15)
+    assert label.offset == (40.0, 15.0)
+
+
+def test_up_is_positive_in_the_boxes_and_negative_in_pixels(window, panel):
+    """The reader is placing text on a model, not addressing a raster."""
+    label = _one_label(window, panel)
+    panel.offset_y.setValue(60)
+    assert label.offset[1] == -60.0
+
+
+def test_dragging_a_label_moves_it_and_the_boxes_follow(window, panel):
+    label = _one_label(window, panel)
+    panel.dragged(label.key, 25.0, -10.0)
+    assert label.offset == (25.0, -38.0)
+    assert panel.offset_x.value() == 25
+    assert panel.offset_y.value() == 38
+
+
+def test_dragging_does_not_write_the_rounding_back(window, panel):
+    """The boxes hold whole pixels; showing a dragged offset must not
+    quietly round the label to them."""
+    label = _one_label(window, panel)
+    panel.dragged(label.key, 0.4, 0.0)
+    assert label.offset[0] == 0.4
+
+
+def test_dragging_clears_a_radial_reach(window, panel):
+    label = _one_label(window, panel)
+    label.radial = 86.0
+    panel.dragged(label.key, 5.0, 5.0)
+    assert label.radial == 0.0
+
+
+def test_reset_puts_a_label_back_where_it_started(window, panel):
+    label = _one_label(window, panel)
+    panel.dragged(label.key, 120.0, 90.0)
+    panel.reset_offset()
+    assert label.offset == (0.0, -28.0)
+    assert panel.offset_y.value() == 28
+
+
+def test_reset_with_nothing_chosen_says_so(window, panel):
+    _one_label(window, panel)
+    panel.label_list.setCurrentRow(-1)
+    panel.reset_offset()
+    assert "pick one" in panel.status.text().lower()
+
+
+def test_the_boxes_are_disabled_with_no_label_chosen(window, panel):
+    _one_label(window, panel)
+    panel.label_list.setCurrentRow(-1)
+    assert not panel.offset_x.isEnabled()
+    assert not panel.offset_y.isEnabled()
+
+
+def test_letting_go_of_a_drag_reports_where_it_landed(window, panel):
+    label = _one_label(window, panel)
+    panel.dragged(label.key, 30.0, -40.0)
+    panel.drag_finished(label.key)
+    text = panel.status.text()
+    assert "30 px right" in text and "68 px up" in text
+
+
+def test_a_drag_records_one_undo_step_not_one_per_pixel(window, panel):
+    """`labels_changed` is what records undo, and a deep copy of every set
+    per mouse move would bury the history under one gesture."""
+    label = _one_label(window, panel)
+    before = window.undo.depth()[0]
+    for _ in range(20):
+        panel.dragged(label.key, 3.0, 0.0)
+    during = window.undo.depth()[0]
+    panel.drag_finished(label.key)
+    after = window.undo.depth()[0]
+    assert during == before, "the drag recorded undo steps while moving"
+    assert after == before + 1
+
+
+def test_undo_puts_a_moved_label_back(window, panel):
+    """Comparing only each label's key and text made every move invisible
+    to the undo stack, so a drag could not be taken back."""
+    label = _one_label(window, panel)
+    panel.dragged(label.key, 70.0, 40.0)
+    panel.drag_finished(label.key)
+    window.undo.undo()
+    assert window.label_store.get(panel.current_set()).labels[0].offset == \
+        (0.0, -28.0)
+    window.undo.redo()
+    assert window.label_store.get(panel.current_set()).labels[0].offset == \
+        (70.0, 12.0)

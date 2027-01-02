@@ -120,6 +120,17 @@ class ViewportWidget(QOpenGLWidget):
     #: other consumer of the camera reads it when it renders.
     camera_moved = pyqtSignal()
 
+    #: A label the reader is dragging has moved this many pixels. The
+    #: viewport does not own the label store, so it reports the gesture and
+    #: the window does the moving — the same division the pick already uses.
+    label_dragged = pyqtSignal(str, float, float)
+
+    #: The reader let go of a label they had moved. Separate from the drag
+    #: itself because the drag fires on every mouse move, and what is done
+    #: once per gesture — recording it as one undo step — must not be done
+    #: sixty times.
+    label_drag_done = pyqtSignal(str)
+
     def __init__(self, settings: RenderSettings | None = None, parent=None) -> None:
         super().__init__(parent)
         self.settings = settings or RenderSettings()
@@ -128,6 +139,10 @@ class ViewportWidget(QOpenGLWidget):
         self._last_pos: QPoint | None = None
         self._press_pos: QPoint | None = None
         self._buttons = Qt.MouseButton.NoButton
+        #: The label under the cursor when the button went
+        #: down, and whether it has moved since.
+        self._drag_label: str | None = None
+        self._label_moved = False
         self._pick_source: np.ndarray | None = None
         #: Which primary atoms are actually drawn. The pick source is the full
         #: atom array; hiding a category or choosing a component must also
@@ -266,6 +281,15 @@ class ViewportWidget(QOpenGLWidget):
         self._last_pos = event.position().toPoint()
         self._press_pos = self._last_pos
         self._buttons = event.buttons()
+        # A press on a label's text grabs the label instead of the camera.
+        # Tested before anything else, because the alternative — turning the
+        # model when the reader meant to move a word — is the failure that
+        # makes hand placement unusable.
+        self._drag_label = None
+        self._label_moved = False
+        if (event.button() == Qt.MouseButton.LeftButton
+                and not event.modifiers()):
+            self._drag_label = self.overlay.label_at(self._last_pos)
 
     def mouseReleaseEvent(self, event) -> None:
         """A click picks; a drag rotates and must not.
@@ -280,6 +304,17 @@ class ViewportWidget(QOpenGLWidget):
         the user turns the structure.
         """
         pos = event.position().toPoint()
+        if self._drag_label is not None:
+            # A press on a label never picks an atom, moved or not: the thing
+            # under the cursor was the text, not the structure behind it.
+            if self._label_moved:
+                self.label_drag_done.emit(self._drag_label)
+                self.status.emit("label moved; Annotate \u25b8 Labels has its "
+                                 "offset in pixels")
+            self._drag_label = None
+            self._press_pos = None
+            self._buttons = Qt.MouseButton.NoButton
+            return
         still = (self._press_pos is not None
                  and (pos - self._press_pos).manhattanLength() < CLICK_SLOP)
         if still and event.button() == Qt.MouseButton.LeftButton:
@@ -307,14 +342,31 @@ class ViewportWidget(QOpenGLWidget):
         self._buttons = Qt.MouseButton.NoButton
 
     def mouseMoveEvent(self, event) -> None:
-        if self._last_pos is None or self.scene is None:
+        if self._last_pos is None:
             return
         pos = event.position().toPoint()
-        dx = (pos.x() - self._last_pos.x()) / max(self.width(), 1)
-        dy = (pos.y() - self._last_pos.y()) / max(self.height(), 1)
+        moved_px = (pos.x() - self._last_pos.x(), pos.y() - self._last_pos.y())
         self._last_pos = pos
         buttons = event.buttons()
         mods = event.modifiers()
+
+        if self._drag_label is not None and buttons & Qt.MouseButton.LeftButton:
+            # Before the scene is consulted, because moving text over the view
+            # needs no scene: the guard below is about the camera, and a label
+            # that could only be dragged once a structure had been rendered
+            # would be a rule nobody could guess.
+            #
+            # Pixels, not the normalised deltas the camera turns on: a label's
+            # offset is in pixels, and the text has to stay under the cursor.
+            self._label_moved = True
+            self.label_dragged.emit(self._drag_label,
+                                    float(moved_px[0]), float(moved_px[1]))
+            return
+
+        if self.scene is None:
+            return
+        dx = moved_px[0] / max(self.width(), 1)
+        dy = moved_px[1] / max(self.height(), 1)
 
         if buttons & Qt.MouseButton.LeftButton:
             if mods & Qt.KeyboardModifier.ShiftModifier:

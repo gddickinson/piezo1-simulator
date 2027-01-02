@@ -30,6 +30,9 @@ KEYWORDS = {
                            "nodes cartoon ribbon style representation surface "
                            "mesh dots wireframe lines sticks putty sausage "
                            "arrows coil rod preset shading illustrative",
+    "annotate.labels": "label text caption name annotate drag move "
+                       "position place offset reposition nudge leader "
+                       "arrow boxed",
     "annotate.sites": "yoda yoda1 agonist gate latch pocket binding site",
     "annotate.variants": "mutation mutant r2456h disease clinvar gof lof "
                          "pathogenic patient my variants variant list "

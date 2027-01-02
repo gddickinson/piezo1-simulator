@@ -18,17 +18,26 @@ from PyQt6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QPushButton,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
-from ..labels import LABEL_STYLES, Label, anchor_for_selection
+from ..labels import (DEFAULT_OFFSET, LABEL_STYLES, Label,
+                      anchor_for_selection)
 from ..theme import tone
 
 __all__ = ["LabelPanel", "DEFAULT_SET"]
 
 #: The set a label joins when the reader has not made another.
 DEFAULT_SET = "My labels"
+
+#: How far the offset boxes reach, in pixels. Larger than any window this
+#: runs in would put the text off screen with no way back but Reset.
+OFFSET_LIMIT = 2000
+
+#: Where a new label starts, as the boxes show it: pixels above the residue.
+DEFAULT_UP = int(-DEFAULT_OFFSET[1])
 
 
 class LabelPanel(QWidget):
@@ -99,6 +108,41 @@ class LabelPanel(QWidget):
         self.apply_button.clicked.connect(self.apply_text)
         text_row.addWidget(self.apply_button)
         layout.addLayout(text_row)
+
+        # Where the text sits relative to what it names. The same two
+        # numbers the drag writes, so a reader can drag it roughly there and
+        # then type the last few pixels — or type them all, with no mouse.
+        self.place_caption = QLabel(
+            "Position — drag the label in the view, or set the pixels here "
+            "(right and up from the residue):")
+        self.place_caption.setWordWrap(True)
+        tone(self.place_caption, "muted", "font-size:11px;")
+        layout.addWidget(self.place_caption)
+
+        place_row = QHBoxLayout()
+        place_row.addWidget(QLabel("right"))
+        self.offset_x = QSpinBox()
+        self.offset_x.setRange(-OFFSET_LIMIT, OFFSET_LIMIT)
+        self.offset_x.setSuffix(" px")
+        self.offset_x.setToolTip(
+            "Pixels right of the residue. Negative is left.")
+        self.offset_x.valueChanged.connect(self._offset_typed)
+        place_row.addWidget(self.offset_x)
+        place_row.addWidget(QLabel("up"))
+        self.offset_y = QSpinBox()
+        self.offset_y.setRange(-OFFSET_LIMIT, OFFSET_LIMIT)
+        self.offset_y.setSuffix(" px")
+        self.offset_y.setToolTip(
+            "Pixels above the residue. Negative is below.")
+        self.offset_y.valueChanged.connect(self._offset_typed)
+        place_row.addWidget(self.offset_y)
+        self.reset_button = QPushButton("Reset")
+        self.reset_button.setToolTip(
+            f"Back to where a new label starts, {DEFAULT_UP} px above the "
+            f"residue.")
+        self.reset_button.clicked.connect(self.reset_offset)
+        place_row.addWidget(self.reset_button)
+        layout.addLayout(place_row)
 
         buttons = QHBoxLayout()
         self.remove_button = QPushButton("Remove")
@@ -193,6 +237,90 @@ class LabelPanel(QWidget):
     def _load_editor(self, _row: int = -1) -> None:
         label = self._selected()
         self.text_edit.setText(label.text if label is not None else "")
+        self._show_offset(label)
+
+    # ------------------------------------------------------------ position
+
+    def _show_offset(self, label) -> None:
+        """Put a label's offset in the boxes without writing it back.
+
+        Signals are blocked because `setValue` fires `valueChanged`, which
+        would place the label at the number just read from it — harmless
+        until the label came from a drag, whose two pixels of rounding would
+        then be written back as an edit.
+        """
+        for box in (self.offset_x, self.offset_y):
+            box.blockSignals(True)
+            box.setEnabled(label is not None)
+        if label is not None:
+            self.offset_x.setValue(int(round(label.offset[0])))
+            # Up is positive in the boxes and negative in pixels, because
+            # the reader is placing text on a model, not addressing a raster.
+            self.offset_y.setValue(int(round(-label.offset[1])))
+        else:
+            self.offset_x.setValue(0)
+            self.offset_y.setValue(0)
+        for box in (self.offset_x, self.offset_y):
+            box.blockSignals(False)
+
+    def show_offset_of(self, key: str) -> None:
+        """Refresh the boxes if they are showing the label with this key."""
+        label = self._selected()
+        if label is not None and label.key == key:
+            self._show_offset(label)
+
+    def _offset_typed(self) -> None:
+        """The boxes were changed by hand: place the selected label there."""
+        label = self._selected()
+        if label is None:
+            return
+        self._store().place(label.key, float(self.offset_x.value()),
+                            float(-self.offset_y.value()))
+        self.status.setText(
+            f"\u201c{label.text}\u201d sits {self.offset_x.value()} px right "
+            f"and {self.offset_y.value()} px up from the residue.")
+        self.labels_changed.emit()
+
+    def reset_offset(self) -> None:
+        """Back to where a new label starts."""
+        label = self._selected()
+        if label is None:
+            self.status.setText("No label chosen: pick one in the list above.")
+            return
+        self._store().place(label.key, *DEFAULT_OFFSET)
+        self._show_offset(label)
+        self.status.setText(
+            f"\u201c{label.text}\u201d is back {DEFAULT_UP} px above its "
+            f"residue.")
+        self.labels_changed.emit()
+
+    def dragged(self, key: str, dx: float, dy: float) -> None:
+        """A label was dragged in the view: move it and follow in the boxes.
+
+        One path for both ways of placing a label. Dragging clears the radial
+        reach (see `LabelStore.move`), so a label placed by hand stays where
+        it was put instead of being re-aimed from the middle of its set on
+        the next frame.
+        """
+        label = self._store().move(key, dx, dy)
+        if label is None:
+            return
+        self.show_offset_of(key)
+        # Redraw, but do not announce the change: `labels_changed` is what
+        # records an undo step, and a deep copy of every label set per mouse
+        # move would both cost and bury the reader's undo history under one
+        # gesture. `drag_finished` announces it once.
+        self._win.refresh_labels()
+
+    def drag_finished(self, key: str) -> None:
+        """The reader let go: one redraw and one undo step for the gesture."""
+        label = self._store().find(key)
+        if label is not None:
+            self.status.setText(
+                f"\u201c{label.text}\u201d moved to "
+                f"{int(round(label.offset[0]))} px right and "
+                f"{int(round(-label.offset[1]))} px up from its residue.")
+        self.labels_changed.emit()
 
     def focus_text(self) -> None:
         """Put the cursor in the text box, ready to replace what is there."""

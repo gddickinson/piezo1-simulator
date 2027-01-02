@@ -243,6 +243,13 @@ residue number and therefore all three.</p>
 <p>Rotating does not select. A click only registers if the mouse has barely
 moved between press and release, so dragging to turn the structure will not
 pick anything by accident, however the drag ends.</p>
+<p>A press on a <b>label's text</b> is the exception: it takes hold of the
+label instead of the model, so dragging moves the text and never turns the
+structure, and letting go picks nothing. Where you leave it is kept in pixels
+from the residue, shown and editable in [[Annotate ▸ Labels]] — drag it
+roughly into the clear, then type the last few pixels, or type all of them
+with no mouse at all. Reset puts it back above the residue, Ctrl+Z takes the
+move back, and a project file brings the label back where you left it.</p>
 
 <h3>Right-click — the context menu</h3>
 <p>Right-clicking opens a menu for whatever is under the cursor. On a residue

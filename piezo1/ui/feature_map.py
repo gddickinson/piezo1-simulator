@@ -202,7 +202,9 @@ _ANNOTATE = (
     _f("annotate.labels", "Labels", "Annotate", "panel",
        "Text anchored to a residue, with a leader line, for tutorials and "
        "for images to put in a talk. A label follows its residue through a "
-       "rotation and through a change of entry."),
+       "rotation and through a change of entry. Where it sits is the "
+       "reader's: drag the text in the view, or type its offset in pixels "
+       "here, and a project file brings it back where it was left."),
     _f("annotate.figure", "Figure", "Annotate", "panel",
        "Build a published panel from the selection: colour it and ghost "
        "everything else pale grey, draw its side chains as sticks with "

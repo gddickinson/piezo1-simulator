@@ -257,3 +257,62 @@ def test_the_menu_carries_both_project_entries(window):
         assert action is not None, f"{label} is not in the menu bar"
         assert action.toolTip()
         assert action.isEnabled()
+
+
+# ------------------------------- a label comes back where the reader put it
+
+def test_a_hand_placed_label_survives_a_save_and_an_open(measured, app,
+                                                         tmp_path):
+    """The point of storing the offset: the reader dragged the text clear of
+    the model, and opening the project must not put it back on top."""
+    win = measured
+    panel = win.label_panel
+    win.label_store.clear()
+    win.selected_residues = [2496]
+    win.selection_chains = ("A",)
+    panel.add_from_selection()
+    label = win.label_store.get(panel.current_set()).labels[0]
+    panel.label_list.setCurrentRow(0)
+    panel.dragged(label.key, 85.0, -130.0)
+    panel.drag_finished(label.key)
+    placed = label.offset
+    assert placed == (85.0, -158.0)
+
+    path = tmp_path / "placed.json"
+    save_project(win.project.gather(), path)
+
+    win.label_store.clear()
+    panel.refresh()
+    app.processEvents()
+    assert win.label_store.get(panel.current_set()).labels == []
+
+    win.project.open_path(path)
+    app.processEvents()
+    back = win.label_store.get(panel.current_set()).labels
+    assert len(back) == 1, "the label did not come back"
+    assert back[0].offset == placed
+    assert back[0].text == label.text
+    assert back[0].anchor.res_seq == 2496
+    assert back[0].anchor.chain == "A"
+
+
+def test_opening_a_project_does_not_keep_the_old_labels_as_well(
+        measured, app, tmp_path):
+    """A project is the reader's work, not an addition to whatever was on
+    screen: two copies of every label is the other way to get this wrong."""
+    win = measured
+    panel = win.label_panel
+    win.label_store.clear()
+    win.selected_residues = [2496]
+    win.selection_chains = ("A",)
+    panel.add_from_selection()
+    path = tmp_path / "one.json"
+    save_project(win.project.gather(), path)
+
+    win.selected_residues = [2475]
+    panel.add_from_selection()
+    assert len(win.label_store.get(panel.current_set()).labels) == 2
+
+    win.project.open_path(path)
+    app.processEvents()
+    assert len(win.label_store.get(panel.current_set()).labels) == 1

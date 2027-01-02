@@ -36,6 +36,12 @@ class LabelOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setGeometry(viewport.rect())
+        #: Where each anchored label's text landed on this frame, by the
+        #: stored label's key. Filled by the painter because the painter is
+        #: the only thing that knows: the text is nudged off its neighbours
+        #: by `_free_slot`, so its position is not the anchor plus the
+        #: offset. Read by `label_at` to say what the reader grabbed.
+        self.text_rects: dict[str, object] = {}
 
     def background(self):
         """The viewport's clear colour, which decides the halo and the ink."""
@@ -123,9 +129,25 @@ class LabelOverlay(QWidget):
         placed.append(rect)
         return x, y
 
+    def label_at(self, point):
+        """The key of the anchored label drawn under this widget point.
+
+        The rectangles are this frame's, so what the reader grabs is what
+        they see. Later labels win where two overlap, which is the one drawn
+        on top. Returns None when the point is over no label.
+        """
+        hit = None
+        for key, rect in self.text_rects.items():
+            if key and rect.contains(float(point.x()), float(point.y())):
+                hit = key
+        return hit
+
     def _draw_annotations(self, painter: QPainter, labels) -> None:
         """Anchored text with a leader line back to what it names."""
+        from PyQt6.QtCore import QRectF
+
         placed: list = []
+        self.text_rects = {}
         # Radial labels are placed against each other, so their direction
         # is worked out once for the whole set, from this frame's camera.
         offsets = radial_offsets(
@@ -150,6 +172,10 @@ class LabelOverlay(QWidget):
             # that still points at the requested spot names the wrong thing
             # as soon as two labels have been moved apart.
             end = QPointF(x + width / 2.0, y - height / 2.0 + 2)
+            # Where this text is, for `label_at`. Grown by 3 px so a label
+            # can be grabbed by the gap between its letters.
+            self.text_rects[getattr(label, "key", "")] = QRectF(
+                x - 9, y - height, width + 18, height + 6)
             painter.setPen(QPen(self.halo(), 3.0))
             painter.drawLine(start, end)
             painter.setPen(QPen(colour, 1.4))

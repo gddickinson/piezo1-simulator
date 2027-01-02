@@ -98,6 +98,12 @@ class PanelsMixin:
         self.label_panel.labels_changed.connect(self.refresh_labels)
         self.label_panel.labels_changed.connect(
             lambda: self.undo.record("a change to the labels"))
+        # Dragging a label on screen is the same edit as typing its offset
+        # into the panel, so it goes through the panel and both ways end in
+        # one place.
+        self.viewport.label_dragged.connect(self.label_panel.dragged)
+        self.viewport.label_drag_done.connect(
+            self.label_panel.drag_finished)
 
         from .panels.reference_panel import ReferencePanel
         self.reference_panel = ReferencePanel(self)
