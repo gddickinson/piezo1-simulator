@@ -37,6 +37,10 @@ __all__ = ["SelectionPanel"]
 _STYLE_KEYS = tuple(STYLES)
 
 
+def _count(residues) -> str:
+    return f"{len(residues)} residue{'' if len(residues) == 1 else 's'}"
+
+
 class SelectionPanel(QWidget):
     """Keep selections as named groups and choose how each one looks."""
 
@@ -199,10 +203,13 @@ class SelectionPanel(QWidget):
                               chains=getattr(self.win, "selection_chains",
                                              None))
         controller.reset_current_look()
+        # The live selection is drawn over the group it became, so left up it
+        # hid every change of style, colour or visibility made to the group.
+        self.win._highlight([], "")
         controller.redraw()
         self.refresh(select=name)
         self.win._set_status(
-            f"kept {len(residues)} residues as “{name}” — it stays drawn while "
+            f"kept {_count(residues)} as “{name}” — it stays drawn while "
             f"you select something else")
 
     def keep_current_all_chains(self) -> None:
@@ -339,6 +346,14 @@ class SelectionPanel(QWidget):
         self.ghost_value.setText(f"{int(percent)}%")
         self.win.selection_groups.set_rest_opacity(int(percent) / 100.0)
 
+    def show_rest_opacity(self, value: float) -> None:
+        """Put the slider where the drawing is, without redrawing."""
+        percent = int(round(value * 100))
+        self.ghost_slider.blockSignals(True)
+        self.ghost_slider.setValue(percent)
+        self.ghost_slider.blockSignals(False)
+        self.ghost_value.setText(f"{percent}%")
+
     # -------------------------------------------------------------- display
 
     def refresh(self, select: str = "") -> None:
@@ -361,7 +376,7 @@ class SelectionPanel(QWidget):
     @staticmethod
     def _row_text(group) -> str:
         shown = "" if group.visible else "  (hidden)"
-        return (f"{group.name} — {len(group.residues)} residues, "
+        return (f"{group.name} — {_count(group.residues)}, "
                 f"{STYLES[group.style].label.lower()}{shown}")
 
     def _refresh_list_text(self) -> None:

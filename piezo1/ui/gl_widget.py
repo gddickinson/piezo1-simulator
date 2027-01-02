@@ -119,6 +119,7 @@ class ViewportWidget(QOpenGLWidget):
     #: follow this one; nothing else in the window needs it, because every
     #: other consumer of the camera reads it when it renders.
     camera_moved = pyqtSignal()
+    radius_step = pyqtSignal(float)     # a factor on the drawn atom size
 
     #: A label the reader is dragging has moved this many pixels. The
     #: viewport does not own the label store, so it reports the gesture and
@@ -195,6 +196,8 @@ class ViewportWidget(QOpenGLWidget):
         import moderngl
         self.ctx = moderngl.create_context(require=410)
         self.scene = Scene(self.ctx, self.settings)
+        # `scene_ready` frames the first model, and resizeGL comes after it.
+        self.resizeGL(self.width(), self.height())
         info = self.ctx.info
         self.status.emit(f"OpenGL {info['GL_VERSION']} — {info['GL_RENDERER']}")
         self.scene_ready.emit(self.scene)
@@ -404,10 +407,8 @@ class ViewportWidget(QOpenGLWidget):
             self.status.emit("orthographic" if cam.orthographic else "perspective")
         elif key == Qt.Key.Key_Space:
             self.set_spin(0.0 if self._spin_speed else 30.0)
-        elif key in (Qt.Key.Key_Plus, Qt.Key.Key_Equal):
-            self.scene.radius_scale *= 1.15
-        elif key == Qt.Key.Key_Minus:
-            self.scene.radius_scale /= 1.15
+        elif key in (Qt.Key.Key_Plus, Qt.Key.Key_Equal, Qt.Key.Key_Minus):
+            self.radius_step.emit(1 / 1.15 if key == Qt.Key.Key_Minus else 1.15)
         else:
             super().keyPressEvent(event)
             return
@@ -420,14 +421,15 @@ class ViewportWidget(QOpenGLWidget):
         """Supply the coordinate array that clicks should be tested against."""
         self._pick_source = None if coords is None else np.asarray(coords, np.float64)
         self._pick_mask = None                     # a new array, a new mask
+        if self.scene is not None:
+            self.scene.extent = self._pick_source
 
     def set_pick_mask(self, mask: np.ndarray | None) -> None:
         """Restrict picking to the atoms currently drawn. None means all."""
         if (mask is not None and self._pick_source is not None
                 and len(mask) != len(self._pick_source)):
             # A mask for a different array would silently shift every pick;
-            # dropping it fails towards "everything pickable", which is the
-            # pre-mask behaviour rather than a new wrong one.
+            # everything pickable is the safer way to fail.
             mask = None
         self._pick_mask = None if mask is None else np.asarray(mask, dtype=bool)
 

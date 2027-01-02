@@ -88,7 +88,11 @@ class SelectionMixin:
             n = int(mask.sum())
             if n:
                 self._paint_selection(mask)
-                self._set_status(f"{label}: {n} atoms highlighted")
+                asked = {int(r) for r in residues}
+                there = len(asked & set(st.res_seq[mask].tolist()))
+                part = (f" · {there} of its {len(asked)} residues are modelled "
+                        f"here" if there < len(asked) else "")
+                self._set_status(f"{label}: {n} atoms highlighted{part}")
             else:
                 self._set_status(f"{label}: no atoms — residues not modelled "
                                  f"in {self.record.pdb if self.record else '?'}")

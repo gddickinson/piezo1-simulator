@@ -178,14 +178,14 @@ class FigurePanel(QWidget):
         row.addWidget(self.paper_button)
         inner.addLayout(row)
 
-        row = QHBoxLayout()
         self.membrane_button = QPushButton("Out / In on the bilayer")
         self.membrane_button.setToolTip(
             "The two words against the fitted leaflets, the way a membrane "
             "protein's panels mark which side is which.")
         self.membrane_button.clicked.connect(
             self.membrane_labels_requested.emit)
-        row.addWidget(self.membrane_button)
+        inner.addWidget(self.membrane_button)
+        row = QHBoxLayout()
         self.domain_combo = QComboBox()
         for key in ("inner_helix", "outer_helix", "anchor", "beam", "cap",
                     "ctd", "latch", "repeat_a", "repeat_b", "repeat_c"):

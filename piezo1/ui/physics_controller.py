@@ -238,6 +238,7 @@ class PhysicsController:
                 self._build_ca_map()
             mag = np.linalg.norm(self.win.modes.vectors[self._mode_index], axis=1)
             self.win.view.values = mag[self._ca_map]
+            self.win.view.color_override = None
             self.win.view.color_by = ColorBy.VALUE
         self.win.view.rebuild()
         self.win.viewport.update()
@@ -270,6 +271,7 @@ class PhysicsController:
                 self._build_ca_map()
             msf = np.asarray(self.win.modes.msf(), dtype=float)
             self.win.view.values = msf[self._ca_map]
+            self.win.view.color_override = None
             self.win.view.color_by = ColorBy.VALUE
             self.win._set_status(self.fluctuation_line())
         self.win.view.rebuild()

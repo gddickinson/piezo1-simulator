@@ -1,0 +1,253 @@
+"""Defects found by pressing the real window's controls, one function at a time.
+
+Each test here failed before the change it guards. They share one shape: a
+control that did what its own code said, and left something on screen
+disagreeing with it — a ticked box with nothing drawn, a chooser showing a
+surface that was not the one drawn, a panel whose right-hand edge could not be
+reached.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+moderngl = pytest.importorskip("moderngl")
+pytest.importorskip("PyQt6.QtWidgets")
+
+from PyQt6.QtCore import Qt  # noqa: E402
+from PyQt6.QtTest import QTest  # noqa: E402
+from PyQt6.QtWidgets import QApplication  # noqa: E402
+
+from piezo1.config import STRUCTURE_DIR, RenderSettings  # noqa: E402
+from piezo1.render.representation_types import ColorBy, Style  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture(scope="module")
+def window(app):
+    if not (STRUCTURE_DIR / "8YEZ.cif").exists():
+        pytest.skip("no structures downloaded; run python -m piezo1.io.fetch")
+    from piezo1.render.scene import Scene
+    from piezo1.ui.gl_widget import configure_surface_format
+    from piezo1.ui.main_window import MainWindow
+
+    configure_surface_format()
+    win = MainWindow()
+    win.resize(1436, 861)
+    win.show()
+    app.processEvents()
+    try:
+        ctx = moderngl.create_standalone_context(require=410)
+    except Exception as exc:                           # pragma: no cover
+        pytest.skip(f"no OpenGL 4.1 context available: {exc}")
+    scene = Scene(ctx, RenderSettings(samples=1))
+    scene.resize(900, 700)
+    win.viewport.scene = scene
+    win._on_scene_ready(scene)
+    app.processEvents()
+    yield win
+    _until(app, lambda: win.analysis._thread is None
+           and getattr(win, "_surface_thread", None) is None)
+    win.close()
+
+
+def _until(app, test, seconds: float = 120.0) -> None:
+    deadline = time.time() + seconds
+    while not test():
+        app.processEvents()
+        time.sleep(0.01)
+        if time.time() > deadline:                     # pragma: no cover
+            pytest.fail("never finished")
+    app.processEvents()
+
+
+def _status(window) -> str:
+    return window.status_label.text()
+
+
+# ------------------------------------------------------ panels fit their dock
+
+def test_every_section_fits_the_panel_it_opens_in(window, app):
+    """Structure > Model needed 486 px in a 359 px dock, with no scroll bar."""
+    for name, panel in window.group_panels.items():
+        window.rail.select(name)
+        for title in panel.section_titles():
+            for other in panel.section_titles():
+                panel.set_open(other, other == title)
+            app.processEvents()
+            need = panel.widget().minimumSizeHint().width()
+            assert need <= panel.viewport().width(), (name, title, need)
+    window.rail.select("Structure")
+
+
+# ---------------------------------------------------------------- framing
+
+def test_the_r_key_frames_the_model_and_not_the_lipids(window, app):
+    window._reset_camera()
+    camera = window.viewport.scene.camera
+    whole = camera.distance
+    camera.zoom(0.5)
+    QTest.keyClick(window.viewport, Qt.Key.Key_R)
+    assert camera.distance == pytest.approx(whole, rel=0.01)
+
+
+def test_the_plus_key_moves_the_atom_size_slider(window, app):
+    slider = window.structure_panel.radius_slider
+    slider.setValue(100)
+    QTest.keyClick(window.viewport, Qt.Key.Key_Plus)
+    assert slider.value() == 115
+    assert window.viewport.scene.radius_scale == pytest.approx(1.15)
+    slider.setValue(100)
+
+
+# ------------------------------------------------------------- the surface
+
+def test_a_surface_setting_changed_during_a_build_is_the_one_drawn(window, app):
+    """It was refused, and the chooser showed a surface that was not drawn."""
+    from dataclasses import replace
+    window.view.surface_spec = replace(window.view.surface_spec, grid=3.0)
+    window._set_style(Style.SURFACE)
+    assert window._surface_thread is not None          # not on the GUI thread
+    window._set_surface_field("kind", "vdw")
+    _until(app, lambda: window._surface_thread is None)
+    assert window.view.surface_is_current()
+    assert "vdw" in _status(window)
+    # A colour is part of the surface, so it too goes to the worker.
+    window._set_color(ColorBy.CHAIN)
+    assert window._surface_thread is not None
+    _until(app, lambda: window._surface_thread is None)
+    window._set_color(ColorBy.DOMAIN)
+    window._set_style(Style.CARTOON)
+    _until(app, lambda: window._surface_thread is None)
+    assert not any("surface" in name for name in window.viewport.scene.batches)
+
+
+# ------------------------------------------------------- one run at a time
+
+def test_an_analysis_asked_for_during_another_runs_after_it(window, app):
+    """Pockets pressed during the pore run stayed ticked and never drew."""
+    tick = window.actions_by_label
+    tick["Pore surface"].setChecked(True)
+    tick["Pockets"].setChecked(True)
+    assert "starts when pore finishes" in _status(window)
+    _until(app, lambda: window.analysis._thread is None)
+    assert window.pore_surface.visible and window.pocket_view.visible
+    tick["Pore surface"].setChecked(False)
+    tick["Pockets"].setChecked(False)
+
+
+# -------------------------------------------------------- saying why not
+
+def test_own_table_colouring_unticks_itself_with_no_table(window, app):
+    action = window.actions_by_label["Colour by my own table"]
+    action.setChecked(True)
+    assert not action.isChecked()
+    assert "open a table first" in _status(window)
+
+
+@pytest.mark.parametrize("scheme, words", [
+    (ColorBy.VALUE, "no computed value"),
+    (ColorBy.PROVENANCE, "everything drawn here was measured"),
+    (ColorBy.ELEMENT, "follows the C-alphas")])
+def test_a_scheme_that_paints_one_colour_says_why(window, app, scheme, words):
+    window._set_color(scheme)
+    assert words in _status(window)
+    window._set_color(ColorBy.DOMAIN)
+    assert words not in _status(window)
+
+
+def test_a_partly_modelled_group_says_how_much_of_it_is_there(window, app):
+    window._highlight(range(1388, 1412), "spliced segment")
+    assert "of its 24 residues are modelled here" in _status(window)
+    window._highlight([2456], "R2456")
+    assert "modelled here" not in _status(window)
+    window._highlight([], "")
+
+
+# ----------------------------------------------------- lists, undo and groups
+
+def _click_row(view, row):
+    item = view.item(row)
+    view.scrollToItem(item)
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton,
+                     pos=view.visualItemRect(item).center())
+
+
+def test_the_same_domain_can_be_chosen_again_after_clearing(window, app):
+    window.rail.select("Annotate")
+    panel = window.group_panels["Annotate"]
+    panel.set_open("Domains", True)
+    app.processEvents()
+    rows = window.annotation_panel.domain_list
+    _click_row(rows, 7)
+    chosen = list(window.selected_residues)
+    assert chosen
+    window._highlight([], "")
+    _click_row(rows, 7)
+    assert window.selected_residues == chosen
+
+
+def test_undo_reaches_the_labels_panel_as_well_as_the_view(window, app):
+    window._highlight([2456], "R2456")
+    panel = window.label_panel
+    panel.clear_set()
+    panel.add_from_selection()
+    before = panel.label_list.count()
+    panel.remove_selected()
+    assert panel.label_list.count() == before - 1
+    window.undo.undo()
+    assert panel.label_list.count() == before
+    panel.clear_set()
+
+
+def test_keeping_a_group_uncovers_it(window, app):
+    """The selection is drawn on top, so restyling the group showed nothing."""
+    window._highlight([2456], "R2456")
+    window.selection_panel.keep_current()
+    assert window.selected_residues == []
+    assert "kept 1 residue as" in _status(window)
+    window.selection_groups.groups.clear()
+    window.selection_groups.redraw()
+
+
+# ------------------------------------------------------------------ figures
+
+def test_a_colour_scheme_replaces_the_paper_colours(window, app):
+    """Painted over every scheme, they left Colour by changing nothing."""
+    window._paper_colours()
+    painted = window.view.atom_colors().copy()
+    window._set_color(ColorBy.CHAIN)
+    assert abs(window.view.atom_colors() - painted).max() > 0.1
+    window._set_color(ColorBy.DOMAIN)
+
+
+def test_leaving_figure_mode_puts_back_the_readers_own_page(window, app):
+    window._set_background("black")
+    window._set_style(Style.TUBE)
+    window._figure_mode(True)
+    assert window._current_style() is Style.CARTOON     # the chooser follows
+    window._figure_mode(False)
+    assert window.background_key() == "black"
+    assert window.view.style is Style.TUBE
+    window._set_background("midnight")
+    window._set_style(Style.CARTOON)
+
+
+def test_figure_marks_are_named_in_words(window, app):
+    from piezo1.ui.figure_annotations import CLASSES, KIND_NAMES
+    assert {c.__name__ for c in CLASSES.values()} <= set(KIND_NAMES)
+
+
+def test_the_fade_slider_follows_the_right_click_menu(window, app):
+    window.selection_groups.set_rest_opacity(0.3)
+    assert window.selection_panel.ghost_slider.value() == 30
+    window.selection_groups.set_rest_opacity(1.0)

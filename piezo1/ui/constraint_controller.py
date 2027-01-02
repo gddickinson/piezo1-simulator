@@ -102,6 +102,7 @@ class ConstraintColourController:
             return
 
         window.view.values = self.result.per_atom
+        window.view.color_override = None
         window.view.color_by = ColorBy.CONSTRAINT
         window.view.rebuild()
         window.viewport.update()

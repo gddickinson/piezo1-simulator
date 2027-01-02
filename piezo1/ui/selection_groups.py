@@ -270,6 +270,10 @@ class SelectionGroupsController:
         self.rest_opacity = max(0.0, min(1.0, float(value)))
         self._apply_rest_opacity()
         self.win.viewport.update()
+        # The right-click menu and the tutorials set this as well.
+        panel = getattr(self.win, "selection_panel", None)
+        if panel is not None:
+            panel.show_rest_opacity(self.rest_opacity)
 
     def _apply_rest_opacity(self) -> None:
         """Fade everything in the scene except what is selected.

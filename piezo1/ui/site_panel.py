@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox,
                              QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                              QPushButton, QTableWidget, QTableWidgetItem,
                              QVBoxLayout, QWidget)
+from .reselect import answer_every_click
 from .theme import tone
 
 __all__ = ["SitePanel", "COLUMNS", "SORTS"]
@@ -117,6 +118,7 @@ class SitePanel(QWidget):
         self.table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.ResizeToContents)
         self.table.itemSelectionChanged.connect(self._on_selection)
+        answer_every_click(self.table, self._on_selection)
         layout.addWidget(self.table, 1)
 
         #: The selected row's own caveat. Always visible, never collapsible.

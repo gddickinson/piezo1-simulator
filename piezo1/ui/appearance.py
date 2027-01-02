@@ -10,6 +10,7 @@ protomers, whatever is currently visible.
 from __future__ import annotations
 
 from ..render.colormaps import has_prediction
+from ..render.representation_types import RIBBON_STYLES
 from ..render.representations import ColorBy, Style
 from .panels.structure_panel import COLOR_LABELS, STYLE_LABELS
 
@@ -42,21 +43,53 @@ class AppearanceMixin:
         if self.view is None:
             return
         self.view.style = style
-        self.view.rebuild()
+        # Several buttons change the style; the chooser says which is drawn.
+        self.structure_panel.set_state(style=style.value, announce=False)
+        self._rebuild_for_style(None)
         self._refresh_pick_mask()
         self.viewport.update()
 
     def _set_color(self, color: ColorBy) -> None:
         if self.view is None:
             return
+        # Paper colours are painted over every scheme, so left in place they
+        # made this chooser, and every other colouring, change nothing.
+        self.view.color_override = None
         self.view.color_by = color
-        self.view.rebuild()
+        self._rebuild_for_style(None)
         self.refresh_view_key()
         self.viewport.update()
-        if color is ColorBy.PLDDT and not has_prediction(self.view.structure):
-            self._set_status(
-                "nothing here was predicted, so there is no pLDDT to colour "
-                "by: grey is measured — B-factor has its own colouring")
+        # Said for every scheme: an explanation of the last one must not
+        # outlive it.
+        name = next((label for label, mode in COLOR_LABELS if mode is color),
+                    str(color))
+        self._set_status(self._why_one_colour() or f"coloured by: {name}")
+
+    def _why_one_colour(self) -> str:
+        """Why the chosen scheme paints everything alike here, or "".
+
+        A scheme that turns the model one flat colour without a word reads as
+        broken, or worse, as a measurement that came out the same everywhere.
+        """
+        view = self.view
+        if view.color_by in (ColorBy.PLDDT, ColorBy.PROVENANCE) \
+                and not has_prediction(view.structure):
+            if view.color_by is ColorBy.PLDDT:
+                return ("nothing here was predicted, so there is no pLDDT to "
+                        "colour by: grey is measured — B-factor has its own "
+                        "colouring")
+            return ("everything drawn here was measured, so it is all one "
+                    "colour — AlphaFold's parts are coloured once "
+                    "[[Structure ▸ Model]] ▸ Completeness adds them")
+        if view.color_by is ColorBy.VALUE and view.values is None:
+            return ("no computed value is on the model yet — colour by one "
+                    "from [[Measure ▸ Residue maps]] or [[Measure ▸ Dome and "
+                    "modes]]")
+        if view.color_by is ColorBy.ELEMENT and (
+                view.style in RIBBON_STYLES | {Style.TRACE_LINES}):
+            return ("a ribbon follows the C-alphas, so every part of it is "
+                    "carbon — choose Sticks or Spheres to see the elements")
+        return ""
 
     def _set_entities(self, visible) -> None:
         """Show or hide whole categories of content — lipid, detergent, the
@@ -65,7 +98,7 @@ class AppearanceMixin:
         if self.view is None:
             return
         self.view.visible_entities = frozenset(visible)
-        self.view.rebuild()
+        self._rebuild_for_style(None)
         self._refresh_pick_mask()
         self.viewport.update()
         hidden = [k for k in self.view.entity_map().present() if k not in visible]
@@ -76,7 +109,7 @@ class AppearanceMixin:
         if self.view is None:
             return
         self.view.ligands_as_spheres = on
-        self.view.rebuild()
+        self._rebuild_for_style(None)
         self._refresh_pick_mask()
         self.viewport.update()
 
@@ -84,7 +117,7 @@ class AppearanceMixin:
         if self.view is None:
             return
         self.view.ligand_style = key
-        self.view.rebuild()
+        self._rebuild_for_style(None)
         self.viewport.update()
 
     def _set_heteroatoms_by_element(self, on: bool) -> None:
@@ -92,8 +125,12 @@ class AppearanceMixin:
         if self.view is None:
             return
         self.view.heteroatoms_by_element = bool(on)
-        self.view.rebuild()
+        self._rebuild_for_style(None)
         self.viewport.update()
+        if on and self.view.style in RIBBON_STYLES | {Style.TRACE_LINES}:
+            self._set_status("a ribbon follows the C-alphas and has no "
+                             "heteroatoms to colour — choose Sticks or "
+                             "Spheres to see them")
 
     def _set_radius(self, scale: float) -> None:
         if self.viewport.scene is not None:

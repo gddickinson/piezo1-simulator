@@ -231,7 +231,9 @@ class OverlayController:
                 f"numbers do not correspond and this overlay is refused — "
                 f"fit them on the alignment instead, which maps "
                 f"{moving.reference} numbers onto {reference.reference} ones, "
-                f"or on shape alone")
+                f"or on shape alone"
+                + (", or open [[Compare ▸ PIEZO2 comparison]]"
+                   if paralogue else ""))
 
     def cleanup(self) -> None:
         if self._thread is not None:
@@ -329,6 +331,7 @@ class OverlayController:
         else:
             view.values = self.win.analysis.residue_values_to_atoms(
                 self.result.per_residue)
+            view.color_override = None
             view.color_by = ColorBy.VALUE
         view.rebuild()
         self.win.viewport.update()

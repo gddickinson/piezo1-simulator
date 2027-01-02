@@ -73,6 +73,16 @@ class LinesAndSurfaceMixin:
         return (spec.kind, spec.grid, spec.level, spec.sigma_scale,
                 spec.probe, int(mask.sum()), id(self.structure), tint), mask
 
+    def surface_is_current(self) -> bool:
+        """Whether the cached surface is the one these settings ask for.
+
+        True as well when there are too few atoms to contour, because then
+        there is nothing for a worker to do.
+        """
+        key, mask = self._surface_key(self.atom_colors())
+        return bool(mask.sum() < 4
+                    or (self._surface is not None and self._surface[0] == key))
+
     def rebuild_surface_data(self):
         """Compute the surface if it is not already cached, and return it.
 

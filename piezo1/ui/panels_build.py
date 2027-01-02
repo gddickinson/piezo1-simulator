@@ -101,6 +101,11 @@ class PanelsMixin:
         # Dragging a label on screen is the same edit as typing its offset
         # into the panel, so it goes through the panel and both ways end in
         # one place.
+        # The + and - keys move the slider, which then sizes the atoms, so the
+        # two cannot show different sizes.
+        slider = self.structure_panel.radius_slider
+        self.viewport.radius_step.connect(
+            lambda factor: slider.setValue(round(slider.value() * factor)))
         self.viewport.label_dragged.connect(self.label_panel.dragged)
         self.viewport.label_drag_done.connect(
             self.label_panel.drag_finished)

@@ -196,6 +196,11 @@ class UndoStack:
             if store is not None:
                 store._sets = copy.deepcopy(marks.label_sets)
                 win.refresh_labels()
+                # The panel lists the same labels, and its offset boxes write
+                # to them: left stale, it showed the move just taken back.
+                labels = getattr(win, "label_panel", None)
+                if labels is not None:
+                    labels.refresh()
             panel = getattr(win, "measure_panel", None)
             if panel is not None and getattr(panel, "set", None) is not None:
                 panel.set.measurements = list(marks.measurements)

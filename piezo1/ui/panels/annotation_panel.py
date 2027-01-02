@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout,
 
 from ...core.annotations import (Annotations, annotation_gap,
                                  load_annotations)
+from ..reselect import answer_every_click
 from ..theme import follow, ink, readable, tone
 
 __all__ = ["AnnotationPanel"]
@@ -77,6 +78,8 @@ class AnnotationPanel(QWidget):
         self.domain_list = QListWidget()
         self._refill_domains()
         self.domain_list.currentItemChanged.connect(self._on_domain)
+        answer_every_click(self.domain_list, lambda: self._on_domain(
+            self.domain_list.currentItem()))
         v.addWidget(self.domain_list)
         return w
 
@@ -117,6 +120,8 @@ class AnnotationPanel(QWidget):
         self.site_list = QListWidget()
         self._refill_sites()
         self.site_list.currentItemChanged.connect(self._on_site)
+        answer_every_click(self.site_list, lambda: self._on_site(
+            self.site_list.currentItem()))
         v.addWidget(self.site_list)
         return w
 
@@ -181,6 +186,7 @@ class AnnotationPanel(QWidget):
         hh.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         hh.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
         self.variant_table.itemSelectionChanged.connect(self._on_variant)
+        answer_every_click(self.variant_table, self._on_variant)
         v.addWidget(self.variant_table)
 
         self.coverage_note = QLabel("")

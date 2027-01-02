@@ -187,6 +187,7 @@ class SideBySideController:
                    REFERENCE_COLOUR)
         scene = self.view.viewports["left"].scene
         if scene is not None and "left" in self._views:
+            scene.extent = self.win.structure.xyz
             scene.frame_all()
             if self._link is not None:
                 self._link.sync_from(0)

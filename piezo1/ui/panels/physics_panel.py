@@ -122,21 +122,22 @@ class PhysicsPanel(QWidget):
         row.addWidget(self.amp_value)
         v.addLayout(row)
 
-        row = QHBoxLayout()
         self.animate_button = QPushButton("Animate")
         self.animate_button.setToolTip('Drive the structure back and forth along the selected\nmode.')
         self.animate_button.setCheckable(True)
         self.animate_button.setEnabled(False)
         self.animate_button.toggled.connect(self._on_animate)
-        row.addWidget(self.animate_button)
+        v.addWidget(self.animate_button)
 
+        # One to a line: abreast, the three need 410 px, which is wider than
+        # the panel and cut the last one off.
         self.color_button = QPushButton("Colour by displacement")
 
         self.color_button.setToolTip('Colour each residue by how far this mode moves it.')
         self.color_button.setCheckable(True)
         self.color_button.setEnabled(False)
         self.color_button.toggled.connect(self.color_by_mode_requested.emit)
-        row.addWidget(self.color_button)
+        v.addWidget(self.color_button)
 
         # The whole mode set rather than one mode: sum |v|^2/lambda, which is
         # the quantity Round 82 validated against the deposited B-factors.
@@ -153,8 +154,7 @@ class PhysicsPanel(QWidget):
         self.fluctuation_button.setEnabled(False)
         self.fluctuation_button.toggled.connect(
             self.color_by_fluctuation_requested.emit)
-        row.addWidget(self.fluctuation_button)
-        v.addLayout(row)
+        v.addWidget(self.fluctuation_button)
         layout.addWidget(box)
 
         # ----------------------------------------------------------- morphing

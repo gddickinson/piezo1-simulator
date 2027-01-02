@@ -154,6 +154,9 @@ class PaperFigureMixin:
         """What the paper palette is and is not, for the status line."""
         return SAOTOME_SOURCE
 
+    #: Background, preset, style and lighting from before figure mode, or None.
+    _before_figure = None
+
     def _paper_colours(self, whole_helices: bool = False) -> None:
         """Colour the domains the way the paper's own panels colour them.
 
@@ -200,8 +203,17 @@ class PaperFigureMixin:
         self._set_status("back to the chosen colour scheme")
 
     def _figure_mode(self, on: bool = True) -> None:
-        """White page, paper shapes, flat shading, black labels."""
+        """White page, paper shapes, flat shading, black labels.
+
+        Leaving it puts back the page, shapes, style and lighting the reader
+        had, rather than the ones the viewer ships with.
+        """
         if on:
+            if self._before_figure is None:
+                self._before_figure = (self.background_key(),
+                                       self.render_preset_key(),
+                                       self._current_style(),
+                                       self.shading_mode())
             self._set_background("white")
             self._apply_preset("paper")
             self._set_style(Style.CARTOON)
@@ -211,8 +223,12 @@ class PaperFigureMixin:
                 "matte shading and black labels — the picture only, no "
                 "measured value changes")
         else:
-            self._set_background("midnight")
-            self._apply_preset("viewer")
-            self._set_shading(0)
+            page, shapes, style, light = self._before_figure or (
+                "midnight", "viewer", self._current_style(), 0)
+            self._before_figure = None
+            self._set_background(page)
+            self._apply_preset(shapes)
+            self._set_style(style)
+            self._set_shading(light)
             self._set_status("back to the screen view")
 

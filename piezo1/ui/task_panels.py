@@ -74,7 +74,7 @@ class TaskPanelsMixin:
         self.rail.select(GROUPS[0])
 
         self.resizeDocks([self.panel_dock],
-                         [min(400, max(self.width() // 4, 280))],
+                         [min(400, max(self.width() // 4, 360))],
                          Qt.Orientation.Horizontal)
 
         self.second_dock = None

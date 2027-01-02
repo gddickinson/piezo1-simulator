@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
+    QComboBox,
     QFrame,
     QScrollArea,
     QSizePolicy,
@@ -33,6 +34,26 @@ __all__ = ["Accordion"]
 #: ``parameter_audit_exemptions``.
 HEADER_HEIGHT = 26
 SECTION_GAP = 2
+#: The fewest characters a chooser keeps visible when its panel is narrow.
+COMBO_CHARACTERS = 5
+
+
+def let_shrink(combo: QComboBox) -> None:
+    """Let a chooser be narrower than its longest entry.
+
+    Qt's default makes the longest entry the chooser's minimum width, and that
+    minimum passes up through the layout: one long entry name pushed the whole
+    Structure panel 127 px past the edge of its dock. The opened list still
+    shows every entry in full.
+    """
+    combo.setSizeAdjustPolicy(
+        QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+    combo.setMinimumContentsLength(COMBO_CHARACTERS)
+    combo.setSizePolicy(QSizePolicy.Policy.Expanding,
+                        combo.sizePolicy().verticalPolicy())
+    view = combo.view()
+    if view is not None:
+        view.setTextElideMode(Qt.TextElideMode.ElideNone)
 
 
 class Accordion(QScrollArea):
@@ -44,8 +65,10 @@ class Accordion(QScrollArea):
         super().__init__(parent)
         self.setWidgetResizable(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
+        # Only when the dock is dragged narrower than a section can go. Switched
+        # off outright it left the cut part of a panel with no way to reach it.
         self.setHorizontalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            Qt.ScrollBarPolicy.ScrollBarAsNeeded)
 
         self._body = QWidget()
         self._layout = QVBoxLayout(self._body)
@@ -79,6 +102,9 @@ class Accordion(QScrollArea):
                              QSizePolicy.Policy.Fixed)
         header.toggled.connect(
             lambda on, key=title: self._on_toggled(key, on))
+
+        for combo in widget.findChildren(QComboBox):
+            let_shrink(combo)
 
         # Before the stretch, so the sections stay at the top.
         index = self._layout.count() - 1

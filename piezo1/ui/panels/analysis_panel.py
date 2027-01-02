@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox,
                              QTableWidgetItem, QTabWidget, QVBoxLayout,
                              QWidget)
 
+from ..reselect import answer_every_click
 from ..profile_plot import Marker, ProfilePlot, Trace
 
 __all__ = ["AnalysisPanel"]
@@ -99,6 +100,7 @@ class AnalysisPanel(QWidget):
             "Select one to highlight the residues lining it.")
         self.constriction_table.itemSelectionChanged.connect(
             self._on_constriction)
+        answer_every_click(self.constriction_table, self._on_constriction)
         box.addWidget(self.constriction_table, 1)
         return page
 
@@ -183,6 +185,7 @@ class AnalysisPanel(QWidget):
         self.pocket_table = _table(["#", "volume (Å³)", "buried", "residues"])
         self.pocket_table.setToolTip("Select a pocket to highlight and frame it")
         self.pocket_table.itemSelectionChanged.connect(self._on_pocket)
+        answer_every_click(self.pocket_table, self._on_pocket)
         box.addWidget(self.pocket_table, 1)
 
         self.pocket_label = QLabel("no pockets computed")
@@ -267,6 +270,7 @@ class AnalysisPanel(QWidget):
 
         self.top_table = _table(["residue", "value"])
         self.top_table.itemSelectionChanged.connect(self._on_top_residue)
+        answer_every_click(self.top_table, self._on_top_residue)
         box.addWidget(self.top_table, 1)
         return page
 

@@ -141,10 +141,10 @@ class LabelPanel(QWidget):
             f"Back to where a new label starts, {DEFAULT_UP} px above the "
             f"residue.")
         self.reset_button.clicked.connect(self.reset_offset)
-        place_row.addWidget(self.reset_button)
         layout.addLayout(place_row)
 
         buttons = QHBoxLayout()
+        buttons.addWidget(self.reset_button)
         self.remove_button = QPushButton("Remove")
         self.remove_button.clicked.connect(self.remove_selected)
         buttons.addWidget(self.remove_button)

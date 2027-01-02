@@ -61,6 +61,8 @@ class Scene:
         self.shading = 0
         self._outline: OutlinePass | None = None
         self.viewport = (0, 0, 100, 100)
+        #: Coordinates of the model, which is what `frame_all` frames.
+        self.extent: np.ndarray | None = None
         self._configure_state()
 
     # ------------------------------------------------------------ GL state
@@ -210,7 +212,14 @@ class Scene:
     # ---------------------------------------------------------------- utils
 
     def frame_all(self) -> None:
-        """Point the camera at every sphere batch currently in the scene."""
+        """Point the camera at the model, or at the spheres if none is named.
+
+        A cartoon holds no spheres, so framing those alone zoomed the R key
+        onto the resolved lipids and left the side-by-side panes unframed.
+        """
+        if self.extent is not None and len(self.extent):
+            self.camera.frame(self.extent)
+            return
         pts: list[np.ndarray] = []
         for batch in self.batches.values():
             if isinstance(batch, SphereBatch) and batch.count and batch.vbo:

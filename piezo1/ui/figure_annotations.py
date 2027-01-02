@@ -210,7 +210,17 @@ class FigureAnnotations:
         kinds: dict[str, int] = {}
         for item in self._items:
             kinds[item.kind] = kinds.get(item.kind, 0) + 1
-        return ", ".join(f"{n} {k}" for k, n in sorted(kinds.items()))
+        return ", ".join(
+            f"{n} {KIND_NAMES.get(k, k)}{'s' if n > 1 else ''}"
+            for k, n in sorted(kinds.items()))
+
+
+#: What each mark is called to the reader, by its class name.
+KIND_NAMES = {
+    "Dimension": "size bar", "CurveNote": "dashed curve",
+    "ArrowNote": "arrow", "BoxNote": "box", "EllipseNote": "ellipse",
+    "TextNote": "text", "ScreenText": "caption",
+    "RotationNote": "rotation mark", "ColourBar": "colour bar"}
 
 
 #: Used by the panel and the tests: every annotation class that can be made

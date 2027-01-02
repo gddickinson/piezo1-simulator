@@ -89,10 +89,15 @@ class RenderStyleMixin:
     # ------------------------------------------------------------- rebuilding
 
     def _rebuild_for_style(self, message: str | None) -> None:
-        """Redraw, sending a surface to a worker and everything else inline."""
+        """Redraw, sending a surface to a worker and everything else inline.
+
+        A surface already computed is redrawn inline too: changing it from
+        solid to mesh is the same contour drawn another way.
+        """
         if self.view is None:
             return
-        if self.view.style is Style.SURFACE:
+        if (self.view.style is Style.SURFACE
+                and not self.view.surface_is_current()):
             self._start_surface(message)
             return
         self.view.rebuild()
@@ -102,8 +107,13 @@ class RenderStyleMixin:
 
     def _start_surface(self, message: str | None) -> None:
         if getattr(self, "_surface_thread", None) is not None:
-            self._set_status("a surface is already being built — one at a time")
+            # Remembered rather than refused. Refused, the chooser showed the
+            # new setting over a surface still drawn with the old one.
+            self._surface_again = True
+            self._set_status("finishing the surface before this one — yours "
+                             "is built next")
             return
+        self._surface_again = False
         spec = self.view.surface_spec
         self._set_status(f"building the {spec.kind} surface at "
                          f"{spec.grid:.1f} A — the window stays usable…")
@@ -121,7 +131,13 @@ class RenderStyleMixin:
         thread.start()
 
     def _surface_ready(self, summary: str) -> None:
-        if self.view is None:
+        if self.view is None or self.view.style is not Style.SURFACE:
+            return
+        if not self.view.surface_is_current():
+            # The settings, the colours or the structure moved on while this
+            # one was being built. Redrawing here would contour the new one on
+            # the GUI thread, so it goes back to the worker.
+            self._surface_again = True
             return
         self.view.rebuild()
         self.viewport.update()
@@ -141,6 +157,9 @@ class RenderStyleMixin:
             thread.deleteLater()
         self._surface_thread = None
         self._surface_worker = None
+        if getattr(self, "_surface_again", False):
+            self._surface_again = False
+            self._rebuild_for_style(None)
 
     def _restore_render_style(self, session) -> None:
         """Put back the shapes a session was saved with.

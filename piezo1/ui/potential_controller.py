@@ -92,6 +92,7 @@ class ElectrostaticColourController:
             return
 
         window.view.values = self.result.atom_potential
+        window.view.color_override = None
         window.view.color_by = ColorBy.POTENTIAL
         window.view.rebuild()
         window.viewport.update()

@@ -105,16 +105,17 @@ class OwnDataController:
                 win.viewport.update()
             return True
         if self.table is None:
-            win._set_status("open a table first — [[Annotate ▸ My own data]]")
+            self._refuse("open a table first — [[Structure ▸ Open a table of "
+                         "residues and values]]")
             return False
         if win.view is None or win.structure is None:
-            win._set_status("load a structure first")
+            self._refuse("load a structure first")
             return False
         if column:
             self.column = column
         values = self.table.columns.get(self.column)
         if not values:
-            win._set_status(f"the table has no column “{self.column}”")
+            self._refuse(f"the table has no column “{self.column}”")
             return False
 
         self.check = check_against(self.table, win.structure, self._numbering())
@@ -132,17 +133,22 @@ class OwnDataController:
             # on screen contradicts, which is this project's recurring fault.
             if self._on:
                 self.show(False)
-            from .overlay_state import refuse
-            refuse(win, "Colour by my own table", f"REFUSED: {refusal}")
+            self._refuse(f"REFUSED: {refusal}")
             return False
 
         win.view.values = self.per_atom(values)
+        win.view.color_override = None
         win.view.color_by = ColorBy.VALUE
         win.view.rebuild()
         win.viewport.update()
         self._on = True
         win._set_status(self.status_line())
         return True
+
+    def _refuse(self, message: str) -> None:
+        """Say why nothing was painted, and put the toggle back."""
+        from .overlay_state import refuse
+        refuse(self.win, "Colour by my own table", message)
 
     def per_atom(self, values: dict[int, float]) -> np.ndarray:
         """One value per atom, ``nan`` where the table says nothing.

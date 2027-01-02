@@ -440,7 +440,7 @@ class MainWindow(WindowLifecycleMixin, AlignmentMixin, CompanionMixin,
         self.view.ligand_style = self.structure_panel.current_ligand_style()
         self.view.heteroatoms_by_element = (
             self.structure_panel.heteroatom_check.isChecked())
-        self.view.rebuild()
+        self._rebuild_for_style(None)
 
         self.viewport.set_pick_source(st.xyz)
         self._refresh_pick_mask()

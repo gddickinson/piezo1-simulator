@@ -146,8 +146,12 @@ class AnalysisController:
         self._active = ""
         #: The structure the running analysis was launched for — see `_start`.
         self._for_structure = None
+        #: Requests made while another was running: ``(kind, payload)``.
+        self._queue: list[tuple[str, dict]] = []
 
     def reset(self) -> None:
+        # What was waiting was asked of the structure being replaced.
+        self._queue.clear()
         self.scalars.clear()
         self.pore = self.hydration = None
         self.pockets = []
@@ -159,10 +163,10 @@ class AnalysisController:
     # ------------------------------------------------------------- launching
 
     def _start(self, kind: str, payload: dict) -> None:
-        if self._thread is not None:
-            self.win._set_status(f"{self._active} already running")
-            return
         if self.win.structure is None:
+            return
+        if self._thread is not None:
+            self._queue_up(kind, payload)
             return
         self._active = kind
         # Which structure this run belongs to, held by identity. A worker cannot
@@ -184,6 +188,24 @@ class AnalysisController:
         self._worker.finished.connect(self._on_finished)
         self._worker.failed.connect(self._on_failed)
         self._thread.start()
+
+    def _queue_up(self, kind: str, payload: dict) -> None:
+        """Hold a request made while another analysis is running.
+
+        It used to be refused. A drawing toggle that asked for the refused run
+        then stayed ticked, waiting for a result nothing was computing.
+        """
+        if kind == self._active and not self._is_stale():
+            self.win._set_status(f"{kind} already running")
+            return
+        if all(kind != waiting for waiting, _ in self._queue):
+            self._queue.append((kind, payload))
+        self.win._set_status(f"{kind} starts when {self._active} finishes")
+
+    def _start_next(self) -> None:
+        """Start the request that has waited longest, if there is one."""
+        if self._queue and self._thread is None:
+            self._start(*self._queue.pop(0))
 
     def compute_pore(self) -> None:
         if not self.win._mode_blocks:
@@ -247,6 +269,7 @@ class AnalysisController:
         self.win.analysis_panel.set_message(
             kind, "discarded — computed for a structure that is no longer "
                   "displayed")
+        self._start_next()
 
     def _on_failed(self, kind: str, message: str) -> None:
         if self._is_stale():
@@ -255,6 +278,7 @@ class AnalysisController:
         self.cleanup()
         self.win.analysis_panel.set_message(kind, f"failed — {message}")
         self.win._set_status(f"{kind} failed — {message}")
+        self._start_next()
 
     def _on_finished(self, kind: str, result: dict) -> None:
         if self._is_stale():
@@ -294,6 +318,7 @@ class AnalysisController:
             panel.set_top_residues(top, self._describe(kind, values))
             panel.set_message(kind, self._describe(kind, values))
             self.win._set_status(f"{kind}: {len(values)} residues scored")
+        self._start_next()
 
     def _describe(self, kind: str, values: dict[int, float]) -> str:
         array = np.array(list(values.values()))
@@ -316,6 +341,7 @@ class AnalysisController:
             self.coloured_key = ""
         else:
             view.values = self.residue_values_to_atoms(self.scalars[key])
+            view.color_override = None
             view.color_by = ColorBy.VALUE
             # Remembered so the export can write the RAW residue map rather
             # than `view.values`, which has unmeasured residues filled to the

@@ -73,7 +73,7 @@ def snapshot(setup) -> dict:
         "visible": getattr(view, "visible_residues", None),
         "background": win.background_key(),
         "preset": win.render_preset_key(),
-        "shading": int(getattr(win.viewport.settings, "shading", 0)),
+        "shading": win.shading_mode(),
         "camera": scene.camera.to_dict() if scene is not None else None,
     }
 

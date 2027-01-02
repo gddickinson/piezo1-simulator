@@ -154,7 +154,9 @@ class PanelSetup:
         win._apply_preset(recipe.preset)
         style = _STYLES.get("surface" if recipe.surface == "molecular"
                             else recipe.style)
-        if style is not None:
+        if style is Style.SURFACE and win.view is not None:
+            win.view.style = style          # drawn inline below: photographed
+        elif style is not None:             # as soon as this returns
             win._set_style(style)
         win._set_shading(int(recipe.shading))
         view = getattr(win, "view", None)
