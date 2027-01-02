@@ -47,17 +47,26 @@ class RegistryRunner:
         self.key = ""
         self._title = ""
         self._structure = None
+        self._waiting: list[tuple] = []
 
     @property
     def busy(self) -> bool:
         return self._thread is not None
 
     def start(self, key: str, title: str, call, on_done) -> bool:
-        """Begin ``call`` in a worker. False when one is already running."""
+        """Begin ``call`` in a worker, or as soon as the one running is done.
+
+        Asked for while another ran, a report used to be dropped with a line
+        about the other one, and nothing ever opened.
+        """
         if self._thread is not None:
-            self.win._set_status(
-                f"{self.key} is still running — it will finish on its own")
-            return False
+            if key == self.key or any(key == k for k, *_ in self._waiting):
+                self.win._set_status(f"{title}: already on its way")
+            else:
+                self._waiting.append((key, title, call, on_done))
+                self.win._set_status(
+                    f"{title}: runs next, when “{self._title}” is done")
+            return True
         self.key, self._title, self._on_done = key, title, on_done
         self._structure = self.win.structure
         self.win._set_status(f"running {key} — the window stays usable…")
@@ -81,6 +90,7 @@ class RegistryRunner:
     def _failed(self, key: str, message: str) -> None:
         self.cleanup()
         self.win._set_status(f"{key} did not run: {message}")
+        self._next()
 
     def _finished(self, key: str, data) -> None:
         stale = self._structure is not self.win.structure
@@ -89,5 +99,10 @@ class RegistryRunner:
         if stale:
             self.win._set_status(
                 f"discarded the {key} result: the entry changed while it ran")
-            return
-        on_done(key, title, data)
+        else:
+            on_done(key, title, data)
+        self._next()
+
+    def _next(self) -> None:
+        if self._waiting and self._thread is None:
+            self.start(*self._waiting.pop(0))

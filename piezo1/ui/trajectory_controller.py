@@ -23,6 +23,8 @@ from __future__ import annotations
 import numpy as np
 from PyQt6.QtCore import QThread, pyqtSignal
 
+from .overlay_state import refuse
+
 __all__ = ["TrajectoryController", "MeasureWorker"]
 
 
@@ -56,6 +58,9 @@ class MeasureWorker(QThread):
 
 class TrajectoryController:
     """Owns the loaded trajectory, the playback and the per-frame table."""
+
+    NONE_OPEN = ("no simulation is open — [[Structure ▸ Play a simulation of "
+                 "your own]] reads one")
 
     def __init__(self, window) -> None:
         self.win = window
@@ -91,6 +96,9 @@ class TrajectoryController:
 
     def toggle_play(self, on=None) -> None:
         """Menu entry: a checkable action hands in its new state."""
+        if self.trajectory is None and on:
+            refuse(self.win, "Play the simulation", self.NONE_OPEN)
+            return
         self.play(not self._playing if on is None else bool(on))
 
     def load(self, path) -> bool:
@@ -148,7 +156,9 @@ class TrajectoryController:
         self.win.viewport.update()
 
     def step(self, by: int = 1) -> None:
-        if self.trajectory is not None:
+        if self.trajectory is None:
+            self.win._set_status(self.NONE_OPEN)
+        else:
             self.show_frame((self.index + by) % self.trajectory.n_frames)
 
     def play(self, on: bool) -> None:

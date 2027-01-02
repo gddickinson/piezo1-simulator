@@ -120,7 +120,7 @@ def test_the_controller_uses_the_shared_gated_computation():
 
     from piezo1.ui import ion_flux_controller
 
-    source = inspect.getsource(ion_flux_controller.IonFluxController._prepare)
+    source = inspect.getsource(ion_flux_controller.IonFluxController._measure)
     assert "timebase_for_structure" in source, (
         "the controller must use the shared gated computation, not its own")
 
@@ -133,7 +133,7 @@ def test_the_controller_is_reachable_from_the_structure_menu():
     menus = (Path(__file__).resolve().parents[1] / "piezo1" / "ui"
              / "menus_groups.py")
     text = menus.read_text()
-    assert "ion_flux.show" in text
+    assert "ion_flux.request" in text
     assert "MILLIONFOLD" in text.upper(), (
         "the menu tooltip must warn about the time base before it is switched on")
 

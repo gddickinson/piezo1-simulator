@@ -27,6 +27,18 @@ def _batches(win) -> set:
     return set(win.viewport.scene.batches)
 
 
+def settle(win, seconds: float = 60.0) -> None:
+    """Wait for a drawing that is being measured in the background."""
+    import time
+
+    from PyQt6.QtWidgets import QApplication
+    end = time.time() + seconds
+    while win._runner().busy and time.time() < end:
+        QApplication.processEvents()
+        time.sleep(0.01)
+    assert not win._runner().busy
+
+
 def _structure_panel(win):
     from piezo1.ui.panels.groups import GroupPanel
     return next(p for p in win.findChildren(GroupPanel)
@@ -44,6 +56,7 @@ def test_the_button_removes_every_drawing_and_lifts_every_toggle(clean, app):  #
     before = _batches(clean)
     for label in TOGGLES:
         clean.actions_by_label[label].setChecked(True)
+    settle(clean)
     clean.ion_flux._step(0.5)
     assert len(_batches(clean) - before) >= len(TOGGLES)
 
@@ -72,6 +85,14 @@ def test_the_colouring_goes_back_to_the_chosen_scheme(clean):
     assert clean.view.color_by == clean._current_color()
 
 
+def test_a_drawing_removed_before_it_is_ready_stays_off(clean):
+    label = "Micelle density (modelled)"
+    clean.actions_by_label[label].setChecked(True)
+    clean.actions_by_label[label].setChecked(False)
+    settle(clean)
+    assert "micelle_envelope" not in clean.viewport.scene.batches
+
+
 def test_with_nothing_drawn_it_says_so(clean):
     clear_drawn(clean)
     assert clean.status_label.text() == "nothing was drawn on the structure"
@@ -86,6 +107,7 @@ def test_loading_a_structure_lifts_the_toggles_it_cleared(clean):
 def test_a_refused_ion_animation_leaves_no_text_over_the_model(clean):
     clean.load_structure(OTHER)                  # closed: no ions are drawn
     clean.actions_by_label["Ion flux animation"].setChecked(True)
+    settle(clean)                                # measured in the background
     assert not clean.actions_by_label["Ion flux animation"].isChecked()
     assert "no ions are drawn" in clean.status_label.text()
     hud = clean.viewport.hud

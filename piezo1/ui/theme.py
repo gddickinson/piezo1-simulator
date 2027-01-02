@@ -15,6 +15,8 @@ read on either ground.
 
 from __future__ import annotations
 
+import re
+
 from PyQt6.QtGui import QColor, QPalette
 
 __all__ = ["apply_theme", "apply_dark_theme", "THEMES", "STYLESHEET",
@@ -118,6 +120,40 @@ def ink(name: str) -> str:
     return TONES[name][1 if _light else 0]
 
 
+#: The reader's text size, as a multiple of the one the layout was drawn at.
+_text_scale = 1.0
+
+
+def sized(css: str) -> str:
+    """The same rules with every ``font-size`` in them at the reader's scale.
+
+    Sizes here are in pixels, and a pixel size in a stylesheet overrides the
+    application font, so scaling that font alone moved nothing in the panels.
+    """
+    return re.sub(
+        r"font-size:\s*(\d+)px",
+        lambda m: f"font-size:{round(int(m[1]) * _text_scale)}px", css)
+
+
+def set_text_scale(app, scale: float, key: str) -> None:
+    """Draw the interface's text at ``scale``, in the theme ``key``."""
+    global _text_scale
+    if scale == _text_scale:
+        return
+    _text_scale = scale
+    apply_theme(app, key)
+    for widget in app.allWidgets():
+        css = widget.property("sized")
+        if css:
+            widget.setStyleSheet(sized(css))
+
+
+def size_text(widget, css: str) -> None:
+    """Style a widget with rules whose font size follows the reader's."""
+    widget.setProperty("sized", css)
+    widget.setStyleSheet(sized(css))
+
+
 def tone(widget, name: str, extra: str = "", box: str = "") -> None:
     """Give a widget a tone, and optionally a box, that follow the theme.
 
@@ -127,7 +163,7 @@ def tone(widget, name: str, extra: str = "", box: str = "") -> None:
         raise KeyError((name, box))
     widget.setProperty("tone", name)
     widget.setProperty("box", box)
-    widget.setStyleSheet(extra)
+    size_text(widget, extra)
     # A property set after the widget was first styled is not noticed until
     # the style is asked to look again.
     widget.style().unpolish(widget)
@@ -286,7 +322,7 @@ def _apply_tokens(app, c: dict) -> None:
     pal.setColor(QPalette.ColorRole.Link, QColor(TONES["link"][c is LIGHT]))
     pal.setColor(QPalette.ColorRole.PlaceholderText, QColor(c["muted"]))
     app.setPalette(pal)
-    app.setStyleSheet(_stylesheet(c))
+    app.setStyleSheet(sized(_stylesheet(c)))
     _announce(c is LIGHT)
 
 

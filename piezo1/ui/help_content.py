@@ -15,7 +15,7 @@ from .help_topics_paper import PAPER
 from .help_topics_family import FAMILY
 from .help_topics_explore import EXPLORE
 from .help_topics_views import VIEWS
-from .theme import ink
+from .theme import ink, sized
 
 __all__ = ["TOPICS", "DOC_LINKS", "SHORTCUTS", "topic_html"]
 
@@ -459,11 +459,11 @@ TOPICS: list[tuple[str, str]] = [
 
 def topic_html(title: str, body: str) -> str:
     """Wrap a topic in styling that matches the dark theme."""
-    return f"""<html><head><style>
+    return sized(f"""<html><head><style>
       body {{ color:{ink('body')}; font-size:13px; line-height:1.5; }}
       h2 {{ color:{ink('link')}; font-size:16px; margin-bottom:2px; }}
       h3 {{ color:{ink('strong')}; font-size:13px; margin-top:14px; margin-bottom:2px; }}
       b {{ color:{ink('strong')}; }}
       tt {{ color:{ink('warn')}; }}
       li {{ margin-bottom:4px; }}
-    </style></head><body>{body}</body></html>"""
+    </style></head><body>{body}</body></html>""")

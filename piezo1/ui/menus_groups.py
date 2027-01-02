@@ -63,7 +63,7 @@ def _structure_menu(win, menu, _action) -> None:
                 "", tip=item.summary)
     menu.addSeparator()
 
-    _action(menu, "&Ion flux animation", win.ion_flux.show, "",
+    _action(menu, "&Ion flux animation", win.ion_flux.request, "",
             checkable=True, checked=False,
             tip="Animate ions crossing the pore at the rate the computed\n"
                 "current sets. A channel passes ~10^7 ions/s, so the stream\n"
@@ -162,7 +162,7 @@ def _structure_menu(win, menu, _action) -> None:
                 "magnitude, and on 6B3R nothing reaches the saturation the\n"
                 "published panel visibly reaches. Read the sign and the\n"
                 "pattern, not the value.")
-    _action(menu, "&Micelle density (modelled)", win.micelle.show, "",
+    _action(menu, "&Micelle density (modelled)", win.micelle.request, "",
             checkable=True, checked=False,
             tip="Figure 4b's detergent envelope, MODELLED rather than\n"
                 "observed. The published panel is the unsharpened cryo-EM map\n"
@@ -252,10 +252,10 @@ def _structure_menu(win, menu, _action) -> None:
     _action(menu, "&Full-length model", win.hybrid.show, "",
             checkable=True, checked=False,
             tip="Graft the AlphaFold distal blade onto the experimental core.\n"
-                "The experiment resolves ~570-2521; the other 569 residues are\n"
-                "a PREDICTION and are coloured by pLDDT so they cannot be read\n"
-                "as measured. The seam is marked, and the status line gives the\n"
-                "75 A by which the two models disagree away from it.")
+                "The residues no experiment resolves are a PREDICTION and are\n"
+                "coloured by pLDDT so they cannot be read as measured. The seam\n"
+                "is marked, and the status line gives how far the two models\n"
+                "disagree away from it.")
 
     flux.add_clear_drawn(win, menu, _action)
     _action(menu, "Remove e&xtra structures", win.clear_companions, "",
@@ -267,7 +267,7 @@ def _structure_menu(win, menu, _action) -> None:
     _action(menu, "Full-length model &numbers…", win.show_hybrid, "",
             "How much of the full-length model is predicted rather than\n"
             "measured: the grafted range, the fraction clearing pLDDT 70, and\n"
-            "the 75 A by which the two models disagree away from the seam.\n"
+            "how far the two models disagree away from the seam.\n"
             "Draw it with [[Structure ▸ Full-length model]].")
 
 

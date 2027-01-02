@@ -161,6 +161,15 @@ class RenderStyleMixin:
             self._surface_again = False
             self._rebuild_for_style(None)
 
+    def _stop_surface(self) -> None:
+        """Wait for a surface being built. Qt aborts if its thread is deleted
+        while running, which closing the window mid-build did."""
+        self._surface_again = False
+        thread = getattr(self, "_surface_thread", None)
+        if thread is not None:
+            thread.quit()
+            thread.wait()
+
     def _restore_render_style(self, session) -> None:
         """Put back the shapes a session was saved with.
 

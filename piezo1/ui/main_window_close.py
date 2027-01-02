@@ -58,6 +58,9 @@ class WindowLifecycleMixin:
         # running while the interpreter tears the GL contexts down is the
         # two-threads-in-LAPACK crash the test fixtures already guard against.
         self.side_by_side.cleanup()
+        # Off the screen first: a surface takes seconds to finish.
+        self.hide()
+        self._stop_surface()
         if self.viewport.scene is not None:
             self.viewport.makeCurrent()
             self.viewport.scene.release()

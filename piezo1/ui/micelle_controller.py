@@ -25,6 +25,8 @@ stays visible inside it — the published panel's ribbon-inside-mesh reading.
 
 from __future__ import annotations
 
+from .draw_later import draw_later
+
 __all__ = ["MicelleController", "MICELLE_COLOR", "MICELLE_ALPHA"]
 
 #: A warm grey with a hint of yellow — detergent, and deliberately not any of
@@ -60,6 +62,16 @@ class MicelleController:
             return
         self._build()
 
+    def request(self, on: bool) -> None:
+        """The menu's way in: the same, without holding the window up."""
+        if on and self.win.structure is not None \
+                and self.win.viewport.scene is not None:
+            self.clear()
+            draw_later(self.win, "Micelle density (modelled)",
+                       self._measure, self._adopt)
+        else:
+            self.show(on)
+
     def clear(self) -> None:
         scene = self.win.viewport.scene
         if scene is not None and self._shown:
@@ -70,15 +82,22 @@ class MicelleController:
 
     # ------------------------------------------------------------- building
 
-    def _build(self) -> None:
+    def _measure(self):
         from ..structure.micelle import build_micelle
 
-        self.clear()
         record = self.win.record
-        reference = record.numbering_species if record else "human"
+        return build_micelle(self.win.structure,
+                             record.numbering_species if record else "human")
+
+    def _adopt(self, envelope) -> None:
+        self.envelope = envelope
+        self._draw()
+
+    def _build(self) -> None:
+        self.clear()
         self.win._set_status("building the modelled micelle envelope…")
         try:
-            self.envelope = build_micelle(self.win.structure, reference)
+            self.envelope = self._measure()
         except Exception as exc:
             self.win._set_status(
                 f"micelle failed: {type(exc).__name__}: {exc}")

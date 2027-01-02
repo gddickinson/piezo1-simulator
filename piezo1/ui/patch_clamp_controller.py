@@ -72,9 +72,5 @@ class PatchClampController:
         # The same runner every other slow analysis uses, so two of them
         # cannot be in flight at once and a result that arrives after the
         # entry changed is discarded rather than shown under the new name.
-        started = win._runner().start("patch_clamp", title, run,
-                                      win._show_result)
-        if not started:
-            win._set_status("another analysis is still running — try again "
-                            "when it finishes")
-        return started
+        return win._runner().start("patch_clamp", title, run,
+                                   win._show_result)

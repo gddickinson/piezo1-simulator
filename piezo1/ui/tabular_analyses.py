@@ -59,11 +59,11 @@ CAVEATS = {
         "reproduced to machine precision. The linker length and the reactive "
         "fraction are UNVERIFIED assumptions."),
     "hybrid": (
-        "TWO POPULATIONS, NOT ONE STRUCTURE. Roughly 570-2521 is experimental; "
-        "the remaining 569 residues are an AlphaFold PREDICTION, only 48% of "
-        "which clears pLDDT 70. The seam fits to 2.4 A but the two models "
-        "differ by 75 A overall, so a good local fit says nothing about the "
-        "rest. Never average across the join."),
+        "TWO POPULATIONS, NOT ONE STRUCTURE. Residues past the seam are an "
+        "AlphaFold PREDICTION; the table says how many, and what fraction "
+        "clears pLDDT 70. Compare seam_rmsd_A with global_rmsd_A: a good fit "
+        "at the seam says nothing about the rest. Never average across the "
+        "join."),
     "tag_site": (
         "PLACEMENT IS A MODEL. No structure of any PIEZO1-tag fusion exists, "
         "and nothing here says where a tag is: it says where a sphere of the "
@@ -348,7 +348,7 @@ class TabularAnalysisMixin:
         """The numbers behind View -> Full-length model.
 
         Drawn *and* tabulated: the picture shows where the graft is, and only
-        the table gives the confident fraction and the 75 A disagreement that
+        the table gives the confident fraction and the overall disagreement that
         say how far to trust it.
         """
         self._run_registry_analysis(

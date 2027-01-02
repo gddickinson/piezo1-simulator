@@ -38,7 +38,7 @@ from PyQt6.QtWidgets import (
 )
 
 from .markers import render_html
-from .theme import ink, tone
+from .theme import ink, size_text, tone
 
 __all__ = ["DOORS", "Door", "StartScreen"]
 
@@ -121,7 +121,7 @@ class StartScreen(QDialog):
         box.addWidget(button)
         promise = QLabel(door.promise)
         promise.setWordWrap(True)
-        promise.setStyleSheet(f"color:{ink('muted')}; font-size:11px;")
+        size_text(promise, f"color:{ink('muted')}; font-size:11px;")
         promise.setAlignment(Qt.AlignmentFlag.AlignTop)
         box.addWidget(promise)
         self.buttons[door.key] = button

@@ -398,17 +398,25 @@ class SequenceWindow(QMainWindow):
 
     # ------------------------------------------------------------ comparison
 
+    def _refuse_comparison(self, why: str) -> None:
+        """Say why, and drop the last answer: its rows are another pair's."""
+        self._comparison = None
+        self.diff_table.setRowCount(0)
+        self.alignment_view.set_sequence(None)
+        self.compare_summary.setText(why)
+        self.statusBar().showMessage("no comparison made")
+
     def _run_comparison(self) -> None:
         a = self.by_key.get(self.compare_a.currentData())
         b = self.by_key.get(self.compare_b.currentData())
         if a is None or b is None or a is b:
-            self.compare_summary.setText(
+            self._refuse_comparison(
                 "Choose two different sequences: A and B are both "
                 f"{(a or b).label if (a or b) else 'unset'}.")
             return
         method = self.method_combo.currentData()
         if method == "positional" and a.numbering != b.numbering:
-            self.compare_summary.setText(
+            self._refuse_comparison(
                 "<b>Pairing by residue number needs a shared numbering.</b> "
                 f"{a.label} is {a.numbering}, {b.label} is {b.numbering} — "
                 "use the global alignment instead.")

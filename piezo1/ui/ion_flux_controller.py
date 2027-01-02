@@ -43,6 +43,8 @@ transmembrane gate's own radius beside it.
 from __future__ import annotations
 
 import numpy as np
+
+from .draw_later import draw_later
 from .overlay_state import refuse
 
 __all__ = ["IonFluxController", "NAME", "ION_COLOR", "ION_RADIUS"]
@@ -90,6 +92,10 @@ class IonFluxController:
         if self._running:
             self.show(False)
             self.show(True)
+        else:
+            self._set_status(
+                "set for the next time [[Structure ▸ Ion flux animation]] is "
+                "switched on — no ions are drawn now")
 
     @property
     def length(self) -> float:
@@ -102,7 +108,21 @@ class IonFluxController:
         if not on:
             self.clear()
             return
-        if not self._prepare():
+        if self.win.structure is None:
+            self._set_status("load a structure first")
+            return
+        self._start(self._measure())
+
+    def request(self, on: bool) -> None:
+        """The menu's way in: the same, without holding the window up."""
+        if on and self.win.structure is not None:
+            draw_later(self.win, "Ion flux animation", self._measure,
+                       self._start)
+        else:
+            self.show(on)
+
+    def _start(self, measured) -> None:
+        if not self._prepare(*measured):
             return
         self._running = True
         self.win.viewport.add_animation(self._step)
@@ -127,28 +147,35 @@ class IonFluxController:
 
     # -------------------------------------------------------------- setup
 
-    def _prepare(self) -> bool:
-        """Compute the pore path and the time base. False if nothing to show."""
+    def _measure(self) -> tuple:
+        """The pore, its time base and the route through it. Draws nothing."""
+        from ..physics.conduction_path import conduction_path
         from ..physics.pore_charge import cytosolic_end
         from ..render.flux import timebase_for_structure
         from ..structure.pore import pore_profile
         from ..structure.protomers import protomer_blocks
         from ..structure.superpose import detect_c3_axis
 
-        structure = getattr(self.win, "structure", None)
-        if structure is None:
-            self._set_status("load a structure first")
-            return False
-
+        structure = self.win.structure
+        pathway = self.pathway
         blocks, _ = protomer_blocks(structure)
         axis = detect_c3_axis(blocks)
         profile = pore_profile(structure, axis)
 
         # The same gated computation the headless pipeline runs, so the GUI
         # cannot reach a different conclusion about whether this conducts.
-        self._timebase = timebase_for_structure(
-            structure, profile=profile, pathway=self.pathway,
-            voltage=self.voltage)
+        timebase = timebase_for_structure(
+            structure, profile=profile, pathway=pathway, voltage=self.voltage)
+        # The stream is drawn over the part of the pore the chosen pathway
+        # actually uses, so a lateral route does not animate ions through the
+        # closed ends it just excluded.
+        route = (conduction_path(structure, profile, pathway).profile
+                 if timebase.conducting else None)
+        return timebase, route, cytosolic_end(structure, axis)
+
+    def _prepare(self, timebase, route, cytosolic: int) -> bool:
+        """Take the measurement on. False if there is nothing to animate."""
+        self._timebase = timebase
         self._announce()
         if not self._timebase.conducting:
             refuse(self.win, "Ion flux animation",
@@ -158,13 +185,7 @@ class IonFluxController:
             self._clear_readout()
             return False
 
-        # The stream is drawn over the part of the pore the chosen pathway
-        # actually uses, so a lateral route does not animate ions through the
-        # closed ends it just excluded.
-        from ..physics.conduction_path import conduction_path
-
-        self._set_path(conduction_path(structure, profile, self.pathway).profile,
-                       cytosolic_end(structure, axis))
+        self._set_path(route, cytosolic)
         self._positions = np.array([], dtype=float)
         self._carry = 0.0
         return len(self._arc) > 1

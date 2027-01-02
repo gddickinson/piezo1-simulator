@@ -251,3 +251,87 @@ def test_the_fade_slider_follows_the_right_click_menu(window, app):
     window.selection_groups.set_rest_opacity(0.3)
     assert window.selection_panel.ghost_slider.value() == 30
     window.selection_groups.set_rest_opacity(1.0)
+
+
+# ------------------------------------------------------- reports and windows
+
+def test_a_second_report_runs_when_the_first_is_done(app):
+    import time
+
+    from piezo1.ui.registry_worker import RegistryRunner
+
+    class Win:
+        structure = object()
+        said: list = []
+
+        def _set_status(self, text):
+            self.said.append(text)
+
+    runner, done = RegistryRunner(Win()), []
+    for key in ("first", "second", "second"):
+        runner.start(key, key.title(), lambda: time.sleep(0.1) or {"v": 1},
+                     lambda k, t, d: done.append(k))
+    end = time.time() + 10
+    while (runner.busy or runner._waiting) and time.time() < end:
+        app.processEvents()
+        time.sleep(0.01)
+    assert done == ["first", "second"]
+
+
+def test_a_refused_comparison_does_not_keep_the_last_ones_rows(window, app):
+    window._show_sequences()
+    seq = window._sequence_window
+    seq._run_comparison()
+    assert seq.diff_table.rowCount() > 0
+    seq.method_combo.setCurrentIndex(seq.method_combo.findData("positional"))
+    seq._run_comparison()
+    assert "shared numbering" in seq.compare_summary.text()
+    assert seq.diff_table.rowCount() == 0
+    seq.close()
+
+
+def test_the_full_length_report_quotes_no_other_entrys_numbers():
+    from piezo1.ui import tabular_analyses as t
+    import inspect
+    assert "75 A" not in inspect.getsource(t)
+
+
+def test_closing_waits_for_a_surface_being_built(window, app):
+    window._set_style(Style.SURFACE)
+    window._stop_surface()
+    thread = window._surface_thread
+    assert thread is None or not thread.isRunning()
+    app.processEvents()
+    window._set_style(Style.CARTOON)
+
+
+def test_the_text_size_reaches_the_panels(window, app):
+    """Only the readouts over the view grew; every panel stayed at 12 px."""
+    label = window.structure_panel.detail
+    small = label.fontMetrics().height(), window.menuBar().fontMetrics().height()
+    window._set_text_scale("1.6")
+    app.processEvents()
+    try:
+        assert label.fontMetrics().height() > 1.4 * small[0]
+        assert window.menuBar().fontMetrics().height() > 1.4 * small[1]
+    finally:
+        window._set_text_scale("1.0")
+    app.processEvents()
+    assert label.fontMetrics().height() == small[0]
+
+
+@pytest.mark.parametrize("label", ["Play the simulation", "Next frame",
+                                   "Previous frame"])
+def test_a_simulation_entry_says_when_none_is_open(window, app, label):
+    action = window.actions_by_label[label]
+    window._set_status("-")
+    action.trigger()
+    assert "no simulation is open" in window.status_label.text()
+    assert not action.isChecked()
+
+
+def test_a_flux_setting_chosen_early_says_when_it_applies(window, app):
+    window._set_status("-")
+    window.ion_flux.set_voltage(-0.5)
+    assert "Ion flux animation" in window.status_label.text()
+    window.ion_flux.set_voltage(None)

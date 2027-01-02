@@ -146,14 +146,14 @@ def _view_menu(win, bar) -> None:
                    "what the current colouring scheme means")
     act.toggled.connect(win.toggle_view_key)
     win.view_key_action = act
-    _action(panels, "Show all panels", win.docks.show_all, "",
-            "Bring every panel back into view")
-    _action(panels, "Hide all panels", win.docks.hide_all, "",
+    _action(panels, "Show the panel", win.docks.show_all, "",
+            "Bring the panel back into view, with the group it was showing")
+    _action(panels, "Hide the panel", win.docks.hide_all, "",
             "Leave only the 3-D viewport")
-    _action(panels, "Float all panels", lambda: win.docks.float_all(True), "",
-            "Detach every panel into its own window")
-    _action(panels, "Dock all panels", lambda: win.docks.float_all(False), "",
-            "Return every floating panel into the main window")
+    _action(panels, "Float the panel", lambda: win.docks.float_all(True), "",
+            "Detach the panel into its own window, showing it if it was hidden")
+    _action(panels, "Dock the panel", lambda: win.docks.float_all(False), "",
+            "Return a floating panel to the main window")
 
     menu.addSeparator()
     _action(menu, "&Find anything…", win._show_find, "Ctrl+F",

@@ -59,6 +59,7 @@ class ReadabilityMixin:
             return
         self.settings.setValue("options/text_scale", value)
         self._apply_text_scale()
+        self.size_panel()
         self._set_status(
             f"text at {value:.0%} of the size the layout was designed at — "
             f"panels, menus and the readouts over the 3-D view together. "
@@ -67,6 +68,8 @@ class ReadabilityMixin:
     def _apply_text_scale(self) -> None:
         """Resize the application font and the viewport's own readouts."""
         from PyQt6.QtWidgets import QApplication
+
+        from .theme import set_text_scale
 
         scale = self.text_scale()
         app = QApplication.instance()
@@ -78,6 +81,7 @@ class ReadabilityMixin:
             self._base_point_size = base
             font.setPointSizeF(base * scale)
             app.setFont(font)
+            set_text_scale(app, scale, self.ui_theme())
         # The overlay paints its own text at 11 pt * font_scale, so leaving it
         # alone would grow the panels and keep the readouts small.
         hud = getattr(getattr(self, "viewport", None), "hud", None)

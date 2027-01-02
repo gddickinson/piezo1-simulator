@@ -73,13 +73,19 @@ class TaskPanelsMixin:
         self.rail.group_selected.connect(self._on_group_selected)
         self.rail.select(GROUPS[0])
 
-        self.resizeDocks([self.panel_dock],
-                         [min(400, max(self.width() // 4, 360))],
-                         Qt.Orientation.Horizontal)
+        self.size_panel()
 
         self.second_dock = None
         self._second_group = ""
         self._fill_panels_menu()
+
+    def size_panel(self) -> None:
+        """The panel's opening width, wider for larger text but never more
+        than two fifths of the window: the model is what it sits beside."""
+        width = min(400, max(self.width() // 4, 360)) * self.text_scale()
+        self.resizeDocks([self.panel_dock],
+                         [int(min(width, max(self.width() * 2 // 5, 360)))],
+                         Qt.Orientation.Horizontal)
 
     def _fill_panels_menu(self) -> None:
         """Put the six groups into View ▸ Panels, now that the dock exists.

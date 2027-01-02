@@ -36,7 +36,7 @@ from .exhibit_panes import (ChartPane, FigurePane, ModelPane, SimulationPane,
 from .exhibits import BASES, exhibits_for
 from .model_actions import (MODEL_ACTIONS, BoundAction, ModelActionSpec,
                             find_button, find_menu_action)
-from .theme import tone
+from .theme import size_text, tone
 
 __all__ = ["ExploreWindow", "MODEL_ACTIONS", "ModelActionSpec",
            "BoundAction", "find_menu_action", "find_button"]
@@ -148,7 +148,7 @@ class ExploreWindow(QMainWindow):
 
         heading = QLabel(exhibit.title)
         heading.setWordWrap(True)
-        heading.setStyleSheet("font-weight:bold;font-size:14px;")
+        size_text(heading, "font-weight:bold;font-size:14px;")
         self.content_layout.addWidget(heading)
 
         chip = QLabel(f"{exhibit.kind} · {BASES[exhibit.basis]}")

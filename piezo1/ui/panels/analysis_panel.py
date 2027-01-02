@@ -300,7 +300,8 @@ class AnalysisPanel(QWidget):
             return
         item = self.top_table.item(rows[0].row(), 0)
         if item is not None:
-            self.residues_selected.emit([int(item.text())], "selected residue")
+            self.residues_selected.emit([int(item.text())],
+                                        f"residue {item.text()}")
 
     # ---------------------------------------------------------------- status
 

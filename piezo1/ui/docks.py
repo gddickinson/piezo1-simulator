@@ -129,6 +129,7 @@ class DockManager:
     def float_all(self, floating: bool = True) -> None:
         for dock in list(self.docks.values()):
             dock.setFloating(floating)
+            dock.show()
 
     # ------------------------------------------------------------ persistence
 
