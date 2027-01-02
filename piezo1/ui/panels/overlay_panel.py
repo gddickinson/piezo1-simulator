@@ -31,6 +31,14 @@ SUPERPOSITION_MODES = [
     # that number differently — species, paralogue, isoform — can be compared
     # without either being made to agree with the other's numbering first.
     ("Fit by shape alone (no residue numbers)", "structural"),
+    # Round 97. The answer to "these two will not overlay because their residue
+    # numbers do not match": map one entry's numbers onto the other's through a
+    # global alignment of their reference sequences, then fit residue against
+    # residue on that pairing. Works for any two committed references — another
+    # species, PIEZO2, an invertebrate piezo — and reports how many paired
+    # positions are the same amino acid, which is the reader's check that the
+    # pairing means anything.
+    ("Fit on aligned residues (across species)", "aligned"),
 ]
 
 
@@ -52,8 +60,10 @@ class OverlayPanel(QWidget):
         self.structure_combo = QComboBox()
         self.structure_combo.setToolTip(
             "Superposed onto the loaded structure by shared residue numbers.\n"
-            "Cross-species pairs are refused: human and mouse numbering do not\n"
-            "correspond, so the fit would be confidently wrong.")
+            "A cross-species or cross-paralogue pair is refused in that mode —\n"
+            "human and mouse numbering do not correspond, so the fit would be\n"
+            "confidently wrong — and is fitted by ALIGNED RESIDUES or by SHAPE\n"
+            "ALONE instead.")
         form.addRow("Overlay", self.structure_combo)
 
         self.mode_combo = QComboBox()
@@ -75,7 +85,16 @@ class OverlayPanel(QWidget):
             "chain A against chain A, and the fit is reported with a TM-score\n"
             "as well as an RMSD, because an RMSD alone does not say how much\n"
             "of each chain was aligned. The superposition is CE's rather than\n"
-            "TM-align's, so the TM-score is a lower bound.")
+            "TM-align's, so the TM-score is a lower bound.\n\n"
+            "ALIGNED RESIDUES is how two entries in different numbering are\n"
+            "fitted residue against residue: their reference sequences are\n"
+            "aligned, one entry's numbers are mapped onto the other's, and the\n"
+            "fit runs on that pairing. Mouse 7WLT against human 8YEZ pairs\n"
+            "1,162 C-alphas of which 1,067 (91.8 %) are the same amino acid and\n"
+            "fits at 4.14 Å, where the deposited numbers pair 1,109 of which\n"
+            "only 189 (17.0 %) are the same amino acid and fit at 21.32 Å. The\n"
+            "agreement percentage is reported with every such fit, because an\n"
+            "alignment always returns an answer.")
         form.addRow("Superposition", self.mode_combo)
         box.addWidget(chooser)
 
@@ -170,6 +189,36 @@ class OverlayPanel(QWidget):
                    else "")
                 + f"<br><span style='color:{ink('muted')}'>correspondence found by "
                   "shape; no residue numbers used</span>")
+            return
+        if result.meta.get("mode") == "aligned":
+            # The agreement is reported beside the RMSD and not behind a
+            # tooltip: an alignment always returns a pairing, and how many of
+            # its pairs are the same amino acid is what says whether the RMSD
+            # is a measurement or an artefact of the map.
+            agreement = result.meta.get("agreement", 0.0)
+            same = result.meta.get("same_residue", 0)
+            low = agreement < 0.5
+            text = (f"<b>RMSD {result.rmsd:.2f} Å</b> over {result.n_common} "
+                    f"aligned C-alphas<br>"
+                    f"<span style='color:{ink('warn' if low else 'muted')}'>"
+                    f"{same} of {result.n_common} pairs "
+                    f"({agreement:.1%}) are the same amino acid</span>")
+            if result.meta.get("cross_numbering"):
+                lo, hi = result.meta.get("offset_range", (0, 0))
+                text += (f"<br><span style='color:{ink('muted')}'>"
+                         f"{result.meta.get('mobile_numbering', '?')} numbers "
+                         f"mapped onto {result.meta.get('target_numbering', '?')} "
+                         f"ones · map identity "
+                         f"{result.meta.get('map_identity', 0.0):.0%} · offsets "
+                         f"{lo} to {hi}</span>")
+            else:
+                text += (f"<br><span style='color:{ink('muted')}'>both entries "
+                         f"are {result.meta.get('target_numbering', '?')}: the "
+                         f"deposited numbers are the pairing</span>")
+            if result.reordered:
+                text += (f"<br><span style='color:{ink('warn')}'>protomers "
+                         f"rematched {result.protomer_order}</span>")
+            self.result_label.setText(text)
             return
         text = (f"<b>RMSD {result.rmsd:.2f} Å</b> over {result.n_common} "
                 f"common C-alphas<br>max deviation "

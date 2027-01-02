@@ -35,8 +35,10 @@ __all__ = ["ResidueDifference", "DomainDifference", "PoreComparison",
            "DifferenceTable", "build_difference_table", "measure_pore_pair",
            "CONVERTIBLE"]
 
-#: Numbering systems this project holds a curated conversion between. Anything
-#: else is refused residue-by-residue rather than converted by guesswork.
+#: The pair whose conversion is committed to the repository as a cached map
+#: rather than aligned on demand. Every other pair of committed references is
+#: aligned when it is asked for; a numbering that is not a committed reference
+#: at all is refused residue-by-residue rather than converted by guesswork.
 CONVERTIBLE = frozenset({"human", "mouse"})
 
 
@@ -183,6 +185,13 @@ class DifferenceTable:
 # Building
 # --------------------------------------------------------------------------
 
+def _both_committed(first: str, second: str) -> bool:
+    """Whether both numberings are reference sequences this project holds."""
+    from ..core.numbering_check import REFERENCES
+
+    return {first, second} <= set(REFERENCES)
+
+
 def build_difference_table(result, reference_name: str, mobile_name: str,
                            reference_species: str = "human",
                            mobile_species: str = "human",
@@ -208,11 +217,24 @@ def build_difference_table(result, reference_name: str, mobile_name: str,
     if reference_species == mobile_species:
         table.numbering_route = "both entries read in one numbering"
     elif {reference_species, mobile_species} <= CONVERTIBLE:
-        from ..core.sequence import load_numbering_map
-        convert = load_numbering_map()
+        from ..core.sequence import numbering_map_for
+        convert = numbering_map_for(reference_species, mobile_species)
         table.numbering_route = (
             "joined through the curated human-mouse global alignment "
             "(piezo1.core.sequence.load_numbering_map), never by an offset")
+    elif _both_committed(reference_species, mobile_species):
+        # Any two committed reference sequences can be aligned, so a paralogue
+        # or an invertebrate piezo gets its per-residue rows too. What is
+        # refused is a numbering this project holds no sequence for, where the
+        # conversion could only be guessed.
+        from ..core.sequence import numbering_map_for
+        convert = numbering_map_for(reference_species, mobile_species)
+        table.numbering_route = (
+            f"joined through a global alignment of the committed "
+            f"{reference_species} and {mobile_species} reference sequences "
+            f"(piezo1.core.sequence.numbering_map_for), never by an offset; "
+            f"identity {convert.identity:.3f} over {convert.aligned_length} "
+            f"aligned positions")
     else:
         table.comparable = False
         table.numbering_route = (
@@ -244,6 +266,15 @@ def build_difference_table(result, reference_name: str, mobile_name: str,
             f"No curated domains for {reference_species} numbering "
             f"({annotations.gap}), so the per-domain part is empty and the "
             f"per-residue part stands alone.")
+    if mode == "aligned" and result.meta.get("cross_numbering"):
+        # The table's rows are only as good as the pairing they were measured
+        # on, and an alignment always produces a pairing.
+        table.notes.append(
+            f"Fitted on aligned residues: "
+            f"{result.meta.get('same_residue', 0)} of {int(result.n_common)} "
+            f"paired positions "
+            f"({result.meta.get('agreement', 0.0):.1%}) are the same amino "
+            f"acid in both entries.")
     if getattr(result, "reordered", False):
         table.notes.append(
             f"Protomers were rematched {tuple(result.protomer_order)}: by "

@@ -163,6 +163,7 @@ TIERS: dict[str, tuple[str, tuple[str, ...]]] = {
             "test_morph.py",
             "test_nanodomain.py",
             "test_paired_variant.py",
+            "test_aligned_numbering.py",
             "test_paralogue.py",
             "test_parameter_effect.py",
             "test_patch_clamp.py",

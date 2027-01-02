@@ -18,7 +18,6 @@ correspondence is searched and both numbers are reported.
 from __future__ import annotations
 
 import dataclasses
-from dataclasses import dataclass, field
 
 import numpy as np
 from PyQt6.QtCore import QObject, QThread, pyqtSignal
@@ -26,47 +25,14 @@ from PyQt6.QtCore import QObject, QThread, pyqtSignal
 from ..core.structure import Structure
 from ..render.representations import ColorBy, MolecularView, Style
 from .model_utils import protomer_blocks
+from .overlay_fits import OverlayFitsMixin, OverlayResult
 
 __all__ = ["OverlayController", "OverlayWorker", "OverlayResult"]
 
 OVERLAY_NAME = "overlay"
 
 
-@dataclass
-class OverlayResult:
-    """A superposed second structure and how well it fitted."""
-
-    structure: Structure
-    rotation: np.ndarray
-    translation: np.ndarray
-    centroid: np.ndarray
-    rmsd: float
-    rmsd_by_label: float
-    n_common: int
-    protomer_order: tuple[int, ...] = (0, 1, 2)
-    per_residue: dict[int, float] = field(default_factory=dict)
-    meta: dict = field(default_factory=dict)
-
-    @property
-    def reordered(self) -> bool:
-        return tuple(self.protomer_order) != (0, 1, 2)
-
-    def summary(self) -> str:
-        # A core-only fit reports in the words of the analysis that produced
-        # it, so the status line and the result window cannot describe the
-        # same superposition differently.
-        if self.meta.get("summary"):
-            return (f"{self.meta['summary']} · fitted on the pore module ONLY "
-                    f"— the blades are a MEASUREMENT, not part of the fit")
-        text = (f"{self.structure.name}: RMSD {self.rmsd:.2f} Å over "
-                f"{self.n_common} common C-alphas")
-        if self.reordered:
-            text += (f" · protomers rematched {self.protomer_order} "
-                     f"(by chain label it would be {self.rmsd_by_label:.1f} Å)")
-        return text
-
-
-class OverlayWorker(QObject):
+class OverlayWorker(OverlayFitsMixin, QObject):
     """Superposition off the GUI thread — a trimer fit is not instant."""
 
     finished = pyqtSignal(object)
@@ -129,6 +95,8 @@ class OverlayWorker(QObject):
             return self._core_only()
         if self.mode == "structural":
             return self._structural()
+        if self.mode == "aligned":
+            return self._aligned()
 
         order = (0, 1, 2)
         by_label = float("nan")
@@ -170,111 +138,6 @@ class OverlayWorker(QObject):
                   "max_deviation": max(deviation.values()) if deviation else 0.0})
 
 
-    def _structural(self) -> OverlayResult:
-        """Fit by shape alone, with no residue numbers used anywhere.
-
-        The other modes join the two entries on residue number, which is why
-        a cross-species or cross-paralogue pair is refused before it reaches
-        them, and the core mode joins them through a sequence alignment. This
-        one is told nothing: combinatorial extension finds the correspondence
-        from the C-alpha trace (Shindyalov & Bourne 1998), and it is reported
-        with a TM-score (Zhang & Skolnick 2004) because an RMSD alone says
-        nothing about how much of each chain was aligned.
-
-        Chain A against chain A, deliberately: aligning a trimer against a
-        trimer returns one correspondence spanning three copies, which reads
-        as a protein-wide fit and is nothing of the kind.
-        """
-        from ..structure.align import align_structures
-
-        alignment = align_structures(
-            self.mobile, self.reference,
-            mobile_chain=str(self.mobile.chains[0]),
-            target_chain=str(self.reference.chains[0]))
-        if alignment is None:
-            raise ValueError(
-                "no structural alignment: combinatorial extension found no "
-                "path between these two C-alpha traces, or it aligned too "
-                "few residues to report")
-        fitted = ((self.mobile.xyz - alignment.centroid)
-                  @ alignment.rotation.T + alignment.translation)
-        reference_at = {}
-        mask = self.reference.mask_ca() & (
-            self.reference.chain == self.reference.chains[0])
-        for res, xyz in zip(self.reference.res_seq[mask],
-                            self.reference.xyz[mask], strict=True):
-            reference_at[int(res)] = xyz
-        mobile_at = {}
-        mobile_mask = self.mobile.mask_ca() & (
-            self.mobile.chain == self.mobile.chains[0])
-        for res, xyz in zip(self.mobile.res_seq[mobile_mask],
-                            fitted[mobile_mask], strict=True):
-            mobile_at[int(res)] = xyz
-        deviation = {}
-        for mob, tgt in zip(alignment.mobile_residues,
-                            alignment.target_residues, strict=True):
-            if mob in mobile_at and tgt in reference_at:
-                deviation[tgt] = float(
-                    np.linalg.norm(mobile_at[mob] - reference_at[tgt]))
-        return OverlayResult(
-            structure=self.mobile, rotation=alignment.rotation,
-            translation=alignment.translation, centroid=alignment.centroid,
-            rmsd=alignment.fit_rmsd, rmsd_by_label=alignment.rmsd,
-            n_common=alignment.aligned,
-            per_residue=deviation,
-            meta={"mode": "structural", "reference": self.reference.name,
-                  "tm_score": alignment.tm_score,
-                  "coverage": alignment.coverage,
-                  "identity": alignment.identity,
-                  "ce_rmsd": alignment.rmsd,
-                  "mobile_length": alignment.mobile_length,
-                  "target_length": alignment.target_length,
-                  "max_deviation": (max(deviation.values())
-                                    if deviation else 0.0)})
-
-    def _core_only(self) -> OverlayResult:
-        """Fit on the pore module alone, and let the blades fall where they may.
-
-        The other two modes fit on everything shared, which answers "how
-        different are these two". This answers a different question — *given
-        that the pore modules are on top of each other, where do the blades
-        land* — and it is the one the family work rests on: an AlphaFold
-        monomer splays 7-9x from an experimental structure of its own protein,
-        while experimental cross-paralogue pairs splay 0.8-2.5x.
-
-        The fit is :func:`piezo1.analysis.core_periphery.core_fit`, not a
-        second implementation of it, so what is drawn is the superposition the
-        Core-and-periphery result window describes — down to the correspondence,
-        which is a real global alignment when the two are different proteins.
-        """
-        from ..analysis.core_periphery import Refusal, core_fit
-
-        fit = core_fit(self.mobile, self.reference,
-                       self.mobile.name or "overlay",
-                       self.reference.name or "reference")
-        if isinstance(fit, Refusal):
-            raise ValueError(fit.reason)
-        comparison = fit.comparison
-        return OverlayResult(
-            structure=self.mobile, rotation=fit.rotation,
-            translation=fit.translation, centroid=fit.centroid,
-            rmsd=comparison.core_rmsd, rmsd_by_label=comparison.core_rmsd,
-            n_common=comparison.n_core,
-            # Keyed by the REFERENCE's residue numbers, because the deviation
-            # colouring is painted on the reference — and across paralogues the
-            # two entries number the same position differently.
-            per_residue=fit.deviation_target,
-            meta={"mode": "core", "reference": self.reference.name,
-                  "summary": comparison.summary(),
-                  "splay_ratio": comparison.splay_ratio,
-                  "n_periphery": comparison.n_periphery,
-                  "periphery_rmsd": comparison.periphery_rmsd,
-                  "cross_paralogue": comparison.cross_paralogue,
-                  "correspondence": comparison.note,
-                  "max_deviation": (max(fit.deviation_target.values())
-                                    if fit.deviation_target else 0.0)})
-
-
 class OverlayController:
     """Owns the second view, its styling and the superposition thread."""
 
@@ -309,10 +172,11 @@ class OverlayController:
         # for the other two modes. Two modes do not use them as one: a core fit
         # establishes correspondence through a global alignment, and a
         # structural fit through combinatorial extension on the C-alpha trace
-        # alone. That is what makes a PIEZO1-against-PIEZO2 superposition a
+        # alone, and an aligned fit by mapping one entry's numbers into the
+        # other's. That is what makes a PIEZO1-against-PIEZO2 superposition a
         # measurement rather than a picture — and refusing those here would
         # refuse the comparisons they were added for.
-        if mode not in ("core", "structural"):
+        if mode not in ("core", "structural", "aligned"):
             refusal = self._numbering_refusal(pdb, mobile)
             if refusal:
                 self.win._set_status(refusal)
@@ -362,11 +226,12 @@ class OverlayController:
 
         paralogue = moving.is_piezo2 != reference.is_piezo2
         why = ("different proteins" if paralogue else "different species")
-        hint = (" — use [[Compare ▸ PIEZO2 comparison]], which matches the two "
-                "through a real alignment" if paralogue else "")
         return (f"{pdb} is {moving.reference} and {name} is "
-                f"{reference.reference}: {why}, so residue numbers do not "
-                f"correspond and this overlay is refused{hint}")
+                f"{reference.reference}: {why}, so the deposited residue "
+                f"numbers do not correspond and this overlay is refused — "
+                f"fit them on the alignment instead, which maps "
+                f"{moving.reference} numbers onto {reference.reference} ones, "
+                f"or on shape alone")
 
     def cleanup(self) -> None:
         if self._thread is not None:

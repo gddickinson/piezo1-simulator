@@ -298,3 +298,142 @@ def test_a_cross_numbering_pair_is_refused_by_the_one_shared_rule(panes, window)
     assert "nothing loaded" in panes.headers["right"].text()
     assert "right" not in window.side_by_side._views
     assert window.side_by_side.table is None
+
+
+def _compare(window, app, pdb: str, mode: str):
+    """Run one comparison to completion and hand back its fit.
+
+    The window refuses a second comparison while one is running, and the table
+    from the previous pair is still there until the next one replaces it — so a
+    test that only waits for "a table exists" can read the pair before it and
+    pass on the wrong numbers.
+    """
+    wait_until(app, lambda: window.side_by_side._thread is None,
+               "a previous comparison never finished")
+    window.side_by_side.table = None
+    window.side_by_side.result = None
+    window.side_by_side.compare(pdb, mode)
+    wait_until(app, lambda: window.side_by_side.table is not None,
+               f"the {mode} comparison of {pdb} never finished")
+    return window.side_by_side.result
+
+def test_the_aligned_mode_overlays_the_pair_the_number_join_refuses(
+        panes, window, app):
+    """7WLT and 8YEZ, fitted residue against residue through the alignment.
+
+    The same pair the test above refuses in the deposited-number mode. What
+    makes this a measurement rather than a picture is the agreement: the
+    alignment pairs 1,162 C-alphas of which about 92 % are the same amino acid,
+    where the deposited numbers pair 1,109 of which 17 % are — so the table's
+    rows are about the same residues in both entries.
+    """
+    result = _compare(window, app, "8YEZ", "aligned")
+    assert result is not None
+    assert result.meta["mode"] == "aligned"
+    assert result.meta["cross_numbering"] is True
+    assert result.meta["target_numbering"] == "mouse"
+    assert result.meta["mobile_numbering"] == "human"
+    assert result.meta["agreement"] > 0.85, result.meta["agreement"]
+    assert result.rmsd < 6.0, result.rmsd
+    assert result.n_common > 1000
+    assert "refused" not in panes.status.text()
+    assert "right" in window.side_by_side._views
+
+
+def test_the_aligned_table_carries_both_entries_numbers_for_one_residue(
+        panes, window, app):
+    """A row names the mouse residue and the human residue it was paired with.
+
+    A per-residue table that printed one number for a cross-species pair would
+    be read as both entries' number for that position, which they are not: the
+    offset between them moves across the chain.
+    """
+    _compare(window, app, "8YEZ", "aligned")
+    table = window.side_by_side.table
+    assert table.comparable
+    assert table.residues, "the per-residue part is empty"
+    converted = [row for row in table.residues if row.converted]
+    assert len(converted) == len(table.residues)
+    offsets = {row.mobile_residue - row.reference_residue
+               for row in table.residues if row.mobile_residue is not None}
+    assert len(offsets) > 1, (
+        f"the offset came back constant ({offsets}); no constant offset "
+        f"relates two PIEZO numberings")
+    assert any("same amino acid" in note for note in table.notes), table.notes
+
+
+def test_a_paralogue_pair_is_overlaid_on_aligned_residues_too(panes, window,
+                                                              app):
+    """PIEZO2's 6KG7 against PIEZO1's 7WLT, paired through the alignment.
+
+    George asked for the option to cover more than orthologues. The agreement
+    is what separates this from the orthologue case and from nonsense: around
+    59 % of paired positions are the same amino acid, against 92 % for mouse
+    against human and the 5 % two unrelated sequences would give.
+    """
+    if not (STRUCTURE_DIR / "6KG7.cif").exists():
+        pytest.skip("6KG7 not downloaded; run python -m piezo1.io.fetch")
+    result = _compare(window, app, "6KG7", "aligned")
+    assert result.meta["mobile_numbering"] == "mouse_piezo2"
+    assert 0.45 < result.meta["agreement"] < 0.75, result.meta["agreement"]
+    assert result.rmsd < 8.0, result.rmsd
+    table = window.side_by_side.table
+    assert table.comparable and table.residues
+    assert "numbering_map_for" in table.numbering_route
+
+
+def test_the_same_entry_twice_in_aligned_mode_joins_on_deposited_numbers(
+        panes, window, app):
+    """Switching modes on a same-numbering pair must not fit something else.
+
+    7WLT and 7WLU are both mouse. The aligned mode then pairs them on their
+    deposited numbers — the default mode's join — so a reader who picks this
+    option for a pair that never needed it gets the same answer rather than a
+    quietly different one.
+    """
+    aligned = _compare(window, app, PARTNER, "aligned")
+    assert aligned.meta["cross_numbering"] is False
+    assert aligned.meta["agreement"] == pytest.approx(1.0)
+
+    by_number = _compare(window, app, PARTNER, "protomer")
+    assert aligned.rmsd == pytest.approx(by_number.rmsd, abs=0.05), (
+        f"aligned {aligned.rmsd:.2f} Å against by-number {by_number.rmsd:.2f} Å "
+        f"on a pair in one numbering")
+
+
+def test_the_refusal_names_the_two_ways_out(panes, window, app):
+    """A refusal that does not say what to do instead is a dead end."""
+    wait_until(app, lambda: window.side_by_side._thread is None,
+               "a previous comparison never finished")
+    window.side_by_side.compare("8YEZ", "protomer")
+    said = panes.status.text()
+    assert "alignment" in said and "shape" in said
+
+
+def test_the_aligned_fit_is_what_the_right_pane_is_actually_drawn_from(
+        panes, window, app):
+    """The paired residues land on each other on screen, not just in the table.
+
+    The RMSD is computed on C-alphas; the pane draws every atom of the moved
+    copy. Measuring the drawn coordinates at the paired positions is what says
+    the picture and the number describe the same superposition.
+    """
+    from piezo1.analysis.aligned_numbering import aligned_join
+
+    result = _compare(window, app, "8YEZ", "aligned")
+    drawn = window.side_by_side._views["right"].structure
+    reference = window.structure
+    join = aligned_join(reference, drawn)
+    assert join, getattr(join, "reason", "")
+
+    def table(structure, chain):
+        mask = structure.mask_ca() & (structure.chain == chain)
+        return dict(zip(structure.res_seq[mask].tolist(), structure.xyz[mask]))
+
+    left = table(reference, join.target_chain)
+    right = table(drawn, join.mobile_chain)
+    apart = np.array([np.linalg.norm(left[t] - right[m]) for t, m in join.pairs])
+    on_screen = float(np.sqrt((apart ** 2).mean()))
+    assert on_screen == pytest.approx(result.rmsd, abs=0.2), (
+        f"the drawn copy sits {on_screen:.2f} Å from the reference at the "
+        f"paired residues, against a reported {result.rmsd:.2f} Å")

@@ -7,7 +7,9 @@ deviation in the table are the very numbers the Compare panel reports — there
 is no second alignment in this project. The refusal that stops two entries in
 different numbering being joined on residue number is
 ``OverlayController._numbering_refusal``, reused for the same reason: one rule,
-stated in one place.
+stated in one place — and lifted, as there, for the three modes that do not use
+deposited numbers as the join key: the aligned fit, the structural fit and the
+core fit.
 
 What this file owns is the arrangement: which pane holds which entry, that both
 are drawn in the shared canonical frame so a shared camera pivot is meaningful,
@@ -91,6 +93,9 @@ class SideBySideController:
         #: The last table built, for a test and for anything that wants the
         #: numbers the window is showing rather than a second computation.
         self.table = None
+        #: The fit those numbers came from, kept for the same reason: which
+        #: mode ran, and on what pairing, is part of what the window is saying.
+        self.result = None
 
     # ------------------------------------------------------------ lifecycle
 
@@ -208,7 +213,7 @@ class SideBySideController:
         # one pane at empty space.
         mobile, _frame = self.win._standardise(mobile, record)
 
-        if mode not in ("core", "structural"):
+        if mode not in ("core", "structural", "aligned"):
             refusal = self.win.overlay._numbering_refusal(pdb, mobile)
             if refusal:
                 # The previous pair has to leave the screen with its table.
@@ -240,6 +245,7 @@ class SideBySideController:
         self._mobile = None
         self._mobile_species = "human"
         self.table = None
+        self.result = None
         self._name_panes()
         viewport = self.view.viewports["right"] if self.view else None
         if viewport is not None:
@@ -277,3 +283,4 @@ class SideBySideController:
         self.view.table_view.set_table(table)
         self.view.set_status(result.summary())
         self.table = table
+        self.result = result

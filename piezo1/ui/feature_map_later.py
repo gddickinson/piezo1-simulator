@@ -20,17 +20,24 @@ _COMPARE = (
        "opacity you choose, and move the camera until the two register. "
        "No figure is bundled with this application."),
     _f("compare.overlay", "Superpose a structure", "Compare", "panel",
-       "Load a second entry and fit it onto this one — by residue number, or "
-       "by shape alone when the numbering does not correspond."),
+       "Load a second entry and fit it onto this one: by residue number when "
+       "both are in one numbering, on aligned residues when they are not "
+       "(their reference sequences are aligned and one entry's numbers mapped "
+       "onto the other's, which covers another species, PIEZO2 and the "
+       "invertebrate piezos), on shape alone with no sequence used at all, or "
+       "on the pore module with the blades measured rather than fitted."),
     _f("compare.side_by_side", "Two structures side by side", "Compare",
        "menu",
        "Two entries in two viewports that turn together, with the difference "
        "between them as a table: per residue, per curated domain, and the "
        "pore profile of each beside the other. The superposition is the one "
        "the Superpose a structure panel performs, run by the same code. Each "
-       "pane names the numbering its entry is read in, and a pair this "
-       "project holds no curated conversion for is reported as not comparable "
-       "residue by residue.",
+       "pane names the numbering its entry is read in. Two entries that "
+       "number differently are compared residue by residue through an "
+       "alignment of their reference sequences, with the fraction of paired "
+       "positions that are the same amino acid reported beside the fit; a "
+       "numbering this project holds no reference sequence for is reported as "
+       "not comparable residue by residue rather than converted by guesswork.",
        menu_label="Two structures side by side…"),
     _f("compare.paralogue", "PIEZO2 comparison", "Compare", "menu",
        "PIEZO1 against PIEZO2 at the sites this project measures.",

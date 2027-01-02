@@ -153,13 +153,13 @@ def correspondence(mobile_numbering: str, target_numbering: str) -> dict | None:
     """
     if mobile_numbering == target_numbering:
         return None
-    from ..core.sequence import NumberingMap
-    from .paralogue import _reference
+    from ..core.sequence import numbering_map_for
 
-    left, right = _reference(mobile_numbering), _reference(target_numbering)
-    numbering = NumberingMap.from_sequences(left["sequence"], right["sequence"],
-                                            mobile_numbering, target_numbering)
-    return dict(numbering.a_to_b)
+    numbering = numbering_map_for(mobile_numbering, target_numbering)
+    return {residue: numbering.convert(residue, mobile_numbering)
+            for residue in (numbering.a_to_b if
+                            numbering.species_a == mobile_numbering
+                            else numbering.b_to_a)}
 
 
 def _protomer_ca(structure: Structure) -> tuple[np.ndarray, np.ndarray]:

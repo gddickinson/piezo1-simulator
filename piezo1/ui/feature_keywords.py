@@ -66,11 +66,17 @@ KEYWORDS = {
     "measure.prs": "allostery coupling path perturbation",
     "compare.overlay": "superpose align rmsd morph fit second structure "
                        "compare two structures side by side difference "
-                       "open versus closed",
+                       "open versus closed cross species mouse human "
+                       "different numbering residue numbers do not match "
+                       "align sequences aligned residues paralogue piezo2 "
+                       "worm fly shape only",
     "compare.side_by_side": "side by side two panes two viewports linked "
                             "cameras turn together difference table per "
                             "residue per domain displacement pore profile "
-                            "of each numbering human mouse which is which",
+                            "of each numbering human mouse which is which "
+                            "cross species overlay will not overlay numbers "
+                            "differ aligned residues sequence alignment "
+                            "paralogue piezo2 different species",
     "learn.storyboard": "storyboard story board slides sequence of views "
                         "movie gif mp4 film animation caption captions title "
                         "card export a movie talk presentation reorder steps "

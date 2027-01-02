@@ -388,11 +388,21 @@ analysis runs on the primary structure, whatever else is on screen.</p>
 each structure's own three-fold symmetry, so it needs no correspondence between
 them and works across the paralogue.</p>
 <p><b>For a measured comparison of two entries that number differently</b>,
-the overlay has two modes that do not join on residue number — the modes that
+the overlay has three modes that do not join on residue number — the modes that
 do refuse the pair, and rightly: mouse Piezo1 residue 1500 is not mouse Piezo2
 residue 1500, and matching by number gives a confident 47.9 Å.
-<i>Fit on the pore module only</i> corresponds them through a sequence
-alignment and then measures the blades. <i>Fit by shape alone</i> uses no
+<i>Fit on aligned residues</i> is the one that still compares residue with
+residue: the two entries' reference sequences are aligned, one entry's numbers
+are mapped onto the other's, and the fit and the per-residue table run on that
+pairing. Mouse 7WLT against human 8YEZ pairs <b>1,162 C-alphas of which 1,067
+(91.8 %) are the same amino acid, fitted at 4.14 Å</b>, where the deposited
+numbers pair 1,109 of which only <b>189 (17.0 %)</b> are the same amino acid and
+fit at <b>21.32 Å</b>. It covers any two entries this project holds reference
+sequences for — another species, PIEZO2 (6KG7 pairs at 59.1 % agreement), the
+worm and fly piezos (9UOX at 34.6 %) — and the agreement is printed with every
+such fit, because an alignment always returns a pairing whether or not it means
+anything. <i>Fit on the pore module only</i> corresponds them through the same
+sequence alignment and then measures the blades. <i>Fit by shape alone</i> uses no
 numbers and no sequence at all: combinatorial extension finds the
 correspondence from the two C-alpha traces, and the result is reported with a
 TM-score as well as an RMSD, because an RMSD alone does not say how much of

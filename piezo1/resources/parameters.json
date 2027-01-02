@@ -1400,6 +1400,19 @@
    "description": "Tolerance when asking which helix an aligned residue is in."
   },
   {
+   "key": "aligned_join.minimum_pairs",
+   "name": "Minimum aligned pairs for a superposition",
+   "value": 20.0,
+   "unit": "residue pairs",
+   "minimum": 3.0,
+   "maximum": 500.0,
+   "kind": "method",
+   "category": "Structural alignment",
+   "citation": "method_choice",
+   "source_note": "How many residues the alignment must pair before the two entries are superposed on that pairing. Set to the floor the deposited-number join already applies (OverlayWorker._common_ca refuses below 20 residues in common), so both joins refuse at the same point and a reader cannot get an answer from one that the other would have withheld. Three non-collinear pairs determine a rigid transform; 20 is where an RMSD stops being dominated by any single pair. Measured on the pairs this reaches in practice: mouse 7WLT against human 8YEZ pairs 1,162 C-alphas of chain A, mouse Piezo2 6KG7 pairs 1,236 and worm 9UOX pairs 1,189, all far above the floor, so the floor catches only a pair with almost nothing resolved in common.",
+   "description": "Fewest alignment-paired residues a cross-numbering overlay will fit on."
+  },
+  {
    "key": "paralogue.max_splice_shift",
    "name": "Splice shift search range",
    "value": 200.0,

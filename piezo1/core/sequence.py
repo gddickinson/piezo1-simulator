@@ -20,7 +20,8 @@ from pathlib import Path
 from ..config import HUMAN_ACC, MOUSE_ACC, RESOURCE_DIR
 
 __all__ = ["align_global", "NumberingMap", "load_numbering_map",
-           "human_sequence", "mouse_sequence", "SPECIES_ACCESSION"]
+           "numbering_map_for", "human_sequence", "mouse_sequence",
+           "SPECIES_ACCESSION"]
 
 SPECIES_ACCESSION = {"human": HUMAN_ACC, "mouse": MOUSE_ACC}
 
@@ -207,6 +208,34 @@ def load_numbering_map(rebuild: bool = False) -> NumberingMap:
     )
     path.write_text(json.dumps(_MAP.to_json()))
     return _MAP
+
+
+_MEMO: dict[tuple[str, str], NumberingMap] = {}
+
+
+def numbering_map_for(a: str, b: str) -> NumberingMap:
+    """The numbering map between any two committed references.
+
+    One way in, so that there is one place for a numbering to be wrong. The
+    human↔mouse PIEZO1 pair comes from the committed cache; every other pair —
+    a different ortholog, PIEZO2, an invertebrate piezo — is aligned on demand
+    and memoised for the process, because an alignment of two ~2,500-residue
+    sequences costs a tenth of a second and a reader switching between entries
+    would otherwise pay it on every comparison.
+    """
+    if a == b:
+        raise ValueError(f"{a} and {b} are the same reference; there is "
+                         f"nothing to map between")
+    if {a, b} == {"human", "mouse"}:
+        return load_numbering_map()
+    key = (a, b)
+    if key not in _MEMO:
+        from .numbering_check import reference_entry
+
+        _MEMO[key] = NumberingMap.from_sequences(
+            reference_entry(a)["sequence"], reference_entry(b)["sequence"],
+            a, b)
+    return _MEMO[key]
 
 
 def human_to_mouse(residue: int) -> int | None:
